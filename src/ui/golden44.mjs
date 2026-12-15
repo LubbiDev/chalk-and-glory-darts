@@ -1,10 +1,10 @@
 // One board, two darts. The chart is a memory aid, not a restricted
 // checkout table. Practice, spaced recall and actual tests stay separate.
 import { GOLDEN_44,G44_BY_SCORE,GOLDEN_44_FAMILIES,gradeGolden44Exam,
-  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=122';
-import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=122';
+  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=124';
+import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=124';
 import { chapters,doubleFor,legalPairs,pictureThis,spill,newRound,settleRound,currentCard,
-  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=122';
+  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=124';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,attr='')=>`<button type="button" data-rb="${action}" ${attr}>${label}</button>`;

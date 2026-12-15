@@ -1,6 +1,6 @@
 // The marker counts what actually landed. A treble is one dart, while
 // three equal trebles are a whole visit, worth nine times the rim number.
-import { bedValue, getNeighborSectors } from '../engine.mjs?v=122';
+import { bedValue, getNeighborSectors } from '../engine.mjs?v=124';
 
 export const callsPerRound=8;
 export const tableNumbers=Array.from({length:20},(_,i)=>20-i);

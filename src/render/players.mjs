@@ -1,33 +1,33 @@
 // A joint is one draw, including jewellery, tailoring and hair. Each
 // performer has a single skeleton for the entrance and the live side view.
 // +X is down the throwing lane, +Y up, +Z the throwing shoulder.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
 
-import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=122';
-import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=122';
-import { throwCycle } from '../game/throw-cycle.mjs?v=122';
-import { reviewClock } from '../game/film.mjs?v=122';
-import { houseLights } from '../game/houses.mjs?v=122';
-import { actionFor,rivalLaunch } from '../game/actions.mjs?v=122';
-import { reaction } from './reactions.mjs?v=122';
-import { exchangeEnds,changeLens } from './changeover.mjs?v=122';
-import { introduction,entranceGrip } from './entrances.mjs?v=122';
-import { walkOn } from './walk-on.mjs?v=122';
-import { stageKit } from './props.mjs?v=122';
-import { matchDart,visitDart } from './kit.mjs?v=122';
-import { runway } from './runway.mjs?v=122';
-import { decider,filmAngle } from './decider.mjs?v=122';
-import { reflectedBaize } from './baize.mjs?v=122';
-import { beam } from './atmosphere.mjs?v=122';
-import { modelFace } from './face.mjs?v=122';
-import { posture } from './posture.mjs?v=122';
-import { fitFor } from './fit.mjs?v=122';
-import { tailored,printShirt } from './jersey.mjs?v=122';
-import { armSurface } from './limbs.mjs?v=122';
-import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=122';
-import { attachKeepsake, palmAt } from './keepsakes.mjs?v=122';
-import { shirtFinish,tailoringFinish } from './textiles.mjs?v=122';
-import { groom,hairFinish } from './groom.mjs?v=122';
+import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=124';
+import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=124';
+import { throwCycle } from '../game/throw-cycle.mjs?v=124';
+import { reviewClock } from '../game/film.mjs?v=124';
+import { houseLights } from '../game/houses.mjs?v=124';
+import { actionFor,rivalLaunch } from '../game/actions.mjs?v=124';
+import { reaction } from './reactions.mjs?v=124';
+import { exchangeEnds,changeLens } from './changeover.mjs?v=124';
+import { introduction,entranceGrip } from './entrances.mjs?v=124';
+import { walkOn } from './walk-on.mjs?v=124';
+import { stageKit } from './props.mjs?v=124';
+import { matchDart,visitDart } from './kit.mjs?v=124';
+import { runway } from './runway.mjs?v=124';
+import { decider,filmAngle } from './decider.mjs?v=124';
+import { reflectedBaize } from './baize.mjs?v=124';
+import { beam } from './atmosphere.mjs?v=124';
+import { modelFace } from './face.mjs?v=124';
+import { posture } from './posture.mjs?v=124';
+import { fitFor } from './fit.mjs?v=124';
+import { tailored,printShirt } from './jersey.mjs?v=124';
+import { armSurface } from './limbs.mjs?v=124';
+import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=124';
+import { attachKeepsake, palmAt } from './keepsakes.mjs?v=124';
+import { shirtFinish,tailoringFinish } from './textiles.mjs?v=124';
+import { groom,hairFinish } from './groom.mjs?v=124';
 
 const pi=Math.PI,rad=pi/180,gold='#ffb733',cream='#fff1d3',black='#160f20',ink='#131927';
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -78,9 +78,34 @@ export function finishShader(shader){
     float weave=sin(.192*p.y-.359*p.x+.68*p.z+drag*.38);
     float strokeLight=.961+.047*weave+(.012+detail*.022)*drag;
     float bands=smoothstep(-.07,.84,n.z+.34*n.y);
-    outgoingLight*=mix(vec3(.64,.65,.814),vec3(1.065,1.02,1.),bands);
-    outgoingLight*=dither*(.77+.23*smoothstep(.0,.61,cont));
-    outgoingLight+=rim*max(0.,.54+.63*n.y)*edge;
+    bool bare=(stroke.z>=-2.5&&stroke.z< -1.5)||(stroke.z>4.5&&stroke.z<6.5);
+    #ifdef RIVAL_DART
+      // The board insert shares the same renderer and dart materials.
+      outgoingLight*=mix(vec3(.64,.65,.814),vec3(1.065,1.02,1.),bands);
+      outgoingLight*=dither*(.77+.23*smoothstep(.0,.61,cont));
+      outgoingLight+=rim*max(0.,.54+.63*n.y)*edge;
+    #else
+      float keySide=smoothstep(-.22,.811,dot(n,vec3(-.513,.551,.658)));
+      outgoingLight*=mix(vec3(.437,.387,.532),vec3(1.127,1.006,.971),.54*bands+.46*keySide);
+      outgoingLight*=dither*(.77+.23*smoothstep(.0,.61,cont));
+      // A narrow warm rim opposite the cool light from the gallery.
+      // Skin has its own broader pigment-coloured response below.
+      float softSide=smoothstep(.23,.821,abs(n.x))*max(.0,.79+.77*n.y);
+      // The floor gives wool and denim a softer edge at the seat,
+      // with the grain and pinstripes still visible at the ankle.
+      if((stroke.z>19.5&&stroke.z<24.5)||abs(stroke.z+4.)<.05){
+        softSide*=1.-.77*smoothstep(88.,119.,stroke.y);
+      }
+      // On dark printed cloth let a little white into the cool rim.
+      // Keep the light's luminance, and the colours of the trim.
+      vec3 coolEdge=vec3(.048,.177,1.066);
+      if(stroke.z>7.5&&stroke.z<9.5){
+        float dark=1.-smoothstep(.007,.067,dot(diffuseColor.rgb,vec3(.33,.59,.08)));
+        coolEdge=mix(coolEdge,vec3(.214),.43*dark);
+      }
+      edge=mix(vec3(1.41,.481,.066),coolEdge,smoothstep(-.54,.31,n.x));
+      outgoingLight+=rim*(.16+.84*rim)*softSide*edge*(bare ? .03 : .94);
+    #endif
     outgoingLight=mix(outgoingLight,vec3(.014,.005,.019),.48*(1.-smoothstep(.056,.19,cont)));
     if(stroke.z< -9.5){
       // Enamel watch face. Print the minute track and hands directly
@@ -188,7 +213,7 @@ export function finishShader(shader){
       float pick=cos(12.*twill.y+12.*slant*fract(twill.x))*detail;
       outgoingLight*=.94+.23*pick+.12*detail*cos(6.28*twill.x);
       outgoingLight+=vec3(.062,.028,.011)*step(.85,pick);
-    }else if(stroke.z< -1.5 || (stroke.z>4.5 && stroke.z<6.5)){
+    }else if(bare){
       // Warm bounce on the underside of the hand, and cool planes in
       // the shadows. Retain the knuckle, muscle and nail colours.
       vec3 pigment=diffuseColor.rgb;
@@ -275,7 +300,12 @@ export function finishShader(shader){
         outgoingLight*=1.+reverse*(.106*(furrows-.51));
         outgoingLight+=vec3(.014,.013,.01)*bones*furrows*reverse;
       }
-      outgoingLight*=vec3(.851,.811,.798);
+      outgoingLight*=vec3(.875,.835,.807);
+      vec3 returnKey=pigment*vec3(.137,.131,.098);
+      float exposure=1.-smoothstep(.033,.311,outgoingLight.g);
+      float arc=smoothstep(-.22,.87,n.y+.31*n.z);
+      outgoingLight+=returnKey*exposure*(.52+.55*arc);
+      outgoingLight+=vec3(.048,.032,.014)*arc*arc*exposure;
       // A broad soft source gives bare arms the same shaped
       // highlights as the cheekbone. Preserve the pigment of the hand.
       float turn=max(0.,dot(n,normalize(vec3(-.66,.34,.62))));
@@ -407,8 +437,18 @@ export function finishShader(shader){
       }
     }else if(stroke.z>.5){
       ${hairFinish}
+      // Curls and plaits reflect the key along their raised crowns.
+      float veil=smoothstep(.296,.84,dot(n,vec3(-.47,.64,.618)));
+      outgoingLight*=.811+.381*veil;
+      outgoingLight+=vec3(.092,.052,.026)*veil*veil*max(.0,.8-.51*cont);
     }
     #include <opaque_fragment>
+  `);
+  // The shirt and collar finish like cloth even though they share
+  // a material and a draw call with the zip, buttons and jewellery.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+    #include <roughnessmap_fragment>
+    if((stroke.z>7.5&&stroke.z<8.5)||stroke.z>25.5)roughnessFactor=.86;
   `);
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', `
     if(stroke.z>7.5&&stroke.z<11.5){
@@ -529,15 +569,23 @@ function face(body,p){
   return {head,rig,crest:(p.id==='sid'?rig.face:hair).geometry.boundingBox.max.y};
 }
 
+// Support first, then throwing hand. Leave unadorned skin free to
+// flex. Dot and Lex also carry separate pocket watches on their walk.
+const wrists={
+  dot:['dial','stack'],flash:['timer'],steady_eddie:['dial'],pip:['dial'],dino:['dial'],monty:['dial'],
+  sal:['stack','stack'],ice:['stack','stack'],marge:['stack','stack'],nora:['stack','stack'],
+  riff:['leather'],ida:['gold'],ivy:['tile'],zap:['arcade'],vera:['gold','blue'],
+  rhea:[null,'black'],mo:[null,'gold'],gus:[null,'gold'],pat:[null,'dial'],
+  remy:['steel','beads']
+};
 function makeArm(body,p,side,flight,visit=1){
-  const {trim,style:s,width}=p;
+  const {trim}=p;
   const upper=group(body,0,-1,side*p.fit.shoulder);
   const fore=group(upper,77,0,0);
   const {mesh:hand,take,act,offer,bend,joints}=fingers(fore,p,side,finishShader);
   const axis=v(1,0,0);
-  const bracelet=s==='clock'&&side===1||!p.guest&&['ice','crown'].includes(s)||p.has('hoops');
-  const watch=side===-1&&!bracelet&&!['kit','len','pub_shark','ice','nervy_nigel','chip','big_dave','des','sid'].includes(p.id);
-  const surface=armSurface(upper,fore,hand,p,side,finishShader,bracelet||watch);
+  const piece=wrists[p.id]?.[side===1?1:0];
+  const surface=armSurface(upper,fore,hand,p,side,finishShader,!!piece);
   // Sal wears a low-set ruby on her ring finger. Anchor the setting to
   // the first phalanx so the dorsal face follows the bend on pickup.
   let flex=surface;
@@ -577,7 +625,7 @@ function makeArm(body,p,side,flight,visit=1){
     }
     oval('#ffc24d',46.23,c*10.64,s*10.64,1.18,.63,1.23,0,0,tod);
   });
-  if(bracelet||watch)sculpt(fore,0,0,0,({oval,loft,loop,part,box})=>{
+  if(piece)sculpt(fore,0,0,0,({oval,loft,loop,part,box})=>{
     // Keep rigid jewellery on the taper of the forearm. The skin starts
     // bending into the wrist beyond the final link, at 124 - 77 = 47.
     function band(x,lift){
@@ -589,7 +637,7 @@ function makeArm(body,p,side,flight,visit=1){
       const ring=new T.TorusGeometry(y,size,9,48).scale(z/y,1,1);
       part(ring,colour,x,0,0,0,pi/2);
     }
-    if(p.id==='riff'){
+    if(piece==='leather'){
       const hide='#261b22';
       loft(hide,[band(30.9,-.61),band(31.1,.89),band(31.43,1.11),
         band(37,1.18),band(43.67,1.08),band(44,.92),band(44.09,-.56)],-pi/2);
@@ -605,15 +653,49 @@ function makeArm(body,p,side,flight,visit=1){
           oval(k%3===0?'#ffdc8b':gold,x,r*Math.cos(a),h*Math.sin(a),1.19,1.22,1.24);
         }
       }
-    }else if(bracelet)for(let i=0;i<3;i++){
+    }else if(piece==='tile'||piece==='blue'||piece==='black'){
+      const tile=piece==='tile';
+      const base=tile?'#12574f':piece==='blue'?'#243274':'#241c28';
+      loft(base,[band(32,-.7),band(32.2,.82),band(32.9,1.19),
+        band(43.4,1.16),band(44,.82),band(44.2,-.78)],-pi/2);
+      if(tile){
+        // A run of raised enamel diamonds on Ivy’s tapered bangle.
+        for(const x of [32.93,43.39])rim(x,gold,.49,1.11);
+        const [,,,r,h]=band(38.1,1.24);
+        for(let i=0;i<10;i++){
+          const a=i*pi/5;
+          const stone=new T.BoxGeometry(5.08,1.14,5.08).rotateY(pi/4).rotateZ(-.21);
+          part(stone,i%2?'#fff1cd':'#f34e35',38.1,r*Math.cos(a),h*Math.sin(a),a);
+        }
+      }
+      if(piece==='blue'){
+        // Vera signs the card with her sapphire bracelet on that wrist.
+        const [,,,r,h]=band(38,1.18);
+        for(let i=0;i<9;i++){
+          const a=i*2*pi/9,y=r*Math.cos(a),z=h*Math.sin(a);
+          oval(gold,38,y,z,4.64,1.82,4.03,0,0,a);
+          oval('#2750b2',38,y*1.08,z*1.08,3.9,2.17,3.34,0,0,a);
+        }
+      }
+    }else if(piece==='beads'){
+      for(const x of [36,41]){
+        const [,,,r,h]=band(x,1.14);
+        for(let i=0;i<19;i++){
+          const a=i*2*pi/19;
+          oval(x===36?gold:'#342134',x,r*Math.cos(a),h*Math.sin(a),2.24,2.17,2.35);
+        }
+      }
+    }else if(piece==='arcade'||piece==='steel'){
+      const colours=piece==='arcade'?['#fe3372','#ffba35','#b0f632']:['#a5b9c6','#d9ecf7','#a5b9c6'];
+      colours.forEach((c,i)=>rim(35.4+3.9*i,c,1.79,.77));
+    }else if(piece==='stack')for(let i=0;i<3;i++){
       const x=37.3+3.32*i;
       rim(x,i%2?gold:trim,.92,.55);
       rim(x-.46,'#ffe2a7',.19,1.31);
-    }
-    if(watch&&p.id!=='riff'){
+    }else if(piece==='dial'||piece==='timer'){
       const x=41.6;
-      const antique=s==='clock';
-      const strap=antique?'#8a4c19':ink;
+      const antique=p.id==='dot'||p.id==='pat';
+      const strap=antique?'#8a4c19':p.id==='dino'?'#793f22':ink;
       const z=band(x,.44)[4];
       loft(strap,[band(x-4.48,-1),band(x-4.46,.84),band(x-3.84,1.13),
         band(x+3.84,1.13),band(x+4.46,.84),band(x+4.48,-1)],-pi/2);
@@ -662,6 +744,9 @@ function makeArm(body,p,side,flight,visit=1){
       loop('#70340b',x,0,bezel+side*1.41,5.48,.19);
       part(face,cream,x,0,bezel+side*1.46,0,side<0?pi:0);
       oval(gold,x,-6.45,bezel,1.11,.91,.94);
+    }else{
+      rim(40.2,gold,1.41,.64);
+      if(p.id==='ida')rim(36.54,gold,1.17,.67);
     }
   });
   const set=side===1?visitDart(p.id,visit,p.id==='sid'&&p.has('left')):null;
@@ -766,8 +851,8 @@ function actorRig(scene,palette,flight,id,name,visit){
     }
   }
   const style=actionFor(id);
+  p.carryHeight=style.spares;
   const balance=posture(frame,spine,body,head,p,sculpt,style);
-  const {style:s}=p;
   // Mirror the entire local skeleton rather than just moving one hand.
   // This keeps the planted foot, throwing hip and elbow on the same side.
   frame.scale.z=p.has('left')?-1:1;
@@ -933,7 +1018,7 @@ function actorRig(scene,palette,flight,id,name,visit){
     spine.rotation.set(-.046*draw+rad*(ritual?.weight||0),turnIn,
       -leanOut+.023*tilt+settle-rad*(ritual?.lean||0),'YXZ');
     spine.position.y=-110+wave*.62+chest;
-    const watch=!finish&&s==='clock'&&waiting>.47?smooth((waiting-.47)/.38):0;
+    const watch=!finish&&id==='dot'&&waiting>.47?smooth((waiting-.47)/.38):0;
     // Carry the same sight picture through the exchange. The neck keeps
     // most of its set until the last dart, with a little give on the draw.
     const brace=reduced?draw:cant*posture+.12*draw;
@@ -974,6 +1059,13 @@ function actorRig(scene,palette,flight,id,name,visit){
         head.rotation.y+=(quick?.385:type==='hold'?.14:.27)*turnAway;
         head.rotation.z+=(type==='lob'?.093:.036)*turnAway-(quick?.188:.114)*nod;
         head.rotation.x+=.064*nod;
+        if(id==='ida'){
+          // On a confirmed checkout, let the medals catch the light.
+          // The shoulder opens before she lifts her chin to the crowd.
+          spine.rotation.y+=.21*turnAway;
+          spine.rotation.z+=.083*turnAway;
+          head.rotation.z+=.165*smooth((beat-.21)/.34);
+        }
       }else if(result<0){
         head.rotation.y+=.14*turnAway-.192*nod*Math.sin(beat*14);
         head.rotation.z-=.189*turnAway+.082*nod;
@@ -1066,7 +1158,7 @@ function actorRig(scene,palette,flight,id,name,visit){
     }
     if(ritual)prepareGrip(lead,ritual,clock,held);
     airborne.visible=!!outgoing&&!reduced;
-    exchange(lead,free,rack,{type,height:spares+(type==='kick'?7*pull:0),count,willTake:held,wave,reset,watch,waiting,finish,build:p.width,hip:p.fit.seat,clearance,offerHeight:ritual?.offer,
+    exchange(lead,free,rack,{type,carrier:id,height:spares+(type==='kick'?7*pull:0),count,willTake:held,wave,reset,watch,waiting,finish,build:p.width,hip:p.fit.seat,clearance,offerHeight:ritual?.offer,
       liftArc:ritual&&held&&reset?liftArcFor(id,high):null});
     const curl=Math.min(1,(style.set-6)/17+.18*draw+(type==='push'?-.32:type==='check'?.22:0));
     releaseHand(lead,clock,reset,curl,held,ritual,id==='riff');
@@ -1252,7 +1344,8 @@ function actorRig(scene,palette,flight,id,name,visit){
     // Let the celebration give way to the acknowledgement during
     // the cutaway. A fixed-camera replay sees the whole transition.
     const weight=answer?.weight||0;
-    if(weight<1)rig.emote?.(data.rivalWon?'win':'lose',data.seconds,(data.big?1:.82)*(1-weight));
+    const win=id==='riff'&&data.encore?'turnUp':'win';
+    if(weight<1)rig.emote?.(data.rivalWon?win:'lose',data.seconds,(data.big?1:.82)*(1-weight));
     balance.celebrate(turn,!!data.wide);
     return turn;
   }
@@ -1437,8 +1530,17 @@ export function playerCamera(){
     // The belt can enter shot during a handover on either layout.
     actor.throwPose({...data,wide:true});
     const hand=actor.frame.scale.z;
-    const aspect=Math.max(.61,Math.min(2.4,data.aspect||600/406));
-    const h=Math.round(Math.min(900,1120/aspect));
+    // The score used to sit below the thrower on short and stacked cuts.
+    // Keep that optical frame for the hands, opening the lower edge down
+    // to the screen behind the score. The live canvas still tops out at 900.
+    const extend=data.compact?(data.stacked?100/93:97/83):1;
+    const aspect=Math.max(.61,Math.min(2.4,(data.aspect||600/406)*extend));
+    const h=Math.round(Math.min(900,1120/aspect)),w=Math.round(h*aspect/extend);
+    function shoot(...shot){
+      if(extend===1)return frame(w,h,...shot);
+      camera.setViewOffset(w,h,w*(1-extend)/2,0,w*extend,h*extend);
+      try{frame(w,h,...shot);}finally{camera.clearViewOffset();}
+    }
     // Stay wide through impact. Once the deciding dart has counted,
     // cut to the player's face, leaving the other half on the wire.
     const recover=data.read?.recover;
@@ -1446,24 +1548,25 @@ export function playerCamera(){
       const head=actor.head.localToWorld(v(0,31,0));
       const crown=Math.max(42,(actor.crest-31)*actor.head.scale.y);
       // On an early finish Dot checks her watch with the spare darts in hand.
-      const check=actor.p.style==='clock'&&data.spares&&!recover;
-      const height=check?Math.max(234,214/aspect):
+      const check=actor.p.id==='dot'&&data.spares&&!recover;
+      const medals=actor.p.id==='ida'&&data.read.result>0&&!recover;
+      const height=medals?Math.max(222,157/aspect):check?Math.max(234,214/aspect):
         recover?Math.max(data.compact?216:204,2.29*crown+45,188/aspect):Math.max(174,2.32*crown+36,152/aspect);
-      const pan=(check?.04:recover?.164:.11)*aspect*height;
-      const tilt=check?crown-height*.336:recover&&data.compact?
+      const pan=(medals?.054:check?.04:recover?.164:.11)*aspect*height;
+      const tilt=medals?crown-height*.445:check?crown-height*.336:recover&&data.compact?
         crown-height*.372:Math.max(crown-height*.323,-height*.085);
       const yaw=check?.292:recover?.718:.544,c=Math.cos(yaw),s=Math.sin(yaw);
       const x=head.x+s*pan,y=head.y+tilt,z=head.z+c*pan*hand;
       const length=524;
-      frame(Math.round(h*aspect),h,x+c*length,y-10,z-s*length*hand,
+      shoot(x+c*length,y-10,z-s*length*hand,
         x,y,z,2*Math.atan(.5*height/length)/rad);
       return;
     }
-    if(data.lens){
+    if(data.lens||data.stacked!==undefined){
       // Keep the change of hands in shot. Measure the player from
       // crown to belt, so the tripod stays still through the draw.
       const tight=data.lens==='last';
-      const rail=!tight&&(data.lens==='rail'||data.stacked&&aspect>1.32);
+      const rail=!tight&&(!data.lens||data.lens==='rail'||data.stacked&&aspect>1.32);
       const yaw=rail?.68:tight?.422:data.lens==='finish'?.39:.484;
       const c=Math.cos(yaw),s=Math.sin(yaw),length=rail?655:780;
       const build=Math.max(0,actor.p.width-1);
@@ -1472,16 +1575,22 @@ export function playerCamera(){
       // Keep his fingertips on screen at the narrowest aspect.
       const side=actor.frame.position.z;
       const span=(rail?246:tight?202:219)+side;
-      // Narrow landscape captions can take a third line.
-      const headroom=data.compact&&!data.stacked&&aspect<1.04?.036:0;
-      const room=data.compact?.665-headroom:data.stacked?.808:.73;
-      const close=Math.max(205+55*build,headroom?248:data.compact?231:0);
-      const height=Math.max((span+44*build)/aspect,tight?close:(crown+154)/room);
-      const pan=(rail?57:tight?34:38)+5*build+(rail?.43:.78)*side;
-      const level=Math.max(crown-height*(data.stacked?.435:data.compact?.377-headroom:.355),
+      // Make room for the two-line score caption on short phones and
+      // the palm carrying spares near the belt. Keep the tripod fixed
+      // through the visit, including the handover between the two palms.
+      const short=data.compact&&!data.stacked;
+      const narrow=short&&aspect<1.04;
+      const low=.5*Math.max(0,-55-actor.p.carryHeight);
+      const room=narrow?.588:data.compact?.65:data.stacked?.71:.695;
+      const close=Math.max(205+55*build,narrow?248:data.compact?231:0);
+      const height=Math.max((span+44*build)/aspect,tight?close:(crown+154+low)/room);
+      // Leave the outer puff clear of the edge in the narrow reverse.
+      const puff=actor.p.id==='ice'&&data.stacked?14*(1-smooth((aspect-.94)/.31)):0;
+      const pan=(rail?57:tight?34:38)+5*build+(rail?.43:.78)*side-puff;
+      const level=Math.max(crown-height*(data.stacked?.435:short?.404:.355),
         -height*(data.compact?.25:.22));
       const x=12+actor.reach+s*pan,y=actor.p.fit.chin+25+level,z=(c*pan-17)*hand;
-      frame(Math.round(h*aspect),h,x+c*length,y+5,z-s*length*hand,
+      shoot(x+c*length,y+5,z-s*length*hand,
         x,y,z,2*Math.atan(.5*height/length)/rad);
       return;
     }
@@ -1496,7 +1605,7 @@ export function playerCamera(){
     const centre=56-26*width+18*easeIn;
     const shift=centre-56*s-10*c+.72*actor.frame.position.z;
     const cx=56+s*shift+actor.reach,cz=(10+c*shift)*hand;
-    frame(Math.round(h*aspect),h,cx+c*distance,33+height,cz-s*distance*hand,
+    shoot(cx+c*distance,33+height,cz-s*distance*hand,
       cx,16+height,cz,30.9);
   }
   function walk({t,reduced,aspect,approach=false,pixelHeight=1050}){
@@ -1526,12 +1635,12 @@ export function playerCamera(){
     if(!reduced)actor.eyeLine(v(x,y,z),lens*smooth((t-1.39)/.87));
     frame(Math.round(h*a),h,x,y,z,2,-29+push*(42+height),zBias*push,30,true);
   }
-  function result({seconds,rivalWon,big,aspect,spares=0}){
+  function result({seconds,rivalWon,big,aspect,spares=0,encore=false}){
     const a=Math.min(2,Math.max(.72,aspect||1.12));
     const h=Math.round(Math.min(806,1080/a));
     deck(null);
     air(seconds+1.2,arena,'result',seconds);
-    const turn=actor.endPose({seconds,rivalWon,big,wide:true,spares});
+    const turn=actor.endPose({seconds,rivalWon,big,wide:true,spares,encore});
     const push=smooth(seconds/2.13);
     const angle=(actor.p.id==='dot'?.17-.28*turn:.47-.21*turn)*actor.frame.scale.z;
     const wide=['sid','raf','nell','ada','marge','gus','remy','zap','pearl','dino','rhea','basil','joy','reg','flash','nervy_nigel'].includes(actor.p.id);
@@ -1706,8 +1815,11 @@ export function playerCamera(){
     const stage=side==='full'||(side==='director'&&seconds<actor.p.speed*1.39+.22);
     const vertical=smooth((1.05-aspect)/.57);
     const close=!stage&&!inLane;
-    // His elbow and order bag spread beyond the normal close portrait.
-    const span=segment===0&&id==='sid'?1.13:.927;
+    // Sid carries his order bag out wide. On Ronnie's 141 the
+    // invitation reaches further towards the side and reverse lenses.
+    const encore=segment===3&&id==='riff'&&!still&&plan.from===141;
+    const span=encore?(['front','side','reverse'].includes(side)?1.38:1.1):
+      segment===0&&id==='sid'?1.13:.927;
     const reach=stage?Math.max(1,.709/aspect):Math.max(1,(close?span:1.37)/aspect);
     let angle,dist,target,high,track=0,filmLens=30;
     const filmClock=story&&inLane?plan.start+plan.lead+plan.elapsed:seconds;
@@ -1990,7 +2102,7 @@ export function playerCamera(){
           if(since>-blend)answer={t:since,weight:smooth(1+since/blend)};
         }
       }
-      const turn=actor.endPose({seconds:t,rivalWon:true,big:true,wide:true,answer,spares:3-plan.darts.length});
+      const turn=actor.endPose({seconds:t,rivalWon:true,big:true,wide:true,answer,spares:3-plan.darts.length,encore});
       if(side==='victor'&&spare&&answer&&answer.t>=-.00051)
         return returnGlance(plan,width,h,Math.max(0,answer.t));
       const w=Math.max(smooth(t/2.75),answer?.weight||0);
@@ -2043,7 +2155,8 @@ export function playerCamera(){
       // during the approach. The orbit is additive when paused.
       target=v(centre+k*.74,(-actor.p.fit.floor+97)*.5,0);
       const entry=clock?.91-1.06*smooth(seconds/1.386):.93-1.091*smooth(seconds/(actor.p.speed*1.39+.22));
-      angle=orbit+(walk?entry:segment===3?(clock?-.136:.46):replay?-1.34:-.81);
+      const celebration=clock?-.136:encore?.25:.46;
+      angle=orbit+(walk?entry:segment===3?celebration:replay?-1.34:-.81);
       high=62+23*advance;
     }
     const pos=v(Math.cos(angle)*dist*reach,high,Math.sin(angle)*dist*reach*hand).add(target);

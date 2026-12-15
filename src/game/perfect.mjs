@@ -1,11 +1,11 @@
 // Showtime's deciding leg. Use the World Tour format and the same board,
 // handover clock and double-out resolution as a live game. No seeded
 // opponent or saved leg is advanced by watching, seeking or calling it.
-import {call as lineFor} from './calls.mjs?v=122';
-import {programme} from './programme.mjs?v=122';
-import {seriesState} from './draws.mjs?v=122';
-import {reviewVisit,reviewPlan,reviewClock} from './film.mjs?v=122';
-import {nineDartLine,layoutVisitDartCoords,xyToBed,resolveMatchDart,BOARD_MM} from '../engine.mjs?v=122';
+import {call as lineFor} from './calls.mjs?v=124';
+import {programme} from './programme.mjs?v=124';
+import {seriesState} from './draws.mjs?v=124';
+import {reviewVisit,reviewPlan,reviewClock} from './film.mjs?v=124';
+import {nineDartLine,layoutVisitDartCoords,xyToBed,resolveMatchDart,BOARD_MM} from '../engine.mjs?v=124';
 
 const cast=['flash','stan'];
 const max=['T20','T20','T20'];

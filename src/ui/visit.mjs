@@ -1,4 +1,4 @@
-import {openers,permittedOpener,rehearse,visitHeader,visitTurn} from '../game/routine.mjs?v=122';
+import {openers,permittedOpener,rehearse,visitHeader,visitTurn} from '../game/routine.mjs?v=124';
 
 const name=bed=>bed==='BULL'?'Bull':bed;
 const describe=({code,left,status})=>name(code)+' → '+(

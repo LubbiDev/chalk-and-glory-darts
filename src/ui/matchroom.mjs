@@ -1,8 +1,8 @@
-import {createFoyer} from './foyer.mjs?v=122';
-import {recallPhase} from '../game/transfer.mjs?v=122';
-import {scalps,rivalCount} from '../game/exhibition.mjs?v=122';
-import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=122';
-import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=122';
+import {createFoyer} from './foyer.mjs?v=124';
+import {recallPhase} from '../game/transfer.mjs?v=124';
+import {scalps,rivalCount} from '../game/exhibition.mjs?v=124';
+import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=124';
+import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=124';
 
 const byId = id => document.getElementById(id);
 const button = (action, text, style = '') => '<button class="'+style+'" data-room="'+action+'">'+text+'</button>';

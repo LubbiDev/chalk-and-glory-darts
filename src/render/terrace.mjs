@@ -2,9 +2,9 @@
 // poses the whole house, including the hands that hold up the signs.
 // The room and defocus use a draw each. The big venues also have a
 // bank of concert lights in the small, depth-tested crowd target.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
 
-import { backRoom, roomLens } from './backroom.mjs?v=122';
+import { backRoom, roomLens } from './backroom.mjs?v=124';
 
 const tau=2*Math.PI;
 function spectators(){
@@ -861,7 +861,7 @@ function lens(scene,uniforms){
       varying vec2 st;
       uniform sampler2D stands;
       uniform vec2 texel;
-      uniform float amount,trim,t,energy,cheer,beat,wide,broadcast,big;
+      uniform float amount,trim,t,energy,cheer,beat,wide,broadcast,big,topFade;
       uniform vec3 warm,cool;
       void main(){
         // Two diagonally offset hexagons avoid visible rows of samples.
@@ -874,6 +874,9 @@ function lens(scene,uniforms){
         c*=1./13.;
         float edge=min(st.x,1.-st.x);
         float vignette=mix(1.,smoothstep(0.,.18,edge)*smoothstep(0.,.16,st.y),trim);
+        // Blend the gallery into the venue above the split camera.
+        // Fade colour and alpha together, behind the player and dart.
+        if(topFade>0.)vignette*=smoothstep(0.,topFade,1.-st.y);
         // A very low wash moves under the rafters at entrance and at
         // the finish. It is behind the talent, cut entirely in the booth.
         float cue=cheer*smoothstep(.15,1.,beat)*(1.-smoothstep(1.7,3.,beat));
@@ -1044,12 +1047,14 @@ export function terrace(scene){
   lamps.visible=false;
   scene.add(lamps);
   const target=new T.WebGLRenderTarget(1,1,{samples:2});
-  const diffuse={...uniforms,stands:{value:target.texture},texel:{value:new T.Vector2()},trim:{value:0},amount:{value:0}};
+  const diffuse={...uniforms,stands:{value:target.texture},texel:{value:new T.Vector2()},
+    trim:{value:0},amount:{value:0},topFade:{value:0}};
   const layer=lens(scene,diffuse);
   let film=false,live=false,small=false,active=false,room=null;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const compact=matchMedia('(max-height: 540px)');
   const portrait=matchMedia('(max-width: 560px)');
+  const split=matchMedia('(min-aspect-ratio: 118/100)');
   const arenaLens=layer.material;
   const sets={};
   let local=null,tableLens,tableGuests,still,watching;
@@ -1060,7 +1065,7 @@ export function terrace(scene){
     small=!film&&['pub','local','county','club'].includes(house);
     active=film||live||host.id==='leg-reaction'||host.classList.contains('walk-on');
     if(film&&!uniforms.rafters.value&&!reduced.matches){
-      uniforms.rafters.value=new T.TextureLoader().load('./assets/matchroom/arena.webp?v=122');
+      uniforms.rafters.value=new T.TextureLoader().load('./assets/matchroom/arena.webp?v=124');
     }
     // Club and pub throws keep their low back tables. At large
     // venues put the bank of seats just below the hand at address.
@@ -1157,6 +1162,9 @@ export function terrace(scene){
       still={floor,eye:camera.matrixWorld.clone(),glass:camera.projectionMatrix.clone()};
     }else still=null;
     target.setSize(w,h);
+    // The split canvas in broadcast.css covers 88–97% of the viewport
+    // height, so this blends over 24–26 CSS pixels. Stacked shots sit flush.
+    diffuse.topFade.value=room&&split.matches?27/Math.max(1,window.innerHeight):0;
     // The long lens cuts into the existing plate. Only the soft
     // background changes framing. Never resize the player or the pass.
     const tight=room&&camera.fov<30;

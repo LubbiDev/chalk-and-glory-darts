@@ -1,11 +1,11 @@
-import {warmTargets,warmCue} from '../game/first-visit.mjs?v=122';
-import {firstVisitCard} from './first-visit.mjs?v=122';
-import {boardCard,cycleBoard,rooms} from './venues.mjs?v=122';
-import { finishVisit } from '../game/academy.mjs?v=122';
-import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=122';
-import { showTwentyResult } from './twenty.mjs?v=122';
-import { plotVisit } from './group.mjs?v=122';
-import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=122';
+import {warmTargets,warmCue} from '../game/first-visit.mjs?v=124';
+import {firstVisitCard} from './first-visit.mjs?v=124';
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=124';
+import { finishVisit } from '../game/academy.mjs?v=124';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=124';
+import { showTwentyResult } from './twenty.mjs?v=124';
+import { plotVisit } from './group.mjs?v=124';
+import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=124';
 
 const byId=id=>document.getElementById(id);
 const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;

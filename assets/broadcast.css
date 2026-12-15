@@ -21,7 +21,7 @@ body[data-booth] #stage-cam .player-camera{
 body[data-booth=left] #stage-cam .player-camera{right:auto;left:0}
 body[data-booth] #stage-cam:has(canvas)::after{
   content:"";position:absolute;inset:0;z-index:1;
-  background:linear-gradient(0deg,#020d12fa,transparent 32%,transparent 79%,#020a18b3);
+  background:linear-gradient(0deg,#020d12fa,transparent 22%,transparent 79%,#020a18b3);
 }
 body[data-booth] #stage-cam:has(canvas)::before{
   content:"●  LIVE";position:absolute;top:auto;right:5%;bottom:5.3vh;z-index:3;border-radius:2px;
@@ -46,11 +46,11 @@ body[data-booth] #feedback-strip{opacity:1;max-width:46vw;font-size:clamp(13px,1
     background-position:53% 47%;border-top:1px solid #ffdc9096;
   }
   body[data-booth] #stage-cam .player-camera{
-    top:0;bottom:auto;right:0;height:93%;width:74%;object-position:center top;
+    top:0;bottom:auto;right:0;height:100%;width:74%;object-position:center top;
   }
   body[data-booth=left] #stage-cam .player-camera{right:auto;left:0}
-  body[data-booth] #stage-cam:has(canvas)::after{background:linear-gradient(0deg,#020d12fa,transparent 39%),linear-gradient(90deg,#051415be,transparent 65%)}
-  body[data-booth=left] #stage-cam:has(canvas)::after{background:linear-gradient(0deg,#020d12fa,transparent 39%),linear-gradient(270deg,#051415be,transparent 65%)}
+  body[data-booth] #stage-cam:has(canvas)::after{background:linear-gradient(0deg,#020d12fa,transparent 18%),linear-gradient(90deg,#051415be,transparent 65%)}
+  body[data-booth=left] #stage-cam:has(canvas)::after{background:linear-gradient(0deg,#020d12fa,transparent 18%),linear-gradient(270deg,#051415be,transparent 65%)}
   body[data-booth] #stage-cam:has(canvas)::before{top:10%;bottom:auto;left:5%;right:auto;padding:4px 7px}
   body[data-booth=left] #stage-cam:has(canvas)::before{left:auto;right:5%}
   body[data-booth] #stage-cam:has(canvas) footer{padding:0;inset:30% auto auto 5%;justify-items:start}
@@ -150,7 +150,7 @@ body:is([data-ground=palace],[data-ground=show]) #stage-cam.tight{--seat:23%}
   body[data-booth=left] #stage-cam:has(canvas){--edge:to left}
   body[data-booth] #stage-cam:has(canvas)::after{
     background:linear-gradient(var(--edge),#031014 3.1vw,#d2bd89b8 calc(3.1vw + 1px),#051519aa calc(3.1vw + 2px),transparent calc(3.1vw + 4px)),
-      linear-gradient(0deg,#020d12fa,transparent 32%,transparent 79%,#020a18b3);
+      linear-gradient(0deg,#020d12fa,transparent 22%,transparent 79%,#020a18b3);
   }
   body[data-booth]{
     --air:clamp(5px,1.95dvh,25px);
@@ -242,7 +242,8 @@ body:is([data-ground=palace],[data-ground=show]) #stage-cam.tight{--seat:23%}
   }
   body[data-booth=left] #stage-cam:has(canvas) footer{inset:5% 12% auto auto;justify-items:end}
   body[data-booth] #stage-cam:has(canvas)::before{display:none}
-  body[data-booth] #stage-cam .player-camera{top:3%;height:83%;bottom:auto}
+  /* Keep the camera running under the score to the bottom of the frame. */
+  body[data-booth] #stage-cam .player-camera{top:3%;height:97%;bottom:auto}
   body[data-booth] #stage-cam footer b{font-size:clamp(20px,5.5vh,32px)}
   body[data-booth] #stage-cam footer span{font-size:12px}
   body[data-booth] .hud-layer #feedback-strip{font-size:12px}
@@ -264,7 +265,7 @@ body[data-booth] #feedback-strip .skip-break{white-space:pre}
   }
   body[data-booth] #stage-cam:has(canvas)::after{
     background:linear-gradient(var(--edge),#031014 3.1vw,#d2bd89b8 calc(3.1vw + 1px),#051519aa calc(3.1vw + 2px),transparent calc(3.1vw + 4px)),
-      linear-gradient(0deg,#020d12 1.5%,transparent 16%,transparent 79%,#020a18b3);
+      linear-gradient(0deg,#020d12 1.5%,transparent 4%,transparent 79%,#020a18b3);
   }
 }
 @media(max-aspect-ratio:1179/1000) and (max-width:560px){
@@ -276,9 +277,8 @@ body[data-booth] #feedback-strip .skip-break{white-space:pre}
   body[data-booth=left] .hud-layer .hud-bottom #feedback-strip{left:auto;right:5vw;text-align:right}
   body[data-booth] #feedback-strip .skip-break{display:block;font-size:0;line-height:0;height:0;overflow:hidden}
   body[data-booth=left] #stage-cam:has(canvas) footer{text-align:right}
-  body[data-booth] #stage-cam .player-camera{height:100%}
   body[data-booth] #stage-cam:has(canvas)::after{
-    background:linear-gradient(0deg,#020d12da,transparent 14%),linear-gradient(90deg,#051415c9,transparent 56%)
+    background:linear-gradient(0deg,#020d12da,transparent 4%),linear-gradient(90deg,#051415c9,transparent 56%)
   }
   body[data-booth=left] #stage-cam:has(canvas)::after{transform:scaleX(-1)}
 }

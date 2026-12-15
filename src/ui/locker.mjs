@@ -1,7 +1,7 @@
-import {boardCard,cycleBoard} from './venues.mjs?v=122';
-import {houseFor} from '../game/houses.mjs?v=122';
-import {maximumFileBytes} from '../game/locker.mjs?v=122';
-import {delivery} from '../game/delivery.mjs?v=122';
+import {boardCard,cycleBoard} from './venues.mjs?v=124';
+import {houseFor} from '../game/houses.mjs?v=124';
+import {maximumFileBytes} from '../game/locker.mjs?v=124';
+import {delivery} from '../game/delivery.mjs?v=124';
 
 const copy={
   local:'Saved in this browser. Export a copy before you move to another file, browser or device.',
@@ -37,7 +37,7 @@ const settings = {
   room:['venueMood','Venue',[['auto','Auto'],['boozer','Pub'],['sunday','Sunday'],['league','County'],['ally_pally','Arena']]]
 };
 
-export function createLocker({mastery, change, board, afterRestore, darts, commentary, form, tryBoard, setFeet, controls, angles}) {
+export function createLocker({mastery, change, board, afterRestore, darts, commentary, form, tryBoard, setFeet, controls, angles, addBetaDetails}) {
   const el=document.createElement('dialog');
   el.id='recovery-dialog';
   el.setAttribute('aria-labelledby','locker-name');
@@ -150,6 +150,7 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       <nav aria-label="Locker sections">${[['throw','Throw'],['darts','Darts'],['room','Room'],['save','Saves']].map(([id,label])=>
         `<button data-safe="${id}" aria-pressed="${id===page}">${label}</button>`).join('')}</nav>
       <article>${content}<p aria-live="polite" role="status"></p></article>`;
+    if(page==='save'&&!upload)addBetaDetails?.(el.querySelector('.locker-board'));
     paintPack();
   }
   function open(next='throw'){

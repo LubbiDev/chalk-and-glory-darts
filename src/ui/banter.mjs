@@ -1,5 +1,5 @@
-import {pubBook,sceneFor} from '../game/lingo.mjs?v=122';
-import {trevClips} from '../audio/voices.mjs?v=122';
+import {pubBook,sceneFor} from '../game/lingo.mjs?v=124';
+import {trevClips} from '../audio/voices.mjs?v=124';
 // Independent of the coaching bubble. The commentary can never close an
 // exercise, move a button or consume the player's next throw.
 export function createBanter({mastery,cast,audio,coach}){

@@ -1,11 +1,11 @@
 // Model-space silhouettes, eyelids and mouth contours are fitted to the
 // individual, original face studies. Skin, lashes and eyes share the rig.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import { paintFor } from './paint.mjs?v=122';
-import { skull,faces } from './scans.mjs?v=122';
-import { unpack, subdivide, headRadius, falloff as g, sat, mix } from './form.mjs?v=122';
-import { neckSection } from './jersey.mjs?v=122';
-import { sculptFor } from './persona.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import { paintFor } from './paint.mjs?v=124';
+import { skull,faces } from './scans.mjs?v=124';
+import { unpack, subdivide, headRadius, falloff as g, sat, mix } from './form.mjs?v=124';
+import { neckSection } from './jersey.mjs?v=124';
+import { sculptFor } from './persona.mjs?v=124';
 
 const half=Math.PI*.5;
 const smooth=x=>{const t=sat(x);return t*t*(3-2*t);};
@@ -274,7 +274,7 @@ function playFace(profile,cue,seconds,strength,anim,affect,focus,mime,accent,smi
   if(strength<=0)return 0;
   const t=seconds/pace;
   let first,second,blend=0,k=strength,beat=0,look=1;
-  const won=cue==='win',lost=cue==='lose';
+  const won=cue==='win'||cue==='turnUp',lost=cue==='lose';
   const wire=cue==='wire'||cue==='left';
   const reply=wire||cue==='score'||cue==='bed';
   if(cue==='walk'){
@@ -514,6 +514,22 @@ function playFace(profile,cue,seconds,strength,anim,affect,focus,mime,accent,smi
       anim.y+=ease*.31;
       mime.z+=ease*.36;
     }
+    if(cue==='turnUp'){
+      // His eyebrow gives it away first. Wait for the reply from
+      // the room before the grin cracks open into a second laugh.
+      const ask=pulse(t,1.31,.27),answer=pulse(t,1.672,.31);
+      const grin=smooth((t-.74)/.49)*(1-smooth((t-1.77)/.54))*sat(k/.74);
+      anim.x+=grin*(1-anim.x)*(.07+.28*answer+.19*pulse(t,1.77,.136));
+      anim.y+=grin*(.21+.28*ask);
+      anim.z*=1-.97*grin;
+      anim.w+=grin*(1-anim.w)*(.44+.31*ask+.41*answer);
+      affect.x=mix(affect.x,.995,grin);
+      affect.y*=1-.82*grin;
+      focus.x-=grin*side*(.19*ask+.29*answer);
+      focus.y+=grin*.22*ask;
+      mime.y+=side*.68*pulse(t,.84,.27)*k;
+      mime.w+=grin*(.72*ask+.93*answer);
+    }
     if(loud){
       // The laugh closes around the eyes for an instant at its peak,
       // then the gaze drops ahead of a second, much smaller nod.
@@ -739,6 +755,7 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
     varying vec3 optic;
     varying vec3 liveP;
     varying vec3 restP;
+    varying vec4 jawBall;
     varying vec3 shift;`;
   shader.vertexShader=common+`
     uniform vec4 lipLine;
@@ -793,6 +810,8 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
   `).replace('#include <project_vertex>',`
     #include <project_vertex>
     shift=mat3(modelViewMatrix)*(transformed-position);
+    jawBall=vec4((modelViewMatrix*vec4(16.8,8.6-1.5*expression.w,0.,1.)).xyz,
+      16.2*length(modelViewMatrix[0].xyz));
   `);
   shader.fragmentShader=common+`
     uniform vec4 lipLine;
@@ -813,7 +832,32 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
     uniform sampler2D portrait;
     uniform vec3 cell;
     uniform float coverage;
-  `+shader.fragmentShader.replace('#include <color_fragment>',`
+  `+shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',`
+    #include <shadowmap_pars_fragment>
+    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+      // The jaw casts a broad penumbra on the throat. Use the distance
+      // of the key light ray from the moving chin for the soft part,
+      // retaining the real shadow map for the collar and contact.
+      float skinShadow(sampler2D map,vec2 size,float bias,float radius,vec4 pos){
+        float light=getShadow(map,size,bias,radius,pos);
+        if(optic.x>=0.||optic.z<-.5||optic.z>.5)return light;
+        vec3 offset=jawBall.xyz+vViewPosition;
+        vec3 ray=directionalLights[0].direction;
+        float reach=max(0.,dot(offset,ray));
+        float d=length(offset-reach*ray)-jawBall.w;
+        float spread=3.13+.189*reach;
+        float soft=smoothstep(-spread,spread,d);
+        float weight=smoothstep(.0,.57,-optic.x)*(1.-smoothstep(1.,2.25,d/spread));
+        return mix(light,soft,weight*.89);
+      }
+    #endif
+  `).replace('#include <lights_fragment_begin>',`
+    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+      #define getShadow skinShadow
+    #endif
+    #include <lights_fragment_begin>
+    #undef getShadow
+  `).replace('#include <color_fragment>',`
     #include <color_fragment>
     vec2 texpt=cell.xy+cell.z*clamp(sampleFace.xy,.006,.994);
     vec3 pigment=texture2D(portrait,texpt).rgb;
@@ -1072,13 +1116,14 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
           vec2 offset=fract(sin(vec2(dot(floor(roots),vec2(12.53,37.03)),dot(floor(roots),vec2(52.17,2.89))))*1153.);
           float salt=grainAt(vec3(roots,.52));
           float bristle=falloff((fract(roots)-.24-.52*offset)*vec2(3.82,3.06));
-          float shade=max(beard,.91*moustache)*stubble*(1.-vermilion);
+          float rootsOnly=(1.-vermilion)*smoothstep(-.92,-.02,optic.x);
+          float shade=max(beard,.91*moustache)*stubble*rootsOnly;
           #ifdef SID_PORTRAIT
             // A short copper fade connects the bare patch under the
             // lower lip to the combed beard. It rolls with the jaw.
             float beardLine=6.4-1.37*smoothstep(.5,5.,q.x)+7.1*smoothstep(5.,13.,q.x);
             float fade=1.-smoothstep(beardLine-.53,beardLine+1.79,q.y+.53*(salt-.53));
-            shade=.71*fade*(1.-vermilion)*smoothstep(13.,25.,restP.x);
+            shade=.71*fade*rootsOnly*smoothstep(13.,25.,restP.x);
             diffuseColor.rgb*=mix(vec3(1.),vec3(.82,.53,.28)-vec3(.72,.51,.24)*bristle*salt*detail,shade);
           #else
             diffuseColor.rgb*=mix(vec3(1.),vec3(.761,.806,.84)-vec3(.88,.79,.71)*bristle*salt*detail,shade);
@@ -1153,7 +1198,12 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
     vec3 here=-vViewPosition;
     vec3 then=here-shift;
     vec3 oldFace=cross(dFdx(then),dFdy(then));
-    vec3 newFace=cross(dFdx(here),dFdy(here));
+    vec3 pu=dFdx(here),pv=dFdy(here);
+    vec3 newFace=cross(pu,pv);
+    // The change in normal per unit of skin catches a rounded cheek
+    // and softens its light inside the smile. Measure before applying
+    // the motion correction below to keep all derivatives first-order.
+    float curve=clamp(1.72*(dot(pu,dFdx(normal))+dot(pv,dFdy(normal)))/max(.001,dot(pu,pu)+dot(pv,pv)),-1.,1.);
     oldFace*=inversesqrt(max(dot(oldFace,oldFace),1.e-13));
     newFace*=inversesqrt(max(dot(newFace,newFace),1.e-13));
     float moving=smoothstep(.0,.79,length(shift));
@@ -1252,13 +1302,33 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
       // Apply soft, red-biased bounce in the shade. Keep the white
       // reflection separate from the diffuse wash on the cheek.
       vec3 ink=diffuseColor.rgb;
-      vec3 key=totalDiffuse/(vec3(.937)+.392*totalDiffuse);
+      vec3 key=totalDiffuse/(vec3(.96)+.324*totalDiffuse);
       float shade=1.-smoothstep(.0,.35,totalDiffuse.r);
       float warm=clamp(.4-.59*normal.y,0.,1.);
       vec3 bounce=ink*(vec3(.159,.181,.214)+shade*vec3(.126,.136,.142));
       float direction=dot(normal,vec3(-.51,.47,.72));
       float exposure=.69+.39*smoothstep(-.04,.8,direction);
-      vec3 colour=key*mix(.935,exposure,studio)+bounce*(.91+.32*warm);
+      vec3 colour=key*mix(.922,exposure,studio)+bounce*(.75+.41*warm);
+      float turn=smoothstep(-.29,.736,direction);
+      colour*=mix(vec3(.806,.662,.674),vec3(1.063,1.003,.963),turn);
+      // The short scan loops meet much longer rows at the collar.
+      // Keep curvature accents on the face. On the throat they trace
+      // the change in spacing as a hard line across otherwise smooth skin.
+      float throat=smoothstep(.0,1.,-optic.x);
+      curve*=1.-throat*(1.-studio);
+      float planeScale=.221+.187*wet;
+      colour*=1.+planeScale*curve;
+      float cheekRoll=smoothstep(.12,.71,cheekBone)*smoothstep(12.,22.,restP.x);
+      // Light the broad planes as if with two studio cards. Keep the
+      // reflected wash on the neck, and leave the underlying skin,
+      // stubble and temple marks visible through both highlights.
+      float portrait=(1.-throat)*smoothstep(-3.,17.,restP.x);
+      portrait*=smoothstep(-1.,8.,restP.y);
+      float lit=smoothstep(.081,.733,direction);
+      float rollLight=portrait*(.18+.82*smoothstep(-.51,.43,normal.y));
+      colour*=mix(vec3(1.),mix(vec3(.781,.699,.752),vec3(1.181,1.121,1.062),lit),portrait);
+      float blush=cheekRoll*(1.-smoothstep(.01,.399,normal.y));
+      colour*=1.-blush*vec3(.077,.229,.19);
       float side=1.-smoothstep(.012,.84,sampleFace.z);
       vec3 fill=ink*vec3(.57,.51,.55)*(.86+.31*normal.y);
       colour=mix(colour,fill,side*(.19+.12*shade)*(1.-.91*rim));
@@ -1268,6 +1338,11 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
       float contour=muzzleShade*max(vermilion,corner);
       colour=mix(colour,ink,contour*.37);
       colour+=vec3(.036,.013,.007)*rim*(1.-contour);
+      // Negative oil weights mark the neck loops. Return some
+      // diffuse warmth under the chin without filling the collar.
+      vec3 returnLight=ink*vec3(.91,.765,.691)*(.614+.439*turn);
+      float underJaw=smoothstep(2.,23.,sampleFace.x);
+      colour=mix(colour,returnLight*(1.-.28*underJaw),.69*throat);
       float wrap=smoothstep(.47,.96,1.-facing);
       vec3 sky=mix(vec3(.23,.084,.026),vec3(.024,.072,.102),smoothstep(-.13,.42,normal.x));
       colour+=sky*wrap*max(0.,.41+.54*normal.y)*(.094+.906*side)*(1.-contour);
@@ -1287,11 +1362,14 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
       float gloss=.29+.57*wet+.12*detail*(tooth-.5);
       vec3 spark=totalSpecular*gloss*(1.-.77*vermilion);
       spark=mix(spark,min(spark,vec3(1.,.92,.85)*(spark.r+.02)),preserve);
+      // Keep the cool rim off the inward fold beneath the chin.
+      float fold=(1.-studio)*smoothstep(.0,4.,-restP.y)*smoothstep(.03,.4,-curve);
+      spark*=1.-.974*fold;
       colour+=spark/(vec3(1.)+.43*spark);
       // Avoid bright rim fragments near a moving seam.
       colour=mix(colour,min(colour,ink*.931+vec3(.012,.004,.003)),contour);
       float catchLight=max(.0,dot(normal,normalize(vec3(-.33,.41,.88))));
-      float glint=pow(catchLight,36.)*.066+pow(catchLight,153.)*.237;
+      float glint=pow(catchLight,31.)*.104+pow(catchLight,113.)*.31;
       glint*=1.+.24*complexion.y;
       colour+=vec3(1.,.707,.487)*(glint*wet*(.69+.61*tooth*detail)*(1.-contour));
       colour*=mix(1.,.784+.247*smoothstep(-.02,.87,direction),max(features.w,(1.-studio)*(.71+.27*age)));
@@ -1302,8 +1380,20 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
       float plane=smoothstep(.27,.66,normal.y)*smoothstep(17.,27.,restP.x)*(1.-contour);
       vec3 card=normalize(vec3(-.504,.457,1.));
       float warmSpot=pow(max(0.,dot(normal,card)),53.);
+      float pearl=pow(max(.0,dot(normal,normalize(vec3(-.282,.312,.913)))),71.);
+      colour+=vec3(.042,.027,.015)*plane*(.39+.54*nose+.81*cheekRoll);
+      colour+=vec3(.329,.239,.152)*pearl*(.58*cheekRoll+.68*nose)*(.81+.61*(tooth-.5)*detail);
       float coolSpot=pow(max(0.,dot(normal,normalize(vec3(.63,.24,.76)))),35.);
-      colour+=vec3(1.,.763,.527)*(.064*plane+.192*warmSpot*(.42*wet+temple))*(1.-contour);
+      colour+=vec3(1.,.736,.469)*(.066*plane+.27*warmSpot*(.63*wet+temple))*(1.-contour);
+      vec3 low=mix(vec3(1.33,.52,.064),vec3(.046,.113,.941),smoothstep(-.55,.46,normal.x));
+      float kick=rim*(1.-facing)*smoothstep(-.61,.22,normal.y)*smoothstep(.41,.817,abs(normal.x));
+      kick*=1.-.83*throat;
+      colour+=low*(.398*side+.034)*kick*(1.-contour);
+      float ridges=smoothstep(.06,.46,curve)*(.37+.63*lit);
+      float glaze=smoothstep(.89,.992,catchLight);
+      float pore=1.+.849*(tooth-.5)*detail;
+      colour+=vec3(.101,.062,.034)*rollLight*pore*(.53*glaze+.83*ridges)*(1.-contour);
+      colour+=vec3(.137,.08,.041)*rollLight*pore*pearl*(.47+.52*cheekRoll+.27*nose);
       colour+=vec3(.16,.26,.29)*coolSpot*(.35*temple+.28*wet)*(1.-contour);
       if(temple>.02&&detail>.01){
         vec2 tile=vec2(restP.z,restP.y)*vec2(.271,.229);
@@ -1534,7 +1624,7 @@ function voiceLining(geometry,offset,rim,skin){
 // Join the open neck loop to the bare chest inside a spread collar.
 // Keep the throat fixed in shoulder space while the chin turns. Both
 // halves of the seam share vertex normals and the same skin shading.
-function joinThroat(parent,shape,raw,pts,tris,point,skin){
+function joinThroat(parent,shape,raw,pts,tris,point,skin,studio){
   const {position:pos,scale}=parent;
   // The cut at the base of the shared cage is an oriented boundary.
   const next=new Map(),base=raw.a.length/3+raw.quads.length;
@@ -1560,7 +1650,7 @@ function joinThroat(parent,shape,raw,pts,tris,point,skin){
     h[8]=-t;h[10]=0;h[11]=y;h[12]=z;h[13]*=1-t;
     const cords=g((Math.abs(z)-3.21-.31*y)/2.11,(y-12.9)/10.73);
     const hollow=g(z/3.1,(y-7.1)/6.34);
-    const tone=1+.19*cords-.196*hollow;
+    const tone=1+.134*cords-.14*hollow;
     h[14]=mix(h[14],shade*1.2*tone,t);
     h[15]=mix(h[15],skin.r*.98,t);
     h[16]=mix(h[16],skin.g*.81,t);
@@ -1582,15 +1672,36 @@ function joinThroat(parent,shape,raw,pts,tris,point,skin){
     return [b+mix(offsets[j],d*.2,smooth((Math.abs(Math.sin(b*.5))-.61)/.18)),b];
   });
   const edge=new Map(loop.map((i,j)=>[i,span[j][0]]));
+  // The studio shirt already shapes the turn beneath Monty’s jaw.
+  // A second tuck there folds the skin across the top of the collar.
+  const broad=studio?0:smooth((sample(20,0)[0]-10)/7);
   // Reserve the original lower edge for the shirt stand. Compress
   // its irregular border into the last four units below the jaw.
   const wrap=a=>a< -Math.PI?a+tau:a;
   for(let i=0;i<pts.length;i++){
     const p=pts[i],y=p[1]*scale.y+pos.y;
-    if(p[18]<.1||y>=22)continue;
-    const h=17.66+.137*y+1.326*sat((y-17)/5)**3;
-    const [x,,z,,,,shade]=sample(h,wrap(edge.get(i)??angle(p)));
-    neck(p,x,h,z,shade,smooth((21.91-h)/2.37));
+    if(!p[18])continue;
+    if(y<22&&p[18]>=.1){
+      const h=17.66+.137*y+1.326*sat((y-17)/5)**3;
+      const [x,,z,,,,shade]=sample(h,wrap(edge.get(i)??angle(p)));
+      neck(p,x,h,z,shade,smooth((21.91-h)/2.37));
+    }
+    // Some of the fuller chins turn sharply back into a wide
+    // throat. Round the hidden fold without moving either end.
+    const w=p[18];
+    const fold=4*w*(1-w)*broad*smooth((p[0]+4)/12)*smooth((38-y)/7);
+    if(fold>0){
+      const az=angle(p),r=5.24*(.46-w)*fold;
+      p[0]+=r*Math.cos(az);
+      p[1]-=1.56*fold;
+      p[2]+=r*Math.sin(az);
+    }
+    // The rig weight is continuous across the scan and the shoulder
+    // rings. Let the grain and the indirect light follow that weight.
+    if(w>.33){
+      p[8]=-smooth((w-.33)/.67);
+      p[11]=p[1]*scale.y+pos.y;p[12]=p[2]*scale.z;p[13]=0;
+    }
   }
   // Match the 88 subdivision edges at the top, then steadily
   // re-space the loops to follow the V of the shirt.
@@ -1785,6 +1896,12 @@ export function modelFace(parent,p) {
     h[11]=u+du*X;h[12]=v+dv*Y;
     const temple=smooth((Z+83)/91)*(1-smooth((w-46)/26))*(1-smooth((Y-36-(studio?0:age*14))/37));
     h[13]=temple*smooth((Y-chin+6)/16)*(1-tuck);
+    // Alf's painted forehead ends below the crest of his bare scalp.
+    // Blend into the underlying skin before the edge of the study.
+    if(p.id==='alf'){
+      h[13]*=1-smooth((h[12]-.688)/.137);
+      h[8]=Math.max(h[8],.56*smooth((y-39)/18));
+    }
 
     if(lips.has(idx)||rim.has(idx))h[13]=1;
     // Cool the jaw, warm the cheek and deepen the fold under the ear.
@@ -1950,7 +2067,7 @@ export function modelFace(parent,p) {
     frontFaces.push([a,b,c,1/den,Math.min(a[1],b[1],c[1]),Math.max(a[1],b[1],c[1]),
       Math.min(a[2],b[2],c[2]),Math.max(a[2],b[2],c[2])]);
   }
-  if(p.throat)joinThroat(parent,p.throat,raw,pts,tris,point,skin);
+  if(p.throat)joinThroat(parent,p.throat,raw,pts,tris,point,skin,studio);
   function surface(y,z,fallback=0){
     let x=-Infinity;
     for(const face of frontFaces){
@@ -2039,7 +2156,9 @@ export function modelFace(parent,p) {
   // Use the painted planes of the face, keeping the frames and the
   // open mouth entirely in the rig so neither leaves a second image.
   if(p.id==='sid')for(let i=0;i<skinCount;i++){
-    const h=pts[i],X=(h[11]-u)/du,Y=(h[12]-v)/dv;
+    const h=pts[i];
+    if(h[8]<0)continue; // Shoulder-space grain, outside the portrait.
+    const X=(h[11]-u)/du,Y=(h[12]-v)/dv;
     // The left-handed stage turns the head frame over. Re-project the
     // level eye line through the tilt and turn of the painted portrait.
     const tx=-X+(5+4*g((Y+38)/18)+7*g((Y+116)/25))*g(X/37);
@@ -2054,7 +2173,9 @@ export function modelFace(parent,p) {
   // Register the tilted study after construction of the upright brows.
   // Leave the soul patch, eyebrow, lid and lip movement to the mesh.
   if(p.id==='riff')for(let i=0;i<skinCount;i++){
-    const h=pts[i],X=(h[11]-u)/du,Y=(h[12]-v)/dv;
+    const h=pts[i];
+    if(h[8]<0)continue; // Shoulder-space grain, outside the portrait.
+    const X=(h[11]-u)/du,Y=(h[12]-v)/dv;
     const tx=X+(1.37*smooth((-Y-5)/22)+3.66*smooth((-Y-42)/64))*g(X/71);
     const tz=Math.max(-42,Math.min(41,(h[0]-21.6)/.301));
     h[11]=u+du*(.9765*tx-.2101*Y+.0483*tz);
@@ -2142,7 +2263,7 @@ export function modelFace(parent,p) {
       glance=playFace(profile,cue,seconds,sat(strength),anim,affect,focus,mime,accent,smile);
       // Let the lower lid release before the eye seeks the other
       // player. Keep a small rise under a reserved, lopsided smile.
-      if(cue==='win')cheek.value=sat(strength)*sat(.21+affect.x)*(.18+.87*smooth((anim.w-.09)/.59));
+      if(cue==='win'||cue==='turnUp')cheek.value=sat(strength)*sat(.21+affect.x)*(.18+.87*smooth((anim.w-.09)/.59));
       else if(cue==='walk')cheek.value=.43*sat(affect.x+.26)*sat(.26+anim.w*1.27);
       // A score can overlay a pose. Fade the cheek along with the lids.
       else if(cue==='think'&&set!==undefined)cheek.value=settleFace(profile,anim,affect,mime,accent,smile,set,reset);

@@ -1,9 +1,9 @@
-import {playsFor} from '../game/exhibition.mjs?v=122';
-import {portraitAttrs} from './portraits.mjs?v=122';
+import {playsFor} from '../game/exhibition.mjs?v=124';
+import {portraitAttrs} from './portraits.mjs?v=124';
 // Menus display the same fixture objects the match engine consumes.
-import {eventFor,fixtureGame,gameName} from '../game/season.mjs?v=122';
-import {matchScore} from './bulletin.mjs?v=122';
-import {nights, rivalById, pairings, champions, table, competitionName, roundName, fixture, callback} from '../game/circuit.mjs?v=122';
+import {eventFor,fixtureGame,gameName} from '../game/season.mjs?v=124';
+import {matchScore} from './bulletin.mjs?v=124';
+import {nights, rivalById, pairings, champions, table, competitionName, roundName, fixture, callback} from '../game/circuit.mjs?v=124';
 const name=id=>id==='you'?'You':rivalById(id)?.short||'To play';
 const initials=id=>id==='you'?'<span class="ev-person">You</span>':`<img class="ev-person" ${portraitAttrs(rivalById(id))} alt="">`;
 const button=(key,label,active=false,cls='')=>`<button type="button" data-club="${key}" class="${cls}" aria-pressed="${active}">${label}</button>`;

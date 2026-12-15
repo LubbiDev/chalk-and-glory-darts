@@ -1,9 +1,9 @@
 // Side-camera kinematics in the plane of the oche. Angles are absolute
 // inclinations from horizontal, in degrees. Time zero is separation. The
 // tangents on either side of that frame are deliberately identical.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import {seat,pitch} from './hand.mjs?v=122';
-import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import {seat,pitch} from './hand.mjs?v=124';
+import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=124';
 
 const rad=Math.PI/180;
 const sat=x=>Math.min(1,Math.max(0,x));
@@ -325,7 +325,27 @@ const show=Q(-7,-51,-6);
 const align=Q(0,0,-pitch/rad);
 const pickup=V(Math.cos(pitch),Math.sin(pitch),0);
 
-export function exchange(lead,free,rack,{type,height,count,willTake,wave,reset,watch,waiting,finish=0,build=1,hip=49,clearance=0,offerHeight=0,liftArc}){
+// Relative to the fitted waist. Forward, up and out from centre,
+// palm roll, yaw and pitch in degrees, and optional elbow flare.
+// A high set keeps the spare near the lower ribs. A loose arm waits
+// by the outside pocket. Both stems stay seated between the pads.
+const rests={
+  riff:[-5, 0,20,-13,18, 3,-.27], sid:[4,19,-7,-9,-6,15],
+  flash:[4,14,2,9,16,20], rory:[3,1,10,-25,15,6,-.05],
+  ivy:[4,0,-6,-32,7,1], nell:[7,8,16,-2,20,11,-.22],
+  ida:[7,0,8,9,7,8,-.07], big_dave:[8,9,-8,-31,3,11],
+  dot:[3,5,10,-18,12,4,-.17], ice:[4,14,-2,2,15,20],
+  kit:[1,3,10,-36,18,8], zap:[3,14,-1,3,8,20],
+  flo:[3,3,11,-11,21,-1,-.21], nervy_nigel:[4,11,-8,-11,6,15],
+  len:[4,12,-7,-9,-7,9], alf:[8,6,5,-23,7,7,-.32],
+  stan:[6,2,-5,-28,6,4], remy:[7,6,6,9,9,13,-.22],
+  nora:[4,3,8,-16,12,10,-.09], vera:[3,9,-6,-6,-3,10],
+  marge:[6,8,9,-3,13,5,-.3], sal:[7,4,-6,-29,3,8],
+  tess:[4,2,6,-14,5,9,-.12], rhea:[5,2,-5,-5,17,12],
+  pub_shark:[2,8,-4,-12,11,10], treble_hunter:[7,13,0,2,8,13,-.06]
+};
+
+export function exchange(lead,free,rack,{type,carrier,height,count,willTake,wave,reset,watch,waiting,finish=0,build=1,hip=49,clearance=0,offerHeight=0,liftArc}){
   const rest=finish?ease((finish-.148)/.476):ease((waiting-.16)/.34);
   // Cradle the spares near the belt and bring the next one up to
   // meet the returning hand, releasing it from the support last.
@@ -376,13 +396,13 @@ export function exchange(lead,free,rack,{type,height,count,willTake,wave,reset,w
     carry.slerp(Q(14,-59,count===2?-6:-17),watch);
     post.lerp(V(67,-11,-25),watch);
   }
-  function hold(A,wrist,orient,weight){
+  function hold(A,wrist,orient,weight,flare=0){
     const v=wrist.clone().sub(A.upper.position);
     const bones=[A.upper,A.fore,A.hand];
     const from=bones.map(n=>n.quaternion.clone());
     // In the carry position the off elbow rests just outside the
     // ribs. Let it come forward a little to make room at the pickup.
-    if(A===free)A.reach(v.x,v.y,v.z,(A.carryBend??.16)+clearance*(.56-.479*ease((finish-.08)/.33)),orient,.21+.13*approach);
+    if(A===free)A.reach(v.x,v.y,v.z,(A.carryBend??.16)+flare+clearance*(.56-.479*ease((finish-.08)/.33)),orient,.21+.13*approach);
     else if(finish)A.reach(v.x,v.y,v.z,.55+.11*rest+.07*clearance,orient,.47-.055*rest);
     else A.reach(v.x,v.y,v.z,.55+1.43*clearance,orient,.47);
     A.hand.quaternion.copy(A.upper.quaternion).multiply(A.fore.quaternion).invert().multiply(orient);
@@ -418,10 +438,25 @@ export function exchange(lead,free,rack,{type,height,count,willTake,wave,reset,w
   // Ease back to the same meeting point for the next pickup.
   const offer=ease((reset-.46)/.47);
   const fold=count===1?1-offer:0;
-  if(fold){
-    const at=post.clone().addScaledVector(V(4,0,3.5),fold);
-    const wrist=carry.clone().multiply(Q((-6+3*tilt)*fold,-9*fold,(4+5*watch)*fold));
-    hold(free,at,wrist,1);
+  const pocket=count&&reset<.74&&rests[carrier];
+  if(fold||pocket){
+    const at=post.clone(),wrist=carry.clone();
+    if(fold){
+      at.addScaledVector(V(4,0,3.5),fold);
+      wrist.multiply(Q((-6+3*tilt)*fold,-9*fold,(4+5*watch)*fold));
+    }
+    // Unroll first, then meet the returning fingers on the existing
+    // handover path. The throwing hand never chases a moving barrel.
+    let flare=0;
+    if(pocket){
+      const [x,y,out,spin,yaw,pitch,bend=0]=pocket;
+      const weight=(1-rest)*(1-watch);
+      const turn=weight*(1-ease(reset/.64)),reach=weight*(1-ease(reset/.74));
+      at.addScaledVector(V(x,y,-out),reach);
+      wrist.multiply(Q(spin*turn,yaw*turn,pitch*turn));
+      flare=bend*reach;
+    }
+    hold(free,at,wrist,1,flare);
   }else hold(free,post,carry,1);
   const slack=taken?ease(feed/.207)*(1-ease((1-reset-.4)/.46)):0;
   free.offer(offer,slack,count===0?ease((.75-reset)/.68):0,fall,taken&&count===1?feed:0,last);

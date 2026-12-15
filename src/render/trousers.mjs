@@ -1,9 +1,9 @@
 // A pair of trousers is one cloth surface. Two half panels meet at the
 // fly and seat, then wrap into closed tubes beyond the fork. Creases are
 // built in pattern space so that movement also carries the grain of cloth.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import {poseNormals} from './form.mjs?v=122';
-import { coversBelt,sheet } from './jersey.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import {poseNormals} from './form.mjs?v=124';
+import { coversBelt,sheet } from './jersey.mjs?v=124';
 const {sin,cos,PI}=Math;
 const sat=x=>Math.max(0,Math.min(1,x));
 const fade=t=>{t=sat(t);return t*t*(3-2*t);};
@@ -33,6 +33,7 @@ function outfit(cut,tone,shoe,hide,metal=brass,seam=''){
 // Dress each bill as a group. Dyes stay quiet below the shirt, with
 // contrasting braid reserved for the match kit and the evening suits.
 const wardrobe={
+  riff:          outfit('straight','#252432','oxford','#17151c',nickel),
   sid:           outfit('pleat','#1e202a','oxford',leather,brass),
   big_dave:      outfit('pleat','#3e4b55','brogue',tan),
   steady_eddie:  outfit('pleat','#55575d','loafer',oxblood),
@@ -85,19 +86,56 @@ const wardrobe={
   zap:           outfit('taper','#372445','court','#522750',nickel,'piping')
 };
 
+// Formal trousers close with a short overlap, runners wear a woven
+// waistband and the rest of the field tuck their shirts into leather.
+function waistband(p,kit){
+  if(!kit||coversBelt(p.id)||p.id==='dot'||kit.seam==='satin')return 'plain';
+  if(kit.shoe==='runner'||p.id==='ice')return 'rib';
+  if(kit.seam==='chalk'||kit.shoe==='loafer'||p.id==='vera')return 'tab';
+  if(p.id==='riff')return 'studded';
+  return 'plain';
+}
+
 function buckle({line,box,oval,part},p){
   const {belt:r,beltDepth:d,beltX:x,breakAt:y}=p.fit;
   const kit=wardrobe[p.id];
   const metal=kit?.metal||brass,light=metal===nickel?'#eff7ff':pale;
-  const hide=p.id==='sal'?'#181421':kit&&!kit.sport?tint(kit.hide,.68):leather;
+  const wool=kit?.tone||p.pants,band=waistband(p,kit);
+  const sport=band==='rib',hidden=sport||band==='tab';
+  const hide=hidden?tint(wool,sport?.71:1.25):p.id==='sal'?'#181421':kit&&!kit.sport?tint(kit.hide,.68):leather;
   const cut=(u,v,extra=0)=>{
     const a=v*PI*2;
-    const h=(u-.5)*10.51,load=extra+.47*sin(u*PI)-.45*u-
+    const drop=(sport?4.5:band==='tab'?3.7:p.fit.heavy?1.9:0)*(1-u);
+    const h=(u-.5)*10.51-drop,load=extra+.47*sin(u*PI)-.45*u-
       1.3-.76*u-(p.id==='dot'?1.41*u:0);
     return [x+(d+load)*cos(a),y+h+1.23*sin(a)**2,(r+load+1.22*(1-u))*sin(a)];
   };
   sheet(part,hide,7,96,(u,v)=>[...cut(u,v),0,0,0,.67+.47*sin(u*PI)]);
   if(coversBelt(p.id))return;
+  if(hidden){
+    // The inner tab and the folded return meet under the shirt.
+    // Draw the flat piping and keepers as part of the same band.
+    for(const u of [.061,.89])line(tint(wool,.43),.48,...steps(48,t=>cut(u,t,.31)));
+    if(sport){
+      const stripe=(k,colour,span)=>sheet(part,colour,2,94,(u,v)=>
+        [...cut(k+span*u,v,.27),v*r*6,u,24,.72+.29*sin(PI*u)]);
+      stripe(.18,tint(p.trim,.79),.122);
+      stripe(.41,tint(wool,2.21),.247);
+    }else{
+      const tab=(u,v)=>cut(.075+.82*u,-.023+v*(.104-.022*Math.abs(2*u-1)),.43+.56*sin(PI*v));
+      sheet(part,tint(wool,1.37),8,14,(u,v)=>[...tab(u,v),v*21,u*11,20,.83+.24*sin(PI*u)]);
+      line(tint(wool,.46),.46,...steps(10,u=>tab(u,1)));
+      const [dx,dy,dz]=tab(.5,.77);
+      oval(tint(wool,.38),dx+.28,dy,dz,.92,2.5,2.5,0,-.32);
+      oval(metal,dx+.81,dy,dz+.26,.89,1.87,1.87,0,-.32);
+      for(const side of [-1,1]){
+        const keeper=(v,u)=>cut(.23+.41*u,side*(.142+.054*v),.58+.58*sin(PI*v));
+        sheet(part,tint(wool,1.67),6,3,(v,u)=>keeper(v,u),side>0);
+        line(metal,.43,...steps(5,v=>keeper(.3,v)));
+      }
+    }
+    return;
+  }
   if(p.id==='sal'){
     // An evening clasp echoes the centre stone above her hair.
     const cx=x+d,cy=y+.46;
@@ -126,7 +164,12 @@ function buckle({line,box,oval,part},p){
     line(tint(hide,2.7),.26,...steps(48,t=>cut(a,t,.028)));
     line(tint(hide,.41),.51,...steps(48,t=>cut(a>.5?1:0,t)));
   }
-  const wool=kit?.tone||p.pants;
+  if(band==='studded'){
+    for(const sign of [-1,1])for(const j of [0,1,2,3,4]){
+      const a=sign*(.109+.019*j);
+      oval(metal,...cut(.53,a,.38),.81,1.28,1.21,0,-a*2*PI);
+    }
+  }
   for(const ang of [.077,.223,.386,.614,.777,.923]){
     const loop=(u,v)=>cut(1.26*u-.14,ang+(v-.5)*.017,
       1.06+.41*sin(u*PI)-4.31*(g(u,.128)+g(u-1,.143)));
@@ -134,12 +177,12 @@ function buckle({line,box,oval,part},p){
     for(const j of [0,1])line(tint(wool,.63),.42,...steps(11,t=>loop(t,j)));
   }
   const q=x+d-1.21;
-  const evening=p.id==='sal';
-  const clasp=kit?.seam==='satin'&&!evening||p.id==='dot',flat=kit?.sport;
-  const w=evening?8.91:clasp?8.43:flat?8.56:7.45,h=flat?4.02:5.07;
+  const clasp=kit?.seam==='satin'||p.id==='dot',flat=kit?.sport;
+  const w=clasp?8.43:flat?8.56:band==='studded'?10.6:p.fit.heavy?9.83:7.45;
+  const h=flat?4.02:p.fit.heavy?5.64:5.07;
   const edge=(u,lift=0)=>{
     const a=2*PI*u;
-    const square=t=>Math.sign(t)*Math.abs(t)**(clasp?.83:flat||evening?.23:.426);
+    const square=t=>Math.sign(t)*Math.abs(t)**(clasp?.83:flat?.23:.426);
     return [q+2.26+lift,y+square(cos(a))*h,square(sin(a))*w];
   };
   if(clasp){
@@ -205,7 +248,7 @@ function shoe({part,line,oval},p,side){
     const [x,w]=last(u);return [x,-14.94,(v*2-1)*(w+.53*sat(w))*side];
   };
   sheet(part,'#10111a',56,6,(u,v)=>{
-    const [x,,z]=edge(u,v);return [x,sole(x),z];
+    const [x,,z]=edge(u,v);return [x,sole(x),z,0,0,0,.52];
   },side>0);
   sheet(part,binding,56,3,edge,side<0);
   // Round the edge of the welt continuously across the toe and heel.
@@ -214,7 +257,7 @@ function shoe({part,line,oval},p,side){
     return [x,mix(sole(x),-14.81,h),z*(1+.019*sin(PI*h))];
   };
   for(const sign of [-1,1]){
-    sheet(part,trainer?welt:'#1b1721',5,56,(u,v)=>lip(sign,u,v),side*sign<0);
+    sheet(part,trainer?welt:'#1b1721',5,56,(u,v)=>[...lip(sign,u,v),0,0,0,.33+.72*fade(u*2)],side*sign<0);
   }
   for(const [color,size,height] of [[welt,.73,.91],[binding,.35,.27]]){
     line(color,size,...steps(50,t=>{
@@ -313,6 +356,7 @@ function shoe({part,line,oval},p,side){
 // knee, calf and hem. They dress the existing joints and foot targets.
 const trouserFit={
   //             fork  thigh   knee   calf    hem
+  riff:          [151,  2.22, -3.31,   .63,   .94],
   sid:           [151,   .91, -2.20,   .38,  1.09],
   big_dave:      [151,  1.21,  -.86,   .25,  2.64],
   steady_eddie:  [151,  1.28, -2.57,   .42,  -.78],
@@ -369,28 +413,29 @@ function trouserPattern(p){
   const {ease,rise,fold,press}=block;
   const track=block===cuts.match&&kit?.sport,turn=track?11.4:block.turn;
   const flare=block===cuts.flare,pleat=block===cuts.pleat,pencil=block===cuts.pencil;
-  const chalk=kit?.seam==='chalk';
+  const chalk=kit?.seam==='chalk',sport=kit?.sport,straight=block===cuts.straight;
+  const full=pleat&&f.heavy,tab=waistband(p,kit)==='tab';
+  const denim=p.id==='riff',tailored=pleat||straight;
   const L=f.leg,A=L*.516,B=L-A,baseline=124+L,kn=124+A;
   const zip=-f.breakAt;
   // The hip measurement also controls how far a bent wrist has to clear
   // the body. The outseam hangs inside that envelope, well above the
   // widest part of the thigh. The two legs share one seat width here.
-  const tailored=pleat||block===cuts.straight;
   const seat=p.female?f.belt+(dot?6.8:f.heavy?4.4:f.athletic?5:5.9):f.seat;
   const centre=.5*(seat-.76),depth=f.seatDepth-(p.female?2.69:0);
   const tone=kit?.tone||new T.Color(p.pants).lerp(new T.Color('#464359'),.32);
   const scale=dot?1.052:f.heavy?1.14:f.slim?.884:f.athletic?.94:1;
   const [fork,sweep,nip,peak,opening]=trouserFit[p.id]||[149,0,0,0,0];
   const knee=nip+(tailored?22.6:flare?20.14:21.4)*scale*ease;
-  const width=Math.min(centre*.956,knee*.957);
-  const heel=Math.max(12.19,opening+block.hem*(.49+.51*scale));
+  const width=Math.min(centre*(tailored?1.013:.96),knee*(full?1.031:straight?1.01:pencil?.885:flare?.901:.954));
+  const heel=Math.max(11.78,opening+block.hem*(.49+.51*scale)+(flare?1.92:straight?.89:track?1.06:0));
   // Keep whole repeats around each leg so chalk stripes match at the
   // inseam. Use the same grain on both sides of the fork and on the hem.
   const grain=chalk?5.14*(f.slim?12:16)/(2*PI):17;
   const weave=chalk?21:kit?.sport?24:kit?20:-4;
   // Cut the jogger from a deeper rib band. These rings replace the
   // turned hem to keep the same number of vertices at the cuff.
-  const bottom=baseline-rise;
+  const bottom=baseline-rise+(track?-1.41:pleat?4.13:straight?3.6:flare?2.73:0);
   const cuff=track?[
     [-turn,1.32],[.19-turn,-.71],[.66-turn,-1.63],[1.42-turn,-1.43],
     [-2,-1.35],[-1.04,-1.51],[-.18,-1.76],[0,-2.62],[-.31,-2.88]
@@ -413,22 +458,26 @@ function trouserPattern(p){
     const drop=fade((y-zip+5)/(147-zip));
     const cx=mix(f.beltX,-1.46,drop);
     const top=5.68*(1-fade((y-zip+14)/9))+1.9*(1-fade((y-zip+3)/15));
-    const crease=a-.58-.005*(y-zip);
-    const press=g(crease,.113)-.68*g(crease+.105,.091)+.44*g(a-1.13,.071)-.33*g(a-1.24,.092);
+    // The wool folds below the keeper and opens over the knee.
+    // Keep the drawn fronts cleaner, with a bias pull from the pocket.
+    const crease=a-(pleat?.46:.58)-.003*(y-zip);
+    const press=g(crease,.109)-.77*g(crease+.107,.089)+.41*g(a-1.13,.071)-.32*g(a-1.24,.092);
     const bias=sin(a*8+.17*y+.91*side*sin(a))+.51*cos(.42*y-a*4);
-    const pocket=fade((y-zip-3)/6)*(1-fade((y-zip-21)/7));
-    const seam=g(a-.907-.012*(y-zip-5),.056)*pocket;
-    const line=y-134+18*sin(a*1.91)+1.67*side*sin(a);
+    const pocket=fade((y-zip-3)/6)*(1-fade((y-zip-(denim?16:21))/7));
+    const edge=denim?.559+.685*(1-cos(sat((y-zip-5)/13)*PI*.5)):.907+.012*(y-zip-5);
+    const seam=g(a-edge,.056)*pocket;
+    const line=y-134+(pleat?10:sport?22:16)*sin(a*1.91)+1.67*side*sin(a);
     const fold=(g(line,4.12)-.77*g(line-4,3.12))*sat(1-t*2.24);
     const soft=fade((y-126)/(fork-126));
-    const cloth=(pleat?2.81:tailored?1.81:.97)*press*g(y-116,17)+.84*fold+.22*bias-.76*seam;
+    const cloth=(pleat?4.07:tab?2.64:straight?1.81:sport?.42:.99)*press*g(y-116,pleat?24:17)+
+      (sport?1.07:tab?.36:.63)*fold+.22*bias-.76*seam;
     const pull=cloth*(1-soft);
     const D=mix(f.beltDepth-1.81,depth-6.61,drop)+pull-top;
     const s=mix(f.belt-1.58,seat-.76,drop)+pull-top;
     const rear=sat(-cos(u)),outer=sat(sin(u));
     const x=cx+D*cos(u)-seatDepth(y)*drop*rear**2;
     const z=(s+sweep*drop*.83*outer**2)*(sin(u)+open)/(1+open);
-    const shade=.951+.141*pull-.29*g(y-zip-4,6)-.38*seam+.026*bias-.24*sat(-sin(u))*soft;
+    const shade=1.04+.165*pull-.39*g(y-zip-5,6)-.46*seam+.032*bias-.32*sat(-sin(u))*soft;
     // Distribute the pinstripes across the opening of the fork instead
     // of letting the inner stripes snake around the top of the thigh.
     let warp=t;
@@ -451,19 +500,20 @@ function trouserPattern(p){
     const slope=flare?sat((k+7)/(B+7-rise))**1.48:calf;
     const fall=mix(sat((y-fork)/(kn-fork)),reach,.53);
     const depthAt=mix(mix(depth-6.61,knee,fall),heel,slope);
-    const widthAt=mix(mix(centre,width,reach**.73),heel,slope);
+    const widthAt=mix(mix(centre,width,reach**(tailored?.91:.74)),heel,slope);
     const rear=sat(-x),front=sat(x);
     const sideSeam=g(x,.059)*sat(z);
     const grainLine=z-.061*side*sin(.049*y);
-    const crease=(g(grainLine,.154)-.27*g(grainLine,.294))*(front+.53*rear)*press*fade((y-fork+5)/39);
+    const pressed=pleat?1.49:tab?1.26:denim?.41:sport?.24:1;
+    const crease=(g(grainLine,.154)-.27*g(grainLine,.294))*(front+.53*rear)*press*pressed*fade((y-fork+5)/39);
     const drape=(1-g(k,17)*.71)*(1-.65*fade((hem+31)/20));
     // Tension travels from the hip to the inside seam. Leave a broad
     // pressed plane over the knee, with the fabric gathered behind it.
-    const tug=y-fork-15+14*z+9*x+1.52*side;
+    const tug=y-fork-(sport?12:18)+(sport?22:11)*z+9*x+(2.4+sweep)*side;
     const upper=(g(tug,4.4)-.78*g(tug-5,3.91))*(.48+.51*front);
     const bias=turn?11.7:flare?8.3:7.1;
     const line=k-4.7+(bias+3.1*side)*z-4.5*x+3.48*side-3.8*z*z*rear;
-    const hinge=(g(line-2.8,5.8)-.78*g(line+2,3.68))*(.34+.47*rear-.29*front);
+    const hinge=(g(line-2.8,6.2)-.61*g(line+2,4.18))*(.26+.54*rear-.21*front);
     // A turned cuff supports the cloth higher than a plain hem.
     // The pencil leg pulls to the inside of the ankle, a pressed
     // flare hangs mostly free and the tracksuit stacks on the vamp.
@@ -471,31 +521,36 @@ function trouserPattern(p){
       pleat?hem+24.6+4.9*z+1.6*x:hem+19+turn*.49-8*z+7*x-3.17*side;
     const breakFold=(g(ankle-4,5.12)-.69*g(ankle,3.62))*(.29+.68*front+.27*sat(z));
     const set=k+5-(6.1+2.54*side)*z-4.73*x;
-    const tuck=(g(set+3,4.1)-.61*g(set-1,3.49))*(.19+.51*sat(-z)+.32*rear);
+    const tuck=(g(set+3,4.6)-.43*g(set-1,3.94))*(.19+.18*sat(-z)+.44*rear);
     // The cloth stacks above the shoe on the instep side, leaving a
     // straight line from the knee down the back of the leg.
     const stack=hem+12+turn+(tailored?5:12)*z-6.8*x-2.4*side;
     const returnFold=(g(stack+5,4.71)-.89*g(stack,3.27))*sat(.34+.82*x-.4*z);
     const shoe=flare?1.14*breakFold:pencil?1.84*breakFold:pleat?1.43*breakFold+.64*returnFold:
       tailored?1.91*breakFold+.44*returnFold:track?1.28*breakFold+.85*returnFold:2.24*breakFold+1.63*returnFold;
-    const gather=fold*((tailored?.93:1.17)*upper+(tailored?1.77:2.31)*hinge+(pencil?1.46:1.1)*tuck+shoe);
+    const gather=fold*((tailored?.43:sport?.84:.55)*upper+(tailored?1.57:2.31)*hinge+
+      (pencil?1.46:1.1)*tuck+(track?1.37:1.17)*shoe);
     const rib=track?fade((hem+turn+5)/7):0;
     const wrinkle=release*(lip+(1-rib)*(.52*sideSeam+3.46*crease*drape+gather+.29*cos(a*4+.088*y)));
     const belly=g(k-28,21),outside=sat(z);
     const calfBack=(tailored||flare?.56:pencil?2.29:1.62)+peak;
-    const cap=(tailored?.97:1.64)*g(k+1,15);
+    const cap=(tailored?.97:sport?1.77:1.39)*g(k+1,13);
     const thigh=g(y-fork,36),seatEase=1-fade((y-fork)/49);
     const mid=mix(centre,f.hip+1.04,reach)-1.04*calf-.27*g(k,14);
     const quad=sweep*thigh*release*(.24+.76*outside);
-    const posX=-1.46+(depthAt+wrinkle+calfBack*belly*rear+(cap+quad)*front)*x-
+    // Let the pressed front skim the calf. A knitted leg pulls over
+    // the thigh, narrows at the joint and gathers behind the knee.
+    const spring=release*g(k+28,26)*(track?2.81:sport?1.72:.53);
+    const posX=-1.46+(depthAt+wrinkle+calfBack*belly*rear+(cap+quad+spring)*front)*x-
       seatDepth(y)*seatEase*rear**2;
     const inset=1.63*release*(1-fade((y-fork-9)/19))*sat(-z)**3;
     // Continue the outer arc of the seat into the front of the thigh.
     const high=sweep*.83*(1-release)*outside**2*(1+outside)*.5;
-    const posZ=mid+(widthAt+wrinkle+high+quad*outside+(.46*calfBack+.51*peak)*belly)*z+inset;
+    const sideRoll=release*((full?.96:pleat?.55:.31)*thigh+spring*.49);
+    const posZ=mid+(widthAt+wrinkle+high+(sideRoll+quad)*outside+(.46*calfBack+.51*peak)*belly)*z+inset;
     const bend=fade((hem+32)/20);
     const slant=turn?1.37:2.4;
-    const shade=.982-.32*rib+.078*wrinkle+.39*crease*drape-.27*sideSeam+.103*gather-
+    const shade=1.02-.32*rib+.099*wrinkle+.35*crease*drape-.27*sideSeam+.104*gather-
       .24*g(hem+(turn||2.7),.56)-.27*sat(-z)*(1-reach)-.16*g(hem,2.1)*rear;
     return [posX,-y+bend*(slant*x+.57*z+.19*side),side*posZ,a*grain,y,rib>.89?23:weave,shade];
   };
@@ -587,12 +642,17 @@ export function tailoring(frame,anchor,p,sculpt){
       // Both returns use the same cut as the pocket bag underneath.
       const welt=(t,u)=>{
         const w=sin(t*PI),thick=(.42+.91*u+.45*sin(u*PI))*(.71+.4*w);
-        const [x,y,z]=cut(zip+5+22*t,.286+.086*t+.022*u,side);
+        const [x,y,z]=p.id==='riff'?cut(zip+5+13*t,.178+.218*(1-cos(t*PI*.5))+.021*u,side):
+          cut(zip+5+22*t,.286+.086*t+.022*u,side);
         return [x+.59*thick,y,z+.88*side*thick];
       };
       sheet(part,tint(tone,1.19),13,4,(t,u)=>[...welt(t,u),0,0,0,.43+.76*u],side===1);
       line(tint(tone,.32),.52,...steps(10,t=>welt(t,0)));
       line(tint(tone,1.74),.24,...steps(10,t=>welt(t,.91)));
+      if(p.id==='riff'){
+        line('#925f45',.28,...steps(13,t=>welt(t,.72)));
+        oval(kit.metal,...welt(.87,.81),.66,.96,1.06,0,-.96*side);
+      }
       if(!kit?.sport||side===1){
         const seam=(t,m)=>cut(zip+11+(kit?.sport?1.8:3.4)*t+m,.671+.174*t,side).slice(0,3);
         line(tint(tone,.39),.64,...steps(9,t=>seam(t,0)));
@@ -638,7 +698,10 @@ export function tailoring(frame,anchor,p,sculpt){
       const d=Math.max(1,Math.min(L-.003,delta.length()));
       const m=(A*A-B*B+d*d)*.5/d;
       delta.normalize();
-      elbow.set(cos(yaw*.48),0,-sin(yaw*.48)+side*.05);
+      // The knee tracks towards the toe. A wider plant also turns the
+      // thigh out, while the trailing foot stays light through toe-off.
+      const track=f.heavy?.64:f.athletic?.46:f.slim?.38:.49;
+      elbow.set(cos(yaw*track),0,-sin(yaw*track)+side*(f.heavy?.113:f.slim?.012:.044));
       elbow.addScaledVector(delta,-delta.dot(elbow)).normalize();
       const bend=Math.sqrt(Math.max(0,A*A-m*m));
       joint.copy(start).addScaledVector(delta,m).addScaledVector(elbow,bend);
@@ -674,7 +737,7 @@ export function tailoring(frame,anchor,p,sculpt){
     // on both the loaded thigh and the folded side of the seat.
     const slip=Math.max(0,y-fork);
     const t=fade((y-107)/67)*fade(Math.sqrt(z*z+slip*slip)/22);
-    const n=fade((y-124-A+24)/47);
+    const n=fade((y-124-A+32)/63);
     joints[2*i]=n>0?k:0;
     joints[2*i+1]=n>0?k+1:k;
     weights[i]=n>0?n:t;
@@ -685,11 +748,13 @@ export function tailoring(frame,anchor,p,sculpt){
       const x=attr.getX(i),lateral=Math.abs(z)/seat;
       const cloth=fade((x-4)/17)*fade((lateral-.09)/.22)*fade((.96-lateral)/.27);
       if(cloth>0){
-        const line=y-141+31*(lateral-.47)+1.96*sin(7*lateral);
-        const rake=y-150-21*(lateral-.36);
+        const cut=kit?.cut;
+        const sport=kit?.sport,press=cut===cuts.pleat||cut===cuts.straight;
+        const line=y-(sport?144:137)+(press?19:32)*(lateral-.47)+1.96*sin(7*lateral);
+        const rake=y-(press?154:146)-(sport?26:18)*(lateral-.36);
         const ridge=1.67*g(line-3.64,5.6)-1.14*g(line+2.11,4.3);
         const tuck=1.28*g(rake-4,5.21)-.81*g(rake+1,4.14);
-        feet[k===1?0:1].pleats.push(i*3,x,cloth*(ridge+tuck));
+        feet[k===1?0:1].pleats.push(i*3,x,cloth*((press?.62:1.22)*ridge+(sport?1.23:.87)*tuck));
       }
     }
     // A flexed knee pulls the front flat and compresses two bias folds
@@ -697,7 +762,7 @@ export function tailoring(frame,anchor,p,sculpt){
     if(Math.abs(y-124-A)<27){
       const a=geo.attributes.finish.getX(i)/grain,x=cos(a),v=sin(a);
       const seam=y-124-A+8*v+4*x;
-      const pull=(.41-.64*x)*(2.59*g(seam+6,3.8)-2.28*g(seam,3.4)+1.96*g(seam-6,4));
+      const pull=(.21-.61*x)*(2.36*g(seam+7,4.4)-1.73*g(seam,4.2)+1.79*g(seam-7,5.1));
       const leg=feet[k===1?0:1];
       leg.folds.push(i*3,attr.getX(i),z,x*pull,leg.side*v*pull);
     }

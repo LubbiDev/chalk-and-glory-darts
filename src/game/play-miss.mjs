@@ -1,7 +1,7 @@
 // One visit at a time. Changing the first dart always plays back from
 // the original score, including after a bust or a one-dart checkout.
-import {bedValue,bedToXY,SECTOR_INDEX,parseBedCode,getNeighborSectors,resolve501Dart,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_OUT} from '../engine.mjs?v=122';
-import {canFinish,exampleOut} from './academy.mjs?v=122';
+import {bedValue,bedToXY,SECTOR_INDEX,parseBedCode,getNeighborSectors,resolve501Dart,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_OUT} from '../engine.mjs?v=124';
+import {canFinish,exampleOut} from './academy.mjs?v=124';
 
 const cases={
   LEVEL_1:[

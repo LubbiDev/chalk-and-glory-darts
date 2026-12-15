@@ -1,7 +1,7 @@
 // Wardrobe measurements are taken in model space. Each horizontal section
 // has separate front, back and side extents. The chest, waist and seat are
 // independent, even for two players of the same shoulder width.
-import {buildContour} from './body-block.mjs?v=122';
+import {buildContour} from './body-block.mjs?v=124';
 const slim=new Set(['pip','mo','gauge','eli','frank','stan','lex','nervy_nigel']);
 const athletic=new Set(['rory','rhea','tess','ice','joy','kit','flash','brock','ezra','vito']);
 const stocky=new Set(['sid','gus','chip','big_dave','remy','raf','nell','sal','pearl','dot','marge','treble_hunter','alf']);
@@ -236,6 +236,8 @@ export function fitFor(p){
       (f?.91:.79)*pec*soft(y+25,f?20:10)+.94*blade*soft(y+15,14)-
       .51*soft(u-Math.PI,.093)*soft(y+14,42);
   };
-  return {tailored,fittedShirt:!!pattern,shoulder,shoulderRise,sleeve,arm,waist,belt,beltX,beltDepth,breakAt,seat,seatDepth,hip,leg,floor,
+  // These two polos hang from the sternum to the high waist.
+  const easyFront=id==='sid'||id==='len';
+  return {easyFront,tailored,fittedShirt:!!pattern,shoulder,shoulderRise,sleeve,arm,waist,belt,beltX,beltDepth,breakAt,seat,seatDepth,hip,leg,floor,
     neck,chin,crown,stride,chest,sections,chestFall,studio,athletic:a,slim:l,heavy:h};
 }

@@ -1,9 +1,9 @@
 // Each row is the rival winning, the rival conceding, and their timing.
 // The call comes after a dart has counted. No predicted results reach here.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import {exchange} from './stroke.mjs?v=122';
-import {entranceGrip,turnDown} from './entrances.mjs?v=122';
-import {palmAt} from './keepsakes.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import {exchange} from './stroke.mjs?v=124';
+import {entranceGrip,turnDown} from './entrances.mjs?v=124';
+import {palmAt} from './keepsakes.mjs?v=124';
 
 const book={
   riff:['levelDown','fadeOut',1.08],
@@ -61,9 +61,9 @@ function adjustGlasses(R,head,t,release){
 }
 
 export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWon,big,
-                          rack,pocket,clearance,spares=0}){
+                          rack,pocket,clearance,spares=0,encore=false}){
   const [victory,defeat,pace]=book[p.id]||['cheers','nod',1];
-  const act=rivalWon?victory:defeat;
+  const act=!rivalWon?defeat:encore&&p.id==='riff'?'levelUp':victory;
   const t=seconds/pace, sign=frame.scale.z;
   const start=ease((t-.04)/.49),turn=ease((t-.19)/.72),release=ease((t-1.57)/.93);
   const kick=bell(t,.14,.68),counter=bell(t,.77,.72);
@@ -162,6 +162,40 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     arm(A,[sections(-27)[0]+allowance,-22,-12],[-.06,1.66,.33],g,start,.82);
   }
   switch(act) {
+    case 'levelUp':{
+      // The usual look at the level. This time he turns it up.
+      const find=ease((t-.16)/.42),trim=1-ease((t-.59)/.29);
+      const rise=ease((t-.91)/.44),rest=ease((t-1.75)/.57);
+      const call=bell(t,1.09,.46),reply=bell(t,1.46,.43);
+      const live=rise-rest,listen=ease((t-.7)/.56)-ease((t-1.52)/.67);
+      const nod=bell(t,1.99,.39);
+      // The audience gets an open palm. Keep any unthrown darts
+      // safely down at the belt. Only an empty hand can cup the ear.
+      if(carry)arm(L,[53,-66+3*kick+9*live,11],null,null,start,.74);
+      else{
+        const arc=sin(PI*listen);
+        arm(L,[53-25*listen+13*arc,-66+3*kick+93*listen+2*call,11-9*listen+17*arc],
+          [-.06+.29*listen,.84-1.7*listen,-.41+2.23*listen],null,start,.74-.54*listen);
+        L.act(.31+.1*listen+.07*call,.13*(1-listen));
+      }
+      // Curl from the little finger on the invitation. Release the
+      // hand high on the answer, then give the customary small nod.
+      const curl=bell(t,1.15,.42)+.31*bell(t,1.48,.26);
+      const palm=new T.Quaternion().setFromEuler(new T.Euler(
+        1.38+.35*reply,.2,.41+.38*call+.5*reply,'YZX'));
+      palm.slerp(new T.Quaternion().setFromEuler(new T.Euler(.05,.73,-.62,'YXZ')),rest);
+      const leave={rise,pose:palm,curl,open:.84-.44*curl+.1*reply-.47*rest,
+        at:[93-47*rest,18+23*call+38*reply-90*rest,44+8*reply-28*rest]};
+      turnDown(R,start,find,trim,breath,wrist=>arm(R,wrist,null,null,start,.94),0,leave);
+      frame.position.y=1.2*breath+2.24*call+5.4*reply-1.37*nod;
+      yaw=-.56+.23*turn-.115*find-.09*listen+.21*reply+.115*rest;
+      tilt=.065-.117*find+.12*live+.13*reply-.153*nod+.117*rest;
+      roll=-.092-.044*find-.07*listen+.16*reply+.044*rest;
+      pitch=-.021-.065*call+.1*reply-.037*nod;
+      sway+=.021*reply-.049*call;
+      gazeY-=.39*find*(1-rise);lift=.28+.54*live+.32*rest;closed=.76;
+      break;
+    }
     case 'levelDown':{
       // The room erupts. He winds the level down one notch, waits to
       // see if that did it, then concedes a very small nod.

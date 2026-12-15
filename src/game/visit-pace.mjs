@@ -1,8 +1,8 @@
 // Live release cues in seconds. Keep the fixed film and review clocks separate.
 // Intake, second dart and third dart are different parts of a player's routine.
 // Take the time back on the same line. The arm and the flight run at full speed.
-import {actionFor,firstDart,turnBeat} from './actions.mjs?v=122';
-import {gapForShot} from './tactics.mjs?v=122';
+import {actionFor,firstDart,turnBeat} from './actions.mjs?v=124';
+import {gapForShot} from './tactics.mjs?v=124';
 
 const rhythm={
   fast:  [.116,-.019,-.080],

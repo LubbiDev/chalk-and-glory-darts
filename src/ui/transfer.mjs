@@ -1,6 +1,6 @@
 import {
   areas, practiceFor, stations, recallPhase, roundQuestions, stationQuestion, assess, recordAnswer, total
-} from '../game/transfer.mjs?v=122';
+} from '../game/transfer.mjs?v=124';
 
 const btn=(id,title,attrs='')=>`<button type="button" data-test="${id}" ${attrs}>${title}</button>`;
 const main='class="sc-go"';

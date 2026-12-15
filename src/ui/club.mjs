@@ -1,26 +1,26 @@
-import {headshot} from './portraits.mjs?v=122';
-import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=122';
-import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=122';
-import { academyScout, scoutStats } from '../game/scouts.mjs?v=122';
-import { shortName, sideName, nextPartner } from './bulletin.mjs?v=122';
-import { scoringVisit } from './scorer.mjs?v=122';
-import { cricketPanel } from './festival.mjs?v=122';
-import {phoneHint} from './view-tip.mjs?v=122';
-import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=122';
-import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=122';
-import { reviewVisit } from '../game/film.mjs?v=122';
-import { openForm } from './form-book.mjs?v=122';
-import { average,percent } from '../game/scorecard.mjs?v=122';
-import { legReport } from '../game/review.mjs?v=122';
-import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=122';
+import {headshot} from './portraits.mjs?v=124';
+import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=124';
+import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=124';
+import { academyScout, scoutStats } from '../game/scouts.mjs?v=124';
+import { shortName, sideName, nextPartner } from './bulletin.mjs?v=124';
+import { scoringVisit } from './scorer.mjs?v=124';
+import { cricketPanel } from './festival.mjs?v=124';
+import {phoneHint} from './view-tip.mjs?v=124';
+import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=124';
+import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=124';
+import { reviewVisit } from '../game/film.mjs?v=124';
+import { openForm } from './form-book.mjs?v=124';
+import { average,percent } from '../game/scorecard.mjs?v=124';
+import { legReport } from '../game/review.mjs?v=124';
+import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=124';
 // A single route through the same ladder, trial and rival selections used by
 // the pause menu. Stage locks and progress always come from the save engine.
-import { BOT_PROFILES, FORM } from '../bots.mjs?v=122';
+import { BOT_PROFILES, FORM } from '../bots.mjs?v=124';
 import {
   MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, SECTORS, SECTOR_INDEX,
   matchTask, resolveMatchDart, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart, getRealOcheAdvice, isBogeyWatchScore, getBogeyCoverInfo,
   R_INNER_BULL, getNeighborSectors, xyToSectorNumber, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT
-} from '../engine.mjs?v=122';
+} from '../engine.mjs?v=124';
 
 export const stations = [
   ['LEVEL_0','Meet the board','Find the numbers, read the rings and finish on a double.'],

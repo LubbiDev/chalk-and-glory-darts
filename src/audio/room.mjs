@@ -235,23 +235,33 @@ export function sisal(ctx,kit,take){
     const {exp,sin,abs,min,tanh}=Math;
     const bite=1+.06*rand(),tap=.0091+.003*rand(),flex=kit==='club';
     const hinge=.010+tap;
+    // How far the fibres give before the barrel comes to rest. A
+    // steel note dies in felt. It is strongest on the shorter stops.
+    const depth=[.89,1.29,.78,1.13,.995][take],give=.0034*depth;
+    const steel=[.082,.021,.095,.034,.051][take];
+    const ring=3010+715*rand(),grain=.005+.0024*rand();
+    const stiffness=1.12-.47*(depth-.8),fibre=[.89,.4,.98,.61,.85][take];
     const support=kit==='stage'?.108:kit==='county'?.082:0;
     let mid=0,low=0,body=0;
     for(let i=0;i<x.length;i++){
       const t=i/s,n=rand(),u=t*TAU;
       mid+=.56*(n-mid);low+=.213*(n-low);body+=.061*(n-body);
-      // Two very close attacks: steel point then the crushed fibres.
-      const stop=exp(-t*636)+.48*exp(-abs(t-.0029/bite)*862);
-      const point=(.60*(mid-low)+.148*(n-mid)+.117*sin(2617*u*bite)+.068*sin(3971*u))*stop;
-      const brush=(.72*(low-body)+.16*(mid-low)+.48*body)*exp(-t*98);
-      const face=.16*sin(505*u*bite)*exp(-t*132)+.104*sin(881*u)*exp(-t*155);
-      const hit=skin*(point+brush+face);
+      // A pin, then a rough two-stage squeeze as the weave closes on it.
+      const stop=exp(-t*790)+.46*exp(-abs(t-give)*1060);
+      const point=(.61*(mid-low)+.22*(n-mid)+.101*sin(2617*u*bite))*stop;
+      const rub=exp(-abs(t-grain)*269)+.61*exp(-abs(t-2.7*grain)*224);
+      const brush=(.90*(low-body)+.45*body)*exp(-t*(71/depth))+
+        ((mid-low)*.46+(n-mid)*.056)*rub*fibre;
+      const stem=steel*(sin(ring*u)+.43*sin(1.61*ring*u))*exp(-t*76*depth)*min(1,t*1410);
+      const face=.138*sin(505*u*bite)*exp(-t*138)+.12*sin(881*u*depth)*exp(-t*166);
+      const hit=skin*(point+brush+face+stem);
       // Load reaches the mounting just behind the face. Keep the modes
       // inharmonic and short to avoid a pitched electronic drum sound.
-      const d=Math.max(0,t-.0024/bite),v=d*TAU;
-      const back=weight*(sin(base*v)+.86*sin(box*v)*exp(-d*27)+.52*sin(2.17*base*v+.38)*exp(-d*23));
+      const d=Math.max(0,t-give),v=d*TAU*stiffness;
+      const back=weight*(sin(base*v)+(.9+.26*(1-depth))*sin(box*v)*exp(-d*33)+
+        .48*sin(2.17*base*v+.38)*exp(-d*32));
       const wall=support*sin(base*.734*v)*exp(-d*34);
-      const mount=((back+.43*body)*exp(-d*loss)+wall)*min(1,d*1200);
+      const mount=((back+.54*body)*exp(-d*loss/depth)+wall)*min(1,d*1200);
       const lift=Math.max(0,t-tap),a=lift*TAU;
       const wire=sin((flex?1139:1861)*a)+.55*sin((flex?1995:3167)*a);
       const fitting=rattle*min(1,lift*2700)*exp(-lift*(flex?48:102))*(wire+1.68*(mid-low));
@@ -398,7 +408,7 @@ export function playContact(ctx,target,kind,x,variation=0,pickup=null){
 export function atLine(ctx,kind,variant=0){
   const breath=kind==='breath',lock=kind==='lock',tick=kind==='tick';
   return material(ctx,'line-'+kind+variant,breath?1.04:lock?.145:tick?.088:.204,(x,s,noise)=>{
-    const {sin,exp,min,max}=Math;
+    const {sin,exp,min,max,abs}=Math;
     let low=0,mid=0,body=0,high=0;
     // Two low-Q resonances track the moving mouth shape. No oscillators.
     const formant=()=>{
@@ -437,20 +447,61 @@ export function atLine(ctx,kind,variant=0){
         v=(.063*cloth+.059*air+.019*edge)*rib+
           (.023*sin(448*u)+.019*sin(1143*u)+.068*cloth+.052*air)*touch;
       }else{
-        // A soft tail follows the cuff, rising as the fingers clear the
-        // barrel and falling away to leave the board microphone clear.
-        const sweep=t*17*exp(1-t*17),flutter=1+.10*sin(u*(40+variant*3));
-        v=(.074*air+.037*cloth+.043*body)*sweep*flutter;
+        // A padded grip near the ear. Leave space for the air
+        // falling away in the independent vane pass.
+        const glide=t*(37+12*variant),press=glide*exp(1-glide);
+        const roll=exp(-abs(t-.017-.007*variant)*233);
+        v=(.109*body+.087*air+.012*cloth)*press+
+          (.074*edge+.093*cloth+.082*air)*roll;
       }
       x[i]=v*min(1,t*(breath?60:530),(x.length-1-i)/(breath?2800:110));
     }
   },1471+variant*194+(lock?112:tick?228:0));
 }
 
-// Short physical gestures are generated once per context. The grain,
-// tuning and level move independently of the random stream for gameplay.
-export function foley(ctx,kind) {
-  const duration=({chalk:.208,release:.239,sleeve:.249,fingers:.17,wire:.292,pulse:.405,bell:.6})[kind]||.136;
+// The thumb slips first. Most of the sound is a short rush of air
+// past the ear and a later, quieter fold in the sleeve. Vary their
+// spacing independently of pitch, without touching gameplay RNG.
+function releasePass(ctx,take){
+  return material(ctx,'release-'+take,.232,(x,s,noise)=>{
+    const {min}=Math;
+    const {pad,tip,sleeve,shape,level}=[
+      {pad:.013,tip:.032,sleeve:.088,shape:.68,level:.94},
+      {pad:.009,tip:.041,sleeve:.064,shape:.45,level:1.14},
+      {pad:.022,tip:.067,sleeve:.109,shape:.21,level:.82},
+      {pad:.011,tip:.024,sleeve:.057,shape:.94,level:1.09},
+      {pad:.019,tip:.063,sleeve:.130,shape:.44,level:.97},
+      {pad:.012,tip:.031,sleeve:.074,shape:.86,level:.78},
+      {pad:.013,tip:.054,sleeve:.098,shape:.54,level:1.08}
+    ][take];
+    // Densely spaced knurling and then the broader, soft-edged
+    // puff of the flights. The cuff moves once the arm is open.
+    const bell=t=>1/(1+t*t);
+    let low=0,mid=0,high=0,body=0,air=0,silk=0;
+    for(let i=0;i<x.length;i++){
+      const t=i/s,n=noise();
+      low+=.141*(n-low);mid+=.37*(n-mid);high+=.757*(n-high);body+=.042*(n-body);
+      const grain=mid-low,edge=high-mid;
+      const touch=bell((t-pad)*373)+.62*bell((t-pad-.005-shape*.006)*467);
+      const lift=bell((t-tip)*(t<tip?93:49));
+      const flutter=bell((t-sleeve)*54)+.41*bell((t-sleeve-.033)*96);
+      // A lightly damped, sliding noise band gives direction to the
+      // pass without a pitched whistle.
+      const width=.48-.31*shape-.51*t;
+      silk+=width*air;
+      air+=width*(n-silk-air*.79);
+      const slip=touch*(.211*edge+.169*grain)*shape;
+      const vane=lift*(.134*air+.15*(low-body)+.114*body);
+      const cloth=flutter*(.165*body+.104*(low-body)+.045*grain);
+      x[i]=level*(slip+vane*(.54+.36*shape)+cloth*(1.13-.81*shape))*
+        min(1,i/64,(x.length-i-1)/380);
+    }
+  },144221+take*13817);
+}
+
+export function foley(ctx,kind,take=0) {
+  if(kind==='release')return releasePass(ctx,take);
+  const duration=({chalk:.208,wire:.292,pulse:.405,bell:.6})[kind]||.136;
   return material(ctx,'hand-'+kind,duration,(x,s,noise)=>{
     const {sin,exp,min,abs}=Math;
     let mid=0,low=0,body=0;
@@ -459,20 +510,7 @@ export function foley(ctx,kind) {
       mid+=.68*(n-mid);low+=.28*(n-low);body+=.072*(n-body);
       const fibre=mid-low,air=low-body,snap=n-mid;
       let v;
-      if(kind==='release'){
-        // Fingers let go, cuff follows, the vanes flutter out of earshot.
-        const flick=exp(-abs(t-.013)*141)+.4*exp(-abs(t-.031)*206);
-        const gust=(t*25)*exp(1-t*25);
-        const flutter=1+.19*sin(u*41)+.14*sin(u*83);
-        v=(.072*fibre+.03*snap)*flick+(.105*air+.031*fibre+.109*body)*gust*flutter;
-      }else if(kind==='sleeve'){
-        // A loose cuff trails a quieter, more drawn-out release.
-        const sweep=t*23*exp(1-t*23);
-        v=.042*fibre*exp(-abs(t-.019)*108)+(.105*body+.095*air+.021*fibre)*sweep*(1+.15*sin(u*34));
-      }else if(kind==='fingers'){
-        const touch=exp(-abs(t-.011)*147)+.48*exp(-abs(t-.026)*183);
-        v=(.073*air+.054*fibre+.024*snap)*touch+(.104*air+.099*body+.028*fibre)*t*32*exp(1-t*32);
-      }else if(kind==='chalk'){
+      if(kind==='chalk'){
         const stroke=exp(-abs(t-.034)*43)+.71*exp(-abs(t-.111)*37);
         const grain=.66+.21*sin(u*79+sin(u*39))+.16*sin(u*109);
         const rub=.059*fibre+.045*air+.03*snap;

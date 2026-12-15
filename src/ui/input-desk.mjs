@@ -1,5 +1,5 @@
-import {phonePair} from './view-tip.mjs?v=122';
-import {stickThrow} from '../game/pad-input.mjs?v=122';
+import {phonePair} from './view-tip.mjs?v=124';
+import {stickThrow} from '../game/pad-input.mjs?v=124';
 
 const pages={
   touch:{name:'Touch',title:'Draw down, lift on green',instructions:[

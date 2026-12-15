@@ -6,8 +6,8 @@ import {
   dealSlate,
   buildExtendedCoasterFlashDeck,
   ALL_STAMP_BY_ID,
-} from '../engine.mjs?v=122';
-import { audio } from '../audio/mix.mjs?v=122';
+} from '../engine.mjs?v=124';
+import { audio } from '../audio/mix.mjs?v=124';
 
 let _elBackdrop = null;
 let _elTitle = null;

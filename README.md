@@ -16,17 +16,28 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 
 Try [Call the trebles](https://lubbidev.github.io/chalk-and-glory-darts/?practice=162) to learn the sums. If you have a physical board, [Find your line](https://lubbidev.github.io/chalk-and-glory-darts/?practice=line) compares six visits from three spots. Repeat to compare without saving. The results clear on close unless you choose **Keep on device**.
 
-If you play in a league, try [Play the miss](https://lubbidev.github.io/chalk-and-glory-darts/?practice=103). Tell the person who sent you the game if there’s a good checkout we’ve missed.
+## Can you beat them to the double?
+
+- [Sid Pepper and the last bus](https://lubbidev.github.io/chalk-and-glory-darts/?practice=sid). You both need 119 and you throw first. [Watch Sid’s route](https://lubbidev.github.io/chalk-and-glory-darts/?film=sid).
+- [Ronnie Riff at soundcheck](https://lubbidev.github.io/chalk-and-glory-darts/?practice=riff). Ronnie’s waiting on tops. Can you take 141 before he’s back at the oche? [See his finish](https://lubbidev.github.io/chalk-and-glory-darts/?film=riff).
+
+Choose **Showtime → Pressure legs** and pick any of the 42 challenges. **Copy link** gives you a way to share the same starting scores and throw order. They play their own attempt with their own settings. No save data travels with the link.
+
+[Read the lie](https://lubbidev.github.io/chalk-and-glory-darts/?practice=markers) teaches five decisions around a blocking dart. [See how your own darts sit](https://lubbidev.github.io/chalk-and-glory-darts/?practice=lie) and compare a side view with your view from the oche.
+
+If you play in a league, try [Play the miss](https://lubbidev.github.io/chalk-and-glory-darts/?practice=miss) or [Both sides](https://lubbidev.github.io/chalk-and-glory-darts/?practice=103). Tell the person who sent you the game if there’s a good checkout we’ve missed.
 
 ## Send back your verdict
 
-Reply to the person who shared the link. Which bit would you play again? Could you tell why a throw missed? If Bev or Trev sounded odd, which words did you hear? If something broke, include the device, browser, mode and last action. A screenshot of the board or score helps. Leave out private details and save files.
+Reply to the person who shared the link. Which bit would you play again? Could you tell why a throw missed? If Bev or Trev sounded odd, which words did you hear? If something broke, tell us which mode you were in, what you tried and what happened.
+
+In **Player locker → Saves** or a match’s **Menu → Options**, choose **Copy test details**. Paste the line alongside your report so we know which build, screen size and throw setting you used. Include your browser and a screenshot of the board or score if useful. Leave out private details and save files.
 
 Progress lives in this browser on this device. **Player locker → Saves** lets you export a copy before switching browsers or clearing data. The game has no sign-in or automatic feedback collection.
 
 ## Credits
 
-These are the files served to players for beta 207. The players and events are fictional.
+These are the files served to players for beta 212. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

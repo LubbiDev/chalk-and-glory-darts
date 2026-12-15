@@ -1,9 +1,9 @@
 // A signature gesture has a set-up, a single accent and a resting pose.
 // Adjust the eye line and the palm in the same space as the prop.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import { seat,pitch } from './hand.mjs?v=122';
-import { cupSeat } from './mounts.mjs?v=122';
-import { palmAt } from './keepsakes.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import { seat,pitch } from './hand.mjs?v=124';
+import { cupSeat } from './mounts.mjs?v=124';
+import { palmAt } from './keepsakes.mjs?v=124';
 
 const {PI,sin,cos}=Math;
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
@@ -39,7 +39,7 @@ export function entranceGrip(arm,open=0,curl=0,point=0,pinch=0){
 // Measure this grip against the gold dial at (21,18) in Ronnie's
 // shirt print. Both pads turn with the cloth's normal as their axis.
 // Keep the elbow free to move around them, even with two spares.
-export function turnDown(R,rise,reach,trim,breath,place,fold=0){
+export function turnDown(R,rise,reach,trim,breath,place,fold=0,leave){
   const dial=new T.Vector3(39+.27*breath,-17.59,24.71);
   const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(.966,-.064,.252).normalize(),.5*trim-.25);
   const target=new T.Vector3(10.8,-19.71,25.24).applyQuaternion(turn).add(dial).sub(R.upper.position);
@@ -53,13 +53,28 @@ export function turnDown(R,rise,reach,trim,breath,place,fold=0){
     wrist[2]+=(-64-wrist[2])*fold;
     palm.slerp(angle(-.36,1.75,.34),fold);
   }
+  // An exceptional finish takes the same grip in reverse. Lift
+  // from the cloth first, then let the palm open above the elbow.
+  const up=leave?.rise||0;
+  if(up){
+    const {at,pose}=leave;
+    wrist[0]+=(at[0]-wrist[0])*up+12*sin(PI*up);
+    wrist[1]+=(at[1]-wrist[1])*up;
+    wrist[2]+=(at[2]-wrist[2])*up;
+    palm.slerp(pose,up);
+  }
   place(wrist);
   const local=R.upper.quaternion.clone().multiply(R.fore.quaternion).invert().multiply(palm);
   R.hand.quaternion.slerp(local,rise);
   // Open the thumb over the gold and take the index to its lower
   // edge. Curl the last three fingers back towards the palm.
-  const touch=reach*(1-fold);
-  R.act(.37*(1-reach)+.74*fold,0,0,.92*touch,0,0,0,0,0,0,0,0,goal=>{
+  const touch=reach*(1-fold)*(1-up);
+  const open=.37*(1-reach)+.74*fold+(up?leave.open*up:0);
+  R.act(open,0,0,.92*touch,0,0,0,0,0,0,0,0,goal=>{
+    if(up)for(let i=0;i<4;i++){
+      goal[i][1]+=(16+5*i)*leave.curl;
+      goal[i][2]+=(4+2*i)*leave.curl;
+    }
     goal[0][0]+=3*touch;goal[0][1]+=5.3*touch;
     goal[1][0]-=1.6*touch;
     for(let i=1;i<4;i++){

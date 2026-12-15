@@ -1,5 +1,5 @@
-import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=122';
-import { bedValue } from '../engine.mjs?v=122';
+import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=124';
+import { bedValue } from '../engine.mjs?v=124';
 
 const labels={visit:'Add a visit',leave:'Subtract',finish:'Check out'};
 // Keep the last operation for the player. A rounded subtraction is useful

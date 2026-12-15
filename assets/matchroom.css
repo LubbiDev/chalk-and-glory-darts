@@ -11,7 +11,7 @@
   --club-text:Manrope,Arial,sans-serif;
   --club-metal:linear-gradient(112deg,#ffe5a4 0%,#edb761 51%,#ffdc91 90%,#fff0bf);
 }
-body:is(.in-lobby,.in-orders)>:not(#foyer,#input-desk,#club-screen,#air-desk,#academy,#lesson-book,#bar-book,#trophy-case,#tour-calendar,#players-lounge,.pl-review,.fb-report,#skill-check,#throw-lab,#real-oche-backdrop,.finish-count,#recovery-dialog,#dart-case,#club-question,#interval,#stage-canvas,#orders,#touch-aim-pill){visibility:hidden!important;pointer-events:none!important}
+body:is(.in-lobby,.in-orders)>:not(#foyer,#input-desk,#club-screen,#air-desk,#academy,#lesson-book,#bar-book,#trophy-case,#tour-calendar,.press-copy-sheet,#players-lounge,.pl-review,.fb-report,#skill-check,#throw-lab,#real-oche-backdrop,.finish-count,#recovery-dialog,#dart-case,#club-question,#interval,#stage-canvas,#orders,#touch-aim-pill){visibility:hidden!important;pointer-events:none!important}
 body.in-lobby #stage-canvas{visibility:hidden}
 #foyer[hidden],#orders[hidden]{display:none}
 #foyer,#orders{position:fixed;inset:0;z-index:180;color:var(--club-ivory);font:600 15px var(--club-text);isolation:isolate}

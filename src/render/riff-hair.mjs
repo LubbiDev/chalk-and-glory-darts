@@ -1,7 +1,7 @@
 // A centre part over the crown. The near temple has a single silver
 // streak and the opposite lobe carries one steel hoop.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import {sat,mix} from './form.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import {sat,mix} from './form.mjs?v=124';
 const {sin,cos,PI}=Math;
 const smooth=x=>{x=sat(x);return x*x*(3-2*x);};
 const shade='#261417',chestnut='#502b20',oak='#40221b',russet='#633521';

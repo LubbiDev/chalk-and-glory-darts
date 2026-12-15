@@ -1,13 +1,13 @@
 // The live visit and the fifth-speed deciding dart share the same clock,
 // sights, handovers and scoring. An example landing never enters a match.
-import {visitPace} from './visit-pace.mjs?v=122';
-import {rivalEntry} from './entry.mjs?v=122';
-import {fitGroup} from './grouping.mjs?v=122';
-import {firstDart,turnBeat,rivalLaunch} from './actions.mjs?v=122';
-import {gapForShot} from './tactics.mjs?v=122';
-import {performer,dressVisit} from './exhibition.mjs?v=122';
-import {BOT_PROFILES,chooseBotAimBed} from '../bots.mjs?v=122';
-import {layoutVisitDartCoords,parseBedCode,resolveMatchDart,getRealOcheAdvice} from '../engine.mjs?v=122';
+import {visitPace} from './visit-pace.mjs?v=124';
+import {rivalEntry} from './entry.mjs?v=124';
+import {fitGroup} from './grouping.mjs?v=124';
+import {firstDart,turnBeat,rivalLaunch} from './actions.mjs?v=124';
+import {gapForShot} from './tactics.mjs?v=124';
+import {performer,dressVisit} from './exhibition.mjs?v=124';
+import {BOT_PROFILES,chooseBotAimBed} from '../bots.mjs?v=124';
+import {layoutVisitDartCoords,parseBedCode,resolveMatchDart,getRealOcheAdvice} from '../engine.mjs?v=124';
 
 const mark=t=>Math.round(t*1000)/1000;
 const visit=3.6;

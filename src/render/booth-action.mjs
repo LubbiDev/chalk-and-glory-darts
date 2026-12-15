@@ -1,7 +1,7 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import {replyHold} from '../game/calls.mjs?v=122';
-import {mix,sat} from './form.mjs?v=122';
-import {deskY,nib} from './booth-set.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import {replyHold} from '../game/calls.mjs?v=124';
+import {mix,sat} from './form.mjs?v=124';
+import {deskY,nib} from './booth-set.mjs?v=124';
 
 const {sin}=Math;
 const smooth=x=>{const k=sat(x);return k*k*(3-2*k);};

@@ -1,5 +1,5 @@
-import { firstVisitReview } from '../game/first-visit.mjs?v=122';
-import { R_BOARD_EDGE } from '../engine.mjs?v=122';
+import { firstVisitReview } from '../game/first-visit.mjs?v=124';
+import { R_BOARD_EDGE } from '../engine.mjs?v=124';
 
 // Each crop looks straight at the board. Both marks are in world units,
 // never moved to the centre of a scoring segment or rotated to face 20.

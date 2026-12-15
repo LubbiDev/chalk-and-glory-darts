@@ -1,11 +1,11 @@
 // Separate from the pub ladder. Every choice is fed into the standard
 // throw model. A character can choose a target, never choose what lands.
-import { BOT_PROFILES } from '../bots.mjs?v=122';
-import { VISITORS } from './visitors.mjs?v=122';
+import { BOT_PROFILES } from '../bots.mjs?v=124';
+import { VISITORS } from './visitors.mjs?v=124';
 const cards = [
   {
     id:'sal', name:'Sovereign Sal', short:'SAL', archetype:'Queen of the oche', era:'Palace variety',
-    portrait:'./assets/exhibition/sal.webp?v=122', colour:'#f7bd53', pace:.52, base:'big_dave',
+    portrait:'./assets/exhibition/sal.webp?v=124', colour:'#f7bd53', pace:.52, base:'big_dave',
     favDouble:'D20', bullAggression:1, sigmaU:.55, doubleSigmaU:.215, tacticalIQ:.90,
     strategy:'Plays to the balcony. Leaves the bull even when a double is easier.',
     quote:'I asked for a light. They gave me the chandelier.',
@@ -14,7 +14,7 @@ const cards = [
   },
   {
     id:'silk', name:'Vic Velvet', short:'VIC', archetype:'The little finger', era:'Back room royalty',
-    portrait:'./assets/exhibition/silk.webp?v=122', colour:'#ff7055', pace:.31, base:'steady_eddie',
+    portrait:'./assets/exhibition/silk.webp?v=124', colour:'#ff7055', pace:.31, base:'steady_eddie',
     favDouble:'D20', favoriteDoubles:[40,20,10,32,16], tacticalIQ:.93, sigmaU:.52, doubleSigmaU:.214,
     strategy:'Loves tops. On 50 with a dart left he’ll lay up if your finish needs three darts and starts above 130.',
     quote:'Two sugars, please. I’m sweet enough at doubles.',
@@ -23,7 +23,7 @@ const cards = [
   },
   {
     id:'dot', name:'Dot Clock', short:'DOT', archetype:'The timekeeper', era:'The long game',
-    portrait:'./assets/exhibition/dot.webp?v=122', colour:'#35ceb8', pace:.79, base:'steady_eddie',
+    portrait:'./assets/exhibition/dot.webp?v=124', colour:'#35ceb8', pace:.79, base:'steady_eddie',
     favDouble:'D16', favoriteDoubles:[32,16,8,40,20], tacticalIQ:.98, sigmaU:.49, doubleSigmaU:.194, streakiness:.025,
     strategy:'Takes an age. Splits awkward doubles early to stay on the D16 chain.',
     quote:'I was going to throw then. Didn’t like the minute hand.',
@@ -32,7 +32,7 @@ const cards = [
   },
   {
     id:'flash', name:'Mick Flash', short:'MICK', archetype:'The fast forward', era:'Speed trial',
-    portrait:'./assets/exhibition/flash.webp?v=122', colour:'#ff6044', pace:.145, base:'nervy_nigel',
+    portrait:'./assets/exhibition/flash.webp?v=124', colour:'#ff6044', pace:.145, base:'nervy_nigel',
     favDouble:'D18', favoriteDoubles:[36,40,32,20,16], tacticalIQ:.88, sigmaU:.48, doubleSigmaU:.209, streakiness:.19,
     strategy:'Three darts in a blur. Stays upstairs after a stray. Count the whole visit before you answer.',
     quote:'Are we playing or waiting for the bus?',
@@ -41,7 +41,7 @@ const cards = [
   },
   {
     id:'kit', name:'Kit Chaos', short:'KIT', archetype:'The quick change', era:'Technicolour',
-    portrait:'./assets/exhibition/kit.webp?v=122', colour:'#98ea91', pace:.35, base:'treble_hunter',
+    portrait:'./assets/exhibition/kit.webp?v=124', colour:'#98ea91', pace:.35, base:'treble_hunter',
     favDouble:'D16', tacticalIQ:.96, sigmaU:.43, doubleSigmaU:.183,
     strategy:'New flights every visit. Watch the flights. Pink targets 20, blue 19 and lime 18 until he’s in range.',
     quote:'Just the three sets today. Per pocket.',
@@ -50,7 +50,7 @@ const cards = [
   },
   {
     id:'ice', name:'Faye Frost', short:'FAYE', archetype:'The silencer', era:'Giant killer',
-    portrait:'./assets/exhibition/ice.webp?v=122', colour:'#7fe8ff', pace:.38, base:'nervy_nigel',
+    portrait:'./assets/exhibition/ice.webp?v=124', colour:'#7fe8ff', pace:.38, base:'nervy_nigel',
     favDouble:'D18', favoriteDoubles:[36,32,40,16,20], tacticalIQ:1, sigmaU:.435, doubleSigmaU:.184, nerveBoost:0,
     strategy:'Cooler when you’re on a double. Goes for the bull under pressure. Don’t give her another visit.',
     quote:'Love a loud room. Particularly the bit when it stops.',
@@ -59,7 +59,7 @@ const cards = [
   },
   {
     id:'gauge', name:'Cal I. Bray', short:'CAL', archetype:'The measuring man', era:'Machine shop',
-    portrait:'./assets/exhibition/gauge.webp?v=122', colour:'#76baff', pace:.29, base:'pub_shark',
+    portrait:'./assets/exhibition/gauge.webp?v=124', colour:'#76baff', pace:.29, base:'pub_shark',
     favDouble:'D16', tacticalIQ:1, sigmaU:.40, doubleSigmaU:.165, streakiness:.035,
     strategy:'Uses the first treble as a marker. Each dart that follows it groups tighter.',
     quote:'That’s not a gap. That’s room for two more.',
@@ -68,7 +68,7 @@ const cards = [
   },
   {
     id:'chip', name:'Chip Butty', short:'CHIP', archetype:'The takeaway kid', era:'New guard',
-    portrait:'./assets/exhibition/chip.webp?v=122', colour:'#ff8558', pace:.22, base:'pub_shark',
+    portrait:'./assets/exhibition/chip.webp?v=124', colour:'#ff8558', pace:.22, base:'pub_shark',
     favDouble:'D20', favoriteDoubles:[40,20,32,36,16], tacticalIQ:1, sigmaU:.352, doubleSigmaU:.16, streakiness:.08,
     strategy:'Plays double-double from 72 to 80. If you’re ahead, keep scoring. He’ll give himself a chance.',
     quote:'Ordered a double. Might as well make it two.',
@@ -102,6 +102,28 @@ for(const [code,country,ids] of [
 export const playsFor=id=>registrations.get(id);
 export const rivalCount=CAST.length+Object.keys(BOT_PROFILES).length;
 export const performer=id=>CAST.find(p=>p.id===id);
+
+// Tour progression plays out the rest of a draw after you go out.
+// The event champion may have beaten you several rounds earlier.
+export function titleOnThisBoard(completed,rival){
+  const round=completed?.rounds?.at(-1);
+  return !!(completed?.champion && round?.length===1 &&
+    round[0].players.includes('you') && completed.team?.includes(rival));
+}
+
+// Only the last thrower can have unused darts in the result shot.
+// A partner has our starting score, an opponent has the away score.
+// A single exceptional visit or the title can draw the big reaction.
+export function resultPose(opts,round,ch,regular){
+  const id=opts.rival?.id;
+  const last=id&&round?.finished&&!round.festival&&ch?.kind==='match501'&&
+    (opts.teamMate||opts.won===false)&&(ch.actorId||regular)===id;
+  const used=last&&(ch.onOche?.length||ch.rivalCount);
+  const from=opts.teamMate?ch?.startScore:ch?.rivalFrom;
+  const ton=Number.isInteger(from)&&from>=100&&from<=170;
+  return {visitNumber:last?ch.actorVisit:undefined,spares:used===1||used===2?3-used:0,
+    encore:!!(last&&id==='riff'&&(ton||opts.tookTitle))};
+}
 export function dressVisit(bot,n) {
   if(bot.guest){
     if(bot.id==='remy'){

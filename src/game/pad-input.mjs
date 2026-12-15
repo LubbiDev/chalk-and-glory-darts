@@ -1,8 +1,8 @@
 // Standard browser layout only. Hardware identifiers and input history
 // aren't needed to play, and never enter a scorecard or a save.
-import {SECTORS,SECTOR_INDEX,R_TREBLE_IN,bedToXY,xyToBed} from '../engine.mjs?v=122';
-import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint} from './festival.mjs?v=122';
-import {returnStroke,drawSpan,FLICK_TURN} from './delivery.mjs?v=122';
+import {SECTORS,SECTOR_INDEX,R_TREBLE_IN,bedToXY,xyToBed} from '../engine.mjs?v=124';
+import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint} from './festival.mjs?v=124';
+import {returnStroke,drawSpan,FLICK_TURN} from './delivery.mjs?v=124';
 
 const bands=['BULL','25','IS','T','OS','D'];
 const quad=['BULL','25','IS','Q','QS','T','OS','D'];

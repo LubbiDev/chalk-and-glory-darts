@@ -1,13 +1,13 @@
-import {R_BOARD_EDGE} from '../engine.mjs?v=122';
-import {markDetail} from './optic.mjs?v=122';
-import {average} from '../game/scorecard.mjs?v=122';
-import {openTwenty} from './twenty.mjs?v=122';
-import {formBook,groupShots,forLeg,doubleBed,twentyReport,twentyVisits} from '../game/form-book.mjs?v=122';
-import {legSplits} from '../game/splits.mjs?v=122';
-import {placement} from '../game/placement.mjs?v=122';
-import {wireReview} from '../game/review.mjs?v=122';
-import {canFinish,exampleOut} from '../game/academy.mjs?v=122';
-import {openScorecard,compareSplits,explainSplits} from './scorecard.mjs?v=122';
+import {R_BOARD_EDGE} from '../engine.mjs?v=124';
+import {markDetail} from './optic.mjs?v=124';
+import {average} from '../game/scorecard.mjs?v=124';
+import {openTwenty} from './twenty.mjs?v=124';
+import {formBook,groupShots,forLeg,doubleBed,twentyReport,twentyVisits} from '../game/form-book.mjs?v=124';
+import {legSplits} from '../game/splits.mjs?v=124';
+import {placement} from '../game/placement.mjs?v=124';
+import {wireReview} from '../game/review.mjs?v=124';
+import {canFinish,exampleOut} from '../game/academy.mjs?v=124';
+import {openScorecard,compareSplits,explainSplits} from './scorecard.mjs?v=124';
 
 const pct=(h,a)=>a?Math.round(h/a*100)+'%':'–';
 const ratio=(h,a)=>a?h+' / '+a:'–';

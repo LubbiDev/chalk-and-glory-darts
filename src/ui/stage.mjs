@@ -1,9 +1,9 @@
 // The side camera uses articulated original profiles. Elbow, wrist, hand
 // and release all follow the simulation clock of the actual opposing dart.
-import {rivalKit} from '../game/rival-kit.mjs?v=122';
-import {actionFor} from '../game/actions.mjs?v=122';
-import {throwCycle,boardSpot} from '../game/throw-cycle.mjs?v=122';
-import {visitingCast} from '../game/visitors.mjs?v=122';
+import {rivalKit} from '../game/rival-kit.mjs?v=124';
+import {actionFor} from '../game/actions.mjs?v=124';
+import {throwCycle,boardSpot} from '../game/throw-cycle.mjs?v=124';
+import {visitingCast} from '../game/visitors.mjs?v=124';
 const cast={
   ...visitingCast,
   sal:['#faad70','#ffcf65','#a15217','#fceac2','crown',-122,1,.62,'Royal wave'],
@@ -169,11 +169,11 @@ export function createStage(audio,reduce,playerCamera) {
     screen.querySelector('span').textContent=text?'“'+text+'”':'';
     screen.classList.remove('filmed');
     if(!cast[rv.id])return;
-    result={rv,rivalWon,spares:opts.spares||0,big:!!(opts.complete||opts.headline),first:0,last:0};
+    result={rv,rivalWon,spares:opts.spares||0,encore:!!opts.encore,big:!!(opts.complete||opts.headline),first:0,last:0};
   }
   function resultFrame(now) {
     if(!result||!screen||!banner.classList.contains('show')||reduce.matches||feed===null)return false;
-    const {rv,rivalWon,big,spares}=result;
+    const {rv,rivalWon,big,spares,encore}=result;
     if(!screen.offsetWidth||screen.offsetHeight<105)return false;
     const aspect=screen.offsetWidth/screen.offsetHeight;
     try{
@@ -187,7 +187,7 @@ export function createStage(audio,reduce,playerCamera) {
       if(!result.first)result.first=now;
       const seconds=Math.max(0,(now-result.first)/1000);
       if(result.aspect!==aspect||!result.last||now-result.last>(seconds<2.9?22:63)){
-        feed.result({seconds,rivalWon,big,aspect,spares});
+        feed.result({seconds,rivalWon,big,aspect,spares,encore});
         result.aspect=aspect;
         result.last=now;
         screen.classList.add('filmed');

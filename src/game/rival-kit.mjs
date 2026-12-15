@@ -881,6 +881,15 @@ function soundcheck(){
 }
 const cache=new Map();
 const wingsForKit=['#ff38aa','#16caff','#aff235'];
+// A new shirt never changes the flights on an existing set. A score
+// strip can ask for their colour without building every barrel profile.
+export function rivalFlightColour(id,visit=1){
+  if(typeof id!=='string'||!Object.hasOwn(sets,id))return null;
+  const row=sets[id];
+  if(typeof row==='function')return rivalKit(id).flight.colour;
+  const turn=Number.isSafeInteger(visit)&&visit>0?visit-1:0;
+  return id==='kit'?wingsForKit[turn%wingsForKit.length]:row.colour;
+}
 export function rivalKit(id,visit=1){
   if(typeof id!=='string'||!Object.hasOwn(sets,id))return null;
   const row=sets[id];
@@ -888,8 +897,7 @@ export function rivalKit(id,visit=1){
     if(!cache.has(id))cache.set(id,row());
     return cache.get(id);
   }
-  const turn=Number.isSafeInteger(visit)&&visit>0?visit-1:0;
-  const colour=id==='kit'?wingsForKit[turn%wingsForKit.length]:row.colour;
+  const colour=rivalFlightColour(id,visit);
   const key=id+colour;
   if(!cache.has(key))cache.set(key,{id,name:row.name,story:row.story,
     point:point(row.point),barrel:barrel(row.barrel),stem:stem(row.stem),

@@ -1,7 +1,7 @@
 // Pose-space cloth correctives. The joint and the fingertips are solved
 // first. Move the seam, underlying chest and bias folds together, leaving
 // all the original hand and flight anchors alone.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
 const {abs,sin,cos}=Math;
 function ramp(t){return t<0?0:t>1?1:t*t*(3-2*t);}
 const g=(x,w)=>Math.exp(-((x/w)**2));
@@ -44,7 +44,14 @@ export function shoulder(upper,fit,side,spread=1,cuff=0){
     const press=y+13.71+.59*d-.018*d*d;
     const crest=g(press+2.68,5.71)-.79*g(press-1.82,3.68);
     const fold=(fit.athletic?1.47:fit.heavy?1.06:1.23)*g(y+13.41,15.41)*crest;
-    return mask*(g(y+34,25)*top+g(y+46,24)*ramp((y+69)/9)*low+fold);
+    const pull=g(y+34,25)*top+g(y+46,24)*ramp((y+69)/9)*low+fold;
+    if(!fit.easyFront||y>=-10)return mask*pull;
+    // The looser panel turns in one soft fold inside the armhole.
+    // Keep the seam at the shoulder and the pressure at the cuff.
+    const lift=g(bias+3.6,7.14)-.66*g(bias-2.66,4.86);
+    const tuck=g(pleat+4.8,7.36)-.54*g(pleat-2.74,5.72);
+    const wide=ramp((y+69)/17)*(1.21*lift+.82*tuck*g(d-4,11.3));
+    return mask*(pull+(wide-pull)*ramp((-y-10)/14));
   }
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),h=pos.getY(i),z=pos.getZ(i),w=z*side;
@@ -58,8 +65,12 @@ export function shoulder(upper,fit,side,spread=1,cuff=0){
       const bias=chest*(g(dx,4.8)-.78*g(dx-4.7,3.11)+.6*g(dx+13,4.4)-.51*g(dx+8,3.6));
       weights.push(i,x,h,z,top,bias,support,nx,ny,nz,0,0);
     }else{
-      const dh=pulls(x,h+.5,w)-pulls(x,h-.5,w);
-      const dw=pulls(x,h,w+.5)-pulls(x,h,w-.5);
+      // Across the two front folds, a narrow slope makes each row
+      // catch its own glint. Average the normal over the width of a
+      // crease, tapering back to the fine seam at the shoulder.
+      const half=x>8?.5+5*ramp((-h-9)/16):.5;
+      const dh=(pulls(x,h+half,w)-pulls(x,h-half,w))/(2*half);
+      const dw=(pulls(x,h,w+half)-pulls(x,h,w-half))/(2*half);
       weights.push(i,x,h,z,top,pulls(x,h,w),support,nx,ny,nz,dh,dw);
     }
   }

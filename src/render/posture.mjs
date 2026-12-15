@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import { tailoring } from './trousers.mjs?v=122';
-import { walkOn } from './walk-on.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import { tailoring } from './trousers.mjs?v=124';
+import { walkOn } from './walk-on.mjs?v=124';
 const {cos,sin,PI}=Math;
 const sat=x=>Math.max(0,Math.min(1,x));
 const ease=t=>{t=sat(t);return t*t*(3-2*t);};
@@ -119,7 +119,17 @@ export function posture(frame,spine,body,head,p,sculpt,style){
   // Turn the leading toe during the final swing. Both soles are
   // still flat for the salute, a short step shy of the match stance.
   const leadX=style.toe?last(suit.feet[1],-.63*toe)-19:0;
-  const salute=[[-.43*length,-32,.2-.28*front],[leadX,24,-.63*toe]];
+  // The entrance ends on a personal mark. A square, broad plant for
+  // the larger builds, an easy open toe for a showier stride, a narrower
+  // step for the buttoned-up players. Only the swinging foot travels.
+  // The match approach still lands on the exact release marks above.
+  const open=style.type==='kick'||style.type==='lob',quick=style.type==='fast';
+  const brace=fit.heavy||p.id==='riff',neat=style.type==='hold'||style.type==='check';
+  const spread=width*(brace?1.57:quick?1.68:open?1.36:neat?1.06:1.29);
+  const stepBack=length*(brace?.25:quick?.46:open?.34:neat?.24:.45);
+  const angle=style.toe?.63:open?.78:neat?.48:.61;
+  const salute=[[-stepBack,-spread-3,open?.29:.17-.23*front],
+    [leadX+(style.toe?0:brace?-9:quick?3:neat?-6:0),spread-2,-angle*toe]];
   function walk(beat,idle,settle,reduced,address=false,arrive=false){
     const path=address?marks:null,stance=arrive?salute:null;
     const {shift,feet}=approach(fit,beat,path,stance);

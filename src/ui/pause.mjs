@@ -1,6 +1,6 @@
-import {callInstructions} from './scorer.mjs?v=122';
-import {CAST,rivalCount} from '../game/exhibition.mjs?v=122';
-import {matchView} from './club.mjs?v=122';
+import {callInstructions} from './scorer.mjs?v=124';
+import {CAST,rivalCount} from '../game/exhibition.mjs?v=124';
+import {matchView} from './club.mjs?v=124';
 
 // The same navigation set is used on both sides of the mobile breakpoint.
 // Menus never derive an answer from a live dart. Only committed scores appear.

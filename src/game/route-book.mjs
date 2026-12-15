@@ -1,5 +1,5 @@
-import { GOLDEN_44_FAMILIES, G44_BY_SCORE, bedValue, isCheckoutable1Dart, getFdiRule, getRealOcheAdvice } from '../engine.mjs?v=122';
-import { dueFirst, markFact, markRound, practiceStatus } from './practice-book.mjs?v=122';
+import { GOLDEN_44_FAMILIES, G44_BY_SCORE, bedValue, isCheckoutable1Dart, getFdiRule, getRealOcheAdvice } from '../engine.mjs?v=124';
+import { dueFirst, markFact, markRound, practiceStatus } from './practice-book.mjs?v=124';
 
 export const chapters={
   green:['Quick wins','Start with 60. Then see which scores let you take 60 away.'],

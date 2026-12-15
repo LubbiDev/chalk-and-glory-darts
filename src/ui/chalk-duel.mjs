@@ -1,6 +1,6 @@
-import {chalkDuel} from '../game/chalk-duel.mjs?v=122';
-import {BOT_PROFILES} from '../bots.mjs?v=122';
-import {FAMILY_CAST} from './cast.mjs?v=122';
+import {chalkDuel} from '../game/chalk-duel.mjs?v=124';
+import {BOT_PROFILES} from '../bots.mjs?v=124';
+import {FAMILY_CAST} from './cast.mjs?v=124';
 
 const stages={
   LEVEL_4:['Level 4','Check what’s left after each visit.'],

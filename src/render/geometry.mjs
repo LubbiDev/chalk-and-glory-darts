@@ -1,4 +1,4 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=122';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=124';
 
 /**
  * Pure zero-dependency static BufferGeometry merger for Three.js r160.

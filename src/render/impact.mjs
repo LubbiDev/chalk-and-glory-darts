@@ -1,7 +1,7 @@
 // A visit can land in a single frame on fast-forward. Draw all airborne
 // flecks and the latest scoring ring in one batch, with no allocations per
 // impact. Their local trajectories are evaluated at the actual frame time.
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
 
 const colours=[0xe4cea4,0xffbc54,0xffce70].map(n=>new T.Color(n));
 const count=224;

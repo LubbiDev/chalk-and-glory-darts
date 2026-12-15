@@ -1,7 +1,7 @@
-import { bedToXY, R_BOARD_EDGE, bedValue, STAGE_STAMPS } from '../engine.mjs?v=122';
-import { LEVEL_TRIAL_TARGETS, PRACTICE_PIPS_NEEDED } from '../game/config.mjs?v=122';
-import { festivalPoint } from '../game/festival.mjs?v=122';
-import { lessons as academy, keys, festivalLessons } from '../game/lessons.mjs?v=122';
+import { bedToXY, R_BOARD_EDGE, bedValue, STAGE_STAMPS } from '../engine.mjs?v=124';
+import { LEVEL_TRIAL_TARGETS, PRACTICE_PIPS_NEEDED } from '../game/config.mjs?v=124';
+import { festivalPoint } from '../game/festival.mjs?v=124';
+import { lessons as academy, keys, festivalLessons } from '../game/lessons.mjs?v=124';
 
 const lessons={...academy,...festivalLessons};
 const kindLevel = {board_basics:0,double_val:1,double_find:1,halving:1,treble_val:2,treble_find:2,

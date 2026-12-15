@@ -1,4 +1,4 @@
-import { OCHE_DRAW_PAUSE_THRESHOLD } from '../engine.mjs?v=122';
+import { OCHE_DRAW_PAUSE_THRESHOLD } from '../engine.mjs?v=124';
 
 // A finger starting in the middle of the puck reaches the line at the
 // exact point that the draw changes phase. Cap travel on a tall monitor.

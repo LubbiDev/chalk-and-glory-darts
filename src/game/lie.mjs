@@ -1,9 +1,9 @@
 // Analysis runs on a completed visit. It only needs recorded shots.
 // A mark in a different bed tells us nothing about the tail by itself.
-import {BOARD_MM,bedToXY} from '../engine.mjs?v=122';
-import {angleText,elevation} from './entry.mjs?v=122';
-import {retainedDart} from './review.mjs?v=122';
-import {lineOfSight} from './footwork.mjs?v=122';
+import {BOARD_MM,bedToXY} from '../engine.mjs?v=124';
+import {angleText,elevation} from './entry.mjs?v=124';
+import {retainedDart} from './review.mjs?v=124';
+import {lineOfSight} from './footwork.mjs?v=124';
 
 const finite=Number.isFinite;
 const valid=p=>finite(p?.x)&&finite(p?.y);

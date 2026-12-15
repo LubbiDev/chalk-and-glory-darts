@@ -1,9 +1,9 @@
-import {rivalById} from '../game/circuit.mjs?v=122';
-import {nextAct,scalps} from '../game/exhibition.mjs?v=122';
-import {eventFor,fixtureGame,tourState} from '../game/season.mjs?v=122';
-import {stations,rooms,homeRival} from './club.mjs?v=122';
-import {savedVisit} from './interval.mjs?v=122';
-import {venueScene} from './campaign.mjs?v=122';
+import {rivalById} from '../game/circuit.mjs?v=124';
+import {nextAct,scalps} from '../game/exhibition.mjs?v=124';
+import {eventFor,fixtureGame,tourState} from '../game/season.mjs?v=124';
+import {stations,rooms,homeRival} from './club.mjs?v=124';
+import {savedVisit} from './interval.mjs?v=124';
+import {venueScene} from './campaign.mjs?v=124';
 
 const leagueName=(q,e)=>[e.date||e.month,e.venue||'World Tour'].join('  /  ');
 const rivalName=r=>r.name.replaceAll('"','');

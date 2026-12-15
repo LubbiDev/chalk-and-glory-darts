@@ -1,16 +1,16 @@
-import {headshot} from './portraits.mjs?v=122';
-import {FORM,BOT_PROFILES} from '../bots.mjs?v=122';
-import {CAST,playsFor} from '../game/exhibition.mjs?v=122';
-import {circuits,circuitIndex} from '../game/visitors.mjs?v=122';
-import {scoutStats,scoutSamples} from '../game/scouts.mjs?v=122';
-import {rivalNotes} from '../game/rivalry.mjs?v=122';
-import {callback} from '../game/circuit.mjs?v=122';
-import {decidingLeg} from '../game/perfect.mjs?v=122';
-import {sameDouble} from '../game/same-double.mjs?v=122';
-import {reviewVisit} from '../game/film.mjs?v=122';
-import {openReview} from './film.mjs?v=122';
-import {tempo} from './stage.mjs?v=122';
-import {scoreOptions} from './events.mjs?v=122';
+import {headshot} from './portraits.mjs?v=124';
+import {FORM,BOT_PROFILES} from '../bots.mjs?v=124';
+import {CAST,playsFor} from '../game/exhibition.mjs?v=124';
+import {circuits,circuitIndex} from '../game/visitors.mjs?v=124';
+import {scoutStats,scoutSamples} from '../game/scouts.mjs?v=124';
+import {rivalNotes} from '../game/rivalry.mjs?v=124';
+import {callback} from '../game/circuit.mjs?v=124';
+import {decidingLeg} from '../game/perfect.mjs?v=124';
+import {sameDouble} from '../game/same-double.mjs?v=124';
+import {reviewVisit} from '../game/film.mjs?v=124';
+import {openReview} from './film.mjs?v=124';
+import {tempo} from './stage.mjs?v=124';
+import {scoreOptions} from './events.mjs?v=124';
 
 const names=[...circuits,'Pub locals'];
 const people=[...CAST,...Object.values(BOT_PROFILES).sort((a,b)=>a.ladderOrder-b.ladderOrder)];
@@ -54,6 +54,39 @@ const fieldFor=group=>pressureField.filter(r=>heat(r)===group);
 function nextLeg(field,progress){
   return field.find(r=>!progress[r.id]?.wins)||field[0];
 }
+const linkIcon=`<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+  <path d="M10 7l3.2-3.2a5 5 0 0 1 7 7L17 14M7 10l-3.2 3.2a5 5 0 0 0 7 7L14 17M8.5 15.5l7-7"/></svg>`;
+async function copyLeg(button,r){
+  // Copy only the public board and player. Never include local paths,
+  // saved state, unrelated query parameters or a fragment.
+  if(!/^https?:$/.test(location.protocol))return;
+  const link=new URL(location.origin+location.pathname);
+  link.searchParams.set('practice',r.id);
+  let copied=false;
+  try{await navigator.clipboard.writeText(link.href);copied=true;}catch{}
+  if(!button.isConnected||!button.closest('dialog[open]'))return;
+  const prompt=button.parentElement.querySelector('.press-notice');
+  if(copied){
+    const n=rivalNotes(r.id);
+    const notice=document.createTextNode(`Link copied · You ${n.score} v ${r.name} ${n.rival}`);
+    prompt.replaceChildren(notice);
+    setTimeout(()=>notice.remove(),3000);
+    return;
+  }
+  // Explicit selection also works when clipboard access is unavailable.
+  prompt.replaceChildren();
+  const sheet=document.createElement('dialog');
+  sheet.className='press-copy-sheet';
+  sheet.setAttribute('aria-labelledby','press-copy-title');
+  sheet.innerHTML=`<h2 id="press-copy-title">Challenge a friend</h2>
+    <p>Copy this link to open the same pressure leg. Each player chooses their own scoring and rival form.</p>
+    <input readonly aria-label="Link to this pressure leg">
+    <form method="dialog"><button type="submit">Done</button></form>`;
+  const input=sheet.querySelector('input');
+  input.value=link.href;input.addEventListener('click',()=>input.select());
+  sheet.addEventListener('close',()=>{sheet.remove();button.focus({preventScroll:true});},{once:true});
+  document.body.append(sheet);sheet.showModal();input.focus();input.select();
+}
 function pressurePage(r,book,form,scoring,hint){
   const notes=rivalNotes(r.id),record=book[r.id],group=heat(r);
   const won=reports.filter(p=>book[p.id]?.wins).length;
@@ -62,6 +95,8 @@ function pressurePage(r,book,form,scoring,hint){
     ${btn('back','‹ &nbsp; Back')}
     <h1 tabindex="-1">Pressure legs</h1>
     <span class="press-wins"><b>${won}</b> / ${reports.length} won</span>
+    ${/^https?:$/.test(location.protocol)?btn('copy-leg',linkIcon+'<span>Copy link</span>','press-link',null,'Copy link to the pressure leg against '+r.name):''}
+    <span class="press-notice" role="status" aria-live="polite"></span>
   </header>
   <div class="press-stage" aria-live="polite" aria-atomic="true">
     <img alt="" src="${r.portrait}">
@@ -340,6 +375,7 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
       return showDarts(people[i].id,e.target.closest('button'));
     }
     if(pressureBoard){
+      if(a==='copy-leg')return copyLeg(e.target.closest('button'),people[i]);
       if(a==='read'){hint=!hint;return render('read');}
       if(a.startsWith('leg-'))return selectPressure(reports.find(r=>r.id===a.slice(4)));
       if(a.startsWith('heat-')){

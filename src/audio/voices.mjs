@@ -1,4 +1,4 @@
-import { audio } from './mix.mjs?v=122';
+import { audio } from './mix.mjs?v=124';
 
 // Edit points, in seconds, against the unpadded studio recording.
 // Sentence numbers are zero-based in the voice manifest.
@@ -61,7 +61,7 @@ export class StudioClipEngine {
       try {
         if (!audio.ctx && audio.enabled) audio.unlock();
         if (!audio.ctx) return null;
-        const resp = await fetch(`assets/trev_voice/${clipId}.mp3?v=122`);
+        const resp = await fetch(`assets/trev_voice/${clipId}.mp3?v=124`);
         if (!resp.ok) return null;
         const ab = await resp.arrayBuffer();
         let buf = await audio.ctx.decodeAudioData(ab.slice(0));

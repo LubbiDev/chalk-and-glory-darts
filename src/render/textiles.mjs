@@ -7,18 +7,31 @@ export const shirtFinish=`
     // Keep the ink visible in the fold at the base of a lifted arm.
     float key=dot(n,vec3(-.343,.539,.769));
     float plane=smoothstep(-.13,.83,key);
-    float sheen=smoothstep(.868,.994,key);
+    float sheen=smoothstep(.73,.985,key);
     float fold=smoothstep(.52,.91,n.y);
     vec3 dye=diffuseColor.rgb;
     float roll=smoothstep(-.38,.58,n.y);
-    // At grazing angles the weave scatters light along a fold.
-    vec3 glint=min(.8*outgoingLight,max(vec3(.0),reflectedLight.directSpecular-vec3(.035)));
-    outgoingLight-=glint*(1.-smoothstep(.07,.46,cont));
-    outgoingLight*=.549+.308*plane+.163*roll;
-    outgoingLight+=dye*(.043+.091*sheen+.15*fold);
-    outgoingLight+=vec3(.009,.012,.019)*(sheen+.57*fold)*(.47+.53*cont);
-    outgoingLight+=vec3(.004,.014,.022)*(1.-plane)*smoothstep(.21,.8,-n.x);
-    outgoingLight+=vec3(.021,.034,.052)*rim*(.46+.81*plane);
+    float dyeL=dot(dye,vec3(.33,.59,.08));
+    float dark=1.-smoothstep(.019,.28,dyeL);
+    float shape=smoothstep(.16,.66,cont);
+    // Bound the white reflection on a dark, rough panel without
+    // flattening the print or the cast shadow of the forearm.
+    vec3 reflection=min(.74*outgoingLight,reflectedLight.directSpecular);
+    outgoingLight-=reflection*(.37+.36*dark);
+    float light=smoothstep(-.15,.84,n.y)*shape;
+    float shade=1.-smoothstep(-.47,.12,n.y);
+    outgoingLight*=(.502+.48*plane+.12*roll)*(.86+.26*plane);
+    outgoingLight*=1.+.09*light-.135*shade;
+    // A trace of the lights in the raised fibres turns with the cloth.
+    float body=(.76+.18*roll+.16*plane);
+    float nap=(1.+.15*detail*(tooth-.5))*(.84+.16*strokeLight);
+    vec3 brush=(vec3(.016,.011,.009)+.32*dye)*nap;
+    outgoingLight+=brush*shape*(.45*sheen+.84*light);
+    float grazing=pow(1.-cont,2.)*(.41+.59*plane);
+    outgoingLight+=vec3(.019,.027,.046)*(grazing+.44*fold+.44*sheen);
+    outgoingLight+=vec3(.032,.021,.013)*fold*(.38+.22*n.x);
+    outgoingLight+=dye*(.093+.1*light+.095*fold);
+    outgoingLight+=.38*max(vec3(0.),dye*body*.54-outgoingLight);
     #if NUM_DIR_LIGHTS > 0 && !defined(PLAYER_ARM)
       // Restore a little of the broad studio key in the sleeve's
       // shadow. The normal still shapes the reflected light, even
@@ -26,17 +39,22 @@ export const shirtFinish=`
       vec3 panel=directionalLights[0].color*(RECIPROCAL_PI*.94)*max(0.,dot(n,directionalLights[0].direction));
       vec3 lost=max(vec3(.0),dye*panel-reflectedLight.directDiffuse);
       float cover=smoothstep(5.,23.,objectPt.x)*smoothstep(-8.,13.,-objectPt.y);
-      float returnLight=.63*cover;
+      float returnLight=.57*cover;
       outgoingLight+=returnLight*lost*(.76+.24*plane);
       vec3 wrap=dye*(.36+.43*plane+.17*roll);
-      outgoingLight+=.44*cover*max(vec3(.0),wrap-outgoingLight);
+      outgoingLight+=.331*cover*max(vec3(.0),wrap-outgoingLight);
     #endif
     // Fixed yarn coordinates keep the knit on a moving torso and sleeve.
     vec2 fabric=vec2((vMapUv.x-.5)*263.894,110.-128.*vMapUv.y);
     float width=max(length(dFdx(fabric)),length(dFdy(fabric)));
     if(stroke.z<8.5){
-      float thread=sin(fabric.x*6.21)*sin(fabric.y*7.97);
-      outgoingLight*=.966+.086*thread*(1.-smoothstep(.19,.41,width));
+      // Micromesh piqué in alternating rows. The derivative is
+      // measured in pattern space to avoid fizz at playing distance.
+      vec2 yarn=fabric*vec2(.786,1.19);
+      float visibility=1.-smoothstep(.19,.69,width);
+      float twill=cos(6.283*(yarn.x+.29*cos(3.142*yarn.y)));
+      float lock=cos(6.283*yarn.y);
+      outgoingLight*=.986+.078*visibility*(.78*twill+.47*lock);
     }else{
       // The atlas places a sequin at every staggered yarn intersection.
       // Reflect a soft light from that same facet until a screen sample
@@ -136,7 +154,11 @@ export const tailoringFinish=`
     float ribs=stroke.z>27.5?.19*visible*cos(4.38*fabric.x):0.;
     wool*=.91+.66*pile+ribs-.23*ridges+.26*thread*point;
     wool+=vec3(.035,.033,.037)*graze;
-    wool+=vec3(.034,.028,.019)*thread*point;
+    // A lock stitch takes the colour of its thread. Avoid a white
+    // printed stripe on a dark placket, or blown-out shirt points.
+    wool+=vec3(.017,.015,.013)*thread*point;
+    float face=dot(wool,vec3(.33,.59,.08));
+    wool/=(1.+.47*smoothstep(.39,1.37,face));
   }
   outgoingLight=wool;
 `;

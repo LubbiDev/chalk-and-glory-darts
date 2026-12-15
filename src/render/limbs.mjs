@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=122';
-import {shoulder,creaseField} from './drape.mjs?v=122';
-import {sat,poseNormals} from './form.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import {shoulder,creaseField} from './drape.mjs?v=124';
+import {sat,poseNormals} from './form.mjs?v=124';
 
 // Continue the bend in the first centimetres of the palm instead of
 // forcing the entire wrist turn into the narrow strip above a bracelet.
@@ -119,8 +119,18 @@ function sleeveMaterial(finish,hinge,coarseHair){
         float cool=max(.0,dot(n,normalize(vec3(.813,.42,-.209))));
         float ridge=1.-smoothstep(.047,.44,abs(bend.w-.27+.017*(t-95.)));
         vec3 scatter=vec3(.018,.014,.012)+diffuseColor.rgb*vec3(.113,.099,.114);
-        skin+=scatter*pow(turn,12.)*(.81+.28*ridge)*(1.-.65*elbow);
-        skin+=vec3(.061,.149,.229)*pow(cool,4.24)+vec3(.27,.137,.047)*pow(warm,4.32);
+        skin+=scatter*pow(turn,12.)*(.93+.42*ridge)*(1.-.63*elbow);
+        skin+=pow(turn,23.)*vec3(.169,.106,.061)*(.49+.57*ridge)*(1.-.69*elbow);
+        skin*=mix(vec3(.898,.846,.872),vec3(1.084,1.029,.937),key);
+        skin+=diffuseColor.rgb*vec3(.043,.029,.014)*(.66+.54*ridge);
+        skin+=vec3(.041,.119,.317)*pow(cool,10.)+vec3(.812,.284,.04)*pow(warm,9.);
+        // A wide softbox and its narrow warm core. Ease off towards
+        // the wrist where the hand and moving arm meet.
+        float lit=smoothstep(.24,.89,turn);
+        float strength=smoothstep(23.,54.,t)*(1.-smoothstep(113.,137.,t));
+        skin*=1.+strength*(.311*lit-.149);
+        float lineKey=smoothstep(.945,.996,turn);
+        skin+=strength*lineKey*vec3(.146,.09,.049)*(.71+.24*ridge+.29*(tooth-.5)*detail);
         // Sparse low-contrast freckles on the outside of the forearm.
         // Project the direction, not the angle across the wrist seam.
         float across=bend.z+.38*bend.w;
@@ -153,7 +163,18 @@ function sleeveMaterial(finish,hinge,coarseHair){
         vec2 loop=p*vec2(1.24,1.52);
         float ribs=cos(6.283*loop.x);
         float weft=sin(6.283*(loop.y+.67*abs(fract(loop.x)-.5)));
-        float run=abs(p.y-hinge.w-5.04);
+        bool shortSleeve=hinge.w<51.;
+        if(shortSleeve&&stroke.z<4.5){
+          // Match the soft light on the yoke. Carry navy dye through
+          // the turn of a plain shoulder without brightening the cuff.
+          float top=smoothstep(.33,.91,n.y);
+          float chest=smoothstep(.21,.83,n.y+.47*n.z);
+          float dark=1.-smoothstep(.016,.148,dot(diffuseColor.rgb,vec3(.33,.59,.08)));
+          float cloth=dark*smoothstep(4.,14.,p.y);
+          outgoingLight+=cloth*((top*.52+.21*chest)*vec3(.038,.026,.016)
+            +diffuseColor.rgb*(.35*chest+.26*top)+vec3(.007,.009,.014)*top);
+        }
+        float run=abs(p.y-hinge.w-(shortSleeve?7.02:5.04));
         float seam=min(abs(p.y-.76),abs(p.y-4.51));
         float stitch=(1.-smoothstep(.052,.11+.46*width,seam))*min(1.,.22/(.04+width));
         float trim=1.-smoothstep(4.63,5.07,p.y);
@@ -162,9 +183,10 @@ function sleeveMaterial(finish,hinge,coarseHair){
         outgoingLight*=.13+.87*smoothstep(-.59,.17,p.y);
         float trace=(1.-smoothstep(.085,.25+.39*width,run))*min(1.,.33/(.04+width));
         float row=.82+.18*fine*cos(5.21*p.x);
-        outgoingLight+=trace*row*(vec3(.078,.061,.05)+.21*outgoingLight);
+        vec3 yarn=shortSleeve?vec3(.033,.029,.026):vec3(.078,.061,.05);
+        outgoingLight+=trace*row*(yarn+(shortSleeve?.18:.21)*outgoingLight);
         float contact=smoothstep(8.97,14.14,p.y-hinge.w);
-        outgoingLight*=1.-.46*contact;
+        outgoingLight*=1.-(shortSleeve?.24:.46)*contact;
       }
       #include <opaque_fragment>
     `);
@@ -179,9 +201,9 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const ramp=x=>{const t=sat(x);return t*t*(3-2*t);};
   const {skin,trim,id}=p;
   const scholar=id==='stan',hooped=id==='big_dave';
-  const sleeve=hooped?'#11234b':scholar?'#dfebf1':p.sleeve;
-  const cuff=id==='riff'?sleeve:id==='sid'?'#02a2aa':hooped?'#15274d':scholar?'#eff7fa':id==='sal'?'#211827':suit?'#e2e4e9':rolled?'#edcca7':long?sleeve:id==='steady_eddie'||id==='dot'||id==='gauge'||id==='treble_hunter'?'#e6d4b8':trim;
-  const length=id==='riff'?42:long?124:rolled?68:scholar?66:id==='pearl'?47:id==='rhea'?33:id==='vera'?49:
+  const sleeve=id==='alf'?p.contrast:hooped?'#11234b':scholar?'#dfebf1':p.sleeve;
+  const cuff=id==='alf'?p.cloth:id==='riff'?sleeve:id==='sid'?'#02a2aa':hooped?'#15274d':scholar?'#eff7fa':id==='sal'?'#211827':suit?'#e2e4e9':rolled?'#edcca7':long?sleeve:id==='steady_eddie'||id==='dot'||id==='gauge'||id==='treble_hunter'?'#e6d4b8':trim;
+  const length=id==='riff'?42:id==='sid'?41.5:long?124:rolled?68:scholar?66:id==='pearl'?47:id==='rhea'?33:id==='vera'?49:
     id==='dot'?46:hooped||id==='alf'?50:p.guest?(id==='nora'?44:36):id==='steady_eddie'||id==='gauge'||id==='treble_hunter'?67:39;
   const player=!p.fit.studio;
   const bareArm=player&&!long;
@@ -200,7 +222,9 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   // below the armhole taper with the pattern and stop at a stitched cuff.
   const finishAt=length-(id==='sid'?9.03:suit?8:rolled?12.93:hooped?11.17:scholar?11.83:id==='sal'?3.94:5.2);
   const end=suit?12.54:rolled?15.33:long?11.57:length>60?15.67:17.32;
-  const belly=!player?18.83:p.fit.heavy?18.14:p.fit.slim?17.28:17.57;
+  // A low cap for sports knits. From the shoulder to the binding
+  // the fabric skims the upper arm with a small allowance for movement.
+  const belly=!player?18.83:short?17.31:p.fit.heavy?18.14:p.fit.slim?17.28:17.57;
   // A closer cut leaves less slack to gather over a lifted shoulder.
   const fullness=p.fit.athletic?.83:p.fit.slim?.92:p.fit.heavy?1.09:1;
   const capRows=[-21,-20,-19.48,-18.81,-18.4,-17.6,-16,-15,-14,-12,-10.8,-10.12,-9.43,-8.97,-8.41,-7.54,
@@ -216,7 +240,8 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   if(checks)capStep.splice(capStep.indexOf(-6),0,-7.47);
   for(const x of capStep){
     const crown=ramp((x+18)/27),t=sat((x-6)/20);
-    const r=17.72+2.48*crown-1.37*t+(player?-.86*ramp((x+13)/26):0)+(suit?.27:rolled?-1.63+1.05*t:0);
+    const r=short?17.26+1.04*crown-.99*t:
+      17.72+2.48*crown-1.37*t+(player?-.86*ramp((x+13)/26):0)+(suit?.27:rolled?-1.63+1.05*t:0);
     const h=r-(rolled?1.39:.37);
     const insert=p.has('split')&&id!=='riff'&&x<21?p.cloth:id==='nora'&&x===23?trim:
       hooped&&x>=10&&x<=26?'#e7cfa2':id==='brock'&&x>=12&&x<=21?'#faeace':sleeve;
@@ -225,7 +250,9 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     row(x,r,h,facing,.72+.27*ramp((x+20)/10),silk?7:4,.18+.87*ramp((x+7)/34));
   }
   // Recut a narrow binding within the same number of sleeve rows.
-  const count=Math.ceil((Math.min(finishAt,length-5.2)-26)/(p.fit.studio?1.16:1.81));
+  // Sid's three stripes sit farther down the biceps. Spend the two
+  // rings covered by that longer sleeve on the cloth above the binding.
+  const count=id==='sid'?3:Math.ceil((Math.min(finishAt,length-5.2)-26)/(p.fit.studio?1.16:1.81));
   for(let j=1;j<=count;j++){
     const t=j/count,x=26+(finishAt-26)*t;
     const forearm=ramp((x-75)/38),bicep=ramp((x-25)/49);
@@ -382,7 +409,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const last=(rows.length-1)*n;
   const at=new T.BufferAttribute(new Float32Array((last+border.length)*3),3).setUsage(T.DynamicDrawUsage);
   const rgb=[],uv=[],faces=[],base=[],textile=[],bias=[];
-  const panel=id==='ice'||id==='pearl';
+  const panel=['ice','pearl','ivy','flo','rory'].includes(id);
   const patterned=['kit','sal','vera','ivy','chip','marge','rory','dino','nell','basil','flo','gus','vito','rhea','pearl','ice'].includes(id);
   const v=new T.Vector3(),q=new T.Quaternion(),unit=new T.Vector3(1,0,0);
   for(const [j,item] of rows.entries()){
@@ -392,7 +419,8 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     // Full shirts need room at the shoulder. The arm narrows through the
     // elbow, with its weight just below the joint, then meets the watch.
     const blend=p.fit.tailored?1-ramp((x-length+1)/26):sat((length+1-x)/5);
-    let a=1+(w-1)*(1-k)+(p.fit.sleeve-w)*blend;
+    const ease=short?1-.43*ramp((length+8-x)/8):1;
+    let a=1+(w-1)*(1-k)+(p.fit.sleeve-w)*ease*blend;
     if(p.fit.tailored){
       a+=.019*soft(x-84,4.81)-.056*soft(x-101,12.8)+.031*soft(x-129,5.64);
     }
@@ -463,7 +491,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           const seam=soft(x+9.11,1.07);
           const lip=soft(x+7.46,.86);
           const welt=soft(x+10.76,.71);
-          shade*=1-.61*seam+.37*lip+.11*welt-.18*soft(x+5.94,1.41);
+          shade*=1-.29*seam+.17*lip+.07*welt-.061*soft(x+5.94,1.41);
         }else if(player)shade*=1-.41*soft(x+8.71,.66)+.39*soft(x+7.57,.57)-.19*soft(x+5.89,.62);
         else if(suit)shade*=1-.38*soft(x+9.53,.76)+.18*soft(x+8.41,.61);
         if(rolled){
@@ -489,9 +517,9 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           const fan=soft(gatherLine,4.41)-.68*soft(gatherLine-3.93,2.31);
           const rest=scale*(.071*stretch+.043*across*tuck);
           const lift=scale*(.081*tuck*(.16+gather)+.041*stretch+.052*fan);
-          folds[0]=folds[0]*1.11+rest;
-          folds[1]=folds[1]*1.11+lift-rest;
-          shade*=1+.27*tuck*gather+.09*stretch+.13*fan;
+          folds[0]=.68*folds[0]+.72*rest;
+          folds[1]=.68*folds[1]+.72*(lift-rest);
+          shade*=1+.18*tuck*gather+.063*stretch+.09*fan;
         }
         folds[0]*=weight;folds[1]*=weight;
       }
@@ -635,7 +663,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const sleeveBase=Array.from({length:n},(_,i)=>({
     ray:new T.Vector3(0,Math.cos(2*Math.PI*i/n),Math.sin(2*Math.PI*i/n)),
     edge:new T.Vector3(),drape:new T.Vector3(),deltoid:new T.Vector3(),
-    cut:0,ease:0,tension:0
+    cut:0,ease:0,tension:0,crown:0
   }));
   const midArm=new T.Quaternion();
   const carpus=wristArc(hand);
@@ -681,6 +709,10 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     const reach=p.fit.studio?0:ramp((armDir.x+.04)/.86)*ramp((armDir.y+.71)/.66);
     // The flexed upper arm leaves the chest on a diagonal. A raised
     // shoulder rolls out. A low shoulder sinks back into the cloth.
+    // The seam descends with a lowered arm. Retain the shoulder
+    // point when the elbow comes right against the side of the ribs.
+    const slope=short?ramp((.06-armDir.y)/.76):0;
+    const drop=slope*(1-.30*ramp((-armDir.y-.78)/.21));
     const slack=rolled?ramp((-armDir.y-.18)/.56):0;
     const back=rolled?ramp((.86-armDir.x)/.57):0;
     if(p.fit.studio)cap.press();
@@ -717,6 +749,11 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           // support arm the inner rim rests against the shirt.
           if(blouse)section.ease-=reach*(.71*ramp(.61-.81*above)+.62*Math.max(0,section.ease));
           if(side<0)section.ease-=ramp(-z)*Math.max(0,section.ease+.07);
+          // Let gravity shape the hem. The cuff rides up against
+          // the biceps as the returning arm comes into the draw.
+          section.crown=ramp((above-.19)/.79);
+          section.cut=.52*section.cut+1.16*above+.67*z-1.92*section.tension*reach;
+          section.ease=.52*section.ease+.53*fall;
         }
       }
       v.copy(ray).applyQuaternion(toHole);
@@ -754,11 +791,15 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           edge.x-=.36*rear;
           edge.y+=1.04*top;
           drape.x+=1.73*rear;
-          drape.y+=1.31*top+1.13*rear;
+          drape.y+=(.31-4.25*drop)*top+.72*rear;
+          drape.z+=side*(.88*drop*top+.62*sx*sx);
+          drape.x+=1.53*sx*(1-reach);
           drape.z-=side*(1.41*rear+1.04*pit);
         }
       }
-      deltoid.copy(ray).multiplyScalar(((player?18.97:20.51)+(suit?2.84:1.68)*top-(2.61+1.16*top)*slack)*w).applyQuaternion(midArm);
+      const radius=short?17.41+.88*top:
+        (player?18.97:20.51)+(suit?2.84:1.68)*top-(2.61+1.16*top)*slack;
+      deltoid.copy(ray).multiplyScalar(radius*w).applyQuaternion(midArm);
       deltoid.x+=2.17*pit+4.61*crown-1.57*slack*sx;
       deltoid.y+=pit*1.71-1.34*crown;
       deltoid.y-=1.88*back*top;
@@ -767,7 +808,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
         if(short){
           deltoid.z-=side*.73*top;
           deltoid.x+=1.66*ramp(.4-.74*sx)*reach;
-          deltoid.y-=top*(.7+.91*reach);
+          deltoid.y-=top*(2.4+.94*reach+5.97*drop);
         }
         deltoid.y+=top*(2.06+2.24*reach+(p.fit.athletic?1.63:p.fit.heavy?.46:0));
         deltoid.z+=side*top*(1.16+.48*reach);
@@ -792,7 +833,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     // concentrated at the wrist crease. The hand and the sleeve keep
     // their world anchors, including when pinching the pocket watch.
     carpus.update();
-    const span=35.64;
+    const span=35.64,limit=(span-3.15)/tangent;
     const sleeveArc=Math.min(span-9.02,10.76+13.18*tangent);
     const skinArc=Math.min(span-10.6,3.11+9.23*tangent);
     for(const [j,{x,type,shape=0,elbow}] of rows.entries()){
@@ -812,7 +853,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
       const taper=elbow&&elbow.taper*pressure;
       const c0=w1**4,c1=4*w1**3*u,c2=6*w1*w1*u*u,c3=4*w1*u**3,c4=u**4;
       const seamLip=rolled||x< -14||x> -5?0:suit?.34*soft(x+8.41,.86):
-        short?.49*soft(x+7.42,.93)-.51*soft(x+9.13,.98)+.29*soft(x+10.81,.93):
+        short?.21*soft(x+7.42,.93)-.19*soft(x+9.13,.98)+.08*soft(x+10.81,.93):
         .44*soft(x+7.66,.83)-.11*soft(x+8.81,.72)-.09*soft(x+6.17,.74);
       const stop=x===139?base.length:(j+1)*n;
       for(let i=j*n;i<stop;i++){
@@ -823,7 +864,8 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
         if(fold){
           if(player){
             const pressure=x>52?section.tension:reach;
-            gain+=(fold[0]+fold[1]*pressure)*(.91+.29*section.tension);
+            const taut=short?1-.29*section.crown:1;
+            gain+=(fold[0]+fold[1]*pressure)*(.91+.29*section.tension)*taut;
           }
           else{
             const dot=(Y*pull.y+Z*pull.z)*.053;
@@ -853,8 +895,15 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           v.set(14.25*c3+26*c4+(X-x)*radial,Y*radial*gain,Z*radial*gain)
             .addScaledVector(edge,c0).addScaledVector(drape,c1).addScaledVector(deltoid,c2);
           if(player)v.addScaledVector(section.ray,(gain-1)*c2*14.4);
+          // Continue the same elbow compression across the cap join
+          // at x=26. A hard start here bunches the cloth at full draw.
+          if(short&&x>16){
+            const height=gain*(Y*pull.y+Z*pull.z);
+            const delta=Math.max(0,height-.63*limit);
+            v.addScaledVector(pull,-delta*delta/(.37*limit+delta)*ramp((X-16)/25));
+          }
           // A short welt and two rows of top stitching define the
-          // transition to the padded shoulder in silhouette.
+          // armhole along the turn of the shoulder.
           if(seamLip)v.addScaledVector(section.ray,seamLip);
           if(!player&&x< -16){
             const returnLip=.44*soft(x+16.73,.62)-.34*soft(x+17.81,.58);
@@ -910,7 +959,6 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           const inner=sat(.5+height/27);
           // At extreme flexion allow the inner fold to flatten before
           // the two faces of the elbow would pass through each other.
-          const limit=(span-3.15)/tangent;
           const delta=Math.max(0,height-.63*limit);
           const compress=delta*delta/(.37*limit+delta)*ramp((61-Math.abs(d))/25);
           height-=compress;v.addScaledVector(pull,-compress);
