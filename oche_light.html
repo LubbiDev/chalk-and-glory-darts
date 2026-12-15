@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex,nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="application-name" content="Chalk &amp; Glory Darts" />
+<meta name="game-beta" content="171" />
+<meta property="og:url" content="https://lubbidev.github.io/chalk-and-glory-darts/" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="A tungsten dart in the pub and the six ways to play Chalk &amp; Glory Darts." />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Chalk &amp; Glory Darts — East End Darts Club</title>
+<meta name="description" content="Can you count a visit, find the double and hold your nerve? Learn in the pub or take on 45 rivals. Play in your browser." />
+<meta name="theme-color" content="#110c09" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Chalk &amp; Glory" />
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Chalk &amp; Glory Darts · Play the beta" />
+<meta property="og:description" content="Can you count a visit, find the double and hold your nerve? Learn in the pub or take on 45 rivals. Play in your browser." />
+<meta property="og:image" content="https://lubbidev.github.io/chalk-and-glory-darts/play.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Chalk &amp; Glory Darts · Play the beta" />
+<meta name="twitter:description" content="Can you count a visit, find the double and hold your nerve? Learn in the pub or take on 45 rivals. Play in your browser." />
+<meta name="twitter:image" content="https://lubbidev.github.io/chalk-and-glory-darts/play.jpg" />
+<link rel="preload" as="image" href="./assets/matchroom/flight.webp" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/matchroom/anton.woff2" />
+  <link rel="stylesheet" href="./assets/oche.css?v=120" />
+<link rel="stylesheet" href="./assets/matchroom.css?v=120" />
+<link rel="stylesheet" href="./assets/club.css?v=120" />
+<link rel="stylesheet" href="./assets/analysis.css?v=120" />
+<link rel="stylesheet" href="./assets/treble-table.css?v=120" />
+<link rel="stylesheet" href="./assets/wire-call.css?v=120" />
+<link rel="stylesheet" href="./assets/play-miss.css?v=120" />
+<link rel="stylesheet" href="./assets/chalk-duel.css?v=120" />
+<link rel="stylesheet" href="./assets/twenty.css?v=120" />
+<link rel="stylesheet" href="./assets/tour.css?v=120" />
+<link rel="stylesheet" href="./assets/nights.css?v=120" />
+<link rel="stylesheet" href="./assets/cabinet.css?v=120" />
+<link rel="stylesheet" href="./assets/season.css?v=120" />
+<link rel="stylesheet" href="./assets/calendar.css?v=120" />
+<link rel="stylesheet" href="./assets/players.css?v=120" />
+<link rel="stylesheet" href="./assets/scouting.css?v=120" />
+<link rel="stylesheet" href="./assets/walk.css?v=120" />
+<link rel="stylesheet" href="./assets/range.css?v=120" />
+<link rel="stylesheet" href="./assets/checks.css?v=120" />
+<link rel="stylesheet" href="./assets/locker.css?v=120" />
+<link rel="stylesheet" href="./assets/navigation.css?v=120" />
+<link rel="stylesheet" href="./assets/case.css?v=120" />
+<link rel="stylesheet" href="./assets/oche-view.css?v=120" />
+<link rel="stylesheet" href="./assets/finish.css?v=120" />
+<link rel="stylesheet" href="./assets/broadcast.css?v=120" />
+<link rel="stylesheet" href="./assets/foyer.css?v=120" />
+<link rel="stylesheet" href="./assets/match.css?v=120" />
+<link rel="stylesheet" href="./assets/pocket.css?v=120" />
+<link rel="stylesheet" href="./assets/commentary.css?v=120" />
+<link rel="stylesheet" href="./assets/scorer.css?v=120" />
+</head>
+<body class="in-lobby">
+<main id="foyer" aria-label="Chalk and Glory Darts main menu">
+  <div class="foyer-scene" aria-hidden="true"></div>
+  <div id="club-venue" aria-hidden="true"></div>
+  <div class="foyer-sparks" aria-hidden="true"></div>
+  <header class="club-head">
+    <div class="club-name">
+      <span id="club-enamel"></span>
+      <svg viewBox="0 0 56 50" width="52" height="46" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M28 3 50 10V23Q48 37 28 47Q8 37 6 23V10Z" stroke-width="1.5"/>
+        <g id="club-dart" transform="rotate(-46 28 25)" fill="currentColor" stroke="none">
+          <path d="M28 6 24 12V18L28 16 32 18V12ZM27.35 16h1.3v8h-1.3zM26.4 23h3.2v10L28 37l-1.6-4zM27.4 35h1.2L28 43z"/>
+        </g>
+        <use href="#club-dart" transform="translate(56) scale(-1 1)"/>
+        <path fill="currentColor" stroke="none" d="m28 8 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+      </svg>
+      <span>East End<br><b>Darts Club</b></span>
+      <span class="club-bill">Chalk &amp; Glory <b>Darts</b></span>
+    </div>
+    <nav class="club-tools" aria-label="Club tools">
+      <button data-room="trophies" class="cup-link" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2h6l4 7H7zM15 2h6l-4 7h-5z"/><circle cx="12" cy="15" r="7"/><path d="m12 11 1 2.7 3 .1-2.3 1.9.75 2.8L12 17l-2.45 1.5.8-2.8L8 13.8l3-.1Z" fill="currentColor" stroke="none"/></svg>Trophies<small></small></button>
+      <button data-room="board" class="cup-link" aria-label="Real board scorer" title="Score a match on your own dartboard" disabled>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.75"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.75" fill="currentColor"/>
+          <path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>Real board</button>
+    </nav>
+    <button type="button" class="mr-locker" data-room="locker" aria-label="Player locker, settings and saves" title="Player locker">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" stroke-linejoin="round">
+        <path d="m10 2 4 0 .65 2.6 2.35 1.34 2.5-.75 2 3.45-1.9 2v2.72l1.9 2-2 3.45-2.5-.75-2.35 1.34L14 22h-4l-.65-2.6L7 18.06l-2.5.75-2-3.45 1.9-2v-2.72l-1.9-2 2-3.45 2.5.75L9.35 4.6Z"/><circle cx="12" cy="12" r="3.35"/>
+      </svg>
+    </button>
+    <button type="button" data-room="saves" id="storage-state" role="status" hidden></button>
+    <button class="mr-sound" data-room="sound"  aria-label="Pub sound"></button>
+  </header>
+  <section class="foyer-main">
+    <article class="club-feature">
+      <figure id="club-lens" aria-hidden="true"></figure>
+      <div class="glory-wordmark"><h1 aria-label="Chalk and Glory Darts"><span>Chalk<em>&amp;</em></span><span>Glory</span></h1>
+    <div class="club-line" aria-hidden="true"><i></i> Darts <i></i></div></div>
+      <div id="club-next" hidden>
+        <span></span><h2></h2><strong></strong><p></p>
+      </div>
+      <div id="foyer-call">
+        <button data-room="opening" id="home-start" disabled>First lesson</button>
+        <button id="last-leg" data-room="resume" hidden disabled></button>
+        <span></span>
+        <button id="trophy-watch" data-room="trophies" hidden disabled></button>
+      </div>
+    </article>
+    <nav class="tour-tiles" aria-label="Choose a game">
+      <button data-room="career" disabled>
+        <span class="tile-tag" id="home-progress">Start here</span>
+        <strong>Darts Academy</strong><small>Maths &amp; finishes</small>
+      </button>
+      <button data-room="match" disabled>
+        <span class="tile-tag">Play 301</span><img src="./assets/rivals/big_dave.webp?v=120" alt="">
+        <strong>Match Night</strong><small>301 · 501 · Double In</small>
+      </button>
+      <button data-room="season" disabled>
+        <span class="tile-tag">Career</span>
+        <strong>World Tour</strong><small id="tour-save">Full or short tour</small>
+      </button>
+      <button data-room="events" disabled>
+        <span class="tile-tag">Local circuit</span>
+        <strong>Club Nights</strong><small>Deciders &amp; cups</small>
+      </button>
+      <button data-room="show" disabled>
+        <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=120" alt="">
+        <strong>Showtime</strong><small id="home-cup">45 rivals &amp; Cup</small>
+      </button>
+      <button data-room="play" disabled>
+        <span class="tile-tag">Checkout challenge</span><img src="./assets/rivals/big_dave.webp?v=120" alt="">
+        <strong>Last Orders</strong><small id="club-record">Two-dart finishes</small>
+      </button>
+    </nav>
+    <footer class="cl-help">
+      <button data-room="tour" disabled><span>?</span> Trev’s tour</button>
+      <button data-room="lingo" disabled>Pub lingo</button>
+      <button data-room="lab" disabled>Throw Lab</button>
+      <button data-room="stats" disabled>My stats</button>
+      <button data-room="test" disabled>Skill check <b>60s</b></button>
+      <span id="foyer-loading" role="status">Lighting the board…</span>
+    </footer>
+  </section>
+</main>
+<section id="orders" aria-label="Last Orders" hidden>
+  <div class="order-top">
+    <button data-room="exit" class="mr-exit" aria-label="Leave Last Orders">‹ <span>Back</span></button>
+    <div id="order-score"></div>
+    <button class="mr-sound" data-room="sound" aria-label="Pub sound"></button>
+  </div>
+  <div id="order-window"></div>
+  <div id="order-deck"></div>
+  <span id="order-announce" role="status" class="mr-reader"></span>
+</section>
+<dialog id="club-screen" aria-label="East End Darts Club"></dialog>
+<dialog id="players-lounge" aria-label="Players’ lounge"></dialog>
+<dialog id="tour-calendar" aria-label="World Tour career"></dialog>
+<dialog id="trophy-case" aria-label="Trophy Cabinet"></dialog>
+<div id="trophy-pop" role="status" aria-live="polite" hidden></div>
+<dialog id="bar-book" aria-label="Pub lingo"></dialog>
+<aside id="pub-call" role="status" aria-live="polite" hidden></aside>
+<canvas id="stage-canvas"></canvas>
+<div id="match-wall" aria-hidden="true"><div class="crowd-light"></div></div>
+<section id="throw-lab" aria-label="Throw Lab" hidden></section>
+<dialog id="lab-detail" aria-label="Throw Lab controls"></dialog>
+
+<div class="hud-layer">
+  <div class="hud-top">
+    <div id="brand-plate" class="plate brand-plate">
+      <div class="brand-row">
+        <span class="medal-display"></span><div class="brand-title">Chalk &amp; Glory</div>
+        <span id="ghost-pill" class="ghost-pill">Demo</span>
+      </div>
+      <button id="open-stages-btn" class="stage-btn" title="Choose level, Match Night, Challenges or Options">
+        <span id="stage-label">Level 1 · Doubles Mastery</span>
+        <span class="caret">▼</span>
+      </button>
+      <div id="pip-row" class="pip-row" title="Progress Pips: fill all 8 brass dots to unlock this level's timed Pub Trial &amp; Brass Stars!">
+        <div id="pip-dots" class="pip-dots"></div>
+        <span id="pip-label">0/8 to Trial</span>
+        <button id="trial-btn" class="trial-cta" style="display:none">Take Trial &rarr;</button>
+      </div>
+    </div>
+
+    <div class="plate prompt-plate">
+      <div id="tv-score"></div>
+      <div id="tv-quip" aria-live="polite"></div>
+      <div class="prompt-meta">
+        <span id="prompt-sub">2-Dart Checkout</span>
+        <span class="dart-icons" id="dart-icons">
+          <span class="dart-pip"></span><span class="dart-pip"></span><span class="dart-pip"></span>
+        </span>
+        <span id="bridge-tag" class="bridge-tag">Rule of 30</span>
+        <span id="rival-tag" class="rival-tag" style="display:none">Rival on D16</span>
+        <button id="g44-chart-pill" class="intro-skip-btn g44-chart-pill" type="button" title="Open the interactive Golden 44 Wall Chart &amp; Full-44 Recall Exam">🗺️ 44 Chart</button>
+        <button id="combo-exit-btn" class="intro-skip-btn" type="button" title="Exit custom combo drill and return to standard Level 3">Exit Drill &times;</button>
+        <button id="intro-skip-btn" class="intro-skip-btn" type="button" title="Skip this 1-shot interactive warm-up">Skip Intro &rarr;</button>
+      </div>
+      <div class="prompt-main">
+        <div id="score-big" class="score-big">148</div>
+        <div id="prompt-task" class="prompt-task">Select a bed</div>
+        <button type="button" id="desk-coaches" aria-keyshortcuts="C" aria-controls="trev-bubble" title="Open or close the coaching team (C)">
+          <img alt="" data-who="trev"><img alt="" data-who="kev"><img alt="" data-who="bev"><b>Coaches<span class="kb-hint"> [C]</span></b>
+        </button>
+        <button hidden type="button" id="lesson-help" aria-label="How to play this level" title="How to play (?)">?<span> Guide</span></button>
+      </div>
+      <div id="chalker-hud-strip" class="chalker-hud-strip" aria-live="polite">
+        <div id="chk-side-a" class="chk-side active">
+          <img id="chk-img-a" class="rival-coaster chk-mini-coaster" alt="" />
+          <span id="chk-name-a" class="chk-name">DAVE</span>
+          <span id="chk-legs-a" class="chk-legs">0</span>
+        </div>
+        <div class="chk-center">
+          <span id="chk-fmt-tag" class="chk-fmt-tag">301 · Bo3</span>
+          <div id="chk-patience" class="chk-patience" title="Players' Oche Patience — slip up or forget to call a finish and they lose patience! 3 fast clean calls recover +1."></div>
+        </div>
+        <div id="chk-side-b" class="chk-side">
+          <span id="chk-legs-b" class="chk-legs">0</span>
+          <span id="chk-name-b" class="chk-name">RITA</span>
+          <img id="chk-img-b" class="rival-coaster chk-mini-coaster" alt="" />
+        </div>
+      </div>
+      <div id="visit-dart-pills" class="visit-dart-pills" aria-live="polite"></div>
+      <div class="timer-row">
+        <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+        <span id="timer-sec" class="timer-sec">4.0s</span>
+      </div>
+    </div>
+
+    <div id="land-mini-slate" class="plate land-mini-slate" aria-live="polite"></div>
+
+    <div id="kev-demo-banner" class="plate kev-demo-banner" role="region" aria-label="Kev Live Board Demo">
+      <div class="kev-demo-top">
+        <span id="kev-demo-badge" class="kev-demo-badge">Kev’s clinic</span>
+        <span id="kev-demo-step" class="kev-demo-step">STEP 1/4</span>
+        <span class="kev-demo-acts">
+          <button id="kev-demo-prev" class="kev-demo-act nav-btn" type="button" aria-label="Previous step" title="Previous step (←)">‹</button>
+          <button id="kev-demo-next" class="kev-demo-act nav-btn" type="button" aria-label="Next step" title="Next step (→)">›</button>
+          <button id="kev-demo-try" class="kev-demo-act try-btn" type="button" title="Jump straight in and try it yourself!">Try it</button>
+          <button id="kev-demo-replay" class="kev-demo-act" type="button" title="Replay visual walkthrough">Replay</button>
+          <button id="kev-demo-done" class="kev-demo-act done" type="button" title="Return to playing (Esc)">Play<span class="kb-hint"> [Esc]</span></button>
+        </span>
+      </div>
+      <strong id="kev-demo-sum" aria-live="polite"></strong>
+      <div id="kev-demo-headline" class="kev-demo-headline">Watch the dartboard as Kev explains!</div>
+      <div class="kev-demo-mid">
+        <div id="kev-demo-dots" class="kev-demo-dots"></div>
+        <div class="kev-demo-track"><div id="kev-demo-fill" class="kev-demo-fill"></div></div>
+      </div>
+      <div id="kev-demo-pills" class="kev-demo-pills"></div>
+    </div>
+
+    <div id="tut-banner" class="plate tut-banner" role="region" aria-label="Coach Trev Interactive Tutorial">
+      <div class="tut-top">
+        <span class="tut-badge">🎯 Trev's Guided Tutorial</span>
+        <span id="tut-tag" class="tut-tag">STEP 1/6</span>
+        <span class="kev-demo-acts">
+          <button id="tut-skip" class="kev-demo-act" type="button" title="Exit tutorial anytime (Esc)">Exit<span class="kb-hint"> [Esc]</span></button>
+        </span>
+      </div>
+      <div id="tut-headline" class="tut-headline">Welcome to Chalk &amp; Glory!</div>
+      <div id="tut-foot" class="tut-foot"></div>
+    </div>
+
+    <div class="right-stack">
+      <div id="controls-row" class="controls-row">
+        <button id="hint-btn" class="hud-btn" title="Show formula or visual link on board (H)">💡<span class="m-hide-lbl"> Cue</span><span class="kb-hint"> [H]</span></button>
+        <button id="m-sound-btn" class="hud-btn m-sound-btn" type="button" aria-label="Toggle pub sound" title="Toggle pub sound">🔇</button>
+        <button id="menu-btn" class="hud-btn menu-btn" title="Pub Menu — Academy, Match Night, Challenges, Rules, Ledger &amp; Options">☰<span class="m-hide-lbl"> Menu</span></button>
+      </div>
+      <div id="flow-plate" class="plate flow-plate">
+        <span class="flow-meter-wrap" title="Oche Flow Power-Up Bar: sharp throws &amp; fast chalking charge Flow to slow &amp; widen your aim bars. Hit 100% to bank a Bev for Match Night &amp; Pub Trials!">
+          <span>FLOW</span>
+          <span class="flow-bar-track"><span id="flow-bar-fill" class="flow-bar-fill steady"></span></span>
+          <span id="flow-pct" class="flow-pct">30%</span>
+          <span id="flow-val" class="flow-val" style="display:none">0</span>
+        </span>
+        <span id="streak-mode-wrap" class="streak-mode-wrap" title="Clean-answer streak &amp; XP multiplier on this drill (3+ = ×2 XP, 6+ = ×3 XP, 10+ = ×4 XP). Also charges your Match Night Flow &amp; Bev Bank in the background!">
+          <span class="streak-lbl">STREAK</span>
+          <span id="streak-num" class="streak-num">0</span>
+        </span>
+        <span id="mult-pill" class="mult-pill">×2</span>
+        <span id="bev-bank-pill" class="bev-bank-pill" title="Bev in the Bank: Hit 100% Oche Flow to earn a Bev (max 2), then call Bev during Match Night or Pub Trials to steady your hand on tough doubles!">🍸 0</span>
+      </div>
+    </div>
+
+    <div id="landscape-tip-banner" class="landscape-tip-banner" role="status" aria-live="polite">
+      <span class="ltb-ico" aria-hidden="true">📱</span>
+      <span class="ltb-copy"><strong>Sideways Mode Ready:</strong> Flip sideways anytime for Widescreen Pub View!</span>
+      <button id="landscape-tip-close" class="chip-x" type="button" aria-label="Dismiss sideways tip">×</button>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="audio-pills">
+      <button id="sound-pill" class="sound-pill icon-only" type="button" aria-label="Toggle pub sound" title="Click to turn pub sound on/off (granular audio controls in Menu → Settings)">🔇</button>
+    </div>
+    <div id="feedback-strip" class="plate feedback-strip cue">
+      Pick a bed on the board when you’re ready for your first throw.
+    </div>
+    <div class="plate hover-bed">
+      <span>Aiming At</span>
+      <div id="hover-bed-val">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- Animated East End Pub Family Coach Dock: TREV, BEV & KEV -->
+<div id="trev-dock" class="trev-dock char-trev">
+  <div id="trev-bubble" class="trev-bubble">
+    <div class="trev-bubble-head">
+      <span id="trev-speaker-name">TREV · COACH</span>
+      <div class="trev-family-tabs" title="Chat with Trev, Bev or Kev anytime!">
+        <button class="fam-tab active" data-char="trev" aria-label="Trev" type="button" title="Coach Trev (East End Oche)">T</button>
+        <button class="fam-tab locked" data-char="kev" aria-label="Kev" type="button" title="Kev (Age 11 Darts Boffin)">K</button>
+        <button class="fam-tab locked" data-char="bev" aria-label="Bev" type="button" title="Bev (Finishing & Composure Coach)">B</button>
+      </div>
+      <div class="trev-head-btns">
+        <button id="trev-muted-chip" class="trev-muted-chip" type="button" title="Spoken voices are muted — click to turn voices back ON">🔇 Voices Off</button>
+        <button id="trev-hide-btn" class="trev-mini-btn" title="Tuck speech bubble (click character to bring back)">×</button>
+      </div>
+    </div>
+    <div id="trev-text">Alright mate! I'm Trev — click any bed to grab the arrows. See those eight little brass dots top-left? Light all eight with clean shots to unlock each level's Pub Trial and win your Brass Stars!</div>
+    <div id="trev-acts" class="trev-bubble-acts"></div>
+  </div>
+  <div id="trev-stage" class="trev-stage" title="Click Trev for Cockney darts tips & banter!">
+    <div class="trev-halo"></div>
+    <div class="trev-rig">
+      <!-- Hand-drawn comic Pint Glass balanced on Trev's head when player is on fire! -->
+      <svg class="trev-pint-hat" viewBox="0 0 64 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 18 L17 75 C17.5 78 46.5 78 47 75 L52 18 Z" fill="#C97C1E" stroke="#24160D" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M15 24 L19 72 L30 72 L27 24 Z" fill="#E39D34" opacity="0.58"/>
+        <path d="M11 19 C9 12 15 6 22 9 C26 4 38 4 42 9 C49 6 55 12 53 19 C50 24 44 23 39 21 C34 25 27 25 23 21 C18 24 13 23 11 19 Z" fill="#F4E7C5" stroke="#24160D" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M41 21 C41 28 45 31 45 35 C45 38 41 38 41 34 C41 30 38 25 38 21" fill="#F4E7C5" stroke="#24160D" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="25" cy="56" r="2.2" fill="#FBE5A8"/><circle cx="35" cy="44" r="1.8" fill="#FBE5A8"/><circle cx="31" cy="64" r="1.6" fill="#FBE5A8"/>
+        <path d="M19 28 L21 67" stroke="#FFF4D4" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+      </svg>
+      <!-- Hand-drawn Brass Darts Legend Crown for 8+ hot streaks -->
+      <svg class="trev-crown" viewBox="0 0 76 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 38 L4 14 L22 24 L38 6 L54 24 L72 14 L68 38 Z" fill="#E4B554" stroke="#24160D" stroke-width="3.2" stroke-linejoin="round"/>
+        <rect x="8" y="36" width="60" height="8" rx="3" fill="#C48F31" stroke="#24160D" stroke-width="3"/>
+        <circle cx="38" cy="24" r="4" fill="#B83228" stroke="#24160D" stroke-width="2"/>
+        <circle cx="20" cy="30" r="3" fill="#2A7A46" stroke="#24160D" stroke-width="1.8"/>
+        <circle cx="56" cy="30" r="3" fill="#2A7A46" stroke="#24160D" stroke-width="1.8"/>
+      </svg>
+      <!-- Cheeky Pint Toast beside Trev's hand -->
+      <svg class="trev-toast-pint" viewBox="0 0 64 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 18 L17 75 C17.5 78 46.5 78 47 75 L52 18 Z" fill="#C97C1E" stroke="#24160D" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M11 19 C9 12 15 6 22 9 C26 4 38 4 42 9 C49 6 55 12 53 19 C50 24 44 23 39 21 C34 25 27 25 23 21 C18 24 13 23 11 19 Z" fill="#F4E7C5" stroke="#24160D" stroke-width="3.2"/>
+        <path d="M19 28 L21 67" stroke="#FFF4D4" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+      </svg>
+      <img id="trev-img" class="trev-img" alt="Coach Trev" />
+    </div>
+  </div>
+</div>
+
+<!-- Floating Fingertip Aim Badge (Touch Press-Slide-Release) -->
+<div id="touch-aim-pill" class="touch-aim-pill">T14 · 42<span class="sub">Lift finger to throw</span></div>
+
+<!-- Non-blocking Quick-Start & Level-Up Banners -->
+<div class="toast-stack">
+  <div id="leg-scene">
+    <figure id="leg-reaction"><img alt=""><figcaption><b></b><span></span></figcaption></figure>
+    <section id="leg-out" role="status" aria-atomic="true"></section>
+  </div>
+  <div id="levelup-banner" class="levelup-banner">
+    <div id="tv-results"></div>
+    <div class="banner-top">
+      <div class="lu-head-row">
+        <img id="levelup-rival-img" class="rival-coaster lu-coaster" alt="" style="display:none" />
+        <div><span id="levelup-title" class="banner-title">Stage Cleared!</span> <span id="levelup-msg"></span></div>
+      </div>
+      <button id="levelup-close" class="chip-x" aria-label="Dismiss">×</button>
+    </div>
+    <div id="levelup-actions" class="banner-actions"></div>
+  </div>
+  <div id="welcome-banner" class="welcome-banner">
+    <div class="banner-top">
+      <div>
+        <span class="banner-title">Welcome to Chalk &amp; Glory</span>
+        Nothing flies until YOU throw! <strong>Desktop:</strong> click any bed on the board.
+        <strong>Phone:</strong> touch &amp; slide your finger to aim, then lift to throw.
+        Use <strong>💡 Cue [H]</strong> &amp; <strong>☰ Menu</strong> top-right anytime for Rules, Pace, Venue Mood &amp; Ledger.
+      </div>
+      <button id="welcome-close" class="chip-x" aria-label="Dismiss">×</button>
+    </div>
+    <div class="banner-actions">
+      <button id="w-calib" class="chip-btn">⚡ 60s Skill Check (Find Your Level) &rarr;</button>
+      <button id="w-tour" class="chip-btn ghost">🎯 60s Guided Tour</button>
+      <button id="w-start-0a" class="chip-btn ghost">🌱 Pure Beginner (Level 0)</button>
+      <button id="w-howto" class="chip-btn ghost">How to Play ?</button>
+    </div>
+  </div>
+</div>
+
+<!-- Coach Trev Interactive Tutorial Floating Cabinet & HUD Pointers -->
+<div id="tut-pins" class="tut-pins-layer" aria-hidden="true">
+  <div id="tut-pin-left-slate" class="tut-pin">⬅ LEFT CABINET SLATE<span class="sub">Live coaching steps, formulas &amp; cues</span></div>
+  <div id="tut-pin-right-slate" class="tut-pin">RIGHT CABINET SLATE ➡<span class="sub">Scoreboard, 8 brass pips &amp; 501 chalkboard</span></div>
+  <div id="tut-pin-trev" class="tut-pin">⬇ COACH TREV (Bottom-Left)<span class="sub">Tap for tips &amp; voice · Kev &amp; Bev join here too!</span></div>
+  <div id="tut-pin-hand" class="tut-pin">⬇ DARTS IN HAND (Bottom-Right)<span class="sub">Always shows arrows left (3 → 2 → 1)</span></div>
+  <div id="tut-pin-levels" class="tut-pin">⬆ CHANGE LEVELS (Top-Left)<span class="sub">Jump Level 0–9, Arcade Drills &amp; 501 · 8 Pips → Trial</span></div>
+  <div id="tut-pin-tools" class="tut-pin">⬆ PUB TOOLS (Top-Right)<span class="sub">💡 Cue<span class="kb-hint"> [H]</span> · ☰ Menu (Rules · Pace · Venue · Ledger) · FLOW &amp; 🍸</span></div>
+</div>
+
+<!-- Authentic Darts-in-Hand Fanned Grip (mirrors your equipped 3D Dart Set!) -->
+<div id="hand-darts" class="hand-darts" role="img" aria-label="Darts in hand">
+  <div id="hand-darts-fan" class="hand-darts-fan" aria-hidden="true"><i></i><i></i><i></i></div>
+  <span id="hand-darts-lbl" class="hand-darts-lbl">3 IN HAND</span>
+</div>
+
+<!-- Full-Screen Pub Family Chalk-Talk Theater (Trev, Kev & Bev — Menu Tour + Level Explainers & Lesson Reminders!) -->
+<div id="trev-theater" class="trev-theater char-trev" role="dialog" aria-modal="true" aria-labelledby="theater-title">
+  <div class="theater-card">
+    <div class="theater-hero">
+      <img id="theater-trev-img" class="theater-trev-img" alt="Coach Trev" />
+      <span id="theater-hero-badge" class="theater-hero-badge">Coach Trev · East End Oche</span>
+    </div>
+    <div class="theater-main">
+      <div class="theater-top">
+        <span id="theater-tag">LEVEL EXPLAINER</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button id="theater-replay" class="theater-replay-btn" type="button" title="Replay voice">🔊 Replay</button>
+          <button id="theater-x" class="chip-x" type="button" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="theater-scroll">
+        <h2 id="theater-title" class="theater-title">Welcome to the Boozer</h2>
+        <div id="theater-quote" class="theater-quote"></div>
+        <div id="theater-purpose" class="theater-purpose"></div>
+        <div id="theater-cards" class="theater-cards"></div>
+        <div id="theater-banter" class="theater-banter">
+          <img id="theater-banter-avatar" class="theater-banter-avatar" alt="Family cameo" />
+          <div class="theater-banter-copy">
+            <span id="theater-banter-lbl" class="theater-banter-lbl"></span>
+            <span id="theater-banter-txt"></span>
+          </div>
+          <button id="theater-banter-btn" class="theater-banter-btn" type="button">🔊 Hear</button>
+        </div>
+      </div>
+      <div id="theater-deck" class="theater-mobile-deck" role="region" aria-label="Swipeable briefing cards"></div>
+      <div id="theater-pager" class="theater-pager" aria-label="Briefing slide progress"></div>
+      <div id="theater-m-foot" class="theater-m-foot"></div>
+      <div class="theater-foot">
+        <button id="theater-skip" class="theater-skip" type="button">Already Played — Skip</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+          <button id="theater-demo" class="theater-demo-btn" type="button">🎬 Watch Kev Show It on the Board</button>
+          <button id="theater-go" class="theater-go" type="button">Step Up to the Oche! &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating 3D-Projected Pub Callouts -->
+<div id="callout-layer" class="callout-layer"></div>
+
+<!-- Quick Repeat-Aim Pill for Darts 2 & 3 (1-tap / Spacebar muscle-memory rhythm!) -->
+<button id="relock-pill" class="relock-pill">Aim T20 Again [Space]</button>
+
+<!-- 3-Beat Oche Rhythm Aiming Panel (1. Focus/Grip -> 2. Horizontal Line -> 3. Vertical Height) -->
+<div id="aim-gauge-panel" class="plate aim-gauge-panel">
+  <div class="aim-top">
+    <span id="aim-target-lbl">AIMING T20 · DART 1/3</span>
+    <span id="aim-flow-pill" class="aim-flow-pill"></span>
+    <span id="aim-live-bed" class="aim-live-bed zone-green">1/3 FOCUS</span>
+  </div>
+  <div id="aim-flow-strip" class="aim-flow-strip">
+    <span id="aim-fs-lbl" class="aim-fs-lbl">FLOW 30%</span>
+    <span class="flow-bar-track"><span id="aim-fs-fill" class="flow-bar-fill steady"></span></span>
+    <span id="aim-fs-mod" class="aim-fs-mod">STEADY</span>
+  </div>
+  <div id="aim-row-focus" class="aim-row active-row">
+    <span class="aim-row-tag">1·Focus</span>
+    <span class="aim-edge-lbl neutral">SHK</span>
+    <div class="aim-track">
+      <div class="aim-zone red"></div>
+      <div id="aim-f-amber" class="aim-zone amber" style="left:26%;width:48%"></div>
+      <div id="aim-f-green" class="aim-zone green" style="left:41%;width:18%"></div>
+      <div class="aim-center-tick"></div>
+      <div id="aim-f-needle" class="aim-needle"></div>
+    </div>
+    <span id="aim-f-stat" class="aim-edge-lbl neutral">GRP</span>
+  </div>
+  <div id="aim-row-horiz" class="aim-row waiting-row">
+    <span class="aim-row-tag">2·Line</span>
+    <span id="aim-left-lbl" class="aim-edge-lbl">5</span>
+    <div class="aim-track">
+      <div class="aim-zone red"></div>
+      <div id="aim-h-amber" class="aim-zone amber" style="left:33%;width:34%"></div>
+      <div id="aim-h-green" class="aim-zone green" style="left:43%;width:14%"></div>
+      <div class="aim-center-tick"></div>
+      <div id="aim-h-needle" class="aim-needle"></div>
+    </div>
+    <span id="aim-right-lbl" class="aim-edge-lbl">1</span>
+  </div>
+  <div id="aim-row-vert" class="aim-row waiting-row">
+    <span class="aim-row-tag">3·Height</span>
+    <span id="aim-low-lbl" class="aim-edge-lbl neutral">LOW</span>
+    <div class="aim-track">
+      <div class="aim-zone red"></div>
+      <div id="aim-v-amber" class="aim-zone amber" style="left:27%;width:46%"></div>
+      <div id="aim-v-green" class="aim-zone green" style="left:42%;width:16%"></div>
+      <div class="aim-center-tick"></div>
+      <div id="aim-v-needle" class="aim-needle"></div>
+    </div>
+    <span id="aim-high-lbl" class="aim-edge-lbl neutral">HI</span>
+  </div>
+  <!-- Oche pullback and release pad -->
+  <div id="delivery" role="group" aria-label="Throw trajectory">
+    <strong id="draw-cue" aria-hidden="true"></strong>
+    <button type="button" data-flight="float" title="More time to release, wider group"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M1 15Q13 -10 29 7"/></svg>Float</button>
+    <button type="button" data-flight="classic" title="Balanced timing and grouping"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M1 15Q13 0 29 7"/></svg>Classic</button>
+    <button type="button" data-flight="drive" title="Quick release, tighter group"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M1 15Q13 6 29 7"/></svg>Drive</button>
+    <button type="button" id="flick-mode" aria-pressed="false" title="Toggle a draw and forward stroke instead of a timed lift">Flick</button>
+  </div>
+  <div id="aim-oche-wrap" class="aim-oche-wrap">
+    <div id="aim-oche-pad" class="aim-oche-pad" role="application" aria-label="Oche Pullback and Release Grip Pad">
+      <div class="grip-gate"></div>
+      <div class="release-gate"></div>
+      <div class="aim-oche-center-line"></div>
+      <span id="aim-oche-left" class="aim-oche-side left">5</span>
+      <span id="aim-oche-right" class="aim-oche-side right">1</span>
+      <span id="aim-oche-hint" class="aim-oche-hint">Pull down to PAUSE · Lift on GREEN</span>
+      <div id="aim-oche-pause-line" class="aim-oche-pause-line"><span>PAUSE LINE</span></div>
+      <div id="aim-oche-puck" class="aim-oche-puck" aria-hidden="true">
+        <span class="puck-grip">⬇</span>
+      </div>
+    </div>
+    <div class="aim-oche-arc-col" aria-hidden="true">
+      <span class="arc-edge">HI</span>
+      <div id="aim-oche-arc-rail" class="aim-oche-arc-rail">
+        <div class="arc-zone red"></div>
+        <div id="aim-oche-arc-amber" class="arc-zone amber"></div>
+        <div id="aim-oche-arc-green" class="arc-zone green"></div>
+        <div class="arc-center-tick"></div>
+        <div id="aim-oche-arc-marker" class="arc-marker"></div>
+      </div>
+      <span class="arc-edge">LO</span>
+    </div>
+  </div>
+  <div id="aim-tac-row" class="aim-tac-row">
+    <span id="aim-nerve-pill" class="aim-nerve-pill"></span>
+    <button id="aim-breath-btn" class="aim-breath-btn" type="button" title="Exhale to calm Match-Dart nerves & steady the aim bars (1 per visit!)">🫁 Deep Breath [S]</button>
+    <button id="aim-bev-btn" class="aim-bev-btn" type="button" title="Spend 1 banked Bev to clear nerves & activate Bev's Steady Hand for this entire 501 visit! [V]">🍸 Call Bev [V]</button>
+    <span id="aim-lie-pill" class="aim-flow-pill"></span>
+    <button id="aim-bias-btn" class="aim-bias-btn" type="button">Bias Safe Wire [B]</button>
+  </div>
+  <div class="aim-actions">
+    <button id="aim-throw-btn" class="aim-throw-btn">1/2 Lock Line [Click / Space]</button>
+    <span id="aim-oche-rhythm-pill" class="aim-oche-rhythm-pill">Hold [Space] or Pull Pad</span>
+    <button id="aim-beat-btn" class="aim-beat-btn is-oche" type="button" title="Switch throw style: Oche Pullback & Release, Smooth 2-Beat, or 3-Beat Focus">Oche ⇄</button>
+    <button id="aim-cancel-btn" class="aim-cancel-btn" title="Pick another target (Esc)">Re-aim</button>
+  </div>
+</div>
+
+<aside id="optic" aria-hidden="true">
+  <div><span>Board cam</span><b></b></div>
+  <canvas width="512" height="512"></canvas>
+  <footer><i></i> Group spread</footer>
+  <div class="optic-feel"><span></span><em></em></div>
+</aside>
+<dialog id="lesson-book" aria-labelledby="lb-title"></dialog>
+<dialog id="skill-check" aria-label="Darts Academy skill review"></dialog>
+<dialog id="academy" aria-label="Darts Academy practice"></dialog>
+<canvas id="sight" width="384" height="384" aria-hidden="true" hidden></canvas>
+<div id="stage-cam" aria-hidden="true" hidden></div>
+
+<dialog id="replay" aria-label="Your throw replay">
+  <header><strong>CHALK &amp; GLORY</strong><span data-view>Replay &nbsp; ⅛ speed</span>
+    <button type="button" data-wire aria-pressed="false" title="Inspect the closest scoring wire">Wire Cam</button>
+    <button type="button" data-box hidden title="Hear the commentary and try other routes">Analysis</button>
+    <button type="button" data-exit>Close ×</button></header>
+  <section>
+    <div class="rp-grid">
+      <div><small data-count></small><h2></h2><p></p></div>
+      <div class="rp-facts">
+        <div><small>Target</small><b data-aim></b></div>
+        <div><small>Hit</small><b data-hit></b></div>
+        <div><small>Aim line</small><b data-line></b></div>
+        <div><small><span data-style></span> · Lift</small><b data-release></b></div>
+      </div>
+      <aside hidden><small></small><b></b><span></span></aside>
+    </div>
+    <div class="rp-track">
+      <button type="button" data-step="-1" aria-label="Previous dart">‹</button>
+      <button type="button" data-run>Replay</button>
+      <input type="range" min="0" max="1000" step="1" aria-label="Flight position">
+      <time></time>
+      <button type="button" data-step="1" aria-label="Next dart">›</button>
+    </div>
+  </section>
+</dialog>
+<!-- Compact Slate Numpad (Classic 3x4 + Tactile Chalkboard Writing Pad + Smart Auto-Call!) -->
+<div id="numpad-panel" class="plate numpad-panel">
+  <div id="scorer-note" role="status"></div>
+  <div id="score-shot" role="status"></div>
+  <div class="numpad-meta">
+    <span id="np-title-lbl">PUB TILL</span>
+    <div class="np-meta-btns">
+      <button id="np-chalkpad-btn" class="np-chalkpad-btn" type="button" title="Switch between finger/mouse Chalkboard writing and numeric Keypad">✍️ Chalk</button>
+      <button id="np-autocall-btn" class="np-autocall-btn on" type="button" title="Smart Auto-Call: instantly accepts exact right answers without pressing CALL!">Auto-Call ✓</button>
+    </div>
+  </div>
+  <div id="chalk-assist" class="chalk-assist">
+    <button id="chalk-assist-btn" class="chalk-assist-btn" type="button">Snap Pair [Tab]</button>
+    <span id="chalk-assist-readout" class="chalk-assist-readout"></span>
+  </div>
+  <div id="numpad-display" class="numpad-display placeholder"><span id="scoring-for"></span><span id="np-eq" class="np-eq"></span><div id="chalkpad-chips" class="cp-chips" role="group" aria-label="Tap a digit to correct the reading"></div><span id="np-val" class="np-val">Type score…</span></div>
+  <div class="numpad-grid">
+    <button class="np-key" data-k="7">7</button><button class="np-key" data-k="8">8</button><button class="np-key" data-k="9">9</button>
+    <button class="np-key" data-k="4">4</button><button class="np-key" data-k="5">5</button><button class="np-key" data-k="6">6</button>
+    <button class="np-key" data-k="1">1</button><button class="np-key" data-k="2">2</button><button class="np-key" data-k="3">3</button>
+    <button class="np-key del" data-k="BACK">⌫</button><button class="np-key" data-k="0">0</button><button class="np-key enter" data-k="ENTER">CALL</button>
+  </div>
+  <div id="chalkpad-wrap" class="chalkpad-wrap">
+    <div class="cp-stage">
+      <canvas id="chalkpad-canvas" class="cp-canvas" aria-label="Welsh slate chalkboard — draw digits with finger or mouse"></canvas>
+      <div id="chalkpad-hint" class="cp-hint">✍️ Write digits here with finger or mouse…</div>
+    </div>
+    <div class="cp-actions">
+      <button id="cp-clear-btn" class="np-key del cp-act-btn" type="button" title="Wipe the chalk slate clean">🧽 Wipe</button>
+      <button id="cp-undo-btn" class="np-key cp-act-btn" type="button" title="Erase last drawn digit">⌫ Undo</button>
+      <button id="cp-call-btn" class="np-key enter cp-act-btn" type="button" title="Call this chalked score [Enter]">CALL</button>
+    </div>
+  </div>
+  <div id="np-chalker-row" class="np-chalker-row">
+    <button id="np-bust-btn" class="np-chalk-act bust" type="button" title="Call BUST (No Score) when a player goes below 2 or hits 0 without a double [B]">💥 BUST! (No Score)<span class="kb-hint"> [B]</span></button>
+    <button id="np-finish-btn" class="np-chalk-act finish" type="button" title="Chalk remaining score AND call 'You require…' when the player is on a real 3-dart checkout [F]">📣 CALL + FINISH!<span class="kb-hint"> [F]</span></button>
+  </div>
+</div>
+
+<!-- Pre-Stage Briefing Card (Timer paused while player reads stage rules!) -->
+<div id="briefing-backdrop" class="briefing-backdrop">
+  <div class="briefing-card">
+    <div class="briefing-kicker">
+      <span id="briefing-tag">STAGE BRIEFING</span>
+      <button id="briefing-x" class="chip-x" aria-label="Close">×</button>
+    </div>
+    <h3 id="briefing-title" class="briefing-title">Stage 2 · The Golden 44</h3>
+    <div class="briefing-trev-row">
+      <img id="briefing-trev-img" class="briefing-trev-img" alt="Coach Trev" />
+      <div id="briefing-trev-quote" class="briefing-trev-quote"></div>
+    </div>
+    <p id="briefing-goal" class="briefing-goal"></p>
+    <div id="briefing-body" class="briefing-box"></div>
+    <div class="briefing-foot">
+      <span class="briefing-note">Countdown paused — <span class="touch-only">tap Rules</span><span class="desktop-only">press Rules [R]</span> anytime to review</span>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end">
+        <button id="briefing-demo" class="chip-btn" type="button" style="display:none">Try 10s Chalk-Talk &rarr;</button>
+        <button id="briefing-start" class="briefing-start">Step Up to the Oche &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide-Over Chalkboard Drawer -->
+<div id="drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Game menu">
+  <div class="drawer">
+    <section id="pause-scene">
+      <img alt="">
+      <div><small class="pause-mode"></small>
+      <h2></h2>
+      <div class="pause-points" hidden><b></b><i>–</i><b></b></div>
+      <p class="pause-rule"></p><small class="pause-saved"></small></div>
+    </section>
+    <div class="drawer-head">
+      <div id="drawer-m-title" class="drawer-m-title">DARTS ACADEMY</div>
+      <div class="drawer-head-right">
+        <button id="mr-home" class="dqa-btn" type="button" title="Return to the title screen">Home</button>
+        <button id="drawer-howto-btn" data-tab="howto" class="drawer-howto-btn" type="button" aria-label="How to Play &amp; Tutorial" title="How to Play &amp; 60s Tutorial">?</button>
+        <button id="drawer-close" class="drawer-close" aria-label="Resume play">Resume</button>
+      </div>
+    </div>
+    <div class="drawer-quick-actions">
+      <button id="drawer-rules-btn" class="dqa-btn" type="button" title="Review current stage formulas &amp; worked rules (R)">Rules</button>
+      <button id="drawer-next-btn" class="dqa-btn" type="button" title="Skip to next throw (N)">Next shot</button>
+      <button id="drawer-pace-btn" class="dqa-btn" type="button" title="Cycle countdown speed (Auto / Relaxed / League / Pro)">Pace · Auto</button>
+      <button id="drawer-voice-btn" class="dqa-btn on" type="button" title="Toggle spoken pub voices (Trev, Bev &amp; Kev)">Voices on</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+    <nav id="drawer-m-nav" class="drawer-m-nav" aria-label="Game menu">
+      <button class="dm-tab" data-mhub="career" data-dsub="career" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M2 8 12 3l10 5-10 5L2 8Zm4 2v6q6 6 12 0v-6M22 9v8"/></svg><span>Academy</span></button>
+      <button class="dm-tab" data-mhub="match" data-dsub="match" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v14H4zM12 5v14m-4-9v4m8-4v4"/></svg><span>Match</span></button>
+      <button class="dm-tab" data-mhub="arcade" data-dsub="arcade" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM11.5 12h1"/></svg><span>Drills</span></button>
+      <button class="dm-tab" data-mhub="ledger" data-tab="ledger" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h16v18H4zM8 3v18m4-13h4m-4 4h4m-4 4h3"/></svg><span>Ledger</span></button>
+      <button class="dm-tab" data-mhub="settings" data-dsub="settings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 4h4v4h-4ZM7 10h4v4H7Zm7 6h4v4h-4Z"/></svg><span>Options</span></button>
+    </nav>
+  </div>
+</div>
+
+<!-- Real-World Physical Dartboard Companion ("At the Real Board" Mode) -->
+<dialog id="real-oche-backdrop" class="real-oche-backdrop" role="dialog" aria-modal="true" aria-label="At the Real Board Oche Companion">
+  <div class="real-oche-modal">
+    <div class="roc-head">
+      <div class="roc-head-title">
+        <span>AT THE REAL BOARD</span>
+        <div class="seg-group roc-tab-group">
+          <button type="button" class="seg-btn active" data-roctab="live">Live Scorer</button>
+          <button type="button" class="seg-btn" data-roctab="lookup">Checkout Lookup</button>
+        </div>
+      </div>
+      <button id="real-oche-close" class="drawer-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="real-oche-body" class="roc-body"></div>
+  </div>
+</dialog>
+
+<!-- Daily Pub Challenge Scorecard & 1-Tap Share Modal -->
+<div id="daily-result-backdrop" class="real-oche-backdrop" role="dialog" aria-modal="true" aria-label="Daily Pub Challenge Scorecard">
+  <div class="real-oche-modal dsc-modal">
+    <div class="roc-head">
+      <div class="roc-head-title">
+        <span>🗓️ DAILY PUB SCORECARD</span>
+      </div>
+      <button id="daily-result-close" class="drawer-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="daily-result-body" class="roc-body"></div>
+  </div>
+</div>
+
+<!-- On the Chalks (Pub Chalker Mode) Setup & Report Card Modal -->
+<div id="chalker-modal-backdrop" class="real-oche-backdrop" role="dialog" aria-modal="true" aria-label="On the Chalks Pub Marker Mode">
+  <div class="real-oche-modal chk-modal">
+    <div class="roc-head">
+      <div class="roc-head-title">
+        <span id="chalker-modal-title">📝 ON THE CHALKS · PUB MARKER DUTY</span>
+      </div>
+      <button id="chalker-modal-close" class="drawer-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="chalker-modal-body" class="roc-body"></div>
+  </div>
+</div>
+
+<!-- Interactive Golden 44 Wall Chart & Recall Exam Modal -->
+<div id="g44-modal-backdrop" class="real-oche-backdrop" role="dialog" aria-modal="true" aria-label="The Golden 44 Wall Chart and Recall Exam">
+  <div class="real-oche-modal g44-modal">
+    <div class="roc-head">
+      <div class="roc-head-title">
+        <span id="g44-modal-title">🗺️ THE GOLDEN 44 · WALL CHART &amp; RECALL EXAM</span>
+      </div>
+      <button id="g44-modal-close" class="drawer-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="g44-modal-body" class="roc-body"></div>
+  </div>
+</div>
+
+<!-- Interactive Pub Chalkboard Discovery ("Fill the Slate") & Pub Coaster Flash Modal -->
+<div id="pub-mode-backdrop" class="real-oche-backdrop" role="dialog" aria-modal="true" aria-label="Pub Chalkboard Discovery and Coaster Flash">
+  <div class="real-oche-modal pm-modal">
+    <div class="roc-head">
+      <div class="roc-head-title">
+        <span id="pub-mode-title">✍️ FILL THE SLATE</span>
+      </div>
+      <button id="pub-mode-close" class="drawer-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="pub-mode-body" class="roc-body"></div>
+  </div>
+</div>
+
+<script>
+/* Deferred modules have run by this point, even in the single-file edition. */
+document.addEventListener('DOMContentLoaded',()=>{
+  if(document.getElementById('foyer-loading').hidden)return;
+  const graphics=document.getElementById('stage-canvas').dataset.graphics==='unavailable';
+  const web=/^https?:$/.test(location.protocol);
+  const page=document.createElement('main');
+  page.id='board-retry';
+  page.innerHTML=`
+    <style>
+      #board-retry{position:fixed;inset:0;isolation:isolate;overflow:auto;display:flex;padding:18px;
+        background:#061713;color:#fff3da;font:600 16px/1.5 Manrope,system-ui,sans-serif}
+      #board-retry section{box-sizing:border-box;width:100%;margin:auto;padding:clamp(17px,4vw,36px);max-width:490px;
+        background:linear-gradient(120deg,#123630f7,#041817fa);border:1px solid #c6a36b;border-radius:10px;box-shadow:0 20px 70px #020807ad}
+      #board-retry strong{color:#ffd484;letter-spacing:.11em;font-size:13px;text-transform:uppercase}
+      #board-retry h1{margin:10px 0;font:400 clamp(28px,5.8vw,42px)/1.16 Anton,Impact,sans-serif;text-transform:uppercase}
+      #board-retry p{margin:0 0 20px;color:#d4e5df}
+      #board-retry button,#board-retry input{border:1px solid #e7cc92a8;background:#123933;border-radius:5px;min-height:46px;
+        color:inherit;font:inherit;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+      #board-retry #retry{background:#ffda89;color:#12221c;font-weight:800;margin-right:6px}
+      #board-retry button:focus-visible,#board-retry input:focus{outline:3px solid #9ef6da;outline-offset:3px}
+      #board-retry input{display:block;width:100%;box-sizing:border-box;margin-top:12px;-webkit-user-select:text;user-select:text;cursor:text}
+      #board-retry input::selection{background:#95e9cf;color:#061713}
+      #board-retry [role=status]:not(:empty){display:block;margin-top:12px;color:#96edcf}
+      @media (max-height:380px){
+        #board-retry{padding:8px;font-size:15px;line-height:1.3}
+        #board-retry section{padding:12px 16px}
+        #board-retry h1{font-size:25px;margin:6px 0}
+        #board-retry p{margin-bottom:12px}
+        #board-retry input{display:inline-block;width:calc(100% - 120px);margin:0}
+      }
+    </style>
+    <div class="foyer-scene" aria-hidden="true"></div>
+    <section>
+      <strong>Chalk &amp; Glory Darts</strong>
+      <h1 id="boot-title">${graphics?'The board needs WebGL 2':'The game didn’t load'}</h1>
+      <p id="boot-hint">${graphics?'Try turning on graphics acceleration or open '+(web?'the game':'this file')+' in another browser.':
+        web?'Check your connection and try again. You can also open the game in another browser.':
+        'Open this HTML file in a current browser. If it still won’t load, try a fresh copy.'}</p>
+      <button id="retry" aria-describedby="boot-title boot-hint">Try again</button>
+      <span role="status"></span>
+    </section>`;
+  document.body.classList.remove('in-lobby');
+  document.body.replaceChildren(page);
+  const retry=page.querySelector('#retry'),status=page.querySelector('[role=status]');
+  retry.onclick=()=>location.reload();
+  retry.focus();
+  if(!web)return;
+  const copy=document.createElement('button');
+  copy.textContent='Copy link';
+  status.before(copy);
+  copy.onclick=async()=>{
+    const link=location.origin+location.pathname;
+    try{
+      await navigator.clipboard.writeText(link);
+      status.textContent='Game link copied.';
+    }catch{
+      const input=document.createElement('input');
+      input.readOnly=true;input.value=link;input.setAttribute('aria-label','Game link');
+      copy.replaceWith(input);
+      status.textContent='Copy the selected link to another browser.';
+      input.focus();input.select();
+    }
+  };
+},{once:true});
+</script>
+<script type="module" src="./src/main.mjs?v=120"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+import * as T from '../../vendor/three/three.module.min.mjs?v=120';
+import {flightSway} from '../game/actions.mjs?v=120';
+
+const position=new T.Vector3(),velocity=new T.Vector3(),look=new T.Vector3();
+const axis=new T.Vector3(),rotation=new T.Euler(),pose=new T.Quaternion();
+const smooth=t=>t*t*(3-2*t);
+
+// The board camera compresses a real lane. Match the initial tangent
+// exactly to the barrel, then ease out this foreground correction. Both
+// the displacement and its derivative vanish at the recorded board hit.
+function sight(d){
+  axis.set(0,0,-1).applyQuaternion(pose.fromArray(d.held));
+  axis.multiplyScalar((d.end.z-d.start.z)/axis.z);
+  axis.add(d.start).sub(d.end);
+  axis.y-=4*d.loft;
+  return axis;
+}
+export function pointOnArc(d,u,out){
+  out.lerpVectors(d.start,d.end,u);
+  out.y+=4*u*(1-u)*d.loft;
+  if(d.held)out.addScaledVector(sight(d),u*(1-u)**3);
+}
+export function poseFlight(mesh,d,u){
+  pointOnArc(d,u,position);
+  mesh.position.copy(position);
+  if(d.held)mesh.scale.setScalar(d.held[4]+(1-d.held[4])*u);
+  if(u>=1){
+    mesh.rotation.set(d.entryPitch,d.entryYaw,d.entryRoll);
+    return;
+  }
+  velocity.subVectors(d.end,d.start);
+  velocity.y+=4*(1-2*u)*d.loft;
+  if(d.held)velocity.addScaledVector(sight(d),(1-4*u)*(1-u)**2);
+  // Local -Z is the steel point. Keep the measured opening orientation
+  // through the finger roll, including on a paused or scrubbed replay.
+  mesh.lookAt(look.copy(position).sub(velocity));
+  const sway=flightSway(u,d.stability,d.flightPhase);
+  mesh.rotateY(sway.yaw);
+  mesh.rotateX(sway.pitch);
+  mesh.rotateZ(d.entryRoll-(1-u)*d.flightSpin);
+  if(d.held&&u<.41)mesh.quaternion.slerp(pose,1-smooth(u/.41));
+  if(u>.8){
+    pose.setFromEuler(rotation.set(d.entryPitch,d.entryYaw,d.entryRoll));
+    mesh.quaternion.slerp(pose,smooth((u-.8)*5));
+  }
+}

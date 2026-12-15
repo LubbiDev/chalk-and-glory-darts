@@ -1,0 +1,131 @@
+/* The board is a play surface. Keep the throw, camera and scoring controls
+   on the cabinet doors, clear of every double and number. */
+body.cabinet-view{
+  --near-wing:calc(50% + var(--wing-centre));
+  --far-wing:calc(50% - var(--wing-centre));
+  --wing-gap:clamp(6px,1.2vh,15px);
+}
+body.cabinet-view.left-handed{
+  --near-wing:calc(50% - var(--wing-centre));
+  --far-wing:calc(50% + var(--wing-centre));
+}
+body.cabinet-view #aim-gauge-panel.visible,
+body.cabinet-view #numpad-panel.visible,
+body.cabinet-view #aim-gauge-panel.visible.oche-mode+#optic:not([hidden]){
+  left:var(--near-wing);right:auto;top:var(--wing-mid);bottom:auto;transform:translate(-50%,-50%);
+  width:var(--wing-size);min-height:var(--wing-tall);gap:var(--wing-gap);padding:clamp(10px,1.55vh,19px);
+  box-sizing:border-box;color:#fff3d3;border:1px solid #c09650;border-radius:5px;
+  background:linear-gradient(110deg,#336a5430,transparent 43%),linear-gradient(167deg,#11382f,#071d19 38%,#061513 87%);
+  box-shadow:0 2px 7px #000d,0 8px 35px #000a,inset 0 0 0 3px #020e0cb8,inset 0 0 0 4px #efd48a38;
+}
+body.cabinet-view #aim-gauge-panel.visible.oche-mode+#optic:not([hidden]){
+  left:var(--far-wing);grid-template-rows:auto 1fr auto auto;align-items:center;height:var(--wing-tall);
+  padding:clamp(14px,2.3vh,25px);
+}
+body.cabinet-view.oche-pulling #optic{opacity:.95}
+body.cabinet-view #optic>div:first-child,body.cabinet-view #aim-gauge-panel .aim-top{
+  font:700 clamp(17px,2.45vh,23px)/1.06 var(--club-face);letter-spacing:.6px;text-transform:uppercase;
+  padding:0 2px var(--wing-gap);border-bottom:1px solid #d7ae5c65;
+}
+body.cabinet-view #optic b{font:700 clamp(22px,3.45vh,36px)/1 var(--club-face);color:#ffd37e}
+body.cabinet-view #optic canvas{
+  width:min(calc(var(--wing-size) - 56px),calc(var(--wing-tall) - 177px));
+  border:2px solid #d4c19a;box-shadow:0 0 0 3px #010b0b,0 0 0 4px #c3ab7280,0 5px 18px #000d;
+}
+body.cabinet-view #optic footer{position:relative;width:100%;text-align:center;font:700 12px/1.2 var(--club-text);color:#d3e5da;letter-spacing:1.4px}
+body.cabinet-view #optic .optic-feel{display:grid;border-top:1px solid #d7ae5c65;padding-top:var(--wing-gap);gap:4px;text-align:center;justify-content:stretch}
+body.cabinet-view #optic .optic-feel span{font:700 clamp(20px,3.3vh,31px)/1 var(--club-face);text-transform:uppercase;letter-spacing:1px;color:#ffdb88}
+body.cabinet-view #optic .optic-feel em{font:600 clamp(12px,1.7vh,16px)/1.24 var(--club-text);color:#e9e8d6;text-wrap:balance}
+body.cabinet-view #aim-gauge-panel.visible{justify-content:center}
+body.cabinet-view #aim-gauge-panel .aim-top{display:grid;grid-template-columns:1fr auto;gap:4px 7px;color:#ffd37e}
+body.cabinet-view #aim-target-lbl{letter-spacing:.1px}
+body.cabinet-view #aim-flow-pill{grid-column:1;grid-row:2;padding:0;font:700 11px/1.2 var(--club-text);letter-spacing:.65px;color:#b0cfc3;background:none;border:none}
+body.cabinet-view #aim-live-bed{grid-column:2;grid-row:1/span 2;font:700 clamp(13px,2vh,19px)/1.05 var(--club-face);letter-spacing:.15px;padding:6px;text-align:center;max-width:114px}
+body.cabinet-view #delivery button{flex-direction:column;gap:3px;padding:4px 0;min-height:42px;font-size:clamp(14px,2vh,19px)}
+body.cabinet-view #delivery button svg{width:31px;height:13px;stroke-width:2}
+body.cabinet-view #delivery #flick-mode{margin-left:5px}
+body.cabinet-view #delivery #flick-mode::before{content:"Off";font:700 10px/1.3 var(--club-text);letter-spacing:1.1px}
+body.cabinet-view #delivery #flick-mode[aria-pressed=true]::before{content:"On"}
+body.cabinet-view #aim-oche-wrap{flex:1 1 auto;min-height:104px;max-height:356px}
+body.cabinet-view #aim-oche-pad{height:auto;border-radius:5px}
+body.cabinet-view #aim-oche-hint{bottom:4%;font:700 clamp(12px,1.9vh,16px)/1.25 var(--club-text);white-space:normal;text-wrap:balance}
+body.cabinet-view #aim-oche-pause-line span{font-size:10px}
+body.cabinet-view .aim-oche-side,body.cabinet-view .aim-oche-arc-col .arc-edge{font-size:12px}
+body.cabinet-view #aim-oche-arc-rail{width:19px;border-radius:4px}
+body.cabinet-view #aim-gauge-panel .aim-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-items:stretch}
+body.cabinet-view #aim-oche-rhythm-pill,body.cabinet-view #aim-throw-btn{
+  grid-column:1/-1;font:700 clamp(12px,1.78vh,17px)/1.2 var(--club-text);letter-spacing:.2px;text-transform:none;min-height:32px;
+}
+body.cabinet-view #aim-oche-rhythm-pill:not(.in-rhythm,.locked-groove){background:none;border:none;color:#dae4d7}
+body.cabinet-view #aim-gauge-panel :is(#aim-beat-btn,#aim-cancel-btn,.aim-tac-row button){
+  font:700 clamp(12px,1.7vh,15px)/1.15 var(--club-text);padding:5px;min-height:36px;border-radius:3px;
+}
+body.cabinet-view .aim-tac-row.visible{justify-content:center;gap:4px}
+body.cabinet-view .aim-tac-row.visible>*{flex:1 1 auto;white-space:normal;text-align:center}
+body.cabinet-view .aim-throw-btn{min-height:51px;background:linear-gradient(110deg,#ffeac3,#f4b761);color:#211405}
+body.cabinet-view .aim-row{padding:12px 4px}
+body.cabinet-view .aim-track{height:21px}
+body.cabinet-view #numpad-panel .numpad-grid{flex:1}
+body.cabinet-view #numpad-panel .np-key{font-size:clamp(17px,2.6vh,26px);min-height:36px;padding:5px 0}
+body.cabinet-view #numpad-panel .np-key.enter{font-size:clamp(14px,2.2vh,21px)}
+body.cabinet-view #numpad-panel .numpad-display{min-height:43px}
+body.cabinet-view:is(.aim-open,.numpad-open) #hand-darts{visibility:hidden}
+@media(max-height:710px){
+  body.cabinet-view #aim-gauge-panel.visible:has(#aim-tac-row.visible){gap:4px}
+  body.cabinet-view #aim-gauge-panel:has(#aim-tac-row.visible) :is(#aim-oche-rhythm-pill,#aim-beat-btn,#aim-cancel-btn,.aim-tac-row button){padding:3px;min-height:30px}
+  body.cabinet-view #numpad-panel.visible{gap:5px}
+}
+
+
+body.cabinet-view #aim-tac-row.visible{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+body.cabinet-view #aim-tac-row .visible{justify-content:center;border-radius:3px}
+body.cabinet-view #aim-nerve-pill.visible,body.cabinet-view #aim-lie-pill.visible,body.cabinet-view #aim-tac-row #aim-bias-btn.visible{grid-column:1/-1}
+body.cabinet-view #aim-tac-row:not(:has(#aim-bev-btn.visible)) #aim-breath-btn,
+body.cabinet-view #aim-tac-row:not(:has(#aim-breath-btn.visible)) #aim-bev-btn{grid-column:1/-1}
+body.cabinet-view #aim-nerve-pill{font:700 12px/1.15 var(--club-text);letter-spacing:0;color:#ffdfcc}
+body.cabinet-view #aim-nerve-pill.calmed{color:#c3ffe1}
+body.cabinet-view #aim-gauge-panel #aim-tac-row button{font-size:clamp(12px,1.65vh,15px);padding:3px;letter-spacing:0;text-transform:none}
+body.cabinet-view #aim-gauge-panel .aim-tac-row button:not(.used):hover{filter:brightness(1.25)}
+body.cabinet-view #aim-bev-btn{background:linear-gradient(144deg,#833963,#49243c);color:#ffedd9;border-color:#e69eb2}
+body.cabinet-view #aim-bev-btn.pulse-urgent{animation:none}
+body.cabinet-view.left-handed:is(.aim-open,.numpad-open) #trev-dock{align-items:flex-end}
+body.cabinet-view.tight-wings.aim-open #trev-dock{left:8px;bottom:7px;z-index:17}
+body.cabinet-view.tight-wings.aim-open.left-handed #trev-dock{left:auto;right:8px}
+body.cabinet-view.tight-wings.aim-open #trev-stage{width:52px;height:56px}
+body.cabinet-view #chalkpad-wrap,body.cabinet-view .cp-stage{flex:1 1 auto}
+body.cabinet-view .cp-stage{min-height:110px;max-height:328px}
+body.cabinet-view .cp-hint{color:#e0e8d2cc;padding:0 12%;font-size:21px;text-wrap:balance}
+body.cabinet-view #numpad-panel .cp-actions .np-key{font-size:clamp(14px,2vh,19px)}
+@media(max-height:620px){
+  body.cabinet-view #aim-gauge-panel:has(#aim-tac-row.visible) .aim-actions #aim-oche-rhythm-pill:not(.in-rhythm,.locked-groove){display:none}
+  body.cabinet-view #aim-gauge-panel:has(#aim-tac-row.visible) #aim-oche-wrap{min-height:96px}
+  body.cabinet-view #aim-gauge-panel:has(#aim-tac-row.visible) #delivery button{min-height:31px}
+  body.cabinet-view #aim-gauge-panel:has(#aim-tac-row.visible) .aim-top{display:flex;font-size:15px}
+  body.cabinet-view #aim-gauge-panel:has(#aim-tac-row.visible) #aim-flow-pill{display:none}
+}
+
+
+body.cabinet-view #hand-darts-fan{width:clamp(128px,calc(50vw - var(--wing-centre) - var(--wing-size)*.5 + 12px),226px);height:auto;aspect-ratio:1.78}
+body.cabinet-view #hand-darts{bottom:51px}
+body.cabinet-view.tight-wings #hand-darts{bottom:3px}
+body.cabinet-view.tight-wings:not(.tut-step-board) .hover-bed{visibility:hidden}
+body.cabinet-view.tight-wings #hand-darts-fan{width:clamp(103px,17vh,148px)}
+body.cabinet-view :is(.hover-bed,#hand-darts-lbl){font-family:var(--club-text)}
+body.cabinet-view #hand-darts-lbl{display:none}
+body.cabinet-view:has(#hand-darts:not(.hidden)) .hover-bed{background:linear-gradient(138deg,#12312b,#061614);border-color:#ad8c5066}
+
+
+/* Give the throw priority over last dart's chatter. Keep coach actions live. */
+body.cabinet-view.aim-open #trev-bubble:not(:has(#trev-acts button)),
+body.aim-open #callout-layer .callout-pop:not(.big){visibility:hidden}
+#callout-layer .callout-pop.throw-note{
+  border-radius:3px;padding:5px 12px;letter-spacing:.025em;
+  font:800 clamp(15px,2.25vh,21px)/1.08 var(--club-face);
+  text-align:center;text-wrap:balance;max-width:min(76vw,395px)
+}
+
+body.cabinet-view.aim-open:not(.in-clinic,.in-lab,.tut-active) #feedback-strip{
+  position:fixed;bottom:clamp(8px,1.5vh,20px);width:min(44vw,700px);max-width:none;
+  left:36%;translate:-50% 0;font-size:clamp(13.5px,1.62vh,20px);text-wrap:balance
+}
+body.cabinet-view.aim-open.left-handed:not(.in-clinic,.in-lab,.tut-active) #feedback-strip{left:64%}

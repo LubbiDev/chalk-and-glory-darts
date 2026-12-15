@@ -1,0 +1,147 @@
+/* The current fixture sits above the six rooms in the same slot as the
+   cover dart. Never let previewing a room move a button under the pointer. */
+#foyer{height:100dvh;--head:max(3.4dvh,env(safe-area-inset-top));--pick:#ffda90;--break:clamp(10px,2.6dvh,44px)}
+#foyer :is(#home-start,#last-leg,#club-next,.glory-wordmark,.club-bill)[hidden]{display:none}
+#foyer .club-head{top:var(--head);z-index:4}
+#foyer .club-bill{display:none}
+#foyer[data-feature] .club-name>span:nth-last-child(2){display:none}
+#foyer[data-feature] .club-bill{display:inline;color:#fff0d1;font:400 clamp(17px,1.57vw,36px)/1 Anton;letter-spacing:.006em;transform:skew(-7deg)}
+#foyer .club-bill b{font:inherit;color:var(--club-gold);letter-spacing:0}
+#foyer .foyer-main{height:100%;padding-top:calc(var(--head) + 52px);padding-bottom:max(1.65dvh,env(safe-area-inset-bottom));margin:0}
+.club-feature{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:var(--break);padding-block:var(--break)}
+#foyer .glory-wordmark h1{font-size:min(15.6dvh,11.7vw,266px);letter-spacing:-.02em}
+#foyer .glory-wordmark .club-line{margin-bottom:0}
+#club-venue{position:absolute;inset:0 0 10%;z-index:-3;pointer-events:none;opacity:0}
+#foyer[data-feature] #club-venue{opacity:1;background:var(--venue) 62% 44%/cover}
+#foyer[data-feature] .foyer-scene{opacity:0}
+#foyer[data-feature]:before{background:linear-gradient(90deg,#020909ed,#031714bc 35%,transparent 75%),linear-gradient(0deg,#010808 13%,#040f0bcc 29%,transparent 62%,#020e1089)}
+#club-lens{position:absolute;inset:-4% -3.5% -8% 51%;margin:0;pointer-events:none;isolation:isolate;mask-image:linear-gradient(#000 71%,transparent);overflow:hidden}
+#club-lens:empty{display:none}
+#club-lens>*{position:absolute;inset:0}
+#club-lens img,#club-lens canvas{display:block;height:100%;width:100%;object-fit:contain;object-position:center bottom}
+#club-lens>div:not(.ready),#club-lens:has(.ready canvas:not(.unavailable)) img{visibility:hidden}
+#club-next{position:relative;width:56%;display:flex;flex-direction:column;gap:clamp(8px,2dvh,36px);color:#fffbf2;text-shadow:0 3px 22px #02091199}
+#club-next>span{color:var(--pick);font:800 clamp(12px,1.03vw,27px)/1.4 var(--club-text);text-transform:uppercase;letter-spacing:.13em;white-space:pre-wrap}
+#club-next>span:before{content:'';display:inline-block;vertical-align:.35em;width:2.4em;border-top:2px solid currentColor;margin-right:1em}
+#club-next h2{font:400 min(5.88vw,10.95dvh)/1.08 Anton;letter-spacing:-.018em;transform:skew(-7deg);margin:0;text-transform:uppercase;text-wrap:balance}
+#club-next h2[data-long]{font-size:min(5vw,9dvh)}
+#club-next h2[data-wide]{font-size:min(4.24vw,7.8dvh)}
+#club-next strong{font:700 min(2.42vw,4.5dvh)/1.05 var(--club-face);text-transform:uppercase;letter-spacing:.04em;color:var(--pick);white-space:pre-wrap}
+#club-next p{font:600 clamp(14px,min(1.33vw,2.4dvh),28px)/1.53 var(--club-text);max-width:41ch;margin:0;white-space:pre-wrap}
+#foyer-call{display:flex;align-items:center;gap:1.38vw;z-index:1}
+#foyer-call>span{font:700 clamp(14px,1.13vw,24px)/1.3 var(--club-text);color:#f8f6e3;text-shadow:0 1px 6px #020901;white-space:pre-wrap}
+#foyer #home-start,#foyer #last-leg:not([hidden]){
+  margin:0;display:flex;justify-content:space-between;align-items:center;gap:2em;
+  min-height:clamp(43px,7.2dvh,105px);padding:0 1.32em;background:var(--club-metal);
+  border-radius:2px;border:0;color:#191308;box-shadow:0 3px 20px #120a0866;
+  font:700 clamp(18px,min(1.69vw,3.02dvh),36px)/1.1 var(--club-face);letter-spacing:.035em;
+}
+#foyer #home-start:after,#foyer #last-leg:after{content:'';width:.32em;height:.32em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#foyer #trophy-watch{position:relative;top:auto;left:auto;margin-left:auto;min-height:40px}
+#foyer[data-browse] :is(#foyer-call,#trophy-watch){display:none}
+#foyer .tour-tiles button{min-height:clamp(114px,21dvh,400px);border-color:#d7f6fc3b}
+#foyer .tour-tiles:not(:hover,:focus-within) button:not([data-current]){box-shadow:0 6px 18px #0007;border-color:#d7f6fc3b}
+#foyer .tour-tiles:not(:hover,:focus-within) button:not([data-current]) strong{color:var(--club-ivory)}
+#foyer .tour-tiles button[data-current]{box-shadow:0 0 0 1px var(--tile),0 5px 28px #0009;border-color:var(--tile)}
+#foyer .tour-tiles button[data-current] strong{color:var(--tile)}
+#foyer .cl-help{margin-top:.9dvh}
+@media(max-width:1110px){
+  #foyer .tour-tiles button{min-height:min(14.9dvh,18vw)}
+  #foyer .glory-wordmark h1{font-size:min(12dvh,10.1vw)}
+  #club-next h2{font-size:min(5.72vw,9dvh)}
+  #club-next h2[data-long]{font-size:min(4.78vw,7dvh)}
+}
+@media(max-width:700px) and (orientation:portrait){
+  #foyer{--head:max(2dvh,env(safe-area-inset-top));--break:1.3dvh}
+  #foyer .club-name>span:nth-last-child(2),#foyer[data-feature] .club-bill{display:none}
+  #foyer .foyer-main{padding-top:calc(var(--head) + 43px);padding-bottom:max(1dvh,env(safe-area-inset-bottom))}
+  #foyer .tour-tiles button{min-height:clamp(72px,12.66dvh,150px)}
+  .club-feature{justify-content:end;padding-bottom:2dvh}
+  #foyer .glory-wordmark h1{font-size:min(15.4vw,9.3dvh);line-height:1.04;margin-bottom:.8dvh}
+  #foyer .glory-wordmark .club-line{font-size:clamp(13px,2dvh,20px)}
+  #foyer #home-start,#foyer #last-leg:not([hidden]){font-size:clamp(14px,4.25vw,22px);min-height:clamp(38px,5.43dvh,60px);padding:0 5vw;gap:1.6em}
+  #foyer-call{width:100%;gap:3.4vw}
+  #foyer-call>span{font-size:clamp(11px,3.2vw,16px);text-wrap:balance}
+  #foyer-call:has(#trophy-watch:not([hidden]))>span{display:none}
+  #foyer #trophy-watch{max-width:48%;gap:4px;padding:4px 7px;min-height:38px}
+  #foyer #trophy-watch span:not(.medal-art){font-size:9px;letter-spacing:0}
+  #foyer #trophy-watch b{font-size:12px;margin:0}
+  #club-next{width:66%;gap:1.05dvh;flex:1;justify-content:center}
+  #foyer[data-artist] #club-next{width:58%}
+  #club-next>span{font-size:clamp(10px,2.78vw,15px);letter-spacing:.07em}
+  #club-next>span:before{display:none}
+  #club-next h2{font-size:min(9.43vw,5.72dvh)}
+  #club-next h2[data-long]{font-size:min(8.4vw,5.4dvh)}
+  #club-next p{font-size:clamp(11px,3.25vw,16px);line-height:1.35}
+  #club-next strong{font-size:min(5vw,3.15dvh)}
+  #club-next h2[data-wide]{font-size:min(7.25vw,4.95dvh)}
+  #club-lens>div,#club-lens>img{width:calc(100% + 19vw)}
+  #club-lens{inset:0 -4.62vw 3% 45%;mask-image:linear-gradient(90deg,transparent,#000 25%),linear-gradient(#000 72%,transparent);mask-composite:intersect}
+  #club-next p{max-width:98%}
+  #club-next strong{letter-spacing:.022em}
+  #foyer[data-browse] #club-lens{bottom:-2%}
+  #foyer[data-artist] #club-next{background:linear-gradient(90deg,#020d11b0,transparent);text-shadow:0 2px 7px #010a0e}
+  #club-venue{bottom:41%}
+  #foyer[data-feature]:before{background:linear-gradient(90deg,#021010d9,transparent),linear-gradient(0deg,#030e0c 48%,#061c1a76 60%,#01080740)}
+}
+@media(max-width:700px) and (orientation:portrait) and (max-height:600px){
+  #foyer .club-feature{padding-block:5px 9px;gap:5px}
+  #foyer[data-feature]:not([data-artist]) #club-next{width:94%}
+  #club-next>span{letter-spacing:.035em}
+  #club-next p{line-height:1.25}
+  #club-next h2[data-wide]{font-size:min(7vw,4.5dvh)}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #foyer{--head:max(1.7dvh,env(safe-area-inset-top));--break:1.82dvh}
+  #foyer .foyer-main{padding-top:calc(var(--head) + 38px);padding-bottom:max(.65dvh,env(safe-area-inset-bottom))}
+  #foyer .tour-tiles button{min-height:17.4dvh}
+  #foyer .glory-wordmark h1{font-size:min(7.42vw,11.4dvh);margin-bottom:1.4dvh}
+  #foyer #home-start,#foyer #last-leg:not([hidden]){font-size:15px;min-height:36px;gap:1.2em;padding:0 16px}
+  #foyer-call>span{font-size:12px}
+  #foyer #trophy-watch{margin-left:0;gap:6px;padding:2px 8px;height:36px;min-height:36px}
+  #foyer #trophy-watch .medal-art{font-size:28px}
+  #foyer #trophy-watch b{margin:1px 0 0;font-size:13px}
+  #foyer #trophy-watch>span:not(.medal-art){font-size:9px}
+  #foyer-call:has(#trophy-watch:not([hidden]))>span{display:none}
+  #foyer[data-feature]:not([data-browse]) .club-feature{gap:1.5dvh}
+  #foyer:not([data-browse]) #club-next{gap:1.18dvh}
+  #foyer:not([data-browse]) #club-next>span{display:none}
+  #club-next{width:64%;gap:1.7dvh}
+  #club-next h2,#club-next h2[data-long]{font-size:min(5.3vw,8.18dvh)}
+  #club-next strong{font-size:min(3.1vw,4.67dvh)}
+  #club-next p,#club-next>span{font-size:clamp(10px,1.52vw,14px);line-height:1.27}
+  #club-next p{max-width:49ch}
+  #club-next h2[data-wide]{font-size:min(4.4vw,6.88dvh)}
+  #club-next strong{letter-spacing:.025em}
+  #club-lens{inset:-11% -2% -20% 52%}
+  #foyer .cl-help{margin-top:.6dvh}
+}
+@media(max-height:360px) and (orientation:landscape){
+  #foyer .club-head{top:max(1.1dvh,env(safe-area-inset-top))}
+  #foyer .club-name span:nth-last-child(2){display:none}
+  #foyer .tour-tiles button{min-height:16dvh;padding-block:.62dvh}
+  #foyer .tour-tiles button strong,#foyer .tour-tiles button[data-room=career] strong{font-size:min(2.82vw,4.9dvh)}
+  #foyer .cl-help{margin-block:0}
+  #foyer .tour-tiles{gap:1.32dvh}
+  #foyer[data-feature]:not([data-browse]) #club-next{flex-flow:row wrap;align-items:center;gap:1.35dvh 2.9vw}
+  #foyer[data-feature]:not([data-browse]) #club-next h2{width:100%;font-size:min(4.7vw,7.5dvh)}
+  #foyer[data-feature]:not([data-browse]) #club-next h2[data-wide]{font-size:min(3.64vw,6.85dvh)}
+  #club-next>span{display:none}
+  #club-next p{font-size:10.75px}
+  #foyer:not([data-browse]) #club-next p{font-size:10.5px}
+  #foyer:not([data-browse]) #club-next strong{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #club-venue,.foyer-scene{transition:opacity .25s ease-out}
+  #club-next,#club-lens{animation:walkIn .3s ease-out both}
+}
+
+/* The Last Orders scorer reuses Dave's portrait on its physical slate.
+   Give the tile the pub board so it reads as a checkout challenge. */
+#foyer .tour-tiles [data-room=play] img{display:none}
+#foyer .tour-tiles [data-room=play]{background:linear-gradient(100deg,#32190c,#3c140335),url(matchroom/snug.webp) center/cover}
+#foyer .tour-tiles [data-room=play]:before{
+  inset:0 0 auto auto;height:100%;aspect-ratio:376/344;
+  background:url(matchroom/boards.webp) 0 0/400% 300%;
+  mask-image:linear-gradient(100deg,transparent 1%,#000 60%);
+}

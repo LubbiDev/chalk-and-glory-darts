@@ -1,0 +1,391 @@
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=120';
+import { finishVisit } from '../game/academy.mjs?v=120';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=120';
+import { showTwentyResult } from './twenty.mjs?v=120';
+import { plotVisit } from './group.mjs?v=120';
+import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=120';
+
+const byId=id=>document.getElementById(id);
+const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;
+const beds=['T20','T19','D20','D16','BULL','25',...['S','D','T'].flatMap(r=>Array.from({length:20},(_,i)=>r+(20-i)))];
+const clamp=(n,l,h)=>Math.max(l,Math.min(n,h));
+const points=n=>n+' '+(n===1?'pt':'pts');
+const fmt=v=>v.toFixed(1)+' mm';
+
+// A trace lives in this visit. Keeping multiple visits and downloading a
+// session are both explicit actions. Nothing leaves this browser.
+export function createRange({aim,exit,again,replay,guard,change,slates,flick,venue,touch}) {
+  const root=byId('throw-lab'),panel=byId('lab-detail');
+  const find=(q)=>root.querySelector(q);
+  let ground='pub',visiting=false;
+  let summary=null,plan=null,cancelled=false,visit=null,out=null;
+  let rounds=[],shots=[],index=0,log=[],logging=false,spread=true,current='T20',landed=true;
+  const targets=[...new Set(beds)].map(b=>`<option value="${b}">${b}</option>`).join('');
+  root.innerHTML=`<div class="lab-menu">
+    ${button('exit','‹ Home')}<div><small>East End · practice</small><strong>Throw Lab</strong></div>
+    <label><span>Target</span><select data-lab="aim" aria-label="Practise a bed">${targets}</select></label>
+    ${button('spread','Spread on','aria-pressed="true"') }
+    ${button('settings','Setup')}
+  </div>
+  <div class="lab-board">
+    <div class="lab-live" role="status"><span></span><b></b></div>
+    <div class="lab-acts">${button('trace','Trace','disabled')}${button('replay','Replay','disabled')}${button('again','Re-aim','class="lab-go"')}</div>
+  </div>`;
+  const moveSlot=find('.lab-acts');
+  const slip=document.createElement('aside');
+  slip.id='lab-slip';slip.hidden=true;
+  slip.innerHTML=`<canvas width="420" height="420" role="img"></canvas>
+    <div><small>Next three</small><strong></strong>${button('quick','Try drill')}</div>`;
+  const tally=document.createElement('section');
+  slip.append(tally);
+  document.body.append(slip);
+  const nextLabel=()=>rounds.length===5?'Results':'Next visit';
+  const visitLabel=()=>'Visit '+(rounds.length+Number(!summary))+' / 5';
+  function nextRound(){
+    reset();again();aim('T20');
+  }
+  function results(){
+    showTwentyResult(find('[data-lab=again]'),rounds,()=>{
+      if(!visit?.series)return;
+      rounds=[];nextRound();
+    });
+  }
+  function summarySlip(){
+    slip.hidden=!summary;
+    if(!summary)return;
+    const {next,dots,span,mean}=summary;
+    const canvas=slip.querySelector('canvas'),ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,420,420);
+    ctx.save();ctx.translate(210,210);
+    const radius=plotVisit(ctx,dots,false,24);ctx.restore();
+    canvas.setAttribute('aria-label',shots.map((s,i)=>'Dart '+(i+1)+' hit '+s.hit).join('. ')+
+      '. '+(span==null?'Mean error ':'Widest gap ')+fmt(span??mean)+'. Outer ring '+radius+' mm.');
+    slip.querySelector('small').textContent=visit?.series?'Running total':'Next three';
+    slip.querySelector('strong').textContent=visit?.series?rounds.flat().filter(Boolean).length+' / '+(3*rounds.length)+' on T20':next.title;
+    slip.querySelector('button').textContent=visit?.series?nextLabel():'Try '+next.route.join(' → ');
+  }
+  panel.addEventListener('close',()=>{if(!replay.open)document.activeElement?.blur();});
+  function finishSlip(){
+    let from=visit.q[0];
+    const rows=shots.map(({hit},i)=>{
+      const score=bedValue(hit),left=from-score;
+      const line=from+' − '+score+' = '+String(left).replace('-','−');
+      from=left;
+      return button('shot-'+i,'<b>'+hit+'</b><span>'+line+'</span><i>›</i>',
+        'aria-label="Dart '+(i+1)+', '+hit+'. '+line+'. Show release trace"');
+    });
+    tally.innerHTML='<small>Review a dart</small>'+rows.join('');
+    slip.hidden=false;
+  }
+  function finishLabel(last){
+    const {rem,left,route,setup,won,bust,done}=out;
+    const run=shots.map(s=>s.hit).join(' → ');
+    const first=route?.[0];
+    if(visit.setup){
+      const code=visit.route[0],target=visit.q[0]-bedValue(code);
+      find('.lab-menu small').textContent='Setup  /  '+(!done?'Last dart':setup?'Try again':'Finish on');
+      find('.lab-menu strong').textContent=rem+' left';
+      find('.lab-live span').textContent=done?last.hit+'  ·  '+visit.q[0]+' − '+bedValue(last.hit)+' = '+rem:'Leave a three-dart finish';
+      find('.lab-live b').textContent=!landed?'In flight…':!done?code+' leaves '+target+'.':
+        !setup?'Next visit  ·  '+route.join(' → '):
+        (BOGEY_NUMBERS.has(rem)?'Bogey. ':'Above 170. ')+ 'Try '+code+' for '+target+'.';
+      return;
+    }
+    const count=left===1?'Last dart':left+' darts';
+    const result=won?'Game shot':bust?'Bust':done?'Visit over':count;
+    const fault=out.raw===0?'Double needed.':out.raw===1?'One left.':'Too many.';
+    find('.lab-menu small').textContent='Practice  /  '+result;
+    find('.lab-menu strong').textContent=won?visit.q[0]+' out':rem+' left';
+    find('.lab-live span').textContent=done?run:last?
+      last.hit+'  ·  '+(rem+bedValue(last.hit))+' − '+bedValue(last.hit)+' = '+rem:
+      (visit.tour?'v '+visit.tour:'Your route')+'  ·  '+route.join(' → ');
+    find('.lab-live b').textContent=!landed?'In flight…':
+      won?'Checked out in '+shots.length+(shots.length===1?' dart.':' darts.'):
+      bust?fault+' Back to '+rem+'. Try '+visit.route.join(' → ')+'.':
+      done?'Next visit  ·  '+route.join(' → ')+(setup?' leaves '+(rem-route.reduce((n,c)=>n+bedValue(c),0)):'.'):
+      setup?'No out. '+first+' leaves '+(rem-bedValue(first))+'.':
+      last?'For the out  ·  '+route.join(' → '):
+      flick()?'Pull down. Flick up and lift at the start.':'Pull to pause. Lift on green.';
+  }
+  function label() {
+    const last=shots.at(-1);
+    if(visit?.series){
+      find('.lab-live span').textContent=visitLabel()+' · T20 · '+(summary?summary.hits+' of 3 hit':'Dart '+(shots.length+1)+' / 3');
+      find('.lab-live b').textContent=summary?shots.map(s=>s.hit).join(' + ')+' = '+summary.total:
+        !landed?'In flight…':last?'Hit '+last.hit+'. Find a clear spot on the red.':
+        flick()?'Pull down. Flick up and lift where you started.':
+        touch()?'Pull down, then lift on green.':'Pull down or hold Space. Lift on green.';
+    }else if(out)finishLabel(last);
+    else if(summary){
+      const {total,hits,mean,span}=summary;
+      find('.lab-live span').textContent=`${shots.map(s=>s.hit).join('  +  ')}  =  ${total}  ·  ${hits}/3 on target`;
+      find('.lab-live b').textContent=summary.verdict+' · '+fmt(span??mean)+(span==null?' average error':' widest gap');
+    }else if(landed&&plan){
+      find('.lab-live span').textContent=plan.title+'  ·  '+plan.route.join(' → ');
+      find('.lab-live b').textContent='Dart '+(shots.length+1)+' of 3. Aim for '+current+'.'+(last?' Last hit '+last.hit+'.':'');
+    }else if(last && landed){
+      find('.lab-live span').textContent=`${shots.length}/3  ·  Aim ${last.aim}  /  Line ${last.centre}  /  Hit ${last.hit}`;
+      find('.lab-live b').textContent=last.note;
+    }else{
+      find('.lab-live span').textContent=`Dart ${Math.min(3,shots.length+1)} / 3  ·  ${current}  ·  ${spread?'Match spread':'No spread'}`;
+      find('.lab-live b').textContent=!landed?'In flight…':flick()
+        ?'Pull down. Flick up and lift where you started.'
+        :touch()?'Pick a bed. Pull down to pause, then lift on green.'
+        :'Pick a bed. Pull down or hold Space. Lift on green.';
+    }
+    if(cancelled&&landed&&!summary){
+      find('.lab-live b').textContent=touch()?'Aim cancelled. Pick a bed or tap Re-aim.':'Aim cancelled. Pick a bed or press Enter to re-aim.';
+    }
+    find('[data-lab=trace]').textContent=summary?'Review':'Trace';
+    find('[data-lab=again]').textContent=visit?.series&&summary?nextLabel():out?.done?'Retry '+visit.q[0]:shots.length===3?'New visit':'Re-aim';
+    find('[data-lab=aim]').value=current;
+    find('.lab-menu label').hidden=!!out?.done||!!visit?.series;
+    document.body.classList.toggle('lab-precise',!spread);
+    const spreadButton=find('[data-lab=spread]');
+    spreadButton.setAttribute('aria-pressed',String(spread));
+    spreadButton.textContent=spread?'Spread on':'Spread off';
+    for(const el of root.querySelectorAll('[data-lab]')) el.disabled=el.dataset.lab!=='exit'&&(!landed||(!last&&['trace','replay'].includes(el.dataset.lab)));
+  }
+  function reset() {
+    shots=[];summary=null;plan=null;index=0;landed=true;cancelled=false;
+    out=visit&&!visit.series?finishVisit(visit.q,visit.route,[]):null;
+    if(visit?.series)current='T20';
+    if(out){current=out.route[0];tally.replaceChildren();}
+    summarySlip();label();
+  }
+  function roomLabel(){
+    find('.lab-menu small').textContent=rooms[ground][0];
+    find('.lab-menu strong').textContent=visit?.series?'Treble 20':'Throw Lab';
+    find('[data-lab=exit]').textContent=visit?.analysis?'‹ Analysis':visit?.booth?'‹ Booth':visit?.tour?'‹ Tour':visit?'‹ Route':visiting?'‹ Room':'‹ Home';
+  }
+  function open(id='pub',fromLocker=false,exercise=null){
+    visiting=fromLocker;visit=exercise;rounds=[];
+    const finish=!!visit&&!visit.series;
+    root.classList.toggle('lab-finish',finish);
+    slip.classList.toggle('lab-card',finish);
+    slip.setAttribute('aria-label',visit?.series?'Treble 20 group and running total':visit?.setup?'Release trace for this setup':visit?'Release traces for this finish':'Your group and next drill');
+    ground=Object.hasOwn(rooms,id)?id:'pub';
+    roomLabel();
+    log=[];logging=false;current='T20';spread=true;reset();
+    root.hidden=false;
+    document.body.classList.add('in-lab');
+  }
+  function close(){
+    if(panel.open)panel.close();
+    slip.hidden=root.hidden=true;document.body.classList.remove('in-lab','lab-precise');
+    rounds=[];log=[];shots=[];summary=null;plan=null;logging=false;
+    const back=visit?.back,home=visit?.home;
+    visit=out=null;tally.replaceChildren();
+    exit(visiting,back,home);
+  }
+  function select(bed) {
+    if(plan&&plan.route[shots.length]!==bed)plan=null;
+    current=bed;cancelled=false;
+    label();
+  }
+  function arrival(shot){
+    landed=true;
+    if(visit&&shot.aim===shot.centre&&shot.hit===shot.aim)shot={...shot,note:'On target. Keep that release.'};
+    shots.push(shot);
+    if(logging){
+      log.push(shot);
+      if(log.length>150)log.shift();
+    }
+    index=shots.length-1;
+    if(visit&&!visit.series){
+      out=finishVisit(visit.q,visit.route,shots.map(s=>s.hit));
+      if(out.done)finishSlip();else current=out.route[0];
+      label();
+      return out.done?null:current;
+    }
+    summary=rangeReview(shots);
+    if(summary&&visit?.series)rounds.push(shots.map(s=>s.hit==='T20'));
+    summarySlip();
+    if(plan&&!summary)current=plan.route[shots.length];
+    redraw();label();
+    if(rounds.length===5)results();
+    return plan?.route[shots.length];
+  }
+  function redraw(){if(summary)slates(shots,summary);}
+  function tabs(active){
+    const tab=(key,label)=>button(key,label,'aria-pressed="'+(key===active)+'"');
+    return `<div class="lab-switch">${summary?tab('visit','Visit'):''}${shots.map((s,i)=>tab('shot-'+i,'Dart '+(i+1))).join('')}</div>`;
+  }
+  function report(){
+    const {next,hits,total,verdict,span,mean}=summary;
+    const compared=shots.some(s=>!s.noSpread);
+    const gap=span==null?'Mean error':'Widest gap';
+    const row=(s,i)=>`<li><span>${i+1}</span><b>${s.hit}</b><small>${points(s.points)}</small></li>`;
+    panel.innerHTML=`<div class="lab-x"><small>Visit review · ${hits} of 3 on target</small>${button('close','Close ×')}</div>
+      <h2>${verdict}</h2>
+      ${tabs('visit')}
+      <div class="lab-summary" aria-live="polite"><ol>${shots.map(row).join('')}</ol><strong>${total}</strong></div>
+      <div class="lab-plot">
+        <canvas width="504" height="480" role="img"></canvas>
+        <div><small>${gap}</small><strong>${fmt(span??mean)}</strong>
+        <p>${span==null?'Each aim point is centred.':'Furthest two tips apart.'}</p>
+        <p class="lab-scale"></p>
+        ${compared?button('compare','Before spread','aria-pressed="false"'):'<small>Spread off</small>'}</div>
+      </div>
+      <p class="trace-tip"></p>
+      <div class="lab-next">
+        <small>Next three · ${next.title}</small>
+        <p>${next.tip}</p>
+        ${button('drill','Try '+next.route.join(' → '),'class="lab-go"')}
+      </div>`;
+    if(visit?.series)panel.querySelector('.lab-next').innerHTML='<small>'+visitLabel()+'</small>'+
+      '<p>'+(rounds.length===5?'See all five visits side by side.':'Keep all three darts on treble 20.')+'</p>'+
+      button('drill',nextLabel(),'class="lab-go"');
+    chart(false);
+    show();
+  }
+  function chart(model){
+    const canvas=panel.querySelector('.lab-plot canvas'),ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.save();ctx.translate(252,240);ctx.scale(1.21,1.21);
+    const radius=plotVisit(ctx,summary.dots,model);ctx.restore();
+    const set=model?shots.map(withoutSpread):shots;
+    const total=set.reduce((sum,s)=>sum+s.points,0);
+    const sides=(n,a,b)=>n===0?'centred':fmt(Math.abs(n))+' '+(n>0?a:b);
+    canvas.setAttribute('aria-label',(model?'Before spread. ':'Landed. ')+summary.dots.map((d,i)=>{
+      const p=model?d.line:d.hit;
+      return 'Dart '+(i+1)+', '+sides(p.x,'right','left')+', '+sides(p.y,'high','low');
+    }).join('. '));
+    const compare=panel.querySelector('[data-lab=compare]');
+    if(compare){
+      compare.setAttribute('aria-pressed',String(model));
+      compare.textContent=model?'Show hits':'Before spread';
+    }
+    const gap=panel.querySelector('.lab-plot strong');
+    const stats=model?rangeReview(set):summary;
+    gap.textContent=fmt(stats.span??stats.mean);
+    const info=model?'Before spread':'Landed';
+    panel.querySelector('.lab-x small').textContent=(model?'Projected':'Visit review')+' · '+stats.hits+' of 3 on target';
+    panel.querySelector('h2').textContent=model?'Without spread':summary.verdict;
+    panel.querySelector('.trace-tip').textContent=model
+      ?'Same release, no random spread. Your score stays at '+summary.total+'.'
+      :summary.line+'/3 on target before spread. '+(summary.span==null?'You changed aim points.':'Average error '+fmt(summary.mean)+'.');
+    panel.querySelector('.lab-scale').textContent=info+' · Outer ring '+radius+' mm';
+    panel.querySelector('.lab-summary strong').textContent=total;
+    panel.querySelectorAll('.lab-summary li').forEach((el,i)=>{
+      el.querySelector('b').textContent=set[i].hit;
+      el.querySelector('small').textContent=points(set[i].points);
+    });
+  }
+  function trace(){
+    const shot=shots[index],stats=rangeStats(shots);
+    const time=shot.path.at(-1)?.[0]||1;
+    function line(i){
+      return shot.path.map(p=>[8+394*p[0]/Math.max(1,time),66-56*p[i]].join(',')).join(' ');
+    }
+    const name=shot.input==='Space'?'Key hold':shot.input==='Flick'?'Flick':'Timed draw';
+    const guide=shot.path.length>1?`<svg viewBox="0 0 410 132" aria-label="Horizontal and vertical release over time" role="img">
+      <rect x="8" y="60" width="394" height="12" fill="#a9f6be15"/>
+      <path d="M8 10H402M8 66H402M8 122H402" fill="none" stroke="#fff2cd40" stroke-dasharray="3 3"/>
+      <polyline points="${line(3)}" fill="none" stroke="#63ebca" stroke-width="2.6"/>
+      <polyline points="${line(4)}" fill="none" stroke="#ffd075" stroke-width="2.6" stroke-dasharray="6 3"/>
+      </svg><div class="trace-key"><b>━ Line</b><b>┅ Height</b><span>${time} ms</span></div>`:'<p>Choose the Oche pad for a full release trace.</p>';
+    const statsRow=[['Target',shot.aim],['No spread',shot.centre],['Landed',shot.hit],['Off aim',fmt(shot.deviation)]];
+    panel.innerHTML=`<div class="lab-x"><small>${name} / ${shot.delivery} · ${shot.hand} hand</small>${button('close','Close ×')}</div>
+      <h2>Release trace</h2>
+      ${tabs('shot-'+index)}
+      <dl>${statsRow.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <div class="trace-chart">${guide}</div>
+      <p><strong>${shot.note}</strong> ${shot.noSpread?'Spread was off.':'Grouping moved the point '+fmt(shot.spread)+'.'}</p>
+      <p class="trace-tip">The centre stripe is neutral. Above it means right or high. Below means left or low.</p>
+      <div class="lab-buttons">${button('watch','Replay hit','class="lab-go"')}${!shot.noSpread?button('model','Play without spread'):''}</div>
+      <footer>${stats.hits}/${stats.n} on target · ${stats.line}/${stats.n} before spread · ${fmt(stats.mean)} average error</footer>`;
+    show();
+  }
+  function settings(){
+    const mode=(key,name)=>button(key,name,'aria-pressed="'+((key==='flick')===flick())+'"');
+    panel.innerHTML=`<div class="lab-x"><small>Practice · ${visit?.series?'5 visits at T20':'unlimited visits'}</small>${button('close','Close ×')}</div>
+      <h2>Throw Lab</h2>
+      ${boardCard(ground,true,ground)}
+      <p>Try another room with the same darts. Your match venue and scores stay as they are.</p>
+      <p>${visit?.series?'Throw all 15 darts at treble 20. Choose a spot inside the red. Open Trace to inspect a dart or Review to see a whole visit. After five visits, compare hits by dart position.':'Choose a bed on the board or use the target list. Throw three darts. Open Trace after a dart or Review after three. Try the suggested targets or choose your own.'}</p>
+      <p>If the flight hides your next target, choose <strong>Move</strong> before drawing. Try either side of the oche or press Q and E. The board stays put.</p>
+      <h3>Two ways to throw</h3>
+      <p><strong>Timed</strong> · Pull down through the line when the marker is central. Release on either green pass. On a keyboard, hold Space and trim the line with ← →.</p>
+      <p><strong>Flick</strong> · Switch on Flick. Pull down, return straight up, then lift at your starting height. Space always uses timing.</p>
+      <p>Float gives more time and a wider group. Drive is quicker and tighter. Spread adds a little random variation. Turn it off to see just your release.</p>
+      <div class="lab-buttons">${button('hand',change('read')?'Left hand':'Right hand')}${mode('timed','Timed')}${mode('flick','Flick')}</div>
+      <h3>Local session log</h3>
+      <p class="trace-tip">When on, keep up to 150 darts for this session. Includes relative movement, target, projected and actual hit. Leaving the lab clears it. No upload or ranking.</p>
+      <div class="lab-buttons">${button('log',logging?'Stop log':'Start log','aria-pressed="'+logging+'"')}${button('export','Export ('+log.length+')',log.length?'':'disabled')}${button('clear','Clear',log.length?'':'disabled')}</div>`;
+    show();
+  }
+  function show(){
+    if(!panel.open)panel.showModal();
+    else panel.querySelector('.lab-switch [aria-pressed=true]')?.focus({preventScroll:true});
+    panel.scrollTop=0;
+  }
+  function save(){
+    const url=URL.createObjectURL(new Blob([rangeExport(log)],{type:'application/json'}));
+    const a=document.createElement('a');
+    a.href=url;a.download='chalk-glory-throws.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }
+  panel.addEventListener('change',e=>{
+    if(e.target.matches('[data-grounds]'))cycleBoard(e.target,ground);
+  });
+  function action(e) {
+    const pick=e.target.closest('button[data-card]');
+    if(pick){
+      if(!landed||!guard())return;
+      if(pick.dataset.card==='play'){
+        ground=pick.closest('.board-guide').dataset.view;
+        roomLabel();venue();panel.close();
+      }else cycleBoard(pick,ground);
+      return;
+    }
+    const b=e.target.closest('button[data-lab]');if(!b)return;
+    const id=b.dataset.lab;
+    b.blur();
+    if(id==='exit'){close();return;}
+    if(id==='close'){panel.close();return;}
+    if(!landed||!guard())return;
+    if(id==='spread'){spread=!spread;label();return;}
+    if(visit?.series&&summary&&['again','quick','drill'].includes(id)){
+      if(panel.open)panel.close();
+      if(rounds.length===5)results();else nextRound();
+      return;
+    }
+    if(id==='again'){if(out?.done||shots.length===3){reset();again();}aim(current);return;}
+    if(id==='compare'&&summary){chart(b.getAttribute('aria-pressed')!=='true');b.focus({preventScroll:true});return;}
+    if((id==='drill'||id==='quick')&&summary){
+      const next=summary.next;
+      if(panel.open)panel.close();
+      reset();plan=next;again();aim(plan.route[0]);
+      return;
+    }
+    if((id==='trace'||id==='visit')&&summary){report();return;}
+    if(id==='trace'){index=shots.length-1;trace();return;}
+    if(id.startsWith('shot-')){index=clamp(+id.slice(5),0,shots.length-1);trace();return;}
+    if(id==='settings'){settings();return;}
+    if(id==='hand'||id==='timed'||id==='flick'){change(id);panel.close();label();return;}
+    if(id==='log'){logging=!logging;settings();return;}
+    if(id==='export'){save();return;}
+    if(id==='clear'){log=[];logging=false;settings();return;}
+    if(['watch','model','replay'].includes(id)&&shots.length){
+      if(panel.open)panel.close();
+      if(id==='replay'){replay.show(shots);return;}
+      replay.show(shots.map(s=>id==='model'?withoutSpread(s):s),index);
+    }
+  }
+  panel.addEventListener('click',action);
+  root.addEventListener('click',action);
+  slip.addEventListener('click',action);
+  find('select').onchange=e=>{
+    if(!visit?.series&&guard()&&landed){
+      const code=e.target.value;
+      if(shots.length===3){reset();again();}
+      aim(code);
+    }
+    e.target.blur();
+  };
+  return {open,close,select,arrival,redraw,reset,refresh:label,moveSlot,get inspecting(){return panel.open;},get completed(){return !!summary;},get ground(){return ground;},
+    cancel(){cancelled=true;label();},fly(){landed=false;label();},
+    get series(){return !!visit?.series;},get active(){return !root.hidden;},get spread(){return spread;},get limit(){return visit?.q[1]||3;},
+    get aiming(){return landed&&!out?.done&&shots.length<3;}};
+}

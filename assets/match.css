@@ -1,0 +1,436 @@
+/* The wide director's view uses opposite sides of a fixed circle. The
+   centre never competes for space with the controls or a long name. */
+body.match-desk{
+  --desk-score:var(--lane-x);
+  --desk-controls:calc(100vw - var(--lane-x) - var(--lane-side));
+  --strip:clamp(40px,5.4vh,66px);
+  --panel:#06191bed;
+  --highlight:#a4f3d7;
+  --desk-ink:#ebf4ef;
+  --lane-air:clamp(10px,1.65vh,26px);
+}
+body.match-desk.left-handed{
+  --desk-controls:var(--lane-x);
+  --desk-score:calc(100vw - var(--lane-x) - var(--lane-side));
+}
+#match-wall{display:none;position:fixed;inset:0;pointer-events:none;z-index:1}
+body:is(.match-desk,.pocket-match,[data-booth]) #match-wall{
+  display:block;
+  --edge:calc((100vw - var(--lane-diameter))*.5);
+  background:linear-gradient(0deg,#010707f2,#01060924 31%,#05061033 70%,#010909d1),linear-gradient(90deg,#0b11158c,#2f242421 70%,#060e12bb),var(--house-wall,var(--house-stage)) 52% center/cover;
+}
+body:is(.match-desk,.pocket-match):not([data-booth]) #match-wall{
+  mask-image:linear-gradient(90deg,black 0 calc(var(--edge) - var(--lane-diameter)*.16),transparent calc(var(--edge) - 2px),transparent calc(100vw - var(--edge) + 2px),black calc(100vw - var(--edge) + var(--lane-diameter)*.16));
+}
+/* Look into the scorer’s wall when throwing towards the stage. */
+body.tour-board #match-wall{background:#00081157}
+body.match-desk .hud-layer{
+  padding:0;--gold:#ffdb91;--line:#f1e4c626;
+}
+body.match-desk .hud-top{
+  position:fixed;inset:0 0 auto;height:0;display:block;pointer-events:none;
+}
+body.match-desk .hud-top #brand-plate,body.match-desk .hud-top .prompt-plate,body.match-desk .hud-top .right-stack{
+  position:absolute;margin:0;left:var(--desk-score);width:var(--lane-side);max-width:none;min-width:0;
+  top:var(--lane-gap);padding:0;gap:0;border:none;border-radius:2px;
+  background:var(--panel);box-shadow:0 12px 52px #02101455;
+}
+body.match-desk .hud-top #brand-plate{height:var(--strip);display:flex;flex-direction:row;align-items:stretch;justify-content:stretch}
+body.match-desk #brand-plate .brand-row{display:none}
+body.match-desk #brand-plate:before{
+  content:"C&G";background:var(--club-metal);color:#15160f;font:400 clamp(16px,2.1vh,26px)/1 Anton;
+  letter-spacing:-.025em;display:grid;place-items:center;text-shadow:none;margin-right:.3em;
+  min-width:calc(var(--strip) * 1.22);clip-path:polygon(0 0,100% 0,90% 100%,0 100%);
+}
+body.match-desk #brand-plate #open-stages-btn{
+  flex:1;min-width:0;width:auto;max-width:none;padding:0 var(--lane-air) 0 .21em;
+  border:none;gap:.44em;background:transparent;display:flex;align-items:center;
+  color:#ffe4b0;text-shadow:none;letter-spacing:.04em;
+  font:700 clamp(16px,min(1.42vw,2.32vh),26px)/1.02 var(--club-face);text-transform:uppercase;
+}
+body.match-desk #stage-label{white-space:normal;text-align:left;overflow:visible;text-wrap:balance}
+body.match-desk .hud-top .prompt-plate{
+  top:calc(var(--lane-gap) + var(--strip) + 2px);max-height:none;background:#041519f7;
+  overflow:visible;box-shadow:0 18px 40px #0004;border-bottom:1px solid var(--line);text-shadow:none;
+  container-type:inline-size;
+}
+body.match-desk #tv-score{
+  display:grid;grid-template-columns:1fr;gap:1px;
+  color:var(--desk-ink);width:100%;text-align:left;
+  --pt:28%;--series:14%;--accent:#f1cb76;
+  font:700 clamp(19px,min(8.2cqi,3.67vh),35px)/1 var(--club-face);
+}
+body.match-desk #tv-score :is(.tv-target,.tv-home,.tv-away){
+  display:flex;align-items:center;justify-content:start;gap:0;padding:0;
+  flex-direction:row;border:0;text-align:left;position:relative;
+}
+body.match-desk #tv-score .tv-target{
+  background:#0d2025;color:#e9dabe;min-height:clamp(22px,3.25vh,37px);
+  font:800 clamp(10px,3.65cqi,16px)/1.1 var(--club-text);letter-spacing:.045em;
+}
+body.match-desk #tv-score u{font:inherit;letter-spacing:.018em;text-decoration:none;text-transform:none;flex:1;padding-left:5%}
+body.match-desk #tv-score em{display:block;font-style:normal;width:var(--series);text-align:center}
+body.match-desk #tv-score .tv-target em:last-child{width:var(--pt)}
+body.match-desk #tv-score :is(.tv-home,.tv-away){
+  --side:#79f1cc;--ink:#075843;
+  background:linear-gradient(98deg,#123039,#0b252b);min-height:clamp(43px,6.85vh,82px);
+}
+body.match-desk #tv-score .tv-away{--side:#f8adc9;--ink:#8e2852}
+body.match-desk #tv-score :is(.tv-home,.tv-away) em{
+  font-size:.93em;color:#f3f3e7;align-self:stretch;display:grid;place-items:center;
+  border-left:1px solid var(--line);
+}
+body.match-desk #tv-score span{
+  order:-1;min-width:0;flex:1;padding:0 3% 0 5%;gap:0;display:grid;align-items:center;
+  font-weight:700;letter-spacing:.028em;
+}
+body.match-desk #tv-score span small{
+  display:none;color:#bfdbd6;line-height:1.3;font-size:.43em;
+}
+body.match-desk #tv-score b{
+  order:3;align-self:stretch;display:grid;place-items:center;
+  width:var(--pt);background:#14363c;font:400 clamp(25px,min(10cqi,4.35vh),47px)/1 Anton;
+  color:#fff6e2;letter-spacing:.015em;font-variant-numeric:tabular-nums;
+}
+body.match-desk #tv-score[data-side=home] .tv-home,
+body.match-desk #tv-score[data-side=away] .tv-away{
+  background:linear-gradient(101deg,var(--ink),color-mix(in srgb,var(--ink) 53%,#061119));box-shadow:inset 4px 0 var(--side);
+}
+body.match-desk #tv-score[data-side=home] .tv-home b,
+body.match-desk #tv-score[data-side=away] .tv-away b{background:var(--side);color:#06191c}
+body.match-desk #tv-score .tv-centre{
+  order:4;background:none;border:0;padding:var(--lane-air) 5% .35em;gap:.45em;
+  align-items:stretch;text-align:left;
+}
+body.match-desk #tv-score .tv-centre small{
+  font:800 clamp(10px,3.8cqi,16px)/1.26 var(--club-text);letter-spacing:.065em;color:var(--gold);text-wrap:balance;
+}
+body.match-desk #tv-score .tv-centre div{gap:2%}
+body.match-desk #tv-score .tv-centre i{
+  flex:1;min-height:1.48em;background-color:#faffee0c;
+  font:700 clamp(17px,min(7.1cqi,3.1vh),29px)/1.45 var(--club-face);text-align:center;letter-spacing:.05em;
+}
+body.match-desk #tv-score .tv-centre i.hit{background:var(--gold);color:#0b1713}
+body.match-desk #tv-score .tv-centre i:not(.hit):after{left:8%;width:84%}
+body.match-desk .hud-top .prompt-main{
+  padding:.3em 5% .55em;margin:0;width:100%;gap:.55em;flex-wrap:wrap;
+  justify-content:start;align-items:center;
+}
+body.match-desk .hud-top #score-big{
+  flex:1 0 100%;text-align:left;font:400 clamp(20px,min(10cqi,5vh),43px)/1.19 Anton;
+  color:var(--gold);text-shadow:none;min-height:0;letter-spacing:.02em;white-space:normal;
+}
+body.match-desk .hud-top #prompt-task{
+  text-align:left;text-wrap:pretty;font:700 clamp(14px,min(5.3cqi,2.16vh),20px)/1.4 var(--club-text);
+  flex:1;max-width:none;color:#fff9e6;text-shadow:none;
+}
+body.match-desk .hud-top #lesson-help:not([hidden]){
+  border-radius:2px;border:1px solid #a0eac563;min-width:36px;min-height:36px;
+  font-size:16px;color:#bcfbdc;background:#ffffff10;padding:0;
+}
+body.match-desk[data-tv-throw=player] .hud-top #lesson-help[hidden]{
+  display:block;visibility:hidden;min-width:36px;min-height:36px;padding:0;
+}
+body.match-desk #lesson-help span{display:none}
+body.match-desk .hud-top .timer-row{width:100%;padding:0 5% .48em;gap:.6em}
+body.match-desk .timer-track{border:0;height:4px;background:#9cd8c927;box-shadow:none}
+body.match-desk #timer-sec{font:700 clamp(11px,3.85cqi,17px) var(--club-text);text-align:right;min-width:0}
+body.match-desk .hud-top #tv-quip:not(:empty){
+  font:italic clamp(14px,min(5.33cqi,2.06vh),20px)/1.3 Georgia,serif;
+  margin:0;text-align:left;padding:.5em 5%;border:0;color:#ffd6ec;text-wrap:balance;
+}
+body.match-desk .hud-top #tv-quip:has(.marks-table){padding:.35em 3%;width:100%}
+body.match-desk .hud-top #tv-quip .marks-table{font-style:normal}
+body.match-desk .hud-top .right-stack{
+  left:var(--desk-controls);background:none;box-shadow:none;align-items:end;gap:6px
+}
+body.match-desk #controls-row{height:var(--strip);padding:0;gap:4px;width:100%;justify-content:end}
+body.match-desk #controls-row .hud-btn{
+  height:100%;flex-shrink:1;white-space:nowrap;
+  min-height:36px;padding-inline:min(1.14em,1.36vw);border:1px solid #fff3d544;
+  border-radius:2px;background:#081c20ec;color:#f5f0d6;
+  font:700 clamp(15px,min(1.52vw,2.03vh),24px) var(--club-face);letter-spacing:.055em;
+}
+body.match-desk #controls-row #menu-btn{background:#0d3634ef;color:#d4f8e6}
+body.match-desk #flow-plate{
+  background:#041519ed;border:0;border-radius:2px;min-height:29px;padding:6px 10px;font-size:12px;
+}
+body.match-desk .hud-bottom{
+  position:fixed;inset:auto 0 0;height:var(--lane-footer);padding:0 var(--lane-x);
+  align-items:center;justify-content:center;
+}
+body.match-desk .audio-pills{position:absolute;left:var(--lane-x);width:var(--lane-side);justify-content:start}
+body.match-desk .hover-bed{position:absolute;right:var(--lane-x);bottom:var(--lane-gap)}
+body.match-desk .hud-layer .hud-bottom #feedback-strip{
+  flex:none;position:static;translate:none;transform:none;max-width:none;min-width:0;width:var(--lane-diameter);
+  font:700 clamp(14px,min(1.28vw,2.17vh),23px)/1.34 var(--club-text);
+  border:none;border-radius:2px;text-shadow:none;
+  background:linear-gradient(90deg,#01080600,#031115f9 9%,#031115f9 91%,#01080600);
+  box-shadow:none;backdrop-filter:none;
+  padding:.55em 2em;text-wrap:balance;
+}
+
+body.match-desk.cabinet-view #aim-gauge-panel.visible,
+body.match-desk.cabinet-view #numpad-panel.visible,
+body.match-desk.cabinet-view #optic.optic-pass:not([hidden]),
+body.match-desk.cabinet-view.numpad-open #optic.optic-mark:not([hidden]),
+body.match-desk.cabinet-view #aim-gauge-panel.visible.oche-mode+#optic:not([hidden]){
+  width:var(--lane-side);min-height:var(--wing-tall);--wing-tall:clamp(380px,68dvh,770px);
+  left:var(--desk-controls);transform:none;top:calc(var(--lane-gap) + var(--strip) + 49px);
+  max-height:calc(100dvh - var(--lane-gap)*2 - var(--strip) - 49px);
+  border:1px solid #c5ecdf45;border-radius:3px;
+  background:linear-gradient(154deg,#0b2a2cfa,#051417f9);box-shadow:0 12px 30px #03090899;
+}
+body.match-desk.cabinet-view #optic.optic-pass:not([hidden]),
+body.match-desk.cabinet-view.numpad-open #optic.optic-mark:not([hidden]),
+body.match-desk.cabinet-view #aim-gauge-panel.visible.oche-mode+#optic:not([hidden]){
+  left:var(--desk-score);top:auto;bottom:var(--lane-footer);min-height:0;height:auto;max-height:none;
+  padding:var(--lane-air);gap:8px;grid-template-columns:1.4fr 1fr;grid-template-rows:auto auto 1fr;
+  align-items:start;
+}
+body.match-desk #optic canvas{
+  width:92%;height:auto;grid-row:1/-1;grid-column:1;place-self:center;max-width:22vh;
+}
+body.match-desk #optic>div:first-child{flex-direction:column;justify-content:center;gap:5px;text-align:center;font-size:15px;border:none;padding:0}
+body.match-desk #optic footer{font-size:10px;letter-spacing:.03em;text-wrap:balance}
+body.match-desk #optic .optic-feel span{font-size:18px}
+body.match-desk #optic .optic-feel em{font-size:11px}
+body.match-desk #trev-dock{right:auto;left:var(--desk-score);bottom:var(--lane-footer);max-width:var(--lane-side)}
+body.match-desk #trev-dock .trev-bubble{max-width:var(--lane-side);min-width:min(248px,var(--lane-side))}
+body.match-desk.grip-camera #trev-dock:not(:has(#trev-acts button)){visibility:hidden}
+body.match-desk.left-handed .audio-pills{left:auto;right:var(--lane-x);justify-content:end}
+body.match-desk.left-handed .hover-bed{left:var(--lane-x);right:auto}
+
+body.match-desk.grip-camera #match-wall{--edge:calc(50vw - var(--lane-diameter)*.588)}
+body.match-desk.grip-camera .hud-layer .hud-bottom #feedback-strip{
+  width:calc(.59*var(--lane-diameter));padding:2px 1.3em;transform:none;
+  font-size:clamp(13px,min(1.24vw,2.06vh),21px);
+}
+body.grip-camera.spare-hand #hand-darts{visibility:hidden!important}
+
+/* A plan can sit beside the board while the other player is throwing. */
+#controls-row #visit-plan[hidden],#controls-row #move-line[hidden],#move-card[hidden],#visit-card[hidden],#visit-card [hidden]{display:none!important}
+#controls-row :is(#visit-plan,#move-line):not([hidden]){
+  color:#ffe6ab;background:#102426;border-color:#ddbb75ab;padding-inline:.7em;transition:none;
+  font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap
+}
+#controls-row #visit-plan.at-line{background:#f5ce87;color:#101b1e}
+#controls-row:has(:is(#visit-plan,#move-line):not([hidden])) .hud-btn{transition:none}
+body.phone-landscape #controls-row:has(:is(#visit-plan,#move-line):not([hidden])) .hud-btn{
+  padding-inline:3px;letter-spacing:0
+}
+@media(max-height:570px) and (max-width:640px){
+  body.phone-landscape #controls-row:has(:is(#visit-plan,#move-line):not([hidden])) .m-hide-lbl{display:none}
+}
+#visit-card{
+  --pad:clamp(10px,1.9vh,22px);
+  position:fixed;top:max(10vh,64px);right:max(1.8vw,env(safe-area-inset-right));
+  box-sizing:border-box;width:clamp(248px,22vw,382px);max-width:96vw;
+  max-height:calc(100dvh - max(10vh,64px) - 9px);overflow-y:auto;overscroll-behavior:contain;
+  display:grid;gap:clamp(7px,1.3vh,16px);padding:var(--pad);pointer-events:auto;
+  z-index:125;box-shadow:0 12px 46px #000b,0 0 0 1px #b6f2ee4f;
+  background:linear-gradient(108deg,#153338,#081c20 70%);border-top:3px solid #e5be72;
+  text-align:left;font:600 clamp(15px,1.06vw,20px)/1.21 var(--club-face);color:#f7f3de;
+}
+body.match-desk.left-handed #visit-card,body.phone-landscape.left-handed #visit-card,
+#visit-card.waiting{left:max(1.8vw,env(safe-area-inset-left));right:auto}
+#visit-card header,#visit-card footer{display:flex;align-items:center;gap:7px}
+#visit-card header{border-bottom:1px solid #d3fffa3d;padding-bottom:.44em;justify-content:space-between}
+#visit-card header div{display:grid;gap:3px}
+#visit-card small,#visit-card label{text-transform:uppercase;letter-spacing:.12em;color:#f8d796;font-size:.9em}
+#visit-card strong{font:800 2.28em/.96 var(--club-face);color:white}
+#visit-card header span{margin-left:auto;color:#bcdfd7}
+#visit-card button,#visit-card select{
+  appearance:auto;border:1px solid #aee0d04d;background:#16383b;
+  font:700 1.06em/1.06 var(--club-face);color:#fff8e6;border-radius:2px;
+  min-height:42px;min-width:0;cursor:pointer;text-align:center;padding:5px;
+}
+#visit-card button:focus-visible,#visit-card select:focus-visible,#visit-plan:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#visit-card header button{width:41px;font-size:24px;line-height:1}
+.visit-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#visit-card button[aria-pressed=true]{color:#09262b;background:#b9f4dc}
+#visit-card select{width:100%;text-align:left;background:#0c2126;padding-inline:9px}
+#visit-card p{margin:0;min-height:2.5em;color:#cee4df;line-height:1.23;text-wrap:pretty}
+#visit-card footer button{flex:1}
+#visit-card button.visit-action{background:#f5cd82;color:#091b1e}
+#visit-card button:disabled{opacity:.48;cursor:default}
+@media (max-aspect-ratio:1/1){
+  #visit-card,#visit-card.waiting{
+    top:auto;right:auto;left:50%;transform:translateX(-50%);
+    bottom:max(9px,env(safe-area-inset-bottom));
+    width:min(96vw,392px);max-height:82dvh
+  }
+  #visit-card.waiting{
+    top:max(55px,calc(env(safe-area-inset-top) + 48px));bottom:auto;
+  }
+  .right-stack:has(:is(#visit-plan,#move-line):not([hidden])) #flow-plate{
+    padding-inline:4px;gap:3px;
+  }
+  @media(max-width:365px){
+    .right-stack:has(:is(#visit-plan,#move-line):not([hidden])) #flow-plate:not(:has(.bev-bank-pill.visible)){
+      display:none
+    }
+  }
+}
+@media(max-height:450px){
+  #visit-card{top:50%;transform:translateY(-50%);width:min(250px,49vw);max-height:98dvh;gap:6px}
+  #visit-card strong{font-size:1.63em}
+  #visit-card header div{display:flex;align-items:center;gap:6px}
+  #visit-card header{padding-bottom:4px}
+  #visit-card button,#visit-card select{min-height:36px}
+}
+@media(max-width:720px){
+  #controls-row :is(#visit-plan,#move-line):not([hidden]){min-width:39px;padding-inline:.28em;letter-spacing:0}
+}
+
+#visit-card .visit-position{display:flex;align-items:center;gap:.55em}
+#visit-card .visit-position select{flex:1;min-width:0;font-size:1.1em}
+#controls-row #move-line.in-cover{background:#eeb363;color:#1b1912}
+#move-card{
+  position:fixed;top:max(60px,9vh);right:max(1.65vw,env(safe-area-inset-right));width:min(94vw,294px);
+  box-sizing:border-box;display:grid;gap:9px;padding:14px;pointer-events:auto;
+  z-index:126;box-shadow:0 10px 34px #000a,0 0 0 1px #b6f2ee4f;
+  background:linear-gradient(108deg,#153338,#081c20 70%);border-top:3px solid #e5be72;
+  text-align:left;font:600 16px/1.2 var(--club-face);color:#f7f3de
+}
+body.left-handed #move-card{left:max(1.65vw,env(safe-area-inset-left));right:auto}
+#move-card b{text-transform:uppercase;font-size:1.16em;color:#f6d58d;letter-spacing:.09em}
+#move-card div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#move-card button{
+  font:inherit;min-width:0;min-height:44px;border:1px solid #92c9c757;background:#184449;
+  color:#f1f3e6;border-radius:4px;cursor:pointer;touch-action:manipulation
+}
+#move-card button[aria-pressed=true]{color:#09262b;background:#b9f4dc}
+#move-card button:focus-visible,#move-line:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#move-card span{color:#cee4df;font-size:.96em}
+#controls-row #move-line[data-position="-1"]{box-shadow:inset 3px 0 #fad783}
+#controls-row #move-line[data-position="1"]{box-shadow:inset -3px 0 #fad783}
+body.throw-lane #move-card{
+  top:auto;bottom:max(18px,env(safe-area-inset-bottom));left:50%;right:auto;
+  transform:translateX(-50%);width:min(92vw,368px)
+}
+body.phone-landscape #move-card{
+  left:var(--deck-x);right:auto;top:calc(50% + 18px);transform:translateY(-50%);
+  width:var(--lane-side);gap:4px;padding:6px
+}
+body.phone-landscape #move-card div{grid-template-columns:1fr;gap:3px}
+body.phone-landscape #move-card button{min-height:36px}
+body.phone-landscape #move-card b{font-size:14px;text-align:center}
+body.phone-landscape #move-card span{font-size:14px;text-align:center}
+@media (max-height:285px){
+  body.phone-landscape #move-card span{display:none}
+}
+@media(max-width:570px) and (orientation:portrait){
+  #move-card,body.left-handed #move-card{left:50%;right:auto;transform:translateX(-50%)}
+}
+@media(max-height:365px){
+  #visit-card{gap:4px;padding-block:6px}
+  #visit-card .visit-position select{min-height:34px}
+  #move-card{top:49px;gap:6px;padding:10px}
+}
+
+/* A match has a single live sight by the target and a pad within reach.
+   The coaching close-up is a record of the last dart. The dedicated lab
+   and pad-only controls retain the fine-grained delivery telemetry. */
+body.match-sight #aim-oche-wrap .aim-oche-arc-col{display:none}
+body.match-sight #aim-oche-wrap #aim-oche-pad{flex:1 1 auto;min-width:0}
+body.match-sight.match-desk #aim-oche-pad{
+  border-color:#82ada552;border-radius:3px;
+  background:radial-gradient(ellipse at 50% 30%,#16434566,transparent 76%),
+    repeating-linear-gradient(90deg,#b1f7df0c 0 1px,transparent 1px 10%),
+    repeating-linear-gradient(0deg,#b1f7df0c 0 1px,transparent 1px 10%),#051818;
+}
+body.match-sight.match-desk #aim-oche-pad:not(.paused) .grip-gate{background:linear-gradient(#68edbc21,#57dfa34d);border-color:#65dcac80}
+body.match-sight.match-desk #aim-oche-pad:not(.paused) .aim-oche-puck{
+  width:clamp(36px,5.3vh,62px);height:auto;aspect-ratio:1;
+  background:linear-gradient(#fff7d6,#ffce72);color:#092423;border-color:#ffe6a1;
+  box-shadow:0 0 0 4px #ffe2a220,0 5px 12px #060801d1
+}
+body.match-sight.match-desk #aim-live-bed.zone-green{background:#154538;border-color:#75e2b4;color:#adffe3}
+body.match-sight.match-desk #aim-gauge-panel.oche-mode .aim-oche-side{
+  border-radius:2px;background:#102b2d;color:#cadad5;border-color:#779e9d50;
+}
+body.match-desk:is(.match-sight,.numpad-open,:has(.optic-pass)) #optic .optic-feel span{font:800 clamp(10px,1.42vh,14px)/1.1 var(--club-text);letter-spacing:.075em}
+body.match-desk:is(.match-sight,.numpad-open,:has(.optic-pass)) #optic .optic-feel em{font-size:clamp(12px,1.64vh,18px);line-height:1.17}
+body.match-desk:is(.match-sight,.numpad-open,:has(.optic-pass)) #optic.optic-last b{white-space:nowrap;font-size:clamp(15px,min(1.56vw,2.5vh),26px);letter-spacing:.01em}
+body.match-desk:is(.match-sight,.numpad-open,:has(.optic-pass)) #optic.optic-last footer i{display:none}
+body.match-desk:is(.match-sight,.numpad-open,:has(.optic-pass)) #optic.optic-last footer{font-size:clamp(11px,1.55vh,18px)}
+body.match-desk:is(.match-sight,.numpad-open,:has(.optic-pass)) #optic.optic-last .optic-feel em{color:#b3ffdf}
+body.match-sight.match-desk.oche-pulling #optic{opacity:.14;transition:opacity .11s linear}
+body.match-sight.match-desk.oche-pulling .aim-actions::after{color:#a8c6bd}
+@media(prefers-reduced-motion:reduce){body.match-sight.match-desk.oche-pulling #optic{transition:none}}
+
+/* The last impact shares the left or right rail with the coach. */
+@media(min-width:1080px) and (min-height:541px){
+  body.match-desk.cabinet-view #optic.optic-pass:not([hidden]),
+  body.match-desk.cabinet-view.numpad-open #optic.optic-mark:not([hidden]){
+    display:grid;justify-items:center;position:fixed;box-sizing:border-box;z-index:12;
+    color:#fbeed3;pointer-events:none;right:auto;
+    font:700 12px/1 var(--font-mono);
+  }
+}
+/* At the handover the controls wing is free. Keep the other wing
+   for the score, the marker and any live caller. */
+body.match-desk.cabinet-view #optic.optic-pass:not([hidden]){
+  left:var(--desk-controls);top:calc(var(--lane-gap) + var(--strip) + 49px);bottom:auto;
+}
+body.phone-landscape #optic.optic-pass:not([hidden]){
+  display:grid;justify-items:center;gap:4px;
+  position:fixed;z-index:12;pointer-events:none;left:var(--deck-x);
+  top:calc(var(--cut-top) + var(--lane-gap) + var(--button) + 9px);
+  width:var(--lane-side);padding:7px;
+  border:1px solid #c5ecdf45;border-radius:3px;background:linear-gradient(154deg,#0b2a2cfa,#051417f9);
+  color:#eff5e7;text-align:center;text-transform:uppercase;font:700 13.5px/1.1 var(--club-text)
+}
+body.phone-landscape #optic.optic-pass>div:first-child{display:grid;justify-items:center;gap:3px}
+body.phone-landscape #optic.optic-pass b{color:#ffda8f;font:700 clamp(16px,4.9dvh,22px)/1 var(--club-face)}
+body.phone-landscape #optic.optic-pass .optic-feel em{color:#aeffdc;font-style:normal;text-transform:none}
+body.phone-landscape #optic.optic-pass :is(footer i,.optic-feel span){display:none}
+body.phone-landscape #optic.optic-pass canvas,
+body.throw-lane #optic.optic-pass canvas{
+  display:block;width:min(100%,32dvh);height:auto;aspect-ratio:1;
+  border:2px solid #fbf2d7bd;border-radius:50%;box-shadow:0 0 0 3px #031113;
+}
+/* Portrait already has the release and direction on its impact strip.
+   Use the empty space below only when the coach is off that deck. */
+body.throw-lane:not(.m-coach-peek):not(:has(#trev-bubble:not(.hidden),#air-live:not([hidden]))) #optic.optic-pass:not([hidden]){
+  display:block;position:fixed;z-index:12;pointer-events:none;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--pad-inset) + 54px);width:min(174px,calc(var(--pad-height) - 64px));
+}
+body.throw-lane #optic.optic-pass :is(div,footer){display:none}
+body.throw-lane #optic.optic-pass canvas{width:100%}
+#score-shot{display:none}
+@media(orientation:portrait) and (max-width:1079px) and (min-height:610px){
+  body.numpad-open:not(.match-desk,.phone-landscape) #scorer-note:empty+#score-shot:not(:empty){
+    display:block;grid-column:1/-1;margin:0;padding:2px 1px;
+    font:700 clamp(12px,3.3vw,16px)/1.2 var(--club-text);color:#b3ffdf;
+    text-align:center;text-wrap:balance;
+  }
+}
+
+/* Compare where the flight falls across the chosen spot without squeezing
+   the board into three extra WebGL views or hiding the hand while aiming. */
+#move-card canvas,#move-card small{display:none}
+#move-card.compare button{
+  padding:4px 1px 6px;display:grid;grid-template-columns:1fr;justify-items:center;
+  align-items:center;gap:1px;line-height:1.12
+}
+#move-card.compare canvas{
+  display:block;width:min(100%,76px);height:auto;aspect-ratio:1;border-radius:50%;
+  box-shadow:0 0 0 1px #061718,0 0 0 2px #fff3;margin:1px auto 6px
+}
+#move-card.compare small{display:block;font-weight:700;font-size:13px;color:#92e3c6}
+#move-card.compare button[data-sight=tight] small{color:#f8cd7e}
+#move-card.compare button[data-sight=blocked] small{color:#ffa890}
+#move-card.compare button[aria-pressed=true] small{color:#114947}
+#move-card.compare button[aria-pressed=true]:not([data-sight=open]) small{color:#812a14}
+#move-card button:is(:hover,:focus-visible){border-color:#fff4ae}
+body.phone-landscape #move-card.compare button{
+  grid-template-columns:min(43%,54px) 1fr;gap:0 2px;padding:2px 2px;
+  font-size:clamp(13px,2vw,16px);align-content:center
+}
+body.phone-landscape #move-card.compare canvas{grid-row:1/3;width:min(96%,15vh);margin:1px}
+body.phone-landscape #move-card.compare small{font-size:clamp(12px,1.9vw,14px)}
+@media (max-height:370px){
+  body.phone-landscape #move-card.compare{top:50%;max-height:97dvh;overflow:auto}
+}

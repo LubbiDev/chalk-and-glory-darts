@@ -1,0 +1,133 @@
+import { releaseCorrection } from './delivery.mjs?v=120';
+import { BOARD_MM, R_DOUBLE_OUT, bedValue } from '../engine.mjs?v=120';
+
+// A temporary buffer for the current pull. Never store absolute time, device
+// identifiers or page coordinates. Long holds retain the first and last point.
+export function samplePath(gauge,now,x=0,y=0) {
+  const o=gauge.oche;
+  const path=o.path??=[];
+  const ms=Math.max(0,Math.round(now-o.pullStartedAt));
+  const point=[ms,Math.round(x),Math.round(y),+gauge.horizU.toFixed(4),+gauge.vertV.toFixed(4)];
+  // Delayed input supersedes speculative frames rendered after that event.
+  while (path.length&&ms<=path.at(-1)[0])path.pop();
+  if (path.length>=192)path.splice(1,1);
+  path.push(point);
+}
+
+const position=p=>({x:p.x,y:p.y});
+const mm=(a,b)=>Math.round(Math.hypot(a.x-b.x,a.y-b.y)*10/BOARD_MM)/10;
+export function rangeThrow({aimedBed,aimedXY,mark=aimedXY,drop,projected,style,hand,input,path,execution,noSpread}) {
+  const centre=projected.bed.code,actual=drop.bed.code,aim=aimedBed.code;
+  const spreadMoved=aim===centre && actual!==aim;
+  const pickup=aim!==centre && actual===aim;
+  const improve=releaseCorrection(execution);
+  const note=spreadMoved?(improve?'Spread took it across the wire. '+improve:
+    'Good line. Spread took the dart across the wire.'):pickup?'Spread brought it back. Tighten the release.':
+    actual===aim?'On target. See if you can group three.':
+    execution?.line==='Left'?'Lock a little further right.':
+    execution?.line==='Right'?'Lock a little further left.':
+    execution?.cue||'Bring the marker closer to the centre.';
+  return {
+    lab:true,aim,hit:actual,points:bedValue(actual),centre,aimedXY:position(aimedXY),
+    mark:position(mark),predicted:position(projected),impact:position(drop),deviation:mm(drop,mark),
+    spread:mm(drop,projected),execution,path,hand,input,delivery:style,noSpread,note
+  };
+}
+
+export function withoutSpread(shot) {
+  if(!shot?.lab || !shot.flight) return shot;
+  return {...shot,hit:shot.centre,points:bedValue(shot.centre),noSpread:true,model:true,
+    impact:position(shot.predicted),spread:0,deviation:mm(shot.predicted,shot.mark||shot.aimedXY),
+    note:'Release alone. The original hit was '+shot.hit+'.',
+    flight:{...shot.flight,end:{...shot.predicted,z:shot.flight.end.z}}};
+}
+
+export function rangeStats(shots) {
+  const n=shots.length;
+  const hits=shots.filter(s=>s.hit===s.aim).length;
+  const line=shots.filter(s=>s.centre===s.aim).length;
+  // Round once after averaging the distances. A set of three tiny misses
+  // can otherwise bias the last decimal shown for a visit.
+  const mean=n?shots.reduce((sum,s)=>{
+    const mark=s.mark||s.aimedXY;
+    return sum+(mark&&s.impact?Math.hypot(s.impact.x-mark.x,s.impact.y-mark.y)/BOARD_MM:s.deviation);
+  },0)/n:0;
+  return {n,hits,line,mean:+mean.toFixed(1)};
+}
+
+export function rangeExport(shots) {
+  return JSON.stringify({
+    schema:1,units:'Board coordinates relative to bull. Outer double radius = '+R_DOUBLE_OUT+'. Distances in mm.',
+    path:['ms from start of draw','horizontal px','vertical px','line -1 left to 1 right','height -1 low to 1 high'],
+    stats:rangeStats(shots),shots
+  },null,2);
+}
+
+// A visit is three darts. Plot misses relative to each intended point, so
+// changing target never counts as a loose group. Only compare tip-to-tip
+// distances when all three darts were sent to the very same mark.
+function drill(shots,stats) {
+  const last=shots.at(-1),misses=shots.filter(s=>s.centre!==s.aim);
+  const caught=shots.filter(s=>s.centre===s.aim&&s.hit!==s.aim);
+  const target=(misses[0]||caught[0]||last).aim;
+  const repeat=[target,target,target];
+  const challenge=(title,route,tip)=>({title,route,tip});
+  if(stats.line===3&&stats.hits===3){
+    if(target[0]==='D'){
+      const d=Number(target.slice(1));
+      // Keep the doubles practice legal even when the double is odd.
+      const route=d%4===0?[target,'D'+(d/2),'D'+(d/4)]:['D16','D8','D4'];
+      return challenge('Down the doubles',route,'Hit each double once. At the board, call the value of each one as you go.');
+    }
+    if(target==='BULL'||target==='25')return challenge('Find the middle',['25','BULL','25'],'Green, red, green. Call your total before you collect.');
+    const first=target[0]==='S'?'S':'T';
+    const side=first+(target.endsWith('19')?20:19);
+    return challenge('Switch and return',[target,side,target],'Pick a fresh spot when you switch. Come back to the first bed for dart three.');
+  }
+  if(!misses.length){
+    const work=caught.find(s=>releaseCorrection(s.execution));
+    if(work)return challenge('Tighten the group',[work.aim,work.aim,work.aim],
+      'Dart '+(shots.indexOf(work)+1)+' crossed the wire with spread. '+releaseCorrection(work.execution));
+  }
+  if(!misses.length)return challenge('Keep the line',repeat,
+    'All three were on target before spread. Keep that release and try to land all three together.');
+  if(stats.hits===3)return challenge('Hold the line',repeat,
+    'All three landed. Spread helped at least one across the wire. Try to put all three on line before spread.');
+  // Coach the thrower's inputs. A random jump over the wire is never
+  // evidence of bad timing or horizontal steer.
+  const repeated=[
+    [e=>e.line==='Left','left','Lock the line a little further right.'],
+    [e=>e.line==='Right','right','Lock the line a little further left.'],
+    [e=>e.release?.endsWith('early'),'early','Let the bar travel a little longer.'],
+    [e=>e.release?.endsWith('late'),'late','Lift a little sooner on the green pass.'],
+    [e=>e.stroke&&e.release==='Low','low','Flick back up to the height where you started.'],
+    [e=>e.stroke&&e.release==='High','high','Finish the flick a little lower.']
+  ];
+  for(const [matches,what,tip] of repeated){
+    const affected=misses.filter(s=>s.execution&&matches(s.execution));
+    if(affected.length<2)continue;
+    return challenge('Repeat the bed',Array(3).fill(affected[0].aim),
+      (affected.length===2?'Two':'Three')+' releases were '+what+'. '+tip);
+  }
+  const shot=misses[0];
+  return challenge('Repeat the bed',repeat,'Dart '+(shots.indexOf(shot)+1)+' was heading for '+(shot.centre==='MISS'?'the outside':shot.centre)+'. '+
+    (shot.execution?.line==='Left'?'Bring the line a little right.':shot.execution?.line==='Right'?'Bring the line a little left.':
+     shot.execution?.cue||'Settle on one spot and aim for it three times.'));
+}
+
+export function rangeReview(shots) {
+  if(shots.length!==3)return null;
+  const stats=rangeStats(shots);
+  const marks=shots.map(s=>s.mark||s.aimedXY);
+  const common=marks.every((p,i)=>shots[i].aim===shots[0].aim&&Math.hypot(p.x-marks[0].x,p.y-marks[0].y)<1e-6);
+  const dots=shots.map((s,i)=>{
+    const point=p=>({x:(p.x-marks[i].x)/BOARD_MM,y:(p.y-marks[i].y)/BOARD_MM});
+    return {hit:point(s.impact),line:point(s.predicted)};
+  });
+  const span=common?Math.max(...shots.map((s,i)=>mm(s.impact,shots[(i+1)%3].impact))):null;
+  const tight=common&&dots.every(({hit})=>Math.hypot(hit.x,hit.y)>span+.05);
+  const total=shots.reduce((sum,s)=>sum+bedValue(s.hit),0);
+  const next=drill(shots,stats);
+  const verdict=stats.hits===3?'All three in':tight?'Tight group, off centre':stats.line===3?'Good release':!common?'Target changes':'Your grouping';
+  return {...stats,total,dots,span,tight,verdict,next};
+}

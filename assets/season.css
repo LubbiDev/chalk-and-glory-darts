@@ -1,0 +1,170 @@
+/* A full season has equal billing with the Academy and the short formats. */
+#foyer .tour-tiles [data-room=season]{--tile:#ffda89}
+#foyer .tour-tiles [data-room=season]:before{background:linear-gradient(100deg,#07112d 2%,transparent 75%),url(matchroom/tour.webp) 70% center/cover}
+#foyer button[data-room=lingo]{font:700 13px var(--club-text);text-transform:none;letter-spacing:0}
+@media(max-width:780px) and (orientation:portrait){
+ #foyer .foyer-scene{background-size:auto min(53vh,94vw);background-position:72% top}
+ #foyer:before{background:linear-gradient(0deg,#020908 43%,#020908c9 57%,transparent 70%,#01060526)}
+ #foyer #trophy-watch{top:-9vh}
+ #foyer button[data-room=lingo]{font-size:clamp(11px,3.2vw,15px)}
+}
+#tour-calendar{isolation:isolate;inset:0;margin:0;padding:max(3vh,env(safe-area-inset-top)) clamp(28px,6vw,170px) max(4vh,env(safe-area-inset-bottom));border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;background:#040c16;color:#fff9e8;font:600 clamp(14px,1.24vw,23px)/1.49 var(--club-text)}
+#tour-calendar::backdrop{background:#030b14}
+#tour-calendar[open]{display:grid;grid-template-rows:auto 1fr auto;gap:2.5vh}
+#tour-calendar:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(95deg,#020d19f2,#041627bc 62%,#060c18cc),linear-gradient(0deg,#000712 4%,transparent 89%),url(matchroom/arena.webp) center/cover}
+#tour-calendar[data-scene=poster]:before{background:linear-gradient(95deg,#020b19dd 7%,#000b2033 60%,transparent),linear-gradient(0deg,#030a13d6,transparent 40%),url(matchroom/tour.webp) 66% center/cover}
+#tour-calendar:is([data-scene=boozer],[data-scene=sunday]):before{background:linear-gradient(90deg,#030f0df7 12%,#041815d7 43%,#05161068),linear-gradient(0deg,#030a0bf5 6%,transparent 55%,#020a0cba),url(matchroom/gallery.webp) center/cover}
+#tour-calendar:has(.wt-table,.wt-schedule,.wt-draw,.wt-pick):after{content:"";position:fixed;inset:0;z-index:-1;background:#000c18ab}
+#tour-calendar>header,#tour-calendar>header nav,.wt-action,.wt-challenger,.wt-position,.wt-pairs,.wt-select{display:flex;align-items:center;gap:1.2vw}
+#tour-calendar>header{justify-content:space-between;border-bottom:1px solid #ffe7b33d;padding-bottom:1.85vh}
+#tour-calendar button,#tour-calendar select{min-height:44px;font:700 clamp(16px,1.42vw,26px)/1.1 var(--club-face);letter-spacing:.05em;text-transform:uppercase;color:#fff7e7;cursor:pointer;border:1px solid #e2ebff55;border-radius:4px;display:flex;align-items:center;justify-content:center;background:#031120bf;padding:5px 18px}
+#tour-calendar button:is(:hover,:focus-visible,[aria-pressed=true]){color:#ffdc96;border-color:#ffd17b;background:#3f2e1de0}
+#tour-calendar>header nav button{border:0;background:none;border-bottom:2px solid transparent;border-radius:0;padding-inline:.8vw}
+#tour-calendar>header nav button[aria-pressed=true]{border-color:#ffcf77;color:#ffdc8a}
+.wt-position{line-height:1.2;font-size:clamp(12px,1.01vw,18px);text-transform:capitalize}
+.wt-position b{font:400 clamp(26px,2.65vw,46px) Anton;color:#ffcf77}
+.wt-position small{display:block;font-size:.92em;color:#e1c696}
+#tour-calendar .wt-go{border:0;min-height:clamp(49px,7.8vh,86px);padding:0 1.6em;gap:1.8em;background:var(--club-metal);color:#241608;font-size:clamp(20px,1.9vw,38px);letter-spacing:.055em;box-shadow:0 6px 24px #01071f80}
+#tour-calendar .wt-go:hover{filter:brightness(1.14)}
+#tour-calendar .wt-go b{font:1.2em/1 sans-serif}
+#tour-calendar h1,#tour-calendar h2{font:400 min(7.2vw,11.5vh)/1.07 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.005em;transform:skew(-6deg);margin:1.8vh 0;text-shadow:0 3px 15px #0006}
+#tour-calendar h2{font-size:clamp(35px,min(5.4vw,8.9vh),125px)}
+#tour-calendar h1 i{font-style:normal;background:var(--club-metal);background-clip:text;color:transparent;text-shadow:none}
+.wt-hero,.wt-bill{max-width:47vw;align-self:center}
+#tour-calendar .wt-hero h1{font-size:min(10vw,16vh);line-height:1}
+#tour-calendar p{margin:1em 0;max-width:47ch;text-wrap:pretty}
+#tour-calendar strong{font:700 clamp(16px,1.68vw,30px)/1.22 var(--club-face);text-transform:uppercase;letter-spacing:.05em;color:#ffe0a1}
+#tour-calendar .wt-hint,#tour-calendar .wt-action+small,.wt-bill small,.wt-schedule article small{font-size:.87em;color:#c0d5df;display:block;margin-top:1em;max-width:56ch}
+#tour-calendar .wt-tag{font:800 clamp(11px,.97vw,20px) var(--club-text);text-transform:uppercase;letter-spacing:.15em;color:#ffce80}
+.wt-action{margin-top:3.1vh;flex-wrap:wrap}
+.wt-select{flex-direction:column;font-size:.85em;align-items:flex-start;gap:5px}
+#tour-calendar .wt-select select{min-height:46px;padding-right:28px;color:#fff7df;text-transform:none;letter-spacing:.015em}
+.wt-hero .wt-action{align-items:end}
+.wt-event{display:grid;grid-template-columns:53% 47%;align-items:center;min-height:0}
+.wt-poster{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:end;align-items:center;isolation:isolate;min-height:290px}
+.wt-photo{position:absolute;inset:0;margin:auto;object-position:center bottom;width:100%;height:100%;max-height:65vh;object-fit:contain;mask-image:linear-gradient(black 68%,transparent 98%);z-index:-1;filter:drop-shadow(0 6px 15px #0007)}
+.wt-challenger,.wt-pairs{width:82%;justify-content:center;background:linear-gradient(100deg,transparent,#081120ef 18%,#10162afc 75%,transparent);padding:.5em .9em}
+.wt-challenger img{display:none}
+.wt-challenger span{display:block;font-size:.76em;letter-spacing:.16em;text-transform:uppercase;color:#ffd47f}
+.wt-challenger b,.wt-pairs{font:400 clamp(26px,3.3vw,58px)/1.17 Anton;text-transform:uppercase;transform:skew(-6deg);text-shadow:1px 2px 4px #0007}
+.wt-pairs{font-size:clamp(20px,1.95vw,43px);width:100%}
+.wt-poster q{font:italic 1.03em/1.3 Georgia;color:#ffdc91;text-shadow:1px 2px 4px #000;max-width:38ch;text-align:center;padding:.55em 0}
+#tour-calendar>footer{display:grid;grid-template-columns:repeat(12,1fr);gap:.5vw}
+#tour-calendar button.wt-tick{flex-direction:column;gap:3px;padding:.47em 0;background:#010d18b3;border-color:#c4e0ee39;color:#abc2c0}
+#tour-calendar .wt-tick[aria-pressed=true],#tour-calendar .wt-tick:hover{color:#ffda87;border-color:#ffd17b;background:#693e165c}
+.wt-tick span{font:800 .63em var(--club-text);letter-spacing:.09em}
+.wt-tick.gold b{color:#ffcf65}
+.wt-schedule,.wt-table{align-self:center;display:grid;grid-template-columns:56% 1fr;align-items:center;gap:4vw}
+.wt-months{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh}
+#tour-calendar button.wt-card{text-align:left;align-items:start;flex-direction:column;padding:.77em;gap:.21em;min-height:clamp(90px,14vh,184px)}
+.wt-card span{color:#ffce80;font:800 .67em/1.25 var(--club-text);letter-spacing:.09em}
+.wt-card small{color:#bedcd6;font:600 .74em/1.25 var(--club-text);letter-spacing:0;text-transform:none;margin-top:auto}
+.wt-table{grid-template-columns:38% 1fr}
+#tour-calendar table{width:100%;background:#031420cf;text-align:left;border-collapse:collapse;font-size:clamp(13px,1.18vw,25px);font-variant-numeric:tabular-nums}
+#tour-calendar th,#tour-calendar td{border-bottom:1px solid #ffffff19;padding:.8em .6em}
+#tour-calendar th{background:#082032;color:#cfdded;font:700 1em var(--club-face);text-transform:uppercase;letter-spacing:.06em}
+#tour-calendar td:last-child{color:#ffc469;font-weight:800}
+#tour-calendar .mine{background:#89601e66;color:#ffdc8b}
+.wt-rounds,.wt-group{display:flex;gap:.8em;flex-wrap:wrap}
+.wt-group{margin-bottom:22px}
+.wt-group table{flex:1}
+.wt-rounds section{background:#04151fe8;padding:1em;flex:1;min-width:165px;border-top:2px solid #c6954c}
+#tour-calendar .wt-rounds p{font-size:.88em;margin:7px 0;text-transform:capitalize}
+#tour-calendar .wt-rounds strong{font-size:1em}
+.wt-pick,.wt-draw{align-self:center}
+.wt-choices{display:grid;grid-template-columns:repeat(7,1fr);gap:.72em}
+#tour-calendar .wt-choices button{flex-direction:column;gap:.3em;padding:.6em 0}
+.wt-choices img{width:100%;max-height:19vh;object-fit:contain}
+@media(prefers-reduced-motion:no-preference){
+ .wt-photo,.wt-hero h1,.wt-bill h1,.wt-schedule article{animation:barEnter .38s ease-out both}
+}
+
+
+@media(max-width:780px) and (orientation:portrait){
+ #tour-calendar{padding:max(12px,env(safe-area-inset-top)) 4.5vw max(12px,env(safe-area-inset-bottom));font-size:14px}
+ #tour-calendar[open]{gap:1.7vh}
+ #tour-calendar>header{flex-wrap:wrap;padding-bottom:8px;row-gap:7px}
+ #tour-calendar>header nav{order:3;justify-content:space-between;width:100%;gap:0}
+ #tour-calendar>header nav button{font-size:clamp(14px,3.85vw,23px);min-height:37px}
+ #tour-calendar button{min-height:41px;padding:0 12px;font-size:16px}
+ #tour-calendar[data-scene=poster]:before{background:linear-gradient(0deg,#010914 16%,#010b1bf2 42%,transparent 76%,#030b18a6),url(matchroom/tour.webp) 84% 1%/auto 76% no-repeat}
+ .wt-position{gap:10px}
+ .wt-event{grid-template-columns:1fr;grid-template-rows:auto auto;gap:8px;align-self:center}
+ .wt-poster{grid-row:1;min-height:0;flex-direction:row;justify-content:start;gap:8px;background:linear-gradient(90deg,#0c2522b8,#0b1729a3);border-bottom:1px solid #fac6744d}
+ .wt-photo{position:static;margin:0;object-fit:contain;object-position:center bottom;height:clamp(85px,15vh,185px);width:33%;mask-image:none}
+ .wt-challenger,.wt-pairs{background:none;padding:0;width:auto;justify-content:start}
+ .wt-pairs{display:flex;flex-direction:column;align-items:start;gap:2px;font-size:clamp(19px,5vw,33px)}
+ .wt-pairs i{font-size:.7em}
+ .wt-challenger b{font-size:clamp(25px,6.5vw,42px)}
+ .wt-poster q{display:none}
+ .wt-bill,.wt-hero{max-width:100%}
+ .wt-hero{align-self:end}
+ #tour-calendar h1,#tour-calendar h2{font-size:clamp(32px,9.5vw,62px);margin:10px 0}
+ #tour-calendar .wt-hero h1{font-size:min(19vw,11.5vh)}
+ #tour-calendar p{margin:.65em 0}
+ #tour-calendar .wt-action{gap:9px;margin-top:1.55vh}
+ #tour-calendar .wt-go{font-size:18px;min-height:45px;gap:13px;padding:0 16px}
+ #tour-calendar .wt-hero .wt-go{flex-grow:1}
+ #tour-calendar .wt-select select{font-size:15px;min-height:44px;padding:0 4px}
+ #tour-calendar>footer{grid-template-columns:repeat(6,1fr);gap:4px}
+ #tour-calendar button.wt-tick{min-height:39px;gap:1px;padding:.23em 0}
+ .wt-schedule,.wt-table{display:flex;flex-direction:column;gap:12px;align-self:start}
+ .wt-schedule article,.wt-table article{width:100%}
+ .wt-months{gap:5px;width:100%}
+ #tour-calendar button.wt-card{font-size:clamp(13px,3.5vw,22px);min-height:76px;padding:5px;letter-spacing:.01em;gap:3px}
+ .wt-card small{font-size:.76em}
+ #tour-calendar table{font-size:clamp(11px,3.2vw,17px)}
+ #tour-calendar td,#tour-calendar th{padding:.8em .3em;letter-spacing:0}
+ .wt-choices{grid-template-columns:repeat(4,1fr);gap:6px}
+ .wt-choices img{max-height:11vh}
+ .wt-group{display:grid;gap:10px}
+ .wt-rounds section{min-width:135px;padding:.55em}
+ #tour-calendar .wt-draw{width:100%;max-width:100%}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #tour-calendar{padding:2vh 4vw;font-size:13.5px}
+ #tour-calendar[open]{gap:1.6vh}
+ #tour-calendar>header{padding-bottom:1vh}
+ #tour-calendar>header button,#tour-calendar button{min-height:36px;font-size:15px}
+ .wt-hero,.wt-bill{max-width:51vw}
+ #tour-calendar .wt-go{min-height:39px;font-size:17px;padding-inline:12px;gap:12px}
+ #tour-calendar .wt-select select{font-size:15px;min-height:39px}
+ #tour-calendar p{margin:.53em 0}
+ #tour-calendar .wt-hero h1{font-size:min(7.8vw,10.5vh);margin:1vh 0}
+ #tour-calendar h1,#tour-calendar h2{font-size:min(5.8vw,8.5vh);margin:1vh 0}
+ .wt-poster{min-height:0}
+ .wt-poster q{font-size:13px}
+ .wt-photo{height:84%;bottom:auto;top:0}
+ .wt-challenger b{font-size:26px}
+ #tour-calendar .wt-action{margin-top:1.7vh}
+ #tour-calendar .wt-hint,#tour-calendar .wt-action+small,.wt-bill small{margin-top:.45em}
+ #tour-calendar .wt-tick{padding:4px 0;font-size:14px}
+ #tour-calendar button.wt-card{min-height:70px;padding:.35em;font-size:14px}
+ #tour-calendar td,#tour-calendar th{padding:.55em .4em}
+}
+
+
+#tv-quip:has(.marks-table){padding:4px clamp(6px,1vw,14px);background:linear-gradient(115deg,#0d2923f5,#081512f8);border:1px solid #eac78970;border-radius:0 0 6px 6px}
+.marks-table{font:700 clamp(14px,1.12vw,20px)/1.02 var(--club-face);display:grid;grid-template-columns:1.85fr repeat(7,1fr);gap:1px;text-align:center;align-items:center;font-variant-numeric:tabular-nums;color:white}
+.marks-table span{text-align:left;text-transform:uppercase;color:#e8dbbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.marks-table i{font-style:normal;background:#d3b68420;color:#ffda90;border-radius:2px}
+.marks-table b{line-height:1.04;font-family:Arial,sans-serif}
+.marks-table i.both{opacity:.6;text-decoration:line-through}
+.marks-table b:nth-child(-n+8){color:#7dfabe}
+@media(max-width:650px),(max-height:510px){
+ .marks-table{font-size:13px;line-height:1}
+ #tv-quip:has(.marks-table){padding:2px 5px}
+}
+
+
+.wt-order{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.48em;margin:1em auto}
+.wt-order>div{position:relative;display:grid;text-align:center;justify-items:center;align-content:end;padding:.55em .25em .75em;border:1px solid #c8dbff40;background:linear-gradient(#192849de,#0c132bf5)}
+.wt-order>div.out{filter:grayscale(1);opacity:.57}
+.wt-order>div.mine{background:linear-gradient(#562d0d,#1b1424);border-color:#ffcb7b}
+.wt-order .wt-you,.wt-order img{height:clamp(48px,10vh,116px);width:100%;display:grid;place-content:center;object-fit:contain;object-position:bottom}
+.wt-order .wt-you{font-size:0}
+.wt-order .wt-you:after{content:'★';font-size:2.4rem;color:#ffce6a}
+.wt-order>div>span:first-child{position:absolute;top:.36em;left:.36em;background:#050a1a;border-radius:50%;width:1.5em;line-height:1.5;font-weight:bold}
+.wt-order b{margin:.2em 0;text-transform:uppercase;font:500 clamp(15px,1.45vw,28px)/1.1 Anton}
+.wt-order small{color:#98dcff}
+@media(max-width:690px){.wt-order{grid-template-columns:repeat(4,minmax(0,1fr))}.wt-order small{font-size:.77em}}

@@ -1,0 +1,120 @@
+/* An inspectable dart case, shared by the locker and the match menu. */
+#drawer-backdrop #cl-browse.new-match{
+  background:#174138;color:#d3ffec;border:1px solid #63d4b07a;
+  box-shadow:none;font-size:18px;min-height:42px;
+}
+.case-button{
+  text-align:left;display:flex;align-items:center;gap:14px;
+  padding:18px 22px 18px 15px;border:none;color:#fff0d0;
+  background:linear-gradient(100deg,#06111065,#0c191283),url(matchroom/case.webp) center/100% 100%;
+  border-radius:5px;font:700 22px/1.05 var(--club-face);
+  text-transform:uppercase;letter-spacing:.02em;cursor:pointer;
+}
+.case-button svg{width:clamp(38px,4vw,78px);max-height:48px;flex:none;filter:drop-shadow(3px 4px 2px #0009)}
+.case-button small{display:block;color:#ffdc8e;margin-bottom:4px;font:800 11px var(--club-text);letter-spacing:.12em}
+.case-button b{margin-left:auto;flex:none;font-size:16px}
+#dart-case{
+  --pad:clamp(19px,3vw,42px);margin:auto;
+  width:min(93vw,1200px);padding:0;
+  max-width:none;max-height:94dvh;
+  background:linear-gradient(140deg,#132e26,#061714 49%,#040e0d);
+  color:var(--club-ivory);font:650 15px/1.4 var(--club-text);
+  border:1px solid #e0be765c;border-radius:6px;overflow:auto;overscroll-behavior:contain;
+}
+#dart-case::backdrop{background:#020806c9;backdrop-filter:blur(10px)}
+#dart-case button{
+  flex:none;cursor:pointer;touch-action:manipulation;
+  color:inherit;background:#061511ad;border:1px solid #f6edbd4d;
+  border-radius:3px;min-height:41px;padding:4px 16px;
+  font:700 17px/1 var(--club-face);letter-spacing:.05em;text-transform:uppercase;
+}
+#dart-case button:hover{background-color:#173e36;border-color:#cfead8ab}
+#dart-case button:focus-visible,#dart-case canvas:focus-visible{outline:2px solid #a2ffe6;outline-offset:2px}
+#dart-case header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px var(--pad);border-bottom:1px solid #ffdc8e26}
+#dart-case h2{font:700 clamp(23px,2.25vw,36px)/1 var(--club-face);letter-spacing:.12em;text-transform:uppercase;margin:0}
+#dart-case header button{justify-self:start}
+#dart-case header b{justify-self:end;color:var(--club-gold);font:700 24px/1 var(--club-face);letter-spacing:.05em}
+#dart-case article{
+  display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);
+  gap:var(--pad);align-items:center;padding:var(--pad)
+}
+#dart-case figure{position:relative;margin:0;width:100%;aspect-ratio:2}
+#dart-case figure:before{
+  content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:url(matchroom/case.webp) center/100% 100%;border-radius:9px;box-shadow:3px 12px 30px #0108068c
+}
+#dart-case canvas{position:relative;width:100%;height:auto;vertical-align:middle;cursor:grab;touch-action:none;filter:drop-shadow(7px 14px 5px #01050599)}
+#dart-case canvas:active{cursor:grabbing}
+#dart-case canvas:not([hidden])+.preview-flat{display:none}
+#dart-case .preview-flat{display:grid;place-items:center;position:absolute;inset:0;pointer-events:none}
+#dart-case .preview-flat svg{height:60%;width:60%;transform:rotate(45deg)}
+#dart-case figcaption{position:absolute;inset:auto 4% 7%;display:flex;align-items:center;justify-content:flex-end;gap:5px}
+#dart-case figcaption span{margin-right:auto;font:700 14px/1.2 var(--club-text);letter-spacing:.01em;color:#ddf3e2}
+#dart-case figcaption button{min-width:64px;min-height:37px;padding:5px 12px;font-size:15px;background:#01151299}
+#dart-case button[aria-pressed=true]{border-color:var(--club-gold);color:#ffe9b6;background:#143d2ccc}
+.case-switch{display:flex;align-items:center;gap:17px}
+#dart-case .case-switch button{padding:0;width:43px;font:400 26px/1 Arial}
+.case-switch small,.case-detail strong{font:700 13px var(--club-text);color:#ffde9a;display:block}
+.case-switch small{font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.case-detail h3{font:400 clamp(32px,min(4.1vw,7vh),55px)/1.07 Anton,sans-serif;text-transform:uppercase;transform:skewX(-6deg);margin:23px 0 12px;text-wrap:balance}
+.case-detail p{font-size:clamp(14px,1.24vw,18px);margin:0 0 12px}
+#dart-case [data-case=equip]{background:var(--club-metal);min-height:48px;max-width:380px;width:100%;font-size:22px;margin:23px auto 0;color:#16190f}
+#dart-case [data-case=equip]:disabled{background:#30443d;border-color:transparent;color:#c5d4cb;cursor:default}
+#dart-case nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;padding:0 var(--pad) var(--pad)}
+#dart-case nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 3px;font-size:15px;min-width:0}
+#dart-case nav button[data-locked]{color:#d5d8cc}
+#dart-case nav button svg{width:clamp(50px,5vw,69px);height:auto}
+#dart-case nav button:hover svg{transform:translateY(-2px)}
+@media(max-width:820px) and (orientation:portrait){
+  #dart-case{--pad:16px}
+  #dart-case header{padding-block:10px}
+  #dart-case article{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:11px}
+  #dart-case .case-detail{position:relative}
+  #dart-case .case-switch{justify-content:space-between;margin-top:0;gap:7px}
+  #dart-case h3{font-size:clamp(23px,6.35vw,39px);margin:0;position:absolute;inset:0 45px auto;text-align:center;min-height:41px;align-content:center}
+  #dart-case .case-switch small{display:none}
+  #dart-case .case-switch button{width:38px;min-height:45px}
+  .case-detail p{margin:8px 0 4px}
+  #dart-case [data-case=equip]{margin:14px 0 3px;max-width:none;min-height:42px}
+  #dart-case nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #dart-case nav button{flex-direction:row;gap:2px;font-size:14px;padding:4px 0;min-height:42px}
+  #dart-case nav button svg{width:clamp(32px,9vw,44px)}
+  #dart-case figure{padding-bottom:42px}
+  #dart-case figure:before{bottom:42px}
+  #dart-case figcaption{inset:auto 0 0}
+  #dart-case figcaption span{font-size:12px}
+  #dart-case figcaption button{min-width:49px;font-size:14px;padding:3px 8px}
+  .case-button{padding:14px;gap:9px;font-size:19px}
+  .case-button b{font-size:15px}
+}
+@media(max-height:600px) and (orientation:landscape){
+  #dart-case{--pad:14px;width:min(96vw,990px);max-height:97dvh}
+  #dart-case header{padding-block:6px}
+  #dart-case article{grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);padding-block:9px}
+  #dart-case nav button{padding:3px;gap:2px;font-size:13px}
+  #dart-case nav button svg{width:36px}
+  #dart-case .case-switch button{min-height:36px}
+  #dart-case .case-detail h3{font-size:clamp(23px,3.48vw,32px);margin:10px 0}
+  #dart-case .case-detail p{font-size:13px;margin-bottom:5px}
+  #dart-case [data-case=equip]{margin-top:8px;min-height:39px;font-size:18px}
+  #dart-case button{min-height:36px}
+  #dart-case figcaption span{font-size:12px}
+  #dart-case figcaption button{min-width:46px;font-size:14px;padding-inline:6px}
+  #dart-case figure{max-width:117vh;justify-self:center}
+}
+@media(max-width:380px){
+  #dart-case{--pad:11px}
+  #dart-case header button{padding-inline:9px}
+  #dart-case figcaption span{font-size:11px}
+  #dart-case figure>figcaption button{min-width:41px;padding-inline:5px}
+}
+#dart-case header small{font:700 15px/1 var(--club-face);text-transform:uppercase;letter-spacing:.045em;color:#e6e3d4}
+@media(max-width:820px) and (orientation:portrait){
+  #dart-case header small{display:block;text-align:right;font-size:12px}
+  #dart-case header b{font-size:21px}
+}
+@media(max-width:350px) and (orientation:portrait){
+  #dart-case nav button{font-size:12px}
+  #dart-case .case-detail p{font-size:13px}
+  #dart-case .case-detail h3{font-size:21px}
+}
