@@ -480,6 +480,30 @@ const notes = Object.freeze({
     score: 82,
     rival: 82,
     guestFirst: false
+  }),
+  sid: Object.freeze({
+    task: "Finish 119 before Sid. After T19, which treble leaves the bull if you hit the single?",
+    part: "Sid drives the last bus home. He’s saving up to buy the Chinese takeaway. He can tell you what everyone’s having and what it’ll cost. Ask him how many doubles he’s hit in a row and he loses count.",
+    love: "The chatter stops for one dart. That first look at a double is his best.",
+    flaw: "He can rush a second chance. Have your route ready.",
+    hint: "T19 leaves 62. Aim T12 for D13. Single 12 still leaves the bull. If the first dart is S19, T20 leaves tops.",
+    fair: "That’s more than I took in fares all night.",
+    needle: "I’ve missed doubles. I’ve never missed the last bus.",
+    score: 119,
+    rival: 119,
+    guestFirst: false
+  }),
+  riff: Object.freeze({
+    task: "You need 141. Ronnie’s waiting on tops. Find two trebles and leave double 12.",
+    part: "Ronnie runs the sound at the village hall. He once stopped a wedding mid-song to tell the bride her dad was humming in B flat. Carries the speakers in one hand and his darts in both.",
+    love: "A patient first dart. Once he finds a treble he can stack the next one. Loves tops.",
+    flaw: "Inside on tops leaves him a hurried look at double 10.",
+    hint: "T19 leaves 84. T20 leaves 24 for D12. T20 first works too. A single first means you’ll need another visit.",
+    fair: "I’ll put your name above mine on the poster.",
+    needle: "Give it up for my support act.",
+    score: 141,
+    rival: 40,
+    guestFirst: false
   })
 });
 

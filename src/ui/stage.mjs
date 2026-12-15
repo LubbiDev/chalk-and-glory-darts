@@ -1,9 +1,9 @@
 // The side camera uses articulated original profiles. Elbow, wrist, hand
 // and release all follow the simulation clock of the actual opposing dart.
-import {rivalKit} from '../game/rival-kit.mjs?v=121';
-import {actionFor} from '../game/actions.mjs?v=121';
-import {throwCycle,boardSpot} from '../game/throw-cycle.mjs?v=121';
-import {visitingCast} from '../game/visitors.mjs?v=121';
+import {rivalKit} from '../game/rival-kit.mjs?v=122';
+import {actionFor} from '../game/actions.mjs?v=122';
+import {throwCycle,boardSpot} from '../game/throw-cycle.mjs?v=122';
+import {visitingCast} from '../game/visitors.mjs?v=122';
 const cast={
   ...visitingCast,
   sal:['#faad70','#ffcf65','#a15217','#fceac2','crown',-122,1,.62,'Royal wave'],
@@ -240,8 +240,12 @@ export function createStage(audio,reduce,playerCamera) {
     return true;
   }
   let who=null,drawnKit=null,parts,visit,throws=[],rhythm,response=0,expression=null,decision=0,landedAt=0;
+  let televised=false,still=null;
   function start(ch,rv,darts) {
     arrival=null;visit=ch;throws=darts;response=decision=0;expression=null;
+    // Hold the first address throughout reduced motion, otherwise the
+    // next target can turn the player before the current dart lands.
+    still=[{sight:darts[0]?.sight,t:-.5,lead:1}];
     if(who!==rv.id){
       cam.innerHTML=profile(rv)+'<div class="house-depth"></div><div class="crowd-light"></div>';
       parts=['stance','chin','arm','forearm','wrist','ready','extension'].map(id=>cam.querySelector('#'+id));
@@ -299,14 +303,14 @@ export function createStage(audio,reduce,playerCamera) {
     booth={w,h,top,side,x,y,diameter,stacked,compact:compact||stacked&&w>560,
       aspect:source.clientWidth/Math.max(1,source.clientHeight)};
   }
-  function animateThrow(televised=true){
+  function animateThrow(){
     if(!visit?.onOche||!throws.length)return;
     const [stance,chin,arm,fore,wrist,ready,release]=parts;
     const [,,,,,draw,lean,gap]=cast[who];
     const now=performance.now(),age=Math.max(0,(now-landedAt)/1000);
     const count=visit.onOche.length;
-    const live=televised?{count,age}:null;
-    const cycle=throwCycle(throws,draw,lean,gap,rhythm.type==='check',reduce.matches,live);
+    const live=reduce.matches?null:{count,age};
+    const cycle=throwCycle(live?throws:still,draw,lean,gap,rhythm.type==='check',reduce.matches,live);
     if(!cycle)return;
     const {t,follow,pull,collect,held,waiting,elapsed,snap}=cycle;
     // Wait for two actual scores before the look-away. The planned throw
@@ -315,14 +319,14 @@ export function createStage(audio,reduce,playerCamera) {
     const showboat=who==='vito'&&pair&&!cycle.spares?
       .8*smooth((t-.043)/.411)*(1-smooth((t-.48)/.51)):0;
     // Come in close only once the third dart has left the spare hand.
-    const tight=live&&!cycle.spares&&cycle.fetch<.32&&(pair||booth?.lens==='finish');
+    const tight=televised&&live&&!cycle.spares&&cycle.fetch<.32&&(pair||booth?.lens==='finish');
     let read=null;
     if(live&&count&&(t<0||waiting)){
       const last=throws[count-1],next=t<0?throws[count].sight:null;
       const code=visit.onOche[count-1],mark=last.sight;
       const missed=code!==mark.code;
       // After an inside miss the eyes find the point, then the new double.
-      const result=visit.countAway?0:decision;
+      const result=!televised||visit.countAway?0:decision;
       const seconds=next?Math.max(0,elapsed-last.duration):age;
       const point=last.end;
       const spot=missed?smooth((seconds-.052)/.07):0;
@@ -334,9 +338,13 @@ export function createStage(audio,reduce,playerCamera) {
       // A cover shot or an inside miss earns a second angle. Leave
       // rapid retries uninterrupted, and cut back before extension.
       const retry=missed&&(mark.code[0]==='D'||mark.code==='BULL');
-      const recover=next&&cycle.held&&cycle.fetch<.6&&seconds-t>.93&&t<-.146&&
+      const recover=televised&&next&&cycle.held&&cycle.fetch<.6&&seconds-t>.93&&t<-.146&&
         (retry||mark.y*next.y<-.36||missed&&Math.hypot(mark.x-next.x,mark.y-next.y)>.72);
-      read={result,missed,recover,seconds,x:look('x'),y:look('y')};
+      // Sid can have a single between two attempts. Keep the quicker
+      // second look through that repair, ignoring opening doubles.
+      const another=who==='sid'?
+        last.finishTry||count===2&&throws[0].finishTry:retry;
+      read={result,missed,retry:!!another,recover,seconds,x:look('x'),y:look('y')};
     }
     const withheld=live&&waiting&&visit.countAway;
     const tilt=reduce.matches||withheld?0:live?response*.36*smooth((age-.09)/.22):response*smooth((t-.23)/.2);
@@ -350,8 +358,8 @@ export function createStage(audio,reduce,playerCamera) {
     wrist.setAttribute('transform',`rotate(${-a-shoulder-6+follow*22} 287 160)`);
     feed?.pose({angle,lean,outgoing:cycle.outgoing,across:cycle.across,high:cycle.high,showboat,pull,tilt,follow,a,shoulder,held,reset:cycle.fetch,motion:cycle.motion,setup:cycle.setup,aspect:booth?.aspect,
       waiting,elapsed,snap,spares:cycle.spares,now,reduced:reduce.matches,
-      lens:tight?'last':live&&booth?.lens,stacked:booth?.stacked,compact:booth?.compact,
-      expression:live&&(!read||withheld)?null:expression,age,read});
+      lens:tight?'last':televised&&booth?.lens,stacked:booth?.stacked,compact:booth?.compact,
+      expression:!read||withheld?null:expression,age,read});
     ready.style.display=held?'':'none';release.style.display=held?'none':'';
     cam.querySelector('#match-dart').style.display=tilt>.4?'none':'';
   }
@@ -381,7 +389,7 @@ export function createStage(audio,reduce,playerCamera) {
     const results=live&&state.match501.finished&&banner?.classList.contains('show');
     seen=!!on||walkFrame(now)||(results&&resultFrame(now));cam.hidden=!on;
     frameBoard(on);
-    let televised=false;
+    televised=false;
     if(booth){
       const m=state.match501;
       const feature=m.event?.kind==='tour'||m.event?.kind==='friendly'||(!m.event&&state.showId);
@@ -395,8 +403,9 @@ export function createStage(audio,reduce,playerCamera) {
     }
     // The board needs its lens now. Paint the live player after the
     // flight tick so the hand, the point and the tray share one frame.
-    if(televised)return animateThrow;
-    if(on)animateThrow(false);
+    // Pairs, festivals and the pub need the same impact clock even
+    // when there is no board cut or the player is a vector fallback.
+    if(on)return animateThrow;
     if(visit && !on && visit!==ch){visit=null;throws=[];}
   }
   function product(scene,camera,target){

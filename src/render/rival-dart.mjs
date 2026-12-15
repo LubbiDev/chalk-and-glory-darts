@@ -1,6 +1,6 @@
 // Local units match the side camera. +X is the direction of play, x=21
 // seats the point. Keep each part in this frame for the equipment viewer.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 
 const roles=['point','barrel','stem','flight'];
 const {sin,cos,PI,hypot,abs}=Math;
@@ -129,7 +129,7 @@ function printFace(border,art,fill){
   }
 }
 
-function flights({outline,colour,art},socket,sheet){
+function flights({outline,colour,art},socket,sheet,reversePrint){
   // The four vanes meet on a narrow spine behind the stem socket.
   const tail=outline.at(-1)[0];
   if(tail<socket)turned({colour,bands:[],profile:[[tail,0],[tail,.194],[socket,.194]]},
@@ -157,8 +157,11 @@ function flights({outline,colour,art},socket,sheet){
   // turns the drawing upside down, which can change 12 into 15.
   const ys=art.flatMap(layer=>layer.points.map(p=>p[1]));
   const mirror=Math.min(...ys)+Math.max(...ys);
+  // A mirrored throwing rig swaps the visible faces. Exchange just the
+  // transfers so a numbered ticket stays legible without rolling the grip.
+  const front=reversePrint?-1:1;
   for(const sign of [1,-1]){
-    const artwork=sign>0?art:art.map(layer=>({
+    const artwork=sign===front?art:art.map(layer=>({
       points:layer.points.map(([x,y])=>[x,mirror-y])
     }));
     printFace(inset,artwork,(k,a,b,c,d)=>{
@@ -189,7 +192,7 @@ function flights({outline,colour,art},socket,sheet){
 
 // The callback owns each returned BufferGeometry. All surfaces are
 // indexed, with UVs and an unrotated local finish coordinate.
-export function rivalDart(kit,part,{detail='match'}={}){
+export function rivalDart(kit,part,{detail='match',reversePrint=false}={}){
   const parts=new Map();
   function sheet(role,colour,tag){
     const key=role+colour+tag;
@@ -200,7 +203,7 @@ export function rivalDart(kit,part,{detail='match'}={}){
   turned(kit.point,'point',hero?64:24,sheet);
   turned(kit.barrel,'barrel',hero?80:20,sheet);
   turned(kit.stem,'stem',hero?64:20,sheet);
-  flights(kit.flight,kit.stem.profile[0][0],sheet);
+  flights(kit.flight,kit.stem.profile[0][0],sheet,reversePrint);
   for(const stock of parts.values())stock.emit(part);
 }
 

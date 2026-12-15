@@ -29,7 +29,7 @@ export function programme(year=1){
       'Three days, three rivals. Win two legs for a match and two table points. Leg difference breaks ties. Your final position decides promotion and relegation.',
       ['Three days off work. They think I’ve gone fishing.','You win your matches. I’ll watch the other boards.','Halfway through. Been going since January, this pencil.',
        'New chalk. Same table.','Two weekends left. Now’s the time to nick a leg.','No favours today. You earn your place on that board.'][number-1],
-      {kind:'block',number,legs:2,size:46,gate:'All five divisions'});
+      {kind:'block',number,legs:2,size:leagueSizes.reduce((sum,n)=>sum+n),gate:'All five divisions'});
   }
   function et(number,md,venue,title){
     add('e'+number,md,venue,title,'euro','Straight knockout · 501',

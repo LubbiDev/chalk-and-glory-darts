@@ -1,7 +1,7 @@
 // Summer invitationals deliberately use a separate scorecard. A quadruple
 // is never a legal target in a normal leg or an Academy checkout exercise.
-import { SECTOR_INDEX, xyToBed, parseBedCode } from '../engine.mjs?v=121';
-import { throwBotDart } from '../bots.mjs?v=121';
+import { SECTOR_INDEX, xyToBed, parseBedCode } from '../engine.mjs?v=122';
+import { throwBotDart } from '../bots.mjs?v=122';
 export const QUAD_IN=.49;
 export const QUAD_OUT=.65;
 export const numbers=[20,19,18,17,16,15,25];

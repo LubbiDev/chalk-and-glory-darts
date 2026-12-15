@@ -1,5 +1,5 @@
-import {drawLie,inLieWindow} from './optic.mjs?v=121';
-import {positionName,lineOfSight,fixedInBoard} from '../game/footwork.mjs?v=121';
+import {drawLie,inLieWindow} from './optic.mjs?v=122';
+import {positionName,lineOfSight,fixedInBoard} from '../game/footwork.mjs?v=122';
 
 // Start each new set of darts on the player's saved mark. Temporary
 // steps belong to these darts even if a challenge object is reused.
@@ -140,5 +140,6 @@ export function footing(state,gauge,canMove,moved,darts,board,edge,start){
     }
     return !card.hidden||e.target===trigger&&[' ','Enter'].includes(e.key);
   }
-  return {frame,keydown,side,set:choose,home:positions.mark};
+  // Restoring a visit is silent. No movement, scoring or save callbacks.
+  return {frame,keydown,side,set:choose,restore:positions.set,home:positions.mark};
 }

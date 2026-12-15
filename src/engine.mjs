@@ -8,7 +8,7 @@ import {
   isProEvOptimalOpener,
   getProEvMasterclassDeck,
   SHORTCUT_EFFICIENCY_PCT,
-} from './pro-routes.mjs?v=121';
+} from './pro-routes.mjs?v=122';
 
 export const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export const SECTOR_INDEX = Object.fromEntries(SECTORS.map((s, i) => [s, i]));
@@ -2386,12 +2386,13 @@ export function sampleOcheReleaseV(arcT) {
 }
 
 // Wide smooth horizontal alignment glide across 5 <-> 20 <-> 1 (using constant-glide sampleAimWave!)
-export function sampleOcheSway(elapsedSec, ocheCfg, rhythmMult = 1, seedPhase = 0) {
+export function sampleOcheSway(elapsedSec, ocheCfg, rhythmMult = 1, seedPhase = 0, reachMult = rhythmMult) {
   const t = Math.max(0, Number.isFinite(elapsedSec) ? elapsedSec : 0);
   const f = (ocheCfg && Number.isFinite(ocheCfg.swayFreq)) ? ocheCfg.swayFreq : 2.65;
   // Rhythm calms frequency (giving a cleaner lock window) while keeping travel wide enough to cross 5/1 wires!
   const rm = Number.isFinite(rhythmMult) ? rhythmMult : 1.0;
-  const amp = Math.max(0.68, Math.min(0.96, ((ocheCfg && Number.isFinite(ocheCfg.swayAmp)) ? ocheCfg.swayAmp : 0.82) * (0.90 + 0.10 * rm)));
+  const reach = Number.isFinite(reachMult) ? reachMult : rm;
+  const amp = Math.max(0.68, Math.min(0.96, ((ocheCfg && Number.isFinite(ocheCfg.swayAmp)) ? ocheCfg.swayAmp : 0.82) * (0.90 + 0.10 * reach)));
   const phase = t * f * (0.78 + 0.22 * rm) + seedPhase;
   return amp * sampleAimWave(phase);
 }
@@ -2437,23 +2438,54 @@ export function evaluateOchePause(pullNorm, arcT, rhythmBonus = null) {
   };
 }
 
-// 3-Dart Rhythm Groove evaluator:
-// Rewards continuous comfortable tempo (620ms..3600ms between dart releases) without frantic mashing or stop-start pauses!
+// Compare the starts of successive completed draws, never the automatic
+// re-aim time. The thresholds apply to whole milliseconds.
+const RHYTHM_MIN=620, RHYTHM_MAX=3600;
+const RUSH_SWAY=1.14, EVEN_SWAY=.88, GROOVE_SWAY=.80;
+function grooveTolerance(previous){
+  return previous>=RHYTHM_MIN && previous<=RHYTHM_MAX ? Math.max(185,previous*.22) : -1;
+}
 export function evaluateOcheRhythm(prevThrowAtMs = 0, nowMs = 0, prevIntervalMs = 0) {
   if (!prevThrowAtMs || !nowMs || nowMs <= prevThrowAtMs) {
     return { streak: 0, label: null, swayMult: 1.0, windowMult: 1.0, sigmaMult: 1.0, intervalMs: 0 };
   }
   const intervalMs = Math.round(nowMs - prevThrowAtMs);
-  if (intervalMs < 620) {
-    return { streak: 0, label: 'RUSHED', swayMult: 1.14, windowMult: 0.94, sigmaMult: 1.12, intervalMs };
+  if (intervalMs < RHYTHM_MIN) {
+    return { streak: 0, label: 'RUSHED', swayMult: RUSH_SWAY, windowMult: 0.94, sigmaMult: 1.12, intervalMs };
   }
-  if (intervalMs <= 3600) {
-    if (prevIntervalMs >= 620 && prevIntervalMs <= 3600 && Math.abs(intervalMs - prevIntervalMs) <= Math.max(185,prevIntervalMs*.22)) {
-      return { streak: 2, label: 'LOCKED GROOVE', swayMult: 0.80, windowMult: 1.10, sigmaMult: 0.90, intervalMs };
+  if (intervalMs <= RHYTHM_MAX) {
+    if (Math.abs(intervalMs - prevIntervalMs) <= grooveTolerance(prevIntervalMs)) {
+      return { streak: 2, label: 'LOCKED GROOVE', swayMult: GROOVE_SWAY, windowMult: 1.10, sigmaMult: 0.90, intervalMs };
     }
-    return { streak: 1, label: 'IN RHYTHM', swayMult: 0.88, windowMult: 1.06, sigmaMult: 0.94, intervalMs };
+    return { streak: 1, label: 'IN RHYTHM', swayMult: EVEN_SWAY, windowMult: 1.06, sigmaMult: 0.94, intervalMs };
   }
   return { streak: 0, label: null, swayMult: 1.0, windowMult: 1.0, sigmaMult: 1.0, intervalMs };
+}
+
+// Integral of (swayMult - 1), in ms. A change in tempo can only affect
+// the stretch after that change. Half-ms edges match Math.round above.
+function swayOffset(age,previous){
+  if(age<=0)return 0;
+  const start=RHYTHM_MIN-.5, end=RHYTHM_MAX+.5;
+  const rushed=Math.min(age,start);
+  const even=Math.min(age,end)-rushed;
+  const margin=grooveTolerance(previous);
+  const from=Math.max(start,Math.ceil(previous-margin)-.5);
+  const to=Math.min(end,Math.floor(previous+margin)+.5);
+  const groove=margin<0?0:Math.max(0,Math.min(age,to)-from);
+  return rushed*(RUSH_SWAY-1)+even*(EVEN_SWAY-1)+groove*(GROOVE_SWAY-EVEN_SWAY);
+}
+
+// Sway is sampled on the input clock, even after a stall. Integrate pace
+// from arming, and ease the small change of reach over the trailing 50 ms.
+// The actual gate, grouping and feedback all use the displayed beat.
+export function sampleVisitSway(elapsedSec,cfg,switchMult,seed,visit,epoch,now){
+  if(!visit?.lastThrowAt)return sampleOcheSway(elapsedSec,cfg,switchMult,seed);
+  const age=now-visit.lastThrowAt, previous=visit.lastIntervalMs||0;
+  const offset=swayOffset(age,previous);
+  const mean=now>epoch?1+(offset-swayOffset(epoch-visit.lastThrowAt,previous))/(now-epoch):1;
+  const reach=1+(offset-swayOffset(age-50,previous))/50;
+  return sampleOcheSway(elapsedSec,cfg,switchMult*mean,seed,switchMult*reach);
 }
 
 // Thumb-arc deadzone steering helper (eliminates natural 12-18 deg one-handed phone thumb-curve drift!)

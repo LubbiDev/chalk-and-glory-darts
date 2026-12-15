@@ -1,5 +1,5 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {flightSway} from '../game/actions.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {flightSway} from '../game/actions.mjs?v=122';
 
 const position=new T.Vector3(),velocity=new T.Vector3(),look=new T.Vector3();
 const axis=new T.Vector3(),rotation=new T.Euler(),pose=new T.Quaternion();
@@ -31,6 +31,23 @@ export function poseFlight(mesh,d,u){
   velocity.subVectors(d.end,d.start);
   velocity.y+=4*(1-2*u)*d.loft;
   if(d.held)velocity.addScaledVector(sight(d),(1-4*u)*(1-u)**2);
+  // Work in the board's XYZ convention. The line of travel is curved,
+  // but a dart's pitch oscillates about it. Spread the angle-of-attack
+  // correction across the shot. Position, target, gravity and score are
+  // independent of pitch. Legacy films retain their recorded animation.
+  if(Number.isFinite(d.preferred)){
+    const {x,y,z}=velocity;
+    const endV=d.end.y-d.start.y-4*d.loft;
+    const turn=flightSway(u,d.stability,d.flightPhase);
+    const rest=flightSway(1,d.stability,d.flightPhase);
+    const k=smooth(u);
+    const pitch=Math.atan2(y,-z)+turn.pitch+k*(d.entryPitch-Math.atan2(endV,-z)-rest.pitch);
+    const drift=Math.atan2(d.start.x-d.end.x,Math.hypot(endV,z));
+    const yaw=Math.atan2(-x,Math.hypot(y,z))+turn.yaw+k*(d.entryYaw-drift-rest.yaw);
+    mesh.rotation.set(pitch,yaw,d.entryRoll-(1-u)*d.flightSpin);
+    if(d.held&&u<.41)mesh.quaternion.slerp(pose,1-smooth(u/.41));
+    return;
+  }
   // Local -Z is the steel point. Keep the measured opening orientation
   // through the finger roll, including on a paused or scrubbed replay.
   mesh.lookAt(look.copy(position).sub(velocity));

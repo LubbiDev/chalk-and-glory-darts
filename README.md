@@ -26,7 +26,7 @@ Progress lives in this browser on this device. **Player locker → Saves** lets 
 
 ## Credits
 
-These are the files served to players for beta 195. The players and events are fictional.
+These are the files served to players for beta 207. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

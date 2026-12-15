@@ -1,12 +1,12 @@
-import { markerMethod } from './chalker.mjs?v=121';
-import { onTour, scoringVisit } from './scorer.mjs?v=121';
-import { visitSaying } from '../game/lingo.mjs?v=121';
-import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=121';
-import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=121';
-import { mastery } from '../game/mastery.mjs?v=121';
-import { audio, formatRichPubText } from '../audio/mix.mjs?v=121';
-import { trevClips, clipEdits } from '../audio/voices.mjs?v=121';
-import { TREV_IMG_URI } from './trev-portrait.mjs?v=121';
+import { markerMethod } from './chalker.mjs?v=122';
+import { onTour, scoringVisit } from './scorer.mjs?v=122';
+import { visitSaying } from '../game/lingo.mjs?v=122';
+import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=122';
+import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=122';
+import { mastery } from '../game/mastery.mjs?v=122';
+import { audio, formatRichPubText } from '../audio/mix.mjs?v=122';
+import { trevClips, clipEdits } from '../audio/voices.mjs?v=122';
+import { TREV_IMG_URI } from './trev-portrait.mjs?v=122';
 
 const _castDeps = {
   getState: () => ({}),
@@ -200,7 +200,7 @@ export const TREV_DECKS = {
 function castPortraitUrl(who, expr = 'neutral') {
   const safeWho = (who === 'bev' || who === 'kev') ? who : 'trev';
   const safeExpr = (expr === 'proud' || expr === 'tease' || expr === 'hype') ? expr : 'neutral';
-  return `./assets/cast/${safeWho}_${safeExpr}.webp?v=121`;
+  return `./assets/cast/${safeWho}_${safeExpr}.webp?v=122`;
 }
 function moodToExpression(mood = '', who = 'trev', clipId = null) {
   const m = String(mood || '').toLowerCase();

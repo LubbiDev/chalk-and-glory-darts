@@ -1,10 +1,10 @@
 // Hand props are built once when a rival steps up. Each painted object
 // stays rigid in the palm and is taken off stage before the throw.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import { arrange,hangBelow } from './mounts.mjs?v=121';
-import { cabinet,propsByRival } from './souvenirs.mjs?v=121';
-import { steel as dartSize } from './hand.mjs?v=121';
-import { matchDart } from './kit.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import { arrange,hangBelow } from './mounts.mjs?v=122';
+import { cabinet,propsByRival } from './souvenirs.mjs?v=122';
+import { steel as dartSize } from './hand.mjs?v=122';
+import { matchDart } from './kit.mjs?v=122';
 const {sin,cos,PI}=Math;
 const tau=PI*2,half=PI/2;
 const cream='#fff1cf',black='#17131c',steel='#a9adbd',white='#fffcec',gold='#ffc24d',brass='#9e5b19';
@@ -163,9 +163,197 @@ function chip({loft,oval}){
   oval('#c2190b',1.98,14.48,-.28,.48,1.81,.71);
 }
 
-const builds={...cabinet,chipCone,chip,spare:parts=>matchDart(parts,'#284792'),pint,arrows,tea,level,cherries,joystick,token};
+// The number is inked on the face of Sid's ticket. Positive local Z
+// runs to the right of the viewer after his left-handed rig turns out.
+function orderTicket({part,box}){
+  const ink='#281812',rust='#9d542f';
+  box('#bf955d',0,0,0,3.84,25.2,42.5);
+  box('#ffe4ad',1.93,0,0,.063,24.78,42.09);
+  for(const s of [-1,1]){
+    box(rust,2,11.56*s,0,.06,.32,40.74);
+    box(rust,2,0,20.19*s,.06,23.4,.32);
+    for(let j=-4;j<=4;j++)box('#dca766',2,j*2.28,s*18.67,.07,1.05,.22);
+  }
+  // Keep all three printed figures inside the unused part of the stub.
+  function print(shape){
+    const g=new T.ShapeGeometry(shape,12).scale(.925,1,1).rotateY(half);
+    part(g,ink,2.03,0,-1.74);
+  }
+  for(const start of [13.83,5.94]){
+    const one=new T.Shape();
+    one.moveTo(start+3.03,5.63);one.lineTo(start+1.21,6.66);
+    one.lineTo(start+.42,8.12);one.lineTo(start-1.52,8.12);
+    one.lineTo(start-1.52,-5.6);one.lineTo(start-3.25,-5.6);
+    one.lineTo(start-3.25,-8.01);one.lineTo(start+3.31,-8.01);
+    one.lineTo(start+3.31,-5.6);one.lineTo(start+1.53,-5.6);
+    one.lineTo(start+1.53,3.35);one.lineTo(start+3.03,2.77);
+    print(one);
+  }
+  const nine=new T.Shape(),hole=new T.Path();
+  nine.moveTo(-.12,-4.63);
+  nine.bezierCurveTo(-4.21,-6.4,-5.1,-4.03,-5.61,-1.54);
+  nine.bezierCurveTo(2.92,-4.83,3.27,8.29,-3.59,8.29);
+  nine.bezierCurveTo(-8.48,8.29,-8.68,4.21,-8.68,.42);
+  nine.bezierCurveTo(-8.68,-5.04,-6.73,-9.79,-.12,-7.46);
+  hole.absellipse(-3.71,3.08,1.88,2.54,0,tau,true);
+  nine.holes.push(hole);print(nine);
+}
+
+// Soft folds under the contents, a pinched side gusset and a doubled
+// lip. The creased base stays locked to the fingers through every pose.
+function paperBag({part,line,map}){
+  const height=60;
+  // Fine, non-repeating pulp stays in paper coordinates. Generate one
+  // small mipmapped swatch with the bag and share it across the folds.
+  // Lines of compression at the base run into the two corners,
+  // while the upper folds converge at the pinched opening.
+  const bends=[[0,5,13,13],[5,3,26,5],[0,13,8,4],[11,13,26,11],[32,13,40,6],
+    [2,27,19,23],[19,23,32,13],[39,31,30,18],[5,31,16,37],[15,39,9,15],
+    [22,23,31,38],[32,37,38,30],[31,38,24,40],[31,13,40,15]];
+  function crumple(x,y){
+    let value=0;
+    for(const [a,b,c,d] of bends){
+      const h=c-a,k=d-b,m=h*h+k*k;
+      const t=((x-a)*h+(y-b)*k)/m;
+      if(t<=0||t>=1)continue;
+      const s=((x-a)*k-(y-b)*h)/Math.sqrt(m)+.22*sin(t*9);
+      if(Math.abs(s)<3.7)value+=s*Math.exp(-Math.abs(s)*1.29)*Math.sqrt(sin(PI*t));
+    }
+    return value;
+  }
+  // The same order number, stamped by hand over a steaming bowl.
+  // Build the ink with the paper so the stamp turns into every crease.
+  function stamp(x,y){
+    const u=x-.114*y,v=y+.114*x,r=Math.hypot(u,v);
+    if(r>10.14)return false;
+    if(r>9.46||Math.abs(r-8.86)<.14)return true;
+    const t=v-1.63;
+    if(Math.abs(t)<3.41){
+      for(const k of [-4.79,-1.13]){
+        const a=u-k;
+        if(Math.abs(a)<.69||t< -2.51&&Math.abs(a)<1.43||
+          a<0&&a> -1.67&&Math.abs(t-.74*a-2.81)<.62)return true;
+      }
+      const s=u-3.78,loop=Math.hypot(s,(t-1.22)*1.09);
+      if(Math.abs(loop-1.73)<.699||Math.abs(s-1.7)<.648&&t<1.42&&t> -1.62)return true;
+      if(t< -1.27&&s> -1.52&&Math.abs(Math.hypot(s,(t+1.23)*1.1)-1.69)<.63)return true;
+    }
+    if(v< -3.72&&Math.hypot(u*.59,v+3.73)<2.36||v< -6.18&&v> -6.6&&Math.abs(u)<1.92)return true;
+    return v>5.6&&v<7.53&&Math.abs(u)<2.7&&Math.abs(sin(1.63*u+.46*cos(4*v)))<.39;
+  }
+  // Printed and plain faces share one swatch. Keep the paper grain on
+  // the gussets and rolled lip without stamping the order twice.
+  const n=192,page=n*n*4,pixels=new Uint8Array(page*2);
+  let seed=119;
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
+  for(let i=0;i<page;i+=4){
+    const x=(i/4)%n,y=Math.floor(i/(4*n));
+    const fleck=rand()+rand()-.98,streak=sin(.78*y+1.91*sin(.24*x+.14*y));
+    const crease=crumple(40*x/n,48*y/n);
+    const fibre=Math.max(70,178+68*fleck+16*streak+221*crease);
+    const ink=stamp(40*x/n-20,height*(y/n-.46))&&rand()>.065;
+    pixels[i]=Math.min(255,ink?.71*fibre:fibre+5);
+    pixels[i+1]=Math.min(255,ink?.39*fibre:fibre);
+    pixels[i+2]=Math.min(255,ink?.34*fibre:fibre-8);
+    pixels[i+3]=pixels[page+i+3]=255;
+    pixels[page+i]=Math.min(255,fibre+5);
+    pixels[page+i+1]=Math.min(255,fibre);
+    pixels[page+i+2]=Math.min(255,fibre-8);
+  }
+  const pulp=new T.DataTexture(pixels,n,n*2);
+  pulp.generateMipmaps=true;pulp.minFilter=T.LinearMipmapLinearFilter;pulp.magFilter=T.LinearFilter;
+  pulp.needsUpdate=true;map(pulp);
+  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  // Every panel follows the same edge. Pull the roll to one side
+  // and let the loaded base sag between the heel and the fingertips.
+  function crease(x,y,z){
+    const lip=smooth((y-35)/25);
+    const pinch=2.79*sin(2.58*z/17)+.49*sin(.49*z)+.51*cos(.76*z+.5);
+    const load=Math.max(0,1-((z+9)/9)**2)**2*(1-smooth(y/6));
+    const sag=Math.max(0,6.425-.024*(x-6)**2)*load;
+    return [x-2.3*lip,y+pinch*lip-sag,z+(1.6-.09*z)*lip];
+  }
+  function sheet(c,cols,rows,at,flip=false,print=false){
+    const pos=[],uv=[],light=[],tris=[];
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+      const u=i/cols,v=j/rows,k=pos.length/3;
+      const [x,y,z,shade=1]=at(u,v);
+      pos.push(...crease(x,y,z));light.push(shade);
+      uv.push(u,print?v*.5:.5+v*.5*Math.min(1,rows/cols));
+      if(!i||!j)continue;
+      const a=k-cols-2,b=a+1,d=k-1;
+      if(flip)tris.push(a,b,k,a,k,d);else tris.push(a,d,k,a,k,b);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    const ink=new Float32Array(pos.length);
+    for(let i=2;i<ink.length;i+=3)ink[i]=10;
+    g.setAttribute('finish',new T.BufferAttribute(ink,3));
+    g.setAttribute('shade',new T.Float32BufferAttribute(light,1));
+    g.setIndex(tris);g.computeVertexNormals();part(g,c);
+  }
+  function seam(v){
+    const foot=smooth(v/.092),roll=smooth((v-.33)/.68);
+    const lilt=sin(v*8.6+.76)*foot*(1-v);
+    return [16+.97*foot-14.92*roll+.74*lilt,18+2.58*foot-2.46*roll-.9*lilt];
+  }
+  function paper(side,u,v){
+    const [depth,width]=seam(v);
+    const edge=sin(PI*u),across=2*u-1,fill=smooth(v/.16);
+    const grain=sin(v*27+u*11+.46*cos(22*u-6*v));
+    const crush=sin(17*u-21*v+grain)+.52*cos(26*u+14*v+side);
+    const light=sin(34*v-13*u+sin(28*u)+.85*grain);
+    const welt=(1-smooth(Math.abs(v-.15)/.085))*(.48+.52*cos(PI*across));
+    const ridge=crumple(40*u,48*v);
+    const drag=(.52*crush+.28*light+1.02*welt+2.91*ridge)*edge*fill*(1-v);
+    const x=side*(depth+drag+edge*2.18*fill*(1-v));
+    const z=across*width+.81*edge*crush*v*(1-v);
+    const y=height*v-.77*across*v-.61*edge*fill*(1-v)*light;
+    const shade=.91+.073*light*edge+.11*welt+.053*crush+.07*edge+.57*ridge;
+    const shadeLip=side>0?1-.54*smooth((v-.701)/.089):1;
+    return [x,y,z,shade*shadeLip];
+  }
+  sheet('#a86833',14,32,(u,v)=>[32*u-16,0,36*v-18],true);
+  for(const side of [-1,1]){
+    sheet(side>0?'#f0b567':'#be793a',32,36,(u,v)=>paper(side,u,v),side<0,side>0);
+    sheet('#d79251',14,36,(u,v)=>{
+      const [depth,width]=seam(v),centre=1-Math.abs(2*u-1);
+      const fold=centre*smooth(v/.27)*(1-smooth((v-.85)/.13));
+      const vee=Math.abs(2*u-1);
+      const dart=1-smooth(Math.abs(v-.22+.17*vee)/.082);
+      const tuck=fold*(9.53+1.36*sin(9*v+.47)+.66*sin(24*v-7*u))-1.69*dart*centre;
+      const ridge=crumple(40*u,48*v),ruffle=centre*smooth(v/.24)*(1-v);
+      return [depth*(1-2*u),v*(height-.77*side),side*(width-tuck+2.13*ridge*ruffle),
+        1.05-.56*fold-.21*dart*centre+.72*ridge*ruffle];
+    },side<0);
+  }
+  // Roll the flap over the front, with a separate lip and shaded return.
+  const fold=(u,v,d=0)=>{
+    const bend=1.56*Math.abs(sin(12*u-.53))-.51*sin(21*u)+.27*sin(33*u)+3.1*(u-.5);
+    const y=height-.77*(2*u-1)-v*(8.51+.81*bend);
+    const [x,,z]=paper(1,u,1-v*(8.51+.81*bend)/height);
+    const roll=sin(PI*Math.min(1,v*1.19));
+    return [x+1.36*v+1.87*roll+.36*bend*v+d,y,z,.94+.15*bend*v-.26*roll];
+  };
+  sheet('#d59a55',32,9,(u,v)=>fold(u,v),true);
+  for(const edge of [0,1])sheet('#985427',3,9,(u,v)=>{
+    const [x,y,z]=fold(edge,v);
+    const [bx]=paper(1,edge,(y+.77*(2*edge-1))/height);
+    return [x+(bx-x)*u,y,z,.6+.26*u];
+  },edge===1);
+  sheet('#ac6a32',32,2,(u,v)=>fold(u,1,-1.26*v),true);
+  sheet('#d89247',32,3,(u,v)=>{
+    const [x,y,z]=paper(1,u,1);
+    return [x*(1-2*v),y+.48*sin(v*PI)*sin(u*PI),z];
+  });
+  line('#e0a45a',.21,...steps(32,u=>crease(...fold(u,1))));
+}
+
+const builds={...cabinet,orderTicket,paperBag,chipCone,chip,spare:parts=>matchDart(parts,'#284792'),pint,arrows,tea,level,cherries,joystick,token};
 const inventory={
   ...propsByRival,
+  sid:['orderTicket','paperBag'],
   chip:['chipCone','chip'],big_dave:['pint','spare'],kit:['arrows'],silk:['tea'],nora:['tea'],gauge:['level'],
   pearl:['cherries'],zap:['token','joystick']
 };

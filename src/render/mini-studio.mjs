@@ -1,5 +1,5 @@
-import {BOARD_MM,R_BOARD_EDGE} from '../engine.mjs?v=121';
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import {BOARD_MM,R_BOARD_EDGE} from '../engine.mjs?v=122';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 const vec=(...a)=>new T.Vector3(...a);
 
 // Share only the actual game's geometry, materials and environment.
@@ -62,7 +62,7 @@ export function miniStudio({renderer,scene,boardFace,mergedWireMesh,numbers,buil
   const target=new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace,samples:Math.min(2,renderer.capabilities.maxSamples)});
   const data=new Uint8Array(w*h*4);
   const camera=new T.OrthographicCamera(-1,1,.75,-.75,.1,9);
-  function read(ctx,shots=[]){
+  function read(ctx,shots=[],lens=camera){
     surface.forEach(node=>{node.visible=!!shots.length;});
     contact.forEach((pin,i)=>{
       if(!shots[i])pin.set(500,500);
@@ -73,7 +73,7 @@ export function miniStudio({renderer,scene,boardFace,mergedWireMesh,numbers,buil
     try{
       renderer.setRenderTarget(target);
       if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)return false;
-      renderer.render(stage,camera);
+      renderer.render(stage,lens);
       data[3]=0;
       renderer.readRenderTargetPixels(target,0,0,w,h,data);
     }finally{

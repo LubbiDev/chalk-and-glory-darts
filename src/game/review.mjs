@@ -1,7 +1,18 @@
-import { releaseCorrection } from './delivery.mjs?v=121';
+import { releaseCorrection } from './delivery.mjs?v=122';
 import {BOARD_MM,R_INNER_BULL,R_OUTER_BULL,R_TREBLE_IN,R_TREBLE_OUT,
-  R_DOUBLE_IN,R_DOUBLE_OUT,xyToBed,resolveMatchDart} from '../engine.mjs?v=121';
-import { getProEvComparison } from '../pro-routes.mjs?v=121';
+  R_DOUBLE_IN,R_DOUBLE_OUT,R_BOARD_EDGE,xyToBed,resolveMatchDart} from '../engine.mjs?v=122';
+import { getProEvComparison } from '../pro-routes.mjs?v=122';
+
+// Scoring zero and staying in the board are independent. Older normal
+// visits could leave a marker outside the double. Festival misses bounced.
+export function retainedDart(shot){
+  const f=shot?.flight,p=f?.end;
+  if(!shot?.hit||!Number.isFinite(p?.x)||!Number.isFinite(p?.y))return false;
+  if(typeof f.embedded==='boolean')return f.embedded;
+  if(shot.hit!=='MISS')return true;
+  const r=Math.hypot(p.x,p.y);
+  return !shot.special&&!shot.bust&&r>R_DOUBLE_OUT&&r<=R_BOARD_EDGE;
+}
 
 // Store one leg of launch data, never the live meshes, callbacks or random
 // generator. Only the assessed throw is recorded, including busts.
@@ -18,7 +29,13 @@ export function recordFlight(match, dart, shot, aimPoint) {
     setId:kit?.setId,
     ...(kit?.rivalId?{rivalId:kit.rivalId,visitNumber:kit.visitNumber}:{}),
     flight:{
+      // Recorded on release. Waiting for landed would lose a suspended throw.
+      embedded:!dart.wireTink&&!dart.ephemeral&&!dart.bounce,
       ...(dart.held?{held:[...dart.held]}:{}),
+      ...(Number.isFinite(dart.preferred)?{
+        preferred:dart.preferred,entryStyle:dart.entryStyle,contact:dart.contact,
+        freePitch:dart.freePitch,freeYaw:dart.freeYaw
+      }:{}),
       start:{x:start.x,y:start.y,z:start.z}, end:{x:end.x,y:end.y,z:end.z},
       duration,loft,stability,flightPhase,flightSpin,entryPitch,entryYaw,entryRoll
     }

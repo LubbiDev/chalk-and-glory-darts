@@ -1,10 +1,10 @@
 // The same connected mesh runs from the wrist to all five fingertips.
 // Four jointed fingers and an opposed thumb have independent axes.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {actionFor} from '../game/actions.mjs?v=121';
-import {palm} from './anatomy.mjs?v=121';
-import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=121';
-import {rays,digits,bones} from './digits.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {actionFor} from '../game/actions.mjs?v=122';
+import {palm} from './anatomy.mjs?v=122';
+import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=122';
+import {rays,digits,bones} from './digits.mjs?v=122';
 const V=(...xyz)=>new T.Vector3(...xyz);
 export const seat=[27.82,5.27,-6.19];
 export const pitch=-108*Math.PI/180;
@@ -89,6 +89,13 @@ const actions={
     [-4.054,4.13,7.114,4.183,1.078],
     [-10.646,5.597,10.698,6.49,1.755],
     [58.546,12.8,50.119,33.49,139.871]
+  ],
+  parcel:[
+    [1.29,45.165,3.52,2.084,1.2],
+    [-2.06,26.436,3.077,1.768,0.977],
+    [-4.054,15.681,3.201,1.841,1.078],
+    [-10.646,27.689,4.814,2.856,1.755],
+    [43.143,19.323,41.995,11.821,62.202]
   ],
   tumbler:[
     [2.308,12.468,34.474,21.286,1.52],
@@ -998,7 +1005,31 @@ const trace=[
 const fingerTimes=[
   [0,.022,.027],[0,.022,.024],[-.001,.017,.018],[-.003,.013,.013],[0,.021,.02]
 ];
-export function releaseHand(arm,clock,reset,curl,held){
+// For 16 degrees of barrel turn, the three pads travel about .24 rig
+// units tangentially. Fitted on each grip with no axial or radial slide.
+// Index, middle and thumb in the joint order used above.
+const rearTurn=[[.06,-1.24,1.25,1.16,-.11],[0,-1.08,1.12,1.02,0],[-.6,-.45,-1.15,-.93,-.16]];
+const centreTurn=[[.12,-1.11,1.19,1.12,.34],[.06,-1.05,1.2,.99,.28],[-.55,-.36,-1.11,-.86,-.11]];
+// Opening angles of index, middle finger and thumb as the raised
+// shoulders of Ronnie's heavy barrel pass between the pads. Fractions
+// follow the actual slide from the first catch to the rear ring.
+const shoulderGrip=[
+  [0,1.95,2.83,.32],[.05,2.33,2.74,.04],[.15,3.1,2.65,.39],
+  [.22,3.13,2.72,.56],[.32,3.14,2.68,.97],[.40,3.08,2.68,1.22],
+  [.56,2.89,2.61,1.2],[.65,2.21,2.03,1.17],[.73,1.78,2.02,1.02],
+  [.81,1.18,1.22,.7],[.88,.64,.48,.43],[.95,0,0,.04],
+  [.989,-.16,0,-.104],[1,0,0,0]
+];
+function openGrip(goal,slide,weight){
+  if(slide===1)return;
+  let i=1;
+  while(shoulderGrip[i][0]<slide)i++;
+  const a=shoulderGrip[i-1],b=shoulderGrip[i],k=(slide-a[0])/(b[0]-a[0]);
+  goal[0][1]-=weight*(a[1]+k*(b[1]-a[1]));
+  goal[1][1]-=weight*(a[2]+k*(b[2]-a[2]));
+  goal[4][1]+=weight*(a[3]+k*(b[3]-a[3]));
+}
+export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
   const ease=x=>{const t=sat(x);return t*t*(3-2*t);};
   const settled=ease((clock-.058)/.087);
   const reach=held?0:.31*ease(reset/.75)*ease(Math.sqrt((1-reset)/.026));
@@ -1028,7 +1059,7 @@ export function releaseHand(arm,clock,reset,curl,held){
         // Keep the pads seated while the two unloaded fingers
         // separate slightly. Each action has its own resting curl.
         const w=weight*(1-lift)*curl;
-        const u=weight*(1-lift)*spread;
+        const u=weight*(1-lift)*(spread+(ritual?.spread||0));
         row[0]-=(i===2?2.7:5.2)*u;
         row[1]+=(i===2?1.4:1)*w+(i===2?5:1)*u;
         row[2]+=2*w-(i===2?19:32)*u;
@@ -1036,6 +1067,18 @@ export function releaseHand(arm,clock,reset,curl,held){
       }
       // Rory drops the shoulder as the dart passes the knuckles.
       if(i<4)row[1]-=flick;
+    }
+    if(ritual?.barrel){
+      const turns=direct?centreTurn:rearTurn;
+      const scale=ritual.barrel/16;
+      // Follow the radius of the machined rings. A straight tangent
+      // alone opens a fine gap between each pad and the turning steel.
+      const close=.31*scale*scale+.09*ease(Math.abs(scale)/.36);
+      for(let i=0;i<3;i++){
+        const row=goal[i===2?4:i];
+        for(let j=0;j<5;j++)row[j]+=scale*turns[i][j];
+        row[1]+=i===2?-.55*close:close;
+      }
     }
     if(guide){
       const finish=type==='push'||type==='lob'?pair:type==='kick'||type==='check'?point:trace;
@@ -1052,7 +1095,8 @@ export function releaseHand(arm,clock,reset,curl,held){
     // The thumb and middle pad part slightly ahead of the index.
     goal[4][1]+=.72*liftOff;
     goal[1][1]-=.93*liftOff;
+    if(broad&&reset)openGrip(goal,held?seated:0,held?1:ease((reset-.69)/.27));
   }
   arm.act(reach,0,0,0,0,0,0,loose*(1-settled),loose*settled,ease(reset/.67),
-    curl,0,weight||guide?roll:null);
+    curl,0,weight||guide||broad&&reset?roll:null);
 }

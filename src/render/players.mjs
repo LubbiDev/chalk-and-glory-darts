@@ -1,33 +1,33 @@
 // A joint is one draw, including jewellery, tailoring and hair. Each
 // performer has a single skeleton for the entrance and the live side view.
 // +X is down the throwing lane, +Y up, +Z the throwing shoulder.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 
-import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=121';
-import { stanceFor,preparation } from '../game/gestures.mjs?v=121';
-import { throwCycle } from '../game/throw-cycle.mjs?v=121';
-import { reviewClock } from '../game/film.mjs?v=121';
-import { houseLights } from '../game/houses.mjs?v=121';
-import { actionFor,rivalLaunch } from '../game/actions.mjs?v=121';
-import { reaction } from './reactions.mjs?v=121';
-import { exchangeEnds,changeLens } from './changeover.mjs?v=121';
-import { introduction,entranceGrip } from './entrances.mjs?v=121';
-import { walkOn } from './walk-on.mjs?v=121';
-import { stageKit } from './props.mjs?v=121';
-import { matchDart,visitDart } from './kit.mjs?v=121';
-import { runway } from './runway.mjs?v=121';
-import { decider,filmAngle } from './decider.mjs?v=121';
-import { reflectedBaize } from './baize.mjs?v=121';
-import { beam } from './atmosphere.mjs?v=121';
-import { modelFace } from './face.mjs?v=121';
-import { posture } from './posture.mjs?v=121';
-import { fitFor } from './fit.mjs?v=121';
-import { tailored,printShirt } from './jersey.mjs?v=121';
-import { armSurface } from './limbs.mjs?v=121';
-import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=121';
-import { attachKeepsake, palmAt } from './keepsakes.mjs?v=121';
-import { shirtFinish,tailoringFinish } from './textiles.mjs?v=121';
-import { groom,hairFinish } from './groom.mjs?v=121';
+import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=122';
+import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=122';
+import { throwCycle } from '../game/throw-cycle.mjs?v=122';
+import { reviewClock } from '../game/film.mjs?v=122';
+import { houseLights } from '../game/houses.mjs?v=122';
+import { actionFor,rivalLaunch } from '../game/actions.mjs?v=122';
+import { reaction } from './reactions.mjs?v=122';
+import { exchangeEnds,changeLens } from './changeover.mjs?v=122';
+import { introduction,entranceGrip } from './entrances.mjs?v=122';
+import { walkOn } from './walk-on.mjs?v=122';
+import { stageKit } from './props.mjs?v=122';
+import { matchDart,visitDart } from './kit.mjs?v=122';
+import { runway } from './runway.mjs?v=122';
+import { decider,filmAngle } from './decider.mjs?v=122';
+import { reflectedBaize } from './baize.mjs?v=122';
+import { beam } from './atmosphere.mjs?v=122';
+import { modelFace } from './face.mjs?v=122';
+import { posture } from './posture.mjs?v=122';
+import { fitFor } from './fit.mjs?v=122';
+import { tailored,printShirt } from './jersey.mjs?v=122';
+import { armSurface } from './limbs.mjs?v=122';
+import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=122';
+import { attachKeepsake, palmAt } from './keepsakes.mjs?v=122';
+import { shirtFinish,tailoringFinish } from './textiles.mjs?v=122';
+import { groom,hairFinish } from './groom.mjs?v=122';
 
 const pi=Math.PI,rad=pi/180,gold='#ffb733',cream='#fff1d3',black='#160f20',ink='#131927';
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -519,11 +519,14 @@ function face(body,p){
   const head=group(body,p.female?1.17:.18,p.fit.chin,0);
   const rig=modelFace(head,p);
   const hair=sculpt(head,0,0,0,parts=>groom(p,parts,rig));
-  if(['sal','chip','rory','flash','kit','zap'].includes(p.id))hair.material.defines.PORTRAIT_HAIR=1;
+  if(['sal','chip','rory','flash','kit','zap','sid'].includes(p.id))hair.material.defines.PORTRAIT_HAIR=1;
   p.sway=hair.material.userData.tailSway=v(0,0,0);
   hair.material.userData.beardDrop=rig.beard;
+  rig.drape?.(head,hair);
   hair.geometry.computeBoundingBox();
-  return {head,rig,crest:hair.geometry.boundingBox.max.y};
+  // Sid's bare crown sits above his glasses and beard.
+  if(p.id==='sid')rig.face.geometry.computeBoundingBox();
+  return {head,rig,crest:(p.id==='sid'?rig.face:hair).geometry.boundingBox.max.y};
 }
 
 function makeArm(body,p,side,flight,visit=1){
@@ -533,7 +536,7 @@ function makeArm(body,p,side,flight,visit=1){
   const {mesh:hand,take,act,offer,bend,joints}=fingers(fore,p,side,finishShader);
   const axis=v(1,0,0);
   const bracelet=s==='clock'&&side===1||!p.guest&&['ice','crown'].includes(s)||p.has('hoops');
-  const watch=side===-1&&!bracelet&&!['kit','len','pub_shark','ice','nervy_nigel','chip','big_dave','des'].includes(p.id);
+  const watch=side===-1&&!bracelet&&!['kit','len','pub_shark','ice','nervy_nigel','chip','big_dave','des','sid'].includes(p.id);
   const surface=armSurface(upper,fore,hand,p,side,finishShader,bracelet||watch);
   // Sal wears a low-set ruby on her ring finger. Anchor the setting to
   // the first phalanx so the dorsal face follows the bend on pickup.
@@ -586,7 +589,12 @@ function makeArm(body,p,side,flight,visit=1){
       const ring=new T.TorusGeometry(y,size,9,48).scale(z/y,1,1);
       part(ring,colour,x,0,0,0,pi/2);
     }
-    if(p.id==='sal'){
+    if(p.id==='riff'){
+      const hide='#261b22';
+      loft(hide,[band(30.9,-.61),band(31.1,.89),band(31.43,1.11),
+        band(37,1.18),band(43.67,1.08),band(44,.92),band(44.09,-.56)],-pi/2);
+      for(const x of [31.71,43.25])rim(x,'#563638',.26,1.064);
+    }else if(p.id==='sal'){
       for(let j=0;j<3;j++){
         const x=34.64+4.75*j;
         loft('#af6116',[band(x-1.89,-.69),band(x-1.83,1.38),band(x+1.83,1.38),band(x+1.86,-.69)],-pi/2);
@@ -602,7 +610,7 @@ function makeArm(body,p,side,flight,visit=1){
       rim(x,i%2?gold:trim,.92,.55);
       rim(x-.46,'#ffe2a7',.19,1.31);
     }
-    if(watch){
+    if(watch&&p.id!=='riff'){
       const x=41.6;
       const antique=s==='clock';
       const strap=antique?'#8a4c19':ink;
@@ -656,7 +664,7 @@ function makeArm(body,p,side,flight,visit=1){
       oval(gold,x,-6.45,bezel,1.11,.91,.94);
     }
   });
-  const set=side===1?visitDart(p.id,visit):null;
+  const set=side===1?visitDart(p.id,visit,p.id==='sid'&&p.has('left')):null;
   const setFlight=set?.setFlight;
   let dart=null;
   if(set){
@@ -712,6 +720,19 @@ function makeArm(body,p,side,flight,visit=1){
 // The broadcast booth uses the same skin, tailoring and arm rig as
 // the players. It owns its own stage and lighting.
 export {group,sculpt,makeArm,jacket,face,wardrobe};
+
+// Counter the folding forearm while the point comes level. The thumb
+// turns the barrel around its own axis. Both adjustments are finished
+// before full draw, leaving the whole release to the delivery.
+export function prepareGrip({upper,fore,hand,dart},ritual,clock,held){
+  upper.rotateZ(-rad*ritual.lower);
+  upper.rotateY(-rad*ritual.side);
+  fore.rotateZ(rad*ritual.fold);
+  hand.rotateZ(rad*(.61*(ritual.lower-ritual.fold)+ritual.tip));
+  hand.rotateX(ritual.roll*rad);
+  if(ritual.barrel)dart.rotateX(rad*ritual.barrel);
+  if(held)relaxWrist(hand,clock);
+}
 
 function actorRig(scene,palette,flight,id,name,visit){
   const p=wardrobe(palette);p.id=id;p.name=name;p.tempo=palette[7];p.draw=palette[5];p.lean=palette[6];
@@ -908,7 +929,7 @@ function actorRig(scene,palette,flight,id,name,visit){
     const turnIn=style.shoulder*rad*(.8+.2*posture-.48*exit);
     const chin=posture*(style.lean*rad*.6+.008*(turn-10));
     p.sway.set(-3*pull+6*follow,wave,-4*follow+1.54*wave);
-    frame.position.set(0,0,0);frame.rotation.set(0,0,0);
+    frame.position.set(0,0,style.offset||0);frame.rotation.set(0,0,0);
     spine.rotation.set(-.046*draw+rad*(ritual?.weight||0),turnIn,
       -leanOut+.023*tilt+settle-rad*(ritual?.lean||0),'YXZ');
     spine.position.y=-110+wave*.62+chest;
@@ -1033,7 +1054,7 @@ function actorRig(scene,palette,flight,id,name,visit){
     delivery(spine,lead,{...style,across:mark,high},p.draw,ritual?.time??clock,()=>trajectory({x:across,y:high,releaseRates}));
     if(lift){
       // The elbow leads, the point settles last. Rotate the whole grip
-      // with the wrist. The dart never moves relative to the finger pads.
+      // with the wrist before the thumb rolls the steel in the pads.
       const down=drop-.34*style.elbow+stance.lower;
       const bend=fold+.16*style.roll+stance.fold;
       const wrist=smooth(rise/(checkGrip?.83:quick?.92:.8));
@@ -1043,24 +1064,18 @@ function actorRig(scene,palette,flight,id,name,visit){
       hand.rotateZ(rad*(drop-.34*style.elbow-fold-.16*style.roll+tip+.46*(stance.lower-stance.fold))*wrist);
       hand.rotateX(-rad*style.roll*.69*wrist);
     }
-    if(ritual){
-      // Keep the point with the fingers and counter the folding forearm.
-      // The delivery owns all four joints from full draw to release.
-      upper.rotateZ(-rad*ritual.lower);
-      upper.rotateY(-rad*ritual.side);
-      fore.rotateZ(rad*ritual.fold);
-      hand.rotateZ(rad*.61*(ritual.lower-ritual.fold));
-      hand.rotateX(ritual.roll*rad);
-      if(held)relaxWrist(hand,clock);
-    }
+    if(ritual)prepareGrip(lead,ritual,clock,held);
     airborne.visible=!!outgoing&&!reduced;
-    exchange(lead,free,rack,{type,height:spares+(type==='kick'?7*pull:0),count,willTake:held,wave,reset,watch,waiting,finish,build:p.width,hip:p.fit.seat,clearance,offerHeight:ritual?.offer});
+    exchange(lead,free,rack,{type,height:spares+(type==='kick'?7*pull:0),count,willTake:held,wave,reset,watch,waiting,finish,build:p.width,hip:p.fit.seat,clearance,offerHeight:ritual?.offer,
+      liftArc:ritual&&held&&reset?liftArcFor(id,high):null});
     const curl=Math.min(1,(style.set-6)/17+.18*draw+(type==='push'?-.32:type==='check'?.22:0));
-    releaseHand(lead,clock,reset,curl,held);
+    releaseHand(lead,clock,reset,curl,held,ritual,id==='riff');
     balance.throwWeight(wave,draw,wide,finish);
     if(airborne.visible){
       trajectory(outgoing).pose(airborne,outgoing.age);
       airborne.position.y-=frame.position.y;
+      // The arc lives in the lane, the mesh in the player's frame.
+      airborne.position.z-=frame.position.z;
     }
     // Keep both eyes on the called bed until the arm comes down.
     // The head absorbs the larger turn and the pupils finish the look.
@@ -1253,6 +1268,7 @@ function actorRig(scene,palette,flight,id,name,visit){
 
 // Blocking in camera coordinates (horizontal, extra distance, height, arc).
 const walkMarks={
+  sid:[-16,33,-28,.62],
   dot:[14,12,7,.6],sal:[0,24,-3,.63],silk:[10],gauge:[-21,53,2,.22],
   kit:[13,-17,1,.15],nora:[15,22,1,.22],flash:[-24,3,3,.2],chip:[-8,40],
   ice:[0,-21,5,.16],len:[17,-13,3,.12],big_dave:[13,33],treble_hunter:[14],
@@ -1263,7 +1279,7 @@ const walkMarks={
   stan:[9,32],raf:[-1,31],ivy:[16,12],pat:[-28,33],flo:[0,-17,6],alf:[17,10],
   lex:[-24,11,5,.22],tess:[-13,32],remy:[-9,103,0,.29],eli:[-22,48,12,.28],joy:[-9,19,5],vito:[19,62,0,.33]
 };
-const eyeContact={dot:.55,sal:.38,nervy_nigel:.14,gauge:0,chip:.57,silk:.55,
+const eyeContact={sid:.31,dot:.55,sal:.38,nervy_nigel:.14,gauge:0,chip:.57,silk:.55,
   vera:.32,pip:.09,brock:0,stan:0,lex:.31,flo:.05,reg:.31,frank:.24,ida:.27,alf:.18};
 export function playerCamera(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.5,2800);
@@ -1452,13 +1468,16 @@ export function playerCamera(){
       const c=Math.cos(yaw),s=Math.sin(yaw),length=rail?655:780;
       const build=Math.max(0,actor.p.width-1);
       const crown=Math.max(42,(actor.crest-31)*actor.head.scale.y);
-      const span=rail?246:tight?202:219;
+      // Ronnie stands to the right and reaches across the board.
+      // Keep his fingertips on screen at the narrowest aspect.
+      const side=actor.frame.position.z;
+      const span=(rail?246:tight?202:219)+side;
       // Narrow landscape captions can take a third line.
       const headroom=data.compact&&!data.stacked&&aspect<1.04?.036:0;
       const room=data.compact?.665-headroom:data.stacked?.808:.73;
       const close=Math.max(205+55*build,headroom?248:data.compact?231:0);
       const height=Math.max((span+44*build)/aspect,tight?close:(crown+154)/room);
-      const pan=(rail?57:tight?34:38)+5*build;
+      const pan=(rail?57:tight?34:38)+5*build+(rail?.43:.78)*side;
       const level=Math.max(crown-height*(data.stacked?.435:data.compact?.377-headroom:.355),
         -height*(data.compact?.25:.22));
       const x=12+actor.reach+s*pan,y=actor.p.fit.chin+25+level,z=(c*pan-17)*hand;
@@ -1475,7 +1494,7 @@ export function playerCamera(){
     const distance=(403+.72*height+Math.max(0,Math.min(56,156*width)))*(1+.062*easeIn)*span;
     const a=.716,c=Math.cos(a),s=Math.sin(a);
     const centre=56-26*width+18*easeIn;
-    const shift=centre-56*s-10*c;
+    const shift=centre-56*s-10*c+.72*actor.frame.position.z;
     const cx=56+s*shift+actor.reach,cz=(10+c*shift)*hand;
     frame(Math.round(h*aspect),h,cx+c*distance,33+height,cz-s*distance*hand,
       cx,16+height,cz,30.9);
@@ -1515,14 +1534,14 @@ export function playerCamera(){
     const turn=actor.endPose({seconds,rivalWon,big,wide:true,spares});
     const push=smooth(seconds/2.13);
     const angle=(actor.p.id==='dot'?.17-.28*turn:.47-.21*turn)*actor.frame.scale.z;
-    const wide=['raf','nell','ada','marge','gus','remy','zap','pearl','dino','rhea','basil','joy','reg','flash','nervy_nigel'].includes(actor.p.id);
+    const wide=['sid','raf','nell','ada','marge','gus','remy','zap','pearl','dino','rhea','basil','joy','reg','flash','nervy_nigel'].includes(actor.p.id);
     const tall=['dot','ida','rory','lex','marge','ice','joy','frank','ivy','vito','tess','pip'].includes(actor.p.id);
     const large=['big_dave','treble_hunter','brock','alf','chip','rory','vera','flo','pat','sal','ezra'].includes(actor.p.id);
     const dist=(tall?538:488)-23*push;
-    // Flash and Flo open both hands wide in defeat. Dot glances at
-    // her watch with her elbow raised, even on a narrow result card.
-    const palmsOut=!rivalWon&&(actor.p.id==='flash'||actor.p.id==='flo');
-    const reach=Math.max(dist,(palmsOut?626:large?612:wide?591:actor.p.id==='dot'?540:513)/a);
+    // Flo opens both hands wide in defeat. Mick draws his arms
+    // close as he turns away. Keep his face in the light.
+    const close=!rivalWon&&actor.p.id==='flash',palmsOut=!rivalWon&&actor.p.id==='flo';
+    const reach=Math.max(dist,(close?468:palmsOut?626:large?612:wide?591:actor.p.id==='dot'?540:513)/a);
     const x=reach*Math.cos(angle),z=reach*Math.sin(angle),y=36+18*turn;
     actor.eyeLine(v(x,y,z),(actor.p.id==='dot'?smooth((seconds-1.8)/.46):turn)*.59);
     frame(Math.round(h*a),h,x,y,z,4,(tall?29:18)+6*push,0,30);
@@ -1687,7 +1706,9 @@ export function playerCamera(){
     const stage=side==='full'||(side==='director'&&seconds<actor.p.speed*1.39+.22);
     const vertical=smooth((1.05-aspect)/.57);
     const close=!stage&&!inLane;
-    const reach=stage?Math.max(1,.709/aspect):Math.max(1,(close?.927:1.37)/aspect);
+    // His elbow and order bag spread beyond the normal close portrait.
+    const span=segment===0&&id==='sid'?1.13:.927;
+    const reach=stage?Math.max(1,.709/aspect):Math.max(1,(close?span:1.37)/aspect);
     let angle,dist,target,high,track=0,filmLens=30;
     const filmClock=story&&inLane?plan.start+plan.lead+plan.elapsed:seconds;
     air(filmClock,arena,segment===0?'walk':segment===3?'result':segment===2?'replay':'visit',

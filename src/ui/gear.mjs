@@ -1,13 +1,13 @@
 // The stand borrows the board context only for a requested frame. It never
 // resizes the game or takes the walk-on canvas away from a player poster.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {BOT_PROFILES} from '../bots.mjs?v=121';
-import {CAST} from '../game/exhibition.mjs?v=121';
-import {circuits} from '../game/visitors.mjs?v=121';
-import {rivalKit} from '../game/rival-kit.mjs?v=121';
-import {rivalDartGeometry} from '../render/rival-dart.mjs?v=121';
-import {kitLight} from '../render/kit-light.mjs?v=121';
-import {headshot} from './portraits.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {BOT_PROFILES} from '../bots.mjs?v=122';
+import {CAST} from '../game/exhibition.mjs?v=122';
+import {circuits,circuitIndex} from '../game/visitors.mjs?v=122';
+import {rivalKit} from '../game/rival-kit.mjs?v=122';
+import {rivalDartGeometry} from '../render/rival-dart.mjs?v=122';
+import {kitLight} from '../render/kit-light.mjs?v=122';
+import {headshot} from './portraits.mjs?v=122';
 
 const locals=Object.values(BOT_PROFILES).sort((a,b)=>a.ladderOrder-b.ladderOrder);
 const rivals=[...locals,...CAST];
@@ -313,7 +313,7 @@ export async function openGear({id='big_dave',trigger,renderer,reducedMotion}={}
   for(const [i,name] of ['Pub locals',...circuits].entries()){
     const group=document.createElement('optgroup');
     group.label=name;
-    for(const p of i?CAST.slice(8*(i-1),8*i):locals)group.append(new window.Option(p.name,p.id));
+    for(const p of i?CAST.filter((_,j)=>circuitIndex(j)===i-1):locals)group.append(new window.Option(p.name,p.id));
     chooser.append(group);
   }
   function describe(){

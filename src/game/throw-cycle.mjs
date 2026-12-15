@@ -75,6 +75,10 @@ export function throwCycle(throws,draw,lean,gap,hold,reduced,live){
   const outgoing=!reduced&&released&&elapsed>=0&&elapsed<duration?
     {age:elapsed,x:released.sight?.x||0,y:released.sight?.y||0}:null;
   if(outgoing&&released.sight?.releaseRates)outgoing.releaseRates=released.sight.releaseRates;
+  // No target or later visit enters the actor's preparation. Only the
+  // separated projectile needs its own final orientation and contact.
+  if(outgoing&&(released.placement||released.sight?.placement))
+    outgoing.placement=released.placement||released.sight.placement;
   const releaseRates=(extending?released?.sight:current)?.releaseRates;
   const line=returning?smooth(live?(elapsed-duration-.167)/.217:(x-.142)/.226):1;
   const across=(prior?.x||0)*(1-line)+(current?.x||0)*line;

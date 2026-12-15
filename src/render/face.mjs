@@ -1,11 +1,11 @@
 // Model-space silhouettes, eyelids and mouth contours are fitted to the
 // individual, original face studies. Skin, lashes and eyes share the rig.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import { paintFor } from './paint.mjs?v=121';
-import { skull,faces } from './scans.mjs?v=121';
-import { unpack, subdivide, headRadius, falloff as g, sat, mix } from './form.mjs?v=121';
-import { neckSection } from './jersey.mjs?v=121';
-import { sculptFor } from './persona.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import { paintFor } from './paint.mjs?v=122';
+import { skull,faces } from './scans.mjs?v=122';
+import { unpack, subdivide, headRadius, falloff as g, sat, mix } from './form.mjs?v=122';
+import { neckSection } from './jersey.mjs?v=122';
+import { sculptFor } from './persona.mjs?v=122';
 
 const half=Math.PI*.5;
 const smooth=x=>{const t=sat(x);return t*t*(3-2*t);};
@@ -17,6 +17,8 @@ const C=c=>new T.Color(c);
 // A final expression can take over after checking a prop. The tempo
 // puts the strongest expression on the gesture's downbeat.
 const cast={
+  riff:         [[16,23,28,30,17],1.08,-1,'sly','still','approve','bemused','smirk','fairPlay','wry','soundcheck'],
+  sid:          [[20,31,37,35,19], .98, 1,'cheeky','reckon','grin','puzzled','delight','admit','gracious','pepper'],
   big_dave:     [[17,24,28,26,18],1.18, 1,'toast','reckon','grin','puzzled','laugh','chew','fairPlay'],
   steady_eddie: [[19,22,25,24,20],1.12,-1,'smug','still','approve','glance','salute','blink','still'],
   nervy_nigel:  [[35,32,29,23,16], .83, 1,'jitters','reckon','spark','oops','delight','tragic','admit'],
@@ -73,6 +75,8 @@ const cast={
 // projection and chin projection. Each recurs throughout the player's
 // performance, including when the painted study is smiling and they are not.
 const planes={
+  riff: [ .91,1.26,.77,0x93442c,1.19,.78,1.01],
+  sid:  [1.52,1.41,.94,0xb45343,1.19,.96,.53],
   sal:  [1.03,1.2,1.24,0xa61f23,1.21, .83, .19],
   silk: [ .84,1.2, .83,0x9c4f3b,1.17, .42, .68],
   dot:  [ .83,.89,1.21,0x8e3140, .88, .07, .42],
@@ -129,6 +133,8 @@ const planes={
 
 // Drop below lip, depth of chin, retrusion below cheek, stubble.
 const jawStudy={
+  riff:  [1.47,1.12,1.71,.72],
+  sid:   [1.88,1.02,.48,0],
   flash:[2.87,2.27,1.18,.69],
   rory: [3.39,2.51,1.38,.91],
   kit:  [1.92,2.47,1.43,.93],
@@ -141,14 +147,16 @@ const jawStudy={
   ada:  [1.43,.41,.21,0],
   big_dave:[3.27,1.84,1.1,.75]
 };
-const smileWidth={alf:1.16,ida:1.12,kit:1.085,flash:1.044,sal:1.087,nell:1.047,big_dave:1.092};
-const bigLaugh={sal:1,pearl:1,alf:.91,basil:1,nell:.89,gus:.69,dino:.77,vera:.76,rory:.88,big_dave:.63};
+const smileWidth={sid:.99,alf:1.16,ida:1.12,kit:1.085,flash:1.044,sal:1.087,nell:1.047,big_dave:1.092};
+const bigLaugh={sid:.73,sal:1,pearl:1,alf:.91,basil:1,nell:.89,gus:.69,dino:.77,vera:.76,rory:.88,big_dave:.63};
 const freckles={rory:.81,zap:.94,rhea:.52,chip:.74,frank:.51,pip:.43,flash:.53,vera:.63,ada:.41,monty:.61,des:.22};
 
 // Upper lid, brow lift, one-sided arch, inner brow, lip seal, jaw,
 // smile, one-sided curl, purse, horizontal and vertical glance, wink.
 // Distinct poses can share a gesture, e.g. a bow through a dry smile.
 const facesOnStage={
+  soundcheck:[ .172,.31,.586,.08,.998,.008,.312,.716,.049,-.039,.029],
+  pepper:   [ .035,.72,.63,-.12,.027,.724,.94,.29,.025,-.15,.035],
   swagger:  [ .17,-.31,.91,-.49,.95,.02,.84,.69,.02,.11,-.13],
   razor:    [ .23,.03,-.92,-.56,.94,.01,.73,-.78,.025,-.34,-.18],
   jitters:  [-.46,.29,.09,1.21,.017,.24,-.42,-.64,.02,.25,-.22],
@@ -240,6 +248,8 @@ const facesOnStage={
 // The first win can be a yell. The face that stays in the result
 // frame follows the gesture when the shoulders drop again.
 const responses=new Map([
+  [cast.riff,['pleased','soundcheck','wry']],
+  [cast.sid,['laugh','pepper','gracious']],
   [cast.joy,['cheer','glow','rueful']], [cast.rhea,['beam','proud','wry']],
   [cast.dot,['salute','gracious','bemused']], [cast.stan,['approve','smug','bemused']],
   [cast.rory,['roar','grinBack']], [cast.gus,['roar','relieved','wry']],
@@ -408,13 +418,14 @@ function playFace(profile,cue,seconds,strength,anim,affect,focus,mime,accent,smi
     const sigh=pulse(t,.93,.47),nod=pulse(t,1.65,.48);
     const hold=smooth((t-1.28)/1.21),aside=pulse(t,3.16+.36*pace,.57);
     const shut=dave?smooth((seconds-.51)/.31)*(1-smooth((seconds-1.15)/.27)):(dry?.12:.24)*sigh;
-    // Cancel the sculpt's own smile, including on the lower intensity
-    // Match Night gestures. Let only one corner lift as the grimace eases.
-    const weight=sat(k/.74);
-    const start=Math.min(-.16,a[6]*.64)-(dave?.13:0);
-    const ease=dave?-.195:dry?-.13:wry?.063:-.107;
-    const corner=mix(start,ease,blend)-smile-.13*sigh+(wry?.076:.028)*nod;
-    const curl=mix(a[7]*.66,b[7]*(wry?.88:.54),blend)+(dave?.28:wry?.18:.071)*nod;
+    // The cheek can still read as a smile after the lips close.
+    // Take more lift out on those broader faces, including in the
+    // smaller Match Night shot. Let only one corner rise with the nod.
+    const weight=sat(k/.74),broad=smooth((smile-.21)/.19);
+    const start=Math.min(-.32,a[6]*.64)-(dave?.12:0)-.17*broad;
+    const ease=(dry?-.24:wry?-.097:-.174)-.21*broad;
+    const corner=mix(start,ease,blend)-smile-.12*sigh+(wry?.092:.041)*nod;
+    const curl=mix(a[7]*.58,b[7]*(wry?.66:.48),blend)+(dave?.28:wry?.18:.071)*nod;
     affect.x=mix(affect.x,corner,weight);
     affect.y=mix(affect.y,curl*side,weight);
     accent.z=k*corner;
@@ -432,7 +443,27 @@ function playFace(profile,cue,seconds,strength,anim,affect,focus,mime,accent,smi
     anim.w*=1-.83*close;
     anim.z+=close*(1-anim.z)*.76;
     mime.x*=1-.84*close;
-    affect.x+=close*(1-blend)*.102;
+    if(profile===cast.flash){
+      const flinch=weight*pulse(t,.63,.31);
+      anim.x+=(1-anim.x)*.64*flinch;
+      anim.y-=k*(.39*flinch+.22*hold);
+      mime.z+=k*(.66*flinch+.28*hold);
+      affect.x-=weight*(.28*flinch+.22*hold+.094);
+      focus.y-=.34*flinch;
+    }else if(profile===cast.dot){
+      const peer=weight*pulse(t,.83,.46);
+      anim.x+=(1-anim.x)*.31*peer;
+      mime.y+=side*k*(.34*peer-.26*nod);
+      focus.y-=.33*peer;
+      accent.x+=.28*peer;
+    }else if(profile===cast.chip||profile===cast.nell){
+      // Keep the lip below the dimple when they pull the offer back.
+      const count=weight*pulse(t,1.31,.45);
+      affect.x-=weight*(profile===cast.chip?.46:.19);
+      mime.z+=.51*count;
+      anim.y-=.37*count;
+      anim.x+=(1-anim.x)*.33*count;
+    }
     affect.y*=1-.26*close;
   }else if(won){
     // Lead the turn with a short glance. The collar and the hand
@@ -661,7 +692,7 @@ function dressEyes(raw,pts,eyeY,eyeZ,r,p,studio){
     const sign=Math.sign(pts[loop[0]][2]);
     const w0=Math.abs(pts[loop[18]][2]),w1=Math.abs(pts[loop[7]][2]);
     const tilt=r.tilt??.26;
-    const scale=studio?1.006:p.female?1.069:1.049;
+    const scale=p.id==='sid'?1.121:studio?1.006:p.female?1.069:1.049;
     const circle=(p.female?1.04:1)*planes[p.id][0];
     const height=(studio?2.09:2.37)*circle*(1-.052*r.age);
     const delta=loop.map((i,j)=>{
@@ -816,6 +847,16 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
     vec2 hue=ground.gb/baseRed;
     float protection=(1.-definition)*smoothstep(13.,20.,plane.y);
     pigment.gb=mix(pigment.gb,hue*pigment.r,(.42-.34*relief)*protection);
+    #ifdef SID_PORTRAIT
+      // The illustration has a strong amber rim and a dark floor.
+      // Take the small drawn creases, leaving both lights to the arena.
+      float lightness=dot(pigment,vec3(.39,.49,.12));
+      float reliefLuma=clamp(.93*lightness-.119,-.24,.23);
+      float returnLight=smoothstep(.19,.48,pigment.g);
+      pigment=ground*(1.+reliefLuma*(1.-returnLight))+
+        clamp(pigment-ground,vec3(-.031),vec3(.031))*.19;
+      paintWeight*=1.-smoothstep(.25,.69,pigment.g);
+    #endif
     diffuseColor.rgb=mix(ground,pigment,coverage*paintWeight*pigmentWeight);
     // Drive the lip border from the moving jaw and its corners.
     float studio=features.x;
@@ -867,9 +908,16 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
       // At full draw the lid rests against the upper iris. Keep the
       // pupil readable through the narrowing opening as the chin dips.
       target.y-=(1.-studio)*(.126+.284*shut);
+      #ifdef SID_PORTRAIT
+        target.x+=sign(restP.z)*.34;
+        target.y+=.17;
+      #endif
       gazePoint=optic.xy-target;
       gazePoint.x*=1.+.012*target.x*target.x;
       float d=length(gazePoint)*mix(.735,.754,studio);
+      #ifdef SID_PORTRAIT
+        d*=1.12;
+      #endif
       float aa=clamp(.49*fwidth(d),.019,.38);
       float theta=atan(gazePoint.y,gazePoint.x);
       float spokes=sin(theta*32.+.52*cos(theta*25.))+cos(theta*53.+sin(d*8.));
@@ -986,6 +1034,16 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
             float trace=q.y+.012*(q.x-7.)*(q.x-7.)+.28*sin(.49*restP.z);
             float crease=falloff((q-vec2(6.5,45.2))/vec2(10.7,4.7));
             float wave=sin(2.44*trace+.39*sin(q.x*.81));
+            #ifdef SID_PORTRAIT
+              // Two irregular folds turn over the lifted brow. The
+              // upper fold fades out more quickly above the temples.
+              float arch=1.-exp(-.039*q.x*q.x);
+              float furrow=q.y-45.3-3.81*arch+.018*q.x*q.x-.41*sin(.72*restP.z+.64);
+              float high=furrow-3.06-.69*sin(.33*restP.z-2.);
+              crease=falloff(vec2(q.x/16.,0.));
+              wave=.66*exp(-2.1*(furrow-.61)*(furrow-.61))-1.29*exp(-3.8*furrow*furrow)
+                -.71*exp(-2.4*high*high)*falloff(vec2(q.x/10.3,0.));
+            #endif
             #ifdef JAW_STUDY
               if(age>.62){
                 // Furrows fan out as the cheek rises and fall away
@@ -1015,7 +1073,16 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
           float salt=grainAt(vec3(roots,.52));
           float bristle=falloff((fract(roots)-.24-.52*offset)*vec2(3.82,3.06));
           float shade=max(beard,.91*moustache)*stubble*(1.-vermilion);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.761,.806,.84)-vec3(.88,.79,.71)*bristle*salt*detail,shade);
+          #ifdef SID_PORTRAIT
+            // A short copper fade connects the bare patch under the
+            // lower lip to the combed beard. It rolls with the jaw.
+            float beardLine=6.4-1.37*smoothstep(.5,5.,q.x)+7.1*smoothstep(5.,13.,q.x);
+            float fade=1.-smoothstep(beardLine-.53,beardLine+1.79,q.y+.53*(salt-.53));
+            shade=.71*fade*(1.-vermilion)*smoothstep(13.,25.,restP.x);
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.82,.53,.28)-vec3(.72,.51,.24)*bristle*salt*detail,shade);
+          #else
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.761,.806,.84)-vec3(.88,.79,.71)*bristle*salt*detail,shade);
+          #endif
           wet*=1.-.76*shade;
           float grin=clamp(affect.x+.13*affect.y*restP.z,0.,1.);
           float ridge=lipLine.y+1.75-.18*(q.y-lipLine.x);
@@ -1167,6 +1234,15 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
     }else if(optic.z< -1.1){
       float strand=1.-abs(2.*optic.y-1.);
       outgoingLight=totalDiffuse*.48+diffuseColor.rgb*(.41+.18*strand)+totalSpecular*.34;
+      #ifdef SID_PORTRAIT
+        if(optic.z< -1.31){
+          float angle=optic.x*157.-optic.y*11.4+1.97*sin(optic.y*3.+optic.x*19.);
+          float hairs=sin(angle)*.53+.46*cos(2.86*angle+.51*sin(angle));
+          float tips=smoothstep(.49,.99,abs(optic.y*2.-1.));
+          outgoingLight=vec3(.081,.03,.012)*(.41+.41*strand+.51*detail*hairs)+totalDiffuse*.49;
+          outgoingLight+=vec3(.125,.045,.011)*tips*(.9+.71*detail*hairs);
+        }
+      #endif
     }else if(optic.z<-.5 && optic.x<-.5){
       float water=1.-smoothstep(.0,.24,abs(optic.y-.43));
       outgoingLight=mix(totalDiffuse,diffuseColor.rgb*.52,.57);
@@ -1240,6 +1316,14 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
         colour*=1.-.47*drop*(1.-smoothstep(.012,.143,r));
         colour+=drop*bead*vec3(.49,.433,.39)*(.64+.79*max(warmSpot,coolSpot));
       }
+      #ifdef SID_PORTRAIT
+        // Keep the dome warm under the overhead key. Its highlight
+        // follows the stage lights as Sid turns with the ticket.
+        float dome=smoothstep(32.,51.,restP.y);
+        float glimmer=pow(max(0.,dot(normal,normalize(vec3(-.29,.74,.62)))),101.);
+        colour*=mix(vec3(1.),vec3(.94,.62,.53),dome);
+        colour+=vec3(.96,.64,.37)*glimmer*dome*(.52+.41*tooth*detail);
+      #endif
       outgoingLight=colour+vec3(.189,.139,.103)*shine;
     }
     #include <opaque_fragment>
@@ -1279,6 +1363,42 @@ function rivalBrows(p,row,uv,faces,point,patch){
   const pale=['alf','len','dot','ida','pip','ezra','gauge','frank'].includes(p.id);
   const ink=C(p.hair).lerp(C(pale?'#84604e':'#341a1a'),.916);
   const bulk=planes[p.id][1]*(p.female?.81:pale?.91:1);
+  if(p.id==='riff'){
+    // A short, level brow and a much higher arch on the hoop side.
+    // The fine line at the outer end stays rooted during the double take.
+    for(const side of [-1,1]){
+      const row=side>0?[20,20,22,21,13]:[18,27,32,32,15];
+      patch(62,8,(t,k)=>{
+        const x=10.8+42.9*t,thick=.28+.76*Math.sin(3.14*Math.pow(t,.67));
+        const y=.26*browAt(row,x-6)+.48*browAt(row,x)+.26*browAt(row,x+6);
+        const height=thick*(1-.56*smooth((t-.6)/.4));
+        const mark=y+(k-.5)*9.57*height+.26*Math.sin(183*t+2*k)+.13*Math.sin(339*t);
+        const [fx,fy,fz,lift]=attach(cx-side*x*du,cy+mark*dv);
+        const volume=Math.sin(k*Math.PI);
+        const shade=(.88+.26*volume)*(1+.13*Math.sin(176*t-5*k)+.13*Math.sin(313*t-8*k));
+        const h=point(fx+.09+.49*volume*height,fy,fz,C('#432317'),shade);
+        h[4]=lift;h[8]=t;h[9]=k;h[10]=-1.39;
+        return h;
+      },side<0);
+    }
+    return;
+  }
+  if(p.id==='sid'){
+    // Broad, swept brows. The whole arch follows the forehead mesh.
+    for(const side of [-1,1])patch(52,7,(t,k)=>{
+      const x=12+41*t,trim=1-smooth((t-.52)/.51);
+      const crown=.2*(browAt(row,x-6)+browAt(row,x-3)+browAt(row,x)+browAt(row,x+3)+browAt(row,x+6));
+      const width=(.34+.66*smooth(t/.19))*(.07+.93*trim);
+      const y=crown+(k-.5)*7.64*bulk*width+.21*Math.sin(t*97);
+      const [fx,fy,fz,lift]=attach(cx-side*x*du,cy+y*dv);
+      const body=Math.sin(k*Math.PI);
+      const grain=.94+.12*Math.sin(122*t-5*k)+.17*Math.sin(59*t-2*k);
+      const h=point(fx+.044+.43*body*width,fy,fz,C('#4b2312'),grain*(.7+.3*body));
+      h[4]=lift;h[8]=t;h[9]=k;h[10]=-1.39;
+      return h;
+    },side<0);
+    return;
+  }
   for(const side of [-1,1])for(let i=0;i<28;i++){
     const noise=Math.sin(i*57.61+i*i*.1+side);
     const t=(i+.22*noise)/27,crest=Math.sin(2.91*t);
@@ -1615,6 +1735,15 @@ export function modelFace(parent,p) {
       z*=1+fullness*(.041*mass+.038*pad+.177*roll);
       y-=fullness*(3.12*mass+5.83*roll+.43*tipOfChin);
     }
+    if(p.id==='sid'){
+      // The apples of his cheeks lift beside the grin and narrow
+      // under the rims. A second soft plane turns into the beard.
+      const arc=smooth((x-3)/15)*smooth((24-y)/5);
+      const apple=arc*g((Math.abs(z)-18)/9.4,(y-18)/7.9);
+      const pad=arc*g((Math.abs(z)-14)/10.6,(y-6.8)/9.3);
+      x+=1.46*apple+.62*pad;
+      z*=1+.076*apple+.049*pad;
+    }
     // The helix catches the light, with a warm hollow under the ridge.
     // Leave the ear lobe in place for jewellery and the headset.
     const pinna=smooth((w-69)/13)*smooth((-Z-48)/27)*g((Y+13)/36);
@@ -1645,6 +1774,7 @@ export function modelFace(parent,p) {
     // the temples. The mask moves with the face, including the lips.
     h[8]=front*sat(tip*1.54+.75*cheek+.57*g(X/12,(Y+15)/26)+
       .54*g(X/22,(Y-bottom+6)/4.1)+.27*chinF+.36*g(X/49,(Y-23)/25));
+    if(p.id==='sid')h[8]=Math.max(h[8],.71*smooth((y-41)/17));
     if(studio){
       const mass=g((w-60)/27,(Y+44)/36);
       const under=smooth((17-y)/22)*smooth((24-x)/22);
@@ -1904,6 +2034,38 @@ export function modelFace(parent,p) {
   }
   if(studio)eyebrows(des,frontFaces,point,patch);
   else if(profile)rivalBrows(p,profile[0],fit.uv,frontFaces,point,patch);
+  // Sid tips his head in the painting. Register that pose after the
+  // brow anchors have been found in the level, forward-facing mesh.
+  // Use the painted planes of the face, keeping the frames and the
+  // open mouth entirely in the rig so neither leaves a second image.
+  if(p.id==='sid')for(let i=0;i<skinCount;i++){
+    const h=pts[i],X=(h[11]-u)/du,Y=(h[12]-v)/dv;
+    // The left-handed stage turns the head frame over. Re-project the
+    // level eye line through the tilt and turn of the painted portrait.
+    const tx=-X+(5+4*g((Y+38)/18)+7*g((Y+116)/25))*g(X/37);
+    const ty=Y*(1.029+.034*smooth((12-Y)/28));
+    const tz=Math.max(-47,Math.min(42,(h[0]-21.6)/.301));
+    h[11]=u+du*(.9302*tx-.2477*ty+.2708*tz);
+    h[12]=v+dv*(.2378*tx+.9688*ty+.0692*tz);
+    const glasses=smooth((Y+34)/10)*(1-smooth((Y-31)/9));
+    const smile=1-smooth((Y+47)/9);
+    h[13]*=.79*(1-.986*glasses)*(1-.975*smile)*(1-smooth((Math.abs(X)-44)/17));
+  }
+  // Register the tilted study after construction of the upright brows.
+  // Leave the soul patch, eyebrow, lid and lip movement to the mesh.
+  if(p.id==='riff')for(let i=0;i<skinCount;i++){
+    const h=pts[i],X=(h[11]-u)/du,Y=(h[12]-v)/dv;
+    const tx=X+(1.37*smooth((-Y-5)/22)+3.66*smooth((-Y-42)/64))*g(X/71);
+    const tz=Math.max(-42,Math.min(41,(h[0]-21.6)/.301));
+    h[11]=u+du*(.9765*tx-.2101*Y+.0483*tz);
+    h[12]=v+dv*(.2099*tx+.9777*Y+.0104*tz);
+    const brow=smooth((Y+11)/13)*(1-smooth((Y-29)/17))*smooth((Math.abs(X)-9)/11);
+    const beard=smooth((-Y-41)/22)*(1-smooth((Math.abs(X)-12)/22));
+    const upper=g((Math.abs(X)-32)/22,(Y-8)/7.6);
+    const cheek=g((Math.abs(X)-41)/22,(Y+26)/17);
+    h[14]*=1-.29*upper;
+    h[13]*=.86*(1-.34*cheek)*(1-.97*brow)*(1-.95*beard)*(1-smooth((Math.abs(X)-43)/21));
+  }
   const lip=curve(skull.lips),lining=pts.length;
   const boundary=studio?lip.map(q=>pts.indexOf(q)):null;
   // Pair the two contours by their distance to each corner. The upper
@@ -1935,6 +2097,7 @@ export function modelFace(parent,p) {
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.61,metalness:0,side:T.DoubleSide});
   material.forceSinglePass=true;
   if(portrait)material.defines.JAW_STUDY=1;
+  if(p.id==='sid')material.defines.SID_PORTRAIT=1;
   const features=new T.Vector4(studio?1:0,des?1:0,age,laugh);
   const mime=new T.Vector4(0,0,0,0),accent=new T.Vector4(0,0,0,0);
   let glance=0;

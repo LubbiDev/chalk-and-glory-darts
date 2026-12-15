@@ -1,7 +1,7 @@
 // The clasp is in the coordinate frame of the closed hand. Only the
 // short bow above the swivel is rigid. The dial hangs from that swivel
 // and the two ends of the chain attach to the case.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 const {min,max,cos,sin,PI}=Math;
 const clamp=(a,b=0,c=1)=>max(b,min(c,a));
 const ease=t=>{t=clamp(t);return t*t*(3-2*t);};
@@ -23,7 +23,7 @@ const work=v(),temp=v();
 // The stage path is in a right-hand reference frame even when a watch
 // is carried on the other arm. Give the elbow clearance before the lift.
 // The dial can turn on its spindle without turning the wrist with it.
-export function holdWatch(id,t,walk,speed){
+export function holdWatch(id,t,walk,speed,concede=false){
   const dot=id==='dot';
   const tempo=dot?1.22:1,age=t/tempo;
   const idle=sin(t*(walk?2.42:2.52)+(walk?0:.25));
@@ -31,14 +31,25 @@ export function holdWatch(id,t,walk,speed){
   const turn=walk?ease((t-1.58)/.73):ease((age-1.15)/.73);
   const peek=walk?sin(PI*ease((t-1.23)/.8)):sin(PI*ease((age-.14)/.68));
   const pulse=walk?cos(PI*t/(.46*speed))*(1-ease((t/(.46*speed)-2.24)/.76)):0;
+  // Dot checks the time, gives the watch a little lift to make
+  // sure, then lets the case fall back towards her waistcoat.
+  const lower=concede?ease((age-1.08)/.79):0;
+  const tap=concede?sin(PI*ease((age-.83)/.37)):0;
   const held=1-raise,arc=sin(PI*raise);
   const wrist=v(66+held*(-5+4.2*pulse)+2*turn+11*arc+(dot?0:4),
     42+peek*(walk?4:7)+idle*1.42-held*(92-3.3*pulse)+turn*2.4,
     50+8*turn-14*held+8.7*arc);
-  const palm=q(-.391-.061*raise+.04*peek,.17+.224*raise+.046*turn,.142+.451*raise+.032*peek);
+  const palm=q(-.391-.061*raise+.04*peek,
+    concede?.17+.23*raise+.41*lower:.17+.224*raise+.046*turn,
+    concede?.142+.336*raise-.51*lower+.057*tap:.142+.451*raise+.032*peek);
+  if(concede){
+    wrist.x-=7*lower;
+    wrist.y-=29*raise+45*lower-7*tap;
+    wrist.z-=14*raise+22*lower;
+  }
   const grip=v(...clasp).applyQuaternion(palm).add(wrist);
   const pin=v(...swivel).applyQuaternion(palm).add(wrist);
-  const yaw=.43-.2*held-.34*turn+.047*idle+.29*peek;
+  const yaw=.43-.2*held-.34*turn+.047*idle+.29*peek+(concede?.43*raise+.32*lower:0);
   const bend=.71+.48*raise;
   return {palm,wrist,grip,pin,yaw,bend};
 }
@@ -184,13 +195,13 @@ function dial(frame,prev,last){
 
 // A fixed step with addressable samples gives the same poses at 30,
 // 60 and 120 Hz, on a backward seek, and after a call from another scene.
-export function suspension(id,speed,walk){
+export function suspension(id,speed,walk,concede=false){
   const size=id==='dot'?.848:.697;
   const frames=[];
   const reach=walk?1.38*speed:0;
   function next(){
     const i=frames.length,t=i*dt;
-    const frame=holdWatch(id,t,walk,speed);
+    const frame=holdWatch(id,t,walk,speed,concede);
     frame.size=size;
     frame.load=v(0,-gravity,0);
     if(walk&&t<reach){
@@ -209,7 +220,7 @@ export function suspension(id,speed,walk){
     const t=clamp(seconds,0,9),step=t/dt,i=Math.floor(step),part=step-i;
     while(frames.length<=i+1)next();
     const a=frames[i],b=frames[i+1];
-    const frame=holdWatch(id,t,walk,speed);
+    const frame=holdWatch(id,t,walk,speed,concede);
     const rot=a.rot.clone().slerp(b.rot,part);
     // Evaluate the exact animated parent at this time. Interpolate
     // offsets from it, never the world position of the joint itself.

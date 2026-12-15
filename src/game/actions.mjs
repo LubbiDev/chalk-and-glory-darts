@@ -4,6 +4,8 @@
 // body turn, lean, elbow, set angle, wrist roll, follow, spare hand, flight.
 // Angles are degrees. A positive set angle raises the point.
 const variations={
+  riff:         [10, 5, 3,  7, -4, 17,-52,'hold'],
+  sid:          [17, 4, 4,  9,-12, 19,-48,'hold'],
   rory:         [22, 9,-6, 15,  9, 25,-47,'kick'],
   len:          [26, 2, 6,  3, -5, 10,-54,'hold'],
   mo:           [15, 1, 5,  8, -6, 16,-60,'hold'],
@@ -60,7 +62,7 @@ const pace={lob:.862,dip:.92,hold:.956,check:.944,kick:.998,push:1.023,fast:1.03
 // releases, even when the player switches to a quick scoring rhythm.
 // A short draw in front of glasses leaves room for the flight.
 // Other players take the dart well back beside the cheek.
-const clearance={vera:12,basil:6,joy:7,remy:5,sal:13,big_dave:4,chip:3,
+const clearance={riff:9,sid:5,vera:12,basil:6,joy:7,remy:5,sal:13,big_dave:4,chip:3,
   nell:8,pearl:4,gus:3,ivy:3,silk:3};
 export function actionFor(id){
   const [turn,lean,elbow,set,roll,follow,spares,type]=variations[id]||variations.steady_eddie;
@@ -72,7 +74,14 @@ export function actionFor(id){
   // looping backswing. Quicker darts come from farther over the oche.
   const reach=(type==='hold'?14:type==='push'?16:type==='fast'?13:type==='lob'?8:11)+.068*turn;
   const hinge=id==='dot'?8:Math.max(3,8.5-.29*lean);
-  return {turn,lean,elbow,set,roll,follow,spares,type,drive,line,shoulder,reach,hinge};
+  // Let the back of the flight pass the beard on Sid’s draw.
+  // His arm rejoins the usual throwing line before release.
+  const drawRoom=id==='sid'?7:0;
+  const style={turn,lean,elbow,set,roll,follow,spares,type,drive,line,shoulder,reach,hinge,drawRoom};
+  // Ronnie stands 7.5 cm right of centre, front toe almost straight.
+  // Keep the board fixed. The dart has to travel back across that lane.
+  if(id==='riff')Object.assign(style,{offset:16.65,toe:.126,shortDraw:12.05});
+  return style;
 }
 // A quick thrower is already bringing the next dart up as a measured
 // player settles into the follow-through. Leave the forward swing and
@@ -83,14 +92,14 @@ export const firstDart=tempo=>.674+.51*tempo;
 // Drive scales the release speed. A forward shoulder and lean shorten
 // the remaining distance. Quantise once for the score and audio clocks.
 export function rivalLaunch(id,tempo,hand=-1){
-  const {elbow,lean,type,turn,drive,reach,hinge}=actionFor(id);
+  const {elbow,lean,type,turn,drive,reach,hinge,offset=0}=actionFor(id);
   const time=(336-.75*reach-hinge)/drive+.3*(16-turn)+.6*(5-lean);
   const duration=Math.round(Math.max(300,Math.min(375,time)))/1000;
   const lofted=type==='lob'||type==='dip';
   const direct=type==='push'||type==='fast';
   const strength=lofted?.93:direct?.09:Math.min(.8,tempo);
   return {
-    x:hand*.29,y:(elbow-lean)*.031+.12,z:6.2,
+    x:hand*(.29+offset/22.2),y:(elbow-lean)*.031+.12,z:6.2,
     delivery:{
       loft:.27+.48*strength,
       duration,

@@ -544,6 +544,11 @@ function stageSounds(ctx,bus,id,pace,stride){
     for(let i=1;i*period<2.55;i++){
       if(i*period>1)at(metronome?'wood':'tick',period*i,.53,i%2?.91:1.05);
     }
+  }else if(id==='riff'){
+    at('cloth',1.63,.57,.86,-.12);
+  }else if(id==='sid'){
+    // A two-note bus bell, then a paper bag against his sleeve.
+    at('bell',1.46,.47,.66);at('bell',1.66,.43,.885);at('cloth',2.13,.83,1.18);
   }else if(id==='pip')at('bell',1.66,.69);
   else if(id==='big_dave'||id==='silk'||id==='nora')at('china',id==='nora'?2.21:1.65,.48,id==='big_dave'?.65:1.04);
   else if(id==='flash')for(const t of [1.64,2.23])at('wood',t,.69,1.29);
@@ -558,8 +563,8 @@ function stageSounds(ctx,bus,id,pace,stride){
 const sections={
   keys:'dot steady_eddie pub_shark mo ida frank pat vera',
   organ:'big_dave len brock basil alf pip nell silk',
-  horns:'sal gus treble_hunter marge remy raf chip',
-  guitar:'rory flash rhea joy kit nervy_nigel vito',
+  horns:'sal gus treble_hunter marge remy raf chip sid',
+  guitar:'rory flash rhea joy kit nervy_nigel vito riff',
   synth:'zap dino pearl ada stan ivy tess',
   glass:'flo nora ice gauge reg ezra eli lex'
 };
@@ -614,6 +619,73 @@ export function instrument(ctx,part){
     }
   });
 }
+// Excite three lengths of string with the pick in a different place on
+// each one. Damping at the bridge gradually takes the edge off the bite.
+function roadieAmp(ctx){
+  return material(ctx,'amp-take',1.36,(x,s,noise)=>{
+    const {exp,tanh,min,round}=Math;
+    for(const [frequency,delay,relative,pickup] of [[82.41,0,1,.169],[123.33,.005,.82,.207],[164.64,.009,.71,.238]]){
+      const len=round(s/frequency-.34),pick=round(len*pickup),loop=new Float32Array(len);
+      let loss=0,mid=0;
+      for(let k=0;k<len;k++){
+        mid+=.87*(noise()-mid);
+        loop[k]=mid+.53*Math.sin(TAU*k/len)+.37*Math.sin(TAU*k*2/len);
+      }
+      for(let i=round(delay*s),k=0;i<x.length;i++){
+        const now=loop[k],next=loop[(k+1)%len];
+        const signal=now-loop[(k+pick)%len]*.79;
+        x[i]+=relative*signal;
+        loss+=.73*(.82*now+.18*next-loss);
+        loop[k]=.996*loss;
+        k=(k+1)%len;
+      }
+    }
+    // Clip above the cabinet resonance, then roll off towards 4 kHz.
+    let bass=0,bias=0,cone=0,cap=0,body=0,edge=0;
+    for(let i=0;i<x.length;i++){
+      const t=i/s,v=x[i]+noise()*(.14*exp(-97*t)+.012*exp(-9*t));
+      bass+=.049*(v-bass);
+      const pre=tanh(2.27*(v-.46*bass)+.09);
+      bias+=.105*(pre-bias);
+      const drive=tanh(4.3*pre-2.42*bias+.11);
+      edge+=.021*(drive-edge);
+      cone+=.71*(drive-edge-cone);
+      cap+=.62*(cone-cap);body+=.081*(cap-body);
+      x[i]=.176*(cap-.23*body)*min(1,t*847)*exp(-.87*t);
+    }
+  });
+}
+function levelCheck(ctx,bus,bass,drum,palms,cymbal){
+  const amp=roadieAmp(ctx);
+  // Two short muted notes, a low answer, then a ringing E that
+  // the player turns down between 1.95 and 2.34 on the film clock.
+  const cable=ctx.createGain(),now=ctx.currentTime;
+  cable.connect(bus);
+  cable.gain.setValueAtTime(1,now+1.94);
+  cable.gain.linearRampToValueAtTime(.033,now+2.32);
+  for(const [t,n,hold,force] of [
+    [.021,0,.128,.97],[.193,0,.124,.71],[.364,3,.216,.96],
+    [.697,0,.132,.98],[.869,0,.116,.74],[1.042,5,.272,1],
+    [1.377,0,1.23,1.06]
+  ]){
+    const rate=2**(n/12);
+    for(const side of [-1,1]){
+      const lag=side===1?.0084:0;
+      play(ctx,amp,cable,{time:t+lag,length:hold*rate,rate:rate*(1+.003*side),pan:.62*side,
+        level:force*.63,attack:.001,fade:hold<.2?.048:.069});
+    }
+    play(ctx,bass,cable,{time:t+.008,rate:rate*.376,length:hold*.48,level:force*.62,fade:.047});
+    play(ctx,drum,cable,{time:t-.002,level:.73*force});
+  }
+  for(const time of [.365,1.048]){
+    play(ctx,palms,bus,{time,level:.94,pan:-.23});
+    play(ctx,cymbal,bus,{time,level:.61,rate:.72,pan:.43});
+  }
+  play(ctx,cymbal,bus,{time:1.38,level:.97,rate:.51,pan:.19});
+  for(const time of [2.008,2.120,2.212,2.292]){
+    play(ctx,walkSound(ctx,'tick'),bus,{time,level:.25+.47*(time-2),rate:.79,pan:-.27});
+  }
+}
 export function playTheme(ctx,out,{phrase,bright,beat,tonic,id,pace,stride,part},volume=1){
   const bus=ctx.createGain(),start=ctx.currentTime;
   bus.gain.value=volume;bus.connect(out);
@@ -638,6 +710,16 @@ export function playTheme(ctx,out,{phrase,bright,beat,tonic,id,pace,stride,part}
       const t=i/s,n=r();x[i]=.071*(n-prior)*Math.min(1,t*261)*Math.exp(-28*t);prior=n;
     }
   });
+  if(id==='riff')levelCheck(ctx,bus,bass,drum,palms,cymbal);
+  else playClub(ctx,bus,{note,bass,drum,palms,cymbal,part,phrase,bright,beat,tonic});
+  if(id)stageSounds(ctx,bus,id,pace,stride);
+  bus.gain.setTargetAtTime(0,start+2.6,.1);
+  return ()=>{
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setTargetAtTime(0,ctx.currentTime,.021);
+  };
+}
+function playClub(ctx,bus,{note,bass,drum,palms,cymbal,part,phrase,bright,beat,tonic}){
   const soul=part==='keys'||part==='organ',solo=part==='glass';
   const hard=part==='guitar'||part==='horns';
   const pattern=soul?[.03,1.59,2,3.63]:solo?[0,1,2,4.11]:hard?[0,.98,2,3.04]:[0,1.5,2.5,3.5];
@@ -674,10 +756,4 @@ export function playTheme(ctx,out,{phrase,bright,beat,tonic,id,pace,stride,part}
     const time=beat*(i+(soul&&i%2?.16:0));
     play(ctx,cymbal,bus,{time,rate:1+.18*(i%2),level:(solo?.21:.51)*(i%2?1:.56),pan:-.34});
   }
-  if(id)stageSounds(ctx,bus,id,pace,stride);
-  bus.gain.setTargetAtTime(0,start+2.6,.1);
-  return ()=>{
-    bus.gain.cancelScheduledValues(ctx.currentTime);
-    bus.gain.setTargetAtTime(0,ctx.currentTime,.021);
-  };
 }

@@ -1,9 +1,9 @@
 // Side-camera kinematics in the plane of the oche. Angles are absolute
 // inclinations from horizontal, in degrees. Time zero is separation. The
 // tangents on either side of that frame are deliberately identical.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {seat,pitch} from './hand.mjs?v=121';
-import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {seat,pitch} from './hand.mjs?v=122';
+import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=122';
 
 const rad=Math.PI/180;
 const sat=x=>Math.min(1,Math.max(0,x));
@@ -91,6 +91,13 @@ export function angles(time,style,draw){
   let bend=sample(fore,time)+pull*(back*.74-5.71*shape)+.39*high-.15*elbow-1.42*lower+address*(set-7)*.52;
   let grip=sample(palm,time)+(set-7)*(.23+.67*setUp)*(1-extension)+(.39*back-8.31*shape)*pull-
     (follow-20)*.69*extension;
+  if(style.shortDraw){
+    // A shallow fold, easing back into the unmodified release tangent.
+    // The wrist follows without cocking the point towards the forehead.
+    const short=style.shortDraw*ease((time+.58)/.355)*(1-ease((time+.128)/.109));
+    bend-=short;
+    grip-=.51*short;
+  }
   if(type==='fast'){
     // The quickest throwers take a shorter draw in front of the eye.
     // Stop the forearm first and keep a little more angle at the wrist.
@@ -153,7 +160,8 @@ function rotations(t,style,draw,shoulderZ){
   const {arm,bend,grip,roll,pull,extension}=angles(t,style,draw);
   // A slightly open elbow gives the flight room to pass the cheek.
   const line=style.line??25.48;
-  const lane=line+3.15*pull+Math.max(0,shoulderZ-43)*.22;
+  const room=style.drawRoom?style.drawRoom*(1-ease((t+.146)/.121)):0;
+  const lane=line+(3.15+room)*pull+Math.max(0,shoulderZ-43)*.22;
 
   const yaw=Math.asin(Math.max(-.45,Math.min(.45,(shoulderZ-lane)/(77*Math.cos(arm*rad)))))/rad;
   // A slow, lofted delivery needs a higher release. Rotate the whole
@@ -161,7 +169,7 @@ function rotations(t,style,draw,shoulderZ){
   // offset back on the draw to leave room alongside the cheek.
   const factor=ease((t+.149)/.112)*(1-ease((t-.069)/.114));
   const ground=Math.atan((style.high||0)/19.8)/rad;
-  const sweep=-Math.atan((style.across||0)/19.8)/rad;
+  const sweep=-Math.atan(((style.across||0)-(style.offset||0)/boardUnit)/19.8)/rad;
   // The loft runs out as the wrist opens. Keep pointing at the
   // actual bed until the elbow starts to fold on the way back.
   const lineHeld=ease((t+.149)/.112)*(1-ease((t-.161)/.141));
@@ -193,18 +201,24 @@ export function releasePlan({shoulder,rotation,level,floor,hand,style,draw,durat
   const joint=shoulder.clone().applyQuaternion(rotation),z=joint.z;
   joint.add(V(0,110,0).applyQuaternion(rotation));
   joint.x+=style.reach;
+  joint.z+=style.offset||0;
   joint.y+=level-110;
-  let previous;
-  return function trajectory({x=0,y=0,releaseRates}){
-    if(previous&&previous.x===x&&previous.y===y&&previous.releaseRates===releaseRates)return previous.shot;
+  const cache=[null,null];
+  return function trajectory({x=0,y=0,releaseRates,placement}){
+    const previous=cache[placement?1:0];
+    if(previous&&previous.x===x&&previous.y===y&&previous.releaseRates===releaseRates&&previous.placement===placement)return previous.shot;
     const line={...style,across:x*hand,high:y};
     const {centre,axis,velocity}=travel(z,line,draw,0);
     const start=joint.clone().add(centre);
-    const target=V(boardFace,bullHeight-floor+y*boardUnit,x*boardUnit*hand);
-    const shot=laneFlight(start,axis,target,duration,pointLength,releaseRates);
+    // Only the moving dart sees the landing. A released shot may miss,
+    // but the eyes and the release hand must still follow the line aimed.
+    const hit=placement||{x,y};
+    const target=V(boardFace,bullHeight-floor+hit.y*boardUnit,hit.x*boardUnit*hand);
+    const launch=placement?trajectory({x,y,releaseRates}).velocity:null;
+    const shot=laneFlight(start,axis,target,duration,pointLength,releaseRates,placement,hand,launch);
     shot.change=shot.velocity.clone().sub(velocity);
     shot.joint=joint;
-    previous={x,y,releaseRates,shot};
+    cache[placement?1:0]={x,y,releaseRates,placement,shot};
     return shot;
   };
 }
@@ -311,7 +325,7 @@ const show=Q(-7,-51,-6);
 const align=Q(0,0,-pitch/rad);
 const pickup=V(Math.cos(pitch),Math.sin(pitch),0);
 
-export function exchange(lead,free,rack,{type,height,count,willTake,wave,reset,watch,waiting,finish=0,build=1,hip=49,clearance=0,offerHeight=0}){
+export function exchange(lead,free,rack,{type,height,count,willTake,wave,reset,watch,waiting,finish=0,build=1,hip=49,clearance=0,offerHeight=0,liftArc}){
   const rest=finish?ease((finish-.148)/.476):ease((waiting-.16)/.34);
   // Cradle the spares near the belt and bring the next one up to
   // meet the returning hand, releasing it from the support last.
@@ -379,7 +393,11 @@ export function exchange(lead,free,rack,{type,height,count,willTake,wave,reset,w
       bones.forEach((b,j)=>b.quaternion.copy(from[j].slerp(b.quaternion,weight)));
       if(reset&&!finish){
         const arc=4*weight*(1-weight);
-        const target=offset.lerp(v,weight).addScaledVector(V(taken?15:23,8,9),arc);
+        const path=V(taken?15:23,8,9);
+        // Wait until the stem is clear of the other hand. The arc
+        // vanishes at full lift, preserving the approaching draw.
+        if(taken&&liftArc)path.lerp(V(...liftArc),ease((.84-reset)/.44));
+        const target=offset.lerp(v,weight).addScaledVector(path,arc);
         const shoulder=A.upper.quaternion.clone();
         const elbow=shoulder.clone().multiply(A.fore.quaternion);
         const palm=elbow.clone().multiply(A.hand.quaternion);

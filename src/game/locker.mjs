@@ -1,7 +1,7 @@
 // Keep the original key and raw JSON readable by older copies of the pub.
 // A rolling copy protects normal play. A separate restore point survives
 // subsequent saves after a deliberate import or reset.
-import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=121';
+import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=122';
 
 export const backupKey = STORAGE_KEY + '.previous';
 export const undoKey = STORAGE_KEY + '.before-restore';
@@ -52,6 +52,7 @@ const enums = {
   difficulty:DIFFICULTY_ORDER, aimMode:['oche','2beat','3beat','scatter'],
   commentary:['stadium','all','captions','off'],
   careerMode:['progressive','free_roam'], delivery:['classic','drive','float'],
+  entryStyle:['natural','high','level','low'],
   venueMood:['auto','boozer','sunday','league','ally_pally'], favDouble:['D16','D18','D20'],
   routingMode:['shortcuts','pro_ev'], proSkillTier:['pub','county','pro'],
   grip:['off','one','two','three','four','five'],

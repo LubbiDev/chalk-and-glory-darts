@@ -1,12 +1,12 @@
 // Pose-space cloth correctives. The joint and the fingertips are solved
 // first. Move the seam, underlying chest and bias folds together, leaving
 // all the original hand and flight anchors alone.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 const {abs,sin,cos}=Math;
 function ramp(t){return t<0?0:t>1?1:t*t*(3-2*t);}
 const g=(x,w)=>Math.exp(-((x/w)**2));
 
-export function shoulder(upper,fit,side,spread=1){
+export function shoulder(upper,fit,side,spread=1,cuff=0){
   const body=upper.parent;
   const {position:pos,normal}=body.geometry.attributes;
   const motion=new T.Vector3(),axis=new T.Vector3();
@@ -77,6 +77,8 @@ export function shoulder(upper,fit,side,spread=1){
     const {x:move,y:lift,z:slide}=vector();
     const strain=.177*move+.108*lift;
     const stretch=fit.studio?strain:.31+.99*strain;
+    const pressure=cuff?(cuff>42?10.6:12.62)*ramp((axis.x-.39)/.29):0;
+    const clear=17.41*fit.sleeve;
     for(let j=0;j<cloth.length;j+=12){
       const i=cloth[j],low=lumbar&&cloth[j+2]< -1;
       // The pelvis pass has just reset the lower half in player rigs.
@@ -89,6 +91,25 @@ export function shoulder(upper,fit,side,spread=1){
       const roll=(nx*move+ny*lift+nz*slide)*cloth[j+6];
       const slope=stretch*(nx+.24*side*nz);
       normal.setXYZ(i,nx,ny-.014*roll-slope*cloth[j+10],nz-side*(.043*roll+slope*cloth[j+11]));
+      // When a fuller chest meets the inside of the raised sleeve,
+      // the jersey gives under the arm. Carry the printed panel,
+      // pocket and piping together. Stay clear of the collar and hip.
+      if(pressure&&x>9&&y<9&&y>-54){
+        const X=pos.getX(i),Y=pos.getY(i)-upper.position.y,Z=pos.getZ(i)-upper.position.z;
+        const along=X*axis.x+Y*axis.y+Z*axis.z;
+        const dy=Y-along*axis.y,dz=Z-along*axis.z,dx=X-along*axis.x;
+        const r=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        const u=(clear+9.6-r)/16;
+        if(u<=0)continue;
+        const load=pressure*ramp((9-y)/13)*ramp((y+54)/16)*ramp((x-9)/12)*ramp((along-cuff+24)/18);
+        const shift=load*ramp(u);
+        // Roll the normal with the radial slope of the fold.
+        const angle=u<1?-.375*u*(1-u)*load*(.91*nx+.41*nz)/r:0;
+        pos.setX(i,X-.91*shift);
+        pos.setZ(i,pos.getZ(i)-.41*shift);
+        normal.setY(i,normal.getY(i)+angle*dy);
+        normal.setZ(i,normal.getZ(i)+angle*dz);
+      }
     }
     pos.needsUpdate=normal.needsUpdate=true;
   }

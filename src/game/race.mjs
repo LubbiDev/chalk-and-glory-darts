@@ -1,16 +1,16 @@
 // The five league tables decide movement between divisions. European
 // wins and pairs wins each book a different final. Only world points
 // confer a seed. Money has no influence on any of those four decisions.
-import {scoutStats} from './scouts.mjs?v=121';
-import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=121';
-import {player,cast,roster,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=121';
+import {scoutStats} from './scouts.mjs?v=122';
+import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=122';
+import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=122';
 
 export const women=['pub_shark','sal','ice','dot','mo','nell','marge','ida','vera','nora','pearl','rhea','ada','pat','ivy','flo','tess','joy','zap'];
 export const slamRoutes=['masters','open','lake','n12','cricket','salzburg','matchplay','women','gp','dortmund','clash'];
 
 export function startingTables(seed,form){
   const rng=random(seed);
-  const formBook=cast.map(id=>[id,scoutStats[id][form][0]+rng()*10]);
+  const formBook=leagueCast.map(id=>[id,scoutStats[id][form][0]+rng()*10]);
   const order=[player,...formBook.sort((a,b)=>a[1]-b[1]).map(([id])=>id)];
   return leagueSizes.map((n,i)=>mix(order.splice(0,n),seed+41*i));
 }
@@ -38,7 +38,7 @@ export function contenders(s){
 }
 export function movement(s,id){
   const tier=s.leagues.findIndex(d=>d.includes(id));
-  if(s.league.length!==18)return tier;
+  if(tier<0||s.league.length!==18)return tier;
   const table=divisionTable(s,tier),n=ids(table).indexOf(id);
   const place=contest(s,'playoffs')?.rounds[0].find(g=>g.players.includes(id));
   if(place)return place.won===1?tier:place.players[0]===id?tier+1:tier-1;
@@ -61,7 +61,7 @@ function take(field,n){
 }
 function teamDraw(t,s,a,size){
   const members=size===2?[t.partner]:t.squad;
-  const rest=mix(cast.filter(id=>!members.includes(id)),a.seed+37);
+  const rest=mix(seasonCast(t).filter(id=>!members.includes(id)),a.seed+37);
   const field=[[player,...members],...chunks(rest,size).slice(0,a.event.size-1)];
   a.sides=Object.fromEntries(field.map(squad=>[squad[0],squad]));
   return mix(Object.keys(a.sides),a.seed);
@@ -94,7 +94,7 @@ export function fieldFor(t,s,a){
     // Everyone gets at least one stop. The top seven face the same six
     // chances you do to take a place in Dortmund.
     const tour=take(s.entries,8);
-    const guests=mix(cast.filter(id=>!tour.includes(id)),s.seed+409);
+    const guests=mix(seasonCast(t).filter(id=>!tour.includes(id)),s.seed+409);
     const offset=(e.number-1)*8;
     const pool=[...tour,...guests.concat(guests).slice(offset,offset+8)];
     return bracket(world.filter(id=>pool.includes(id)));
@@ -119,12 +119,13 @@ export function fieldFor(t,s,a){
     return [0,1,2,3].flatMap(i=>pots.map(pot=>pot[i]));
   }
   if(code==='final')return through('world');
-  const draw=take(mix(roster,seed+39),size);
+  const draw=take(mix([player,...seasonCast(t)],seed+39),size);
   if(kind==='queue'||kind==='swiss'||kind==='redraw'||!e.points)return mix(draw,seed);
   return bracket(world.filter(id=>draw.includes(id)));
 }
 export function makeRace(t){
-  const entries=t.leagues.slice().reverse().flat();
+  const cast=seasonCast(t);
+  const entries=t.leagues.slice().reverse().flat().concat(cast.slice(leagueCast.length));
   const stats=Object.fromEntries(entries.map((id,seed)=>[id,
     {id,seed,points:0,earned:0,cash:0,titles:0,won:0,played:0,euro:0,pairs:0}]));
   for(const [i,row] of t.trail.entries()){

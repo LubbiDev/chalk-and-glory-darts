@@ -1,10 +1,10 @@
 // A save has the tables on opening day + a compact list of results. All
 // draws, including other boards and events you miss, are replayable.
-import {withNumbers} from './scorecard.mjs?v=121';
-import {FORM} from '../bots.mjs?v=121';
-import {leagueSizes,programme} from './programme.mjs?v=121';
-import {cast,player,roster,random,mix,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=121';
-import {makeRace,fieldFor,pointsList,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=121';
+import {withNumbers} from './scorecard.mjs?v=122';
+import {FORM} from '../bots.mjs?v=122';
+import {leagueSizes,programme} from './programme.mjs?v=122';
+import {cast,player,leagueCast,seasonCast,random,mix,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=122';
+import {makeRace,fieldFor,pointsList,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=122';
 
 const tierOf=leagues=>leagues.findIndex(div=>div.includes(player));
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
@@ -12,13 +12,13 @@ const cleanForm=form=>Object.hasOwn(FORM,form)?form:'league';
 const validSeed=n=>valid(n)&&n<=4294967295;
 const max=4294967296;
 const cache=new WeakMap();
-const signature=t=>[t.seed,t.year,t.form,t.fieldVersion,t.log.length,t.partner,...t.squad].join('/');
+const signature=t=>[t.seed,t.year,t.form,t.fieldVersion,t.castSize,t.log.length,t.partner,...t.squad].join('/');
 
 export function newCampaign(form='league',rng=Math.random){
   const seed=Math.floor(rng()*max)>>>0;
   const level=cleanForm(form),leagues=startingTables(seed,level);
   const squad=mix(cast,seed+30).slice(0,3);
-  return {v:3,fieldVersion:2,seed,form:level,year:1,division:0,partner:squad[0],squad,
+  return {v:3,fieldVersion:2,castSize:cast.length,seed,form:level,year:1,division:0,partner:squad[0],squad,
     leagues,invited:leagues[4].slice(0,8),log:[],history:[],trail:[]};
 }
 function startDate(t,s){
@@ -104,8 +104,8 @@ export function canSelect(s){
   return a.event.code==='p1'?1:a.event.code==='cup'?3:0;
 }
 export function selectSide(t,ids){
-  const size=canSelect(campaignState(t));
-  if(!size||!Array.isArray(ids)||ids.length!==size||new Set(ids).size!==size||!ids.every(id=>cast.includes(id)))return false;
+  const size=canSelect(campaignState(t)),eligible=seasonCast(t);
+  if(!size||!Array.isArray(ids)||ids.length!==size||new Set(ids).size!==size||!ids.every(id=>eligible.includes(id)))return false;
   if(size===1)t.partner=ids[0];
   else t.squad=ids.slice();
   return true;
@@ -162,16 +162,20 @@ export function nextCampaign(t,form){
 // before touching the live game. A truncated log fails the locker check.
 const listOf=(list,size,allowed)=>Array.isArray(list)&&list.length===size&&new Set(list).size===size&&list.every(id=>allowed.includes(id));
 export function readCampaign(raw){
+  const eligible=seasonCast(raw);
+  if(!eligible)return null;
+  const roster=[player,...eligible],league=[player,...leagueCast];
   if(!raw||raw.v!==3||!validSeed(raw.seed)||!valid(raw.year)||!raw.year||raw.year>999999||
-     !Object.hasOwn(FORM,raw.form)||!listOf(raw.invited,8,roster)||!listOf(raw.squad,3,cast)||
-     !cast.includes(raw.partner)||!Array.isArray(raw.log)||raw.log.length>1200||
+     !Object.hasOwn(FORM,raw.form)||!listOf(raw.invited,8,roster)||!listOf(raw.squad,3,eligible)||
+     !eligible.includes(raw.partner)||!Array.isArray(raw.log)||raw.log.length>1200||
      !Array.isArray(raw.leagues)||raw.leagues.length!==leagueSizes.length||
-     !raw.leagues.every((d,i)=>listOf(d,leagueSizes[i],roster))||!listOf(raw.leagues.flat(),roster.length,roster)||
+     !raw.leagues.every((d,i)=>listOf(d,leagueSizes[i],league))||!listOf(raw.leagues.flat(),league.length,league)||
      raw.division!==tierOf(raw.leagues)||!Array.isArray(raw.trail)||raw.trail.length!==Math.min(2,raw.year-1))return null;
   const t={v:3,year:raw.year,seed:raw.seed,division:raw.division,form:raw.form,
     partner:raw.partner,squad:raw.squad.slice(),leagues:raw.leagues.map(row=>row.slice()),invited:raw.invited.slice(),log:[],history:[],trail:[]};
   // Older saves omit this key. Keep their draw model for the whole year.
   if(raw.fieldVersion===2)t.fieldVersion=2;
+  if(raw.castSize!==undefined)t.castSize=raw.castSize;
   const codes=programme(t.year).map(e=>e.code);
   for(const recent of raw.trail){
     if(!recent||typeof recent!=='object'||Array.isArray(recent))return null;

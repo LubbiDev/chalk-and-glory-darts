@@ -2,7 +2,7 @@
 // A route has to stay open after the chosen dart. A missed treble is a new
 // calculation, never permission to continue subtracting the planned route.
 import {bedValue,isCheckoutable1Dart as one,isCheckoutable2Dart as two,isCheckoutable3Dart as three,
-  G44_BY_SCORE,TON_PLUS_BY_SCORE,BOARD_AUDIT_101_109,getOneDartSetup62to70} from '../engine.mjs?v=121';
+  G44_BY_SCORE,TON_PLUS_BY_SCORE,BOARD_AUDIT_101_109,getOneDartSetup62to70} from '../engine.mjs?v=122';
 
 const beds=['T20','T19','T18','T17','T16','T15','T14','T13','T12','T11','BULL','25',
   ...Array.from({length:20},(_,i)=>'S'+(20-i)),
@@ -20,7 +20,8 @@ const favouriteRoutes={
   vera:{121:'T20',101:'T17'},pip:{141:'T20',81:'T19',78:'T18'},ezra:{170:'T20',167:'T20',164:'T19',161:'T20',110:'T20',107:'T19',101:'T17'},
   nora:{100:'T20',97:'T19',80:'T20',77:'T19',60:'S20'},eli:{141:'T20',81:'T19'},
   pearl:{150:'BULL',100:'BULL'},rhea:{160:'T20',100:'T20'},gus:{100:'T20',60:'S20'},ada:{86:'T18'},stan:{141:'T20',81:'T19'},
-  ivy:{121:'T20',61:'S11'},lex:{96:'T20',93:'T19',90:'T18'},zap:{82:'BULL'}
+  ivy:{121:'T20',61:'S11'},lex:{96:'T20',93:'T19',90:'T18'},zap:{82:'BULL'},sid:{119:'T19',62:'T12',100:'T20'},
+  riff:{141:'T19',84:'T20'}
 };
 
 // On a scoring visit, these players react to what has already landed.
@@ -99,6 +100,7 @@ function pairAim(bot,rem,left,rival,prior,lane,golden){
     case 'joy':return pick(one(rival)&&lane,tops);
     case 'lex':return pick(fav,rem>=86&&'T18');
     case 'remy':return pick(fav,lane);
+    case 'riff':return pick(tops,last==='T20'&&'T20',ten);
   }
 }
 
@@ -108,7 +110,7 @@ function pairAim(bot,rem,left,rival,prior,lane,golden){
 const rehearsed={
   sal:110,silk:121,mo:141,nell:138,pip:141,ida:117,vera:121,ezra:170,
   nora:100,eli:81,pearl:150,rhea:160,gus:100,ada:86,stan:141,ivy:121,
-  lex:96,zap:82
+  lex:96,zap:82,sid:119,riff:141
 };
 function signatureLeave(id,rem,left,normal){
   const target=rehearsed[id],n=(rem-target)/3;
@@ -221,6 +223,16 @@ export function guestAim(bot,rem,left,rival,prior=[]){
   return picks[0];
 }
 
+// Sid always takes a direct finish, including bull. Reconstruct the
+// earlier leaves from public marks only. A missed D13 followed by a
+// single to repair the split is still a second look at a double.
+function secondLook(rem,prior){
+  for(let i=prior.length-1;i>=0;i--){
+    rem+=bedValue(prior[i]);
+    if(one(rem))return true;
+  }
+  return false;
+}
 // Grouping changes the spread BEFORE sampling. A hot streak never guarantees
 // the next dart. No result can move after it has left the player's hand.
 export function guestSpread(bot,rem,rival,aim,match,prior){
@@ -294,6 +306,12 @@ export function guestSpread(bot,rem,rival,aim,match,prior){
     case 'lex':return match?(!last?1.22:three(rival)&&prior.length===2?.66:1):1;
     case 'remy':return !last&&bot.visitNumber>1?1.22:
       (match&&aim===bot.favDouble||scoring&&aim===bot.firstBed&&last===aim)?.81:1;
+    case 'riff':
+      // Hitting S20 with a dart for tops forces a fast change of line.
+      // Starting a fresh turn on tens carries no such penalty.
+      if(match)return aim==='D20'?.79:aim==='D10'&&last==='S20'?1.29:1;
+      return scoring&&last===aim?.78:1;
+    case 'sid':return match?(secondLook(rem,prior)?1.36:aim==='D13'?.70:.81):1;
     case 'zap':return match?(last==='BULL'?.74:retry?1.32:1):1;
     default:return 1;
   }
@@ -301,6 +319,7 @@ export function guestSpread(bot,rem,rival,aim,match,prior){
 
 export function gapForShot(bot,gap,t,index,prior){
   if(!index)return 0;
+  if(bot.id==='sid'&&t.isMatchDart)return gap+(secondLook(t.aimed.value,prior)?-.162:.197);
   if(bot.id==='dot'&&t.isMatchDart)return gap+.13;
   if(bot.id==='kit'&&index===1&&bot.visitNumber>1)return gap+.11;
   if(bot.id==='rory'&&['S1','S5'].includes(prior.at(-1)))return gap+.13;

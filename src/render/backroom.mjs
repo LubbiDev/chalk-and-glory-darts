@@ -1,6 +1,6 @@
 // The room on the reverse camera is measured in metres. The two interiors
 // each occupy the same draw as the stand they replace.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 
 const tau=Math.PI*2;
 const unit=222;

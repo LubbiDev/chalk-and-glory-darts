@@ -1,10 +1,10 @@
 // Compact score lines shared by the result screen and the yearbook.
-import {eventFor,groupTable,fixtureGame} from '../game/season.mjs?v=121';
-import {divisionTable,pools} from '../game/draws.mjs?v=121';
-import {weeklyTable,movement,raceList,slamRoutes} from '../game/race.mjs?v=121';
-import {divisionNames} from '../game/programme.mjs?v=121';
-import {rivalById} from '../game/circuit.mjs?v=121';
-import {dressVisit} from '../game/exhibition.mjs?v=121';
+import {eventFor,groupTable,fixtureGame} from '../game/season.mjs?v=122';
+import {divisionTable,pools} from '../game/draws.mjs?v=122';
+import {weeklyTable,movement,raceList,slamRoutes} from '../game/race.mjs?v=122';
+import {divisionNames} from '../game/programme.mjs?v=122';
+import {rivalById} from '../game/circuit.mjs?v=122';
+import {dressVisit} from '../game/exhibition.mjs?v=122';
 export const shortName=id=>id==='you'?'You':rivalById(id)?.short||'To play';
 export const prizeText=n=>'£'+n.toLocaleString('en-GB');
 
@@ -219,6 +219,8 @@ const replies={
   joy:['I’m still here.','Keep the towel where it is.','Listen for the bell.'],
   lex:['You beat me to it.','Just in time.','Who’s got the stopwatch?'],
   remy:['That goes on the other team’s tab.','I’ll take that one myself.','Is it my turn to sign in?'],
+  sid:['You’re quick. I’m still taking orders.','First stop. Mind the doors.','One set gone. Anyone tipped the driver?'],
+  riff:['That woke the drummer up.','Right. Same again, a touch louder.','Who’s unplugged me?'],
   zap:['I’ve got another credit.','Top of the screen.','Where’s the pause button?']
 };
 const locals={

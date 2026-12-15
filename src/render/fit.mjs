@@ -1,18 +1,21 @@
 // Wardrobe measurements are taken in model space. Each horizontal section
 // has separate front, back and side extents. The chest, waist and seat are
 // independent, even for two players of the same shoulder width.
-import {buildContour} from './body-block.mjs?v=121';
+import {buildContour} from './body-block.mjs?v=122';
 const slim=new Set(['pip','mo','gauge','eli','frank','stan','lex','nervy_nigel']);
 const athletic=new Set(['rory','rhea','tess','ice','joy','kit','flash','brock','ezra','vito']);
-const stocky=new Set(['gus','chip','big_dave','remy','raf','nell','sal','pearl','dot','marge','treble_hunter','alf']);
+const stocky=new Set(['sid','gus','chip','big_dave','remy','raf','nell','sal','pearl','dot','marge','treble_hunter','alf']);
 const tall=new Set(['gauge','nora','tess','rory','pip','brock','silk','treble_hunter','eli','stan','joy','lex']);
 const short=new Set(['sal','mo','ada','chip','dot','alf','pearl','steady_eddie','flash','frank','len','ida']);
-const heavy=new Set(['big_dave','remy','alf','gus','basil','len','chip','marge','sal']);
+const heavy=new Set(['sid','big_dave','remy','alf','gus','basil','len','chip','marge','sal']);
 const soft=(x,w)=>Math.exp(-((x/w)**2));
 // Garment pattern at eight heights from the armhole down to the belt.
 // Front and side curves can peak at different heights. Each pattern
 // sets the back ease and can include a sleeve allowance.
 const madeToMeasure={
+  sid:{front:[46.3,51.8,52.6,55.1,61.3,67.6,67.1,62.9],
+        side:[54.1,55.1,55.4,57.2,60.6,64.2,64.4,62.8],
+        rear:[41.2,40.5,39.2,38.1,37.7,38.7,40.2,41.4],arm:.143},
   big_dave:{front:[50.1,55.7,57.9,60.5,65.4,71.9,70.3,65.9],
              side:[60.1,61.4,62.2,63.8,67.2,71.3,69.7,65.1],back:2.1,arm:0.087},
   alf:{front:[46.2,51.2,53.9,57.6,62.8,66.7,63.4,59.4],
@@ -110,13 +113,13 @@ export function fitFor(p){
   const pattern=madeToMeasure[id],bulk=pattern?.arm||0;
   // Keep the standard forearm and cuff unless the pattern sizes the sleeves.
   const tailored=pattern?.arm!=null;
-  const stretch=tall.has(id)?1.066:short.has(id)?.967:1;
+  const stretch=id==='sid'?.953:tall.has(id)?1.066:short.has(id)?.967:1;
   const build=1+.74*b;
   const shoulder=des?46.83:monty?51.28:d?44:(f?38.9:42.7)*build+(a?2.1:0);
   const shoulderRise=d?2.6:a?3.6:l?-.7:1;
   const sleeve=des?1.029:monty?1.012:d?1.048:(f?.86:.958)*(1+.67*b)+(a?.044:s?.027:0)+bulk*.65;
-  const arm=des?.977:monty?.988:d?.998:(f?.869:.941)*(1+(tailored?.36:.65)*b)+(a?.037:0)+bulk*.29;
-  const waist=des?42.31:monty?59.7:d?39:(f?34.4:40.2)*size+(h?3.84:0)-(a?3.1:0);
+  const arm=id==='sid'?1.157:des?.977:monty?.988:d?.998:(f?.869:.941)*(1+(tailored?.36:.65)*b)+(a?.037:0)+bulk*.29;
+  const waist=id==='sid'?56.82:des?42.31:monty?59.7:d?39:(f?34.4:40.2)*size+(h?3.84:0)-(a?3.1:0);
   const belt=des?45.67:monty?57.5:d?49.1:waist+(f?6.6:1.26)+(l?1.1:0);
   const seat=des?51.28:monty?58.54:d?63.1:belt+(f?11.3:l?6.3:h?1.5:4.73);
   const seatDepth=des?36.51:monty?43.92:d?43.4:(f?35.65:33.31)*build+(h?4:0);
@@ -124,9 +127,9 @@ export function fitFor(p){
   const beltX=des?2.89:monty?6.72:d?6.13:(h?5.3:2.52)*size;
   const leg=d?187.6:(f?186.8:193.9)*stretch;
   const floor=124+leg+21;
-  const neck=des?14.15:monty?15.85:d?15:(f?12.6:15.1)*build+(h?1.6:0);
-  const chin=d?35.9:(f?35.2:34)+(l?1.72:a?-.2:h?-2.27:0);
-  const crown=d?.901:l?.91:h?.967:.936;
+  const neck=id==='sid'?17.8:des?14.15:monty?15.85:d?15:(f?12.6:15.1)*build+(h?1.6:0);
+  const chin=id==='sid'?32.8:d?35.9:(f?35.2:34)+(l?1.72:a?-.2:h?-2.27:0);
+  const crown=id==='sid'?1.011:d?.901:l?.91:h?.967:.936;
   const hip=d?25.48:Math.min(seat*.442,25.9);
   // Sal keeps a short, measured step under the evening flare. Marge's
   // longer stride leaves more space to swing the deep trouser cuffs.
@@ -195,7 +198,7 @@ export function fitFor(p){
     for(let j=0;j<pattern.front.length;j++){
       const row=block[top-j];
       row[1]=pattern.front[j]??row[1];
-      row[2]+=pattern.back*soft(row[0]+51,27);
+      row[2]=pattern.rear?.[j]??row[2]+pattern.back*soft(row[0]+51,27);
       row[3]=pattern.side[j];
     }
   }

@@ -1,7 +1,7 @@
 // Three shots in Throw Lab. No XP, checkout rules, saved scores or motor
 // diagnosis. A miss describes the recorded press, lift and actual tip.
-import { bedValue } from '../engine.mjs?v=121';
-import { positionName } from './footwork.mjs?v=121';
+import { bedValue } from '../engine.mjs?v=122';
+import { positionName } from './footwork.mjs?v=122';
 
 export const warmTargets=Object.freeze(['S20','T20','D16']);
 const onTime=release=>['Spot on','On time','Level'].includes(release);

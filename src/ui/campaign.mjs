@@ -1,16 +1,16 @@
-import {headshot} from './portraits.mjs?v=121';
-import {routeStrip,diary,nextCut,playedMatches,tourFinishes} from './diary.mjs?v=121';
-import {tourDrill,exampleOut} from '../game/academy.mjs?v=121';
-import {programme,acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=121';
-import {cast,divisionTable,pools,roundLabel,knockoutName,seriesState} from '../game/draws.mjs?v=121';
-import {raceList,weeklyTable,pointsList,byPurse,movement,invites,slamRoutes} from '../game/race.mjs?v=121';
-import {canSelect,newCampaign,selectSide,withdraw} from '../game/campaign.mjs?v=121';
-import {position,tourState,nextYear,fixtureGame,groupTable,pairsFor,queueScores,newTour,calendar as shortDates,acts as shortActs} from '../game/season.mjs?v=121';
-import {rivalNotes} from '../game/rivalry.mjs?v=121';
-import {rivalById} from '../game/circuit.mjs?v=121';
-import {DIFFICULTY_PROFILES} from '../game/config.mjs?v=121';
-import {scoutStats} from '../game/scouts.mjs?v=121';
-import {partnerDouble,dateResult,entryStatus,qualification,consequences,tableBrief,matchScore,prizeText as money,shortName as short} from './bulletin.mjs?v=121';
+import {headshot} from './portraits.mjs?v=122';
+import {routeStrip,diary,nextCut,playedMatches,tourFinishes} from './diary.mjs?v=122';
+import {tourDrill,exampleOut} from '../game/academy.mjs?v=122';
+import {programme,acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=122';
+import {cast,divisionTable,pools,roundLabel,knockoutName,seriesState} from '../game/draws.mjs?v=122';
+import {raceList,weeklyTable,pointsList,byPurse,movement,invites,slamRoutes} from '../game/race.mjs?v=122';
+import {canSelect,newCampaign,selectSide,withdraw} from '../game/campaign.mjs?v=122';
+import {position,tourState,nextYear,fixtureGame,groupTable,pairsFor,queueScores,newTour,calendar as shortDates,acts as shortActs} from '../game/season.mjs?v=122';
+import {rivalNotes} from '../game/rivalry.mjs?v=122';
+import {rivalById} from '../game/circuit.mjs?v=122';
+import {DIFFICULTY_PROFILES} from '../game/config.mjs?v=122';
+import {scoutStats} from '../game/scouts.mjs?v=122';
+import {partnerDouble,dateResult,entryStatus,qualification,consequences,tableBrief,matchScore,prizeText as money,shortName as short} from './bulletin.mjs?v=122';
 
 const btn=(action,label,cls='',pressed,disabled=false)=>`<button type="button" class="${cls}" data-world="${action}"${pressed!=null?' aria-pressed="'+pressed+'"':''}${disabled?' disabled':''}>${label}</button>`;
 const go=(id,label,disabled)=>btn(id,label+' <b>›</b>','wt-go',null,disabled);
@@ -20,14 +20,14 @@ const art=id=>id==='you'?'<i class="cg-you">You</i>':headshot(rivalById(id));
 const familiar=id=>short(id).slice(0,1)+short(id).slice(1).toLowerCase();
 const formNames={local:'Local',league:'League',county:'County',masters:'Masters',world:'World'};
 const options=(value,items)=>Object.entries(items).map(([k,title])=>`<option value="${k}" ${k===String(value)?'selected':''}>${title}</option>`).join('');
-// The mean of the 45 published estimates. Players may be drawn in
+// The mean of all published estimates. Players may be drawn in
 // different proportions within a particular season.
 const estimates=Object.values(scoutStats);
 export const formLabels=Object.fromEntries(Object.entries(formNames).map(([level,name])=>{
   const mean=estimates.reduce((sum,row)=>sum+row[level][0],0)/estimates.length;
   return [level,name+' · '+Math.round(mean)+' avg'];
 }));
-const pick=(value,locked=false)=>`<label class="cg-level">Rival form <select id="wt-form" ${locked?'disabled title="Rival form is fixed for this year"':'title="Estimated three-dart average across all 45 opponents"'}>${options(value,formLabels)}</select></label>`;
+const pick=(value,locked=false)=>`<label class="cg-level">Rival form <select id="wt-form" ${locked?'disabled title="Rival form is fixed for this year"':'title="Estimated three-dart average across all '+estimates.length+' opponents"'}>${options(value,formLabels)}</select></label>`;
 const tag=text=>`<span class="wt-tag">${text}</span>`;
 const iconDate=e=>!e.date?`<time>${e.month.slice(0,3)}</time>`:`<time>${e.date.split(' ').join(' <small>')}</small></time>`;
 const cover=(scene,html,cls='')=>`<section class="cg-cover ${cls}" data-place="${scene}">${html}</section>`;
@@ -422,7 +422,7 @@ function teamPage(s,t,chosen){
   const cap=canSelect(s),squad=cap===3;
   const order=Array.from({length:cap},(_,i)=>!squad?short(chosen[i]):chosen[i]?
     btn('remove-'+i,(i+2)+' · '+short(chosen[i])+' ×','cg-member'):'<span>'+(i+2)+' · —</span>').join(' ');
-  const field=cast.slice().sort((x,y)=>name(x).localeCompare(name(y))).map(id=>{
+  const field=cast.filter(id=>s.stats[id]).sort((x,y)=>name(x).localeCompare(name(y))).map(id=>{
     const i=chosen.indexOf(id);
     const [avg,,dbl]=scoutStats[id][t.form];
     const full=squad&&chosen.length===cap&&i<0;
@@ -455,7 +455,7 @@ function top(t,s,page,back){
   const setup=page==='choose'||!s;
   const nav=setup?'':`<nav aria-label="Career">${Object.entries({home:s.next?'Match day':'Year end',calendar:'Calendar',table:'Standings',archive:'Honours',players:'Players'}).map(([id,item])=>btn(id,item,'',page===id)).join('')}</nav>`;
   const rank=s?position(s):0,points=s?.stats.you.points;
-  return `<header>${btn('back','‹ &nbsp; '+(back?'Back':'Home'))} ${page==='home'&&s?.next?btn('journal','Diary ›','td-mini'):''}${nav}${setup?btn('commentary','Commentary','cg-mic')+btn('players','45 players ›'):
+  return `<header>${btn('back','‹ &nbsp; '+(back?'Back':'Home'))} ${page==='home'&&s?.next?btn('journal','Diary ›','td-mini'):''}${nav}${setup?btn('commentary','Commentary','cg-mic')+btn('players',cast.length+' players ›'):
     `<div class="wt-position"><b>${s.months.length||t.trail.length?'#'+rank:'–'}</b><div>Year ${t.year} · ${t.form}<small>${points} ${points===1?'pt':'pts'} · ${money(s.stats.you.cash)}</small></div></div>`}</header>`;
 }
 

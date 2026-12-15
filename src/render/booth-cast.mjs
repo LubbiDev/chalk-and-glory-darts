@@ -1,15 +1,15 @@
 // Des and Monty have independent portrait fits on the player animation
 // cage. The set's +X is towards the lens and +Z is screen left.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {group,sculpt,makeArm} from './players.mjs?v=121';
-import {modelFace} from './face.mjs?v=121';
-import {fitFor} from './fit.mjs?v=121';
-import {poseNormals} from './form.mjs?v=121';
-import {studioHem} from './drape.mjs?v=121';
-import {studioDress} from './tailor.mjs?v=121';
-import {sweep} from './groom.mjs?v=121';
-import {hair} from './booth-groom.mjs?v=121';
-import {boothFaces} from './booth-fits.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {group,sculpt,makeArm} from './players.mjs?v=122';
+import {modelFace} from './face.mjs?v=122';
+import {fitFor} from './fit.mjs?v=122';
+import {poseNormals} from './form.mjs?v=122';
+import {studioHem} from './drape.mjs?v=122';
+import {studioDress} from './tailor.mjs?v=122';
+import {sweep} from './groom.mjs?v=122';
+import {hair} from './booth-groom.mjs?v=122';
+import {boothFaces} from './booth-fits.mjs?v=122';
 
 const {cos,sin,PI}=Math;
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
@@ -87,13 +87,17 @@ function headset({part,line,oval,loop},s){
     oval(gold,9,28,d*38.63,2.3,2.6,2.59);
     oval(black,10.65,28,d*39,1.29,1.54,1.42);
   }
-  const boom=[[5,18,39],[16,11,36],[27,6.4,31],[36.4,7.1,24],[39.5,8.6,17.4]];
+  // Des turns further across the desk. Set his boom just below the cheek
+  // so the windscreen stays beside his mouth even in profile.
+  const [mx,my,mz]=s>0?[26.8,6.2,26.4]:[39.59,8.31,18.39];
+  const boom=[[5,18,39],[16,11,36],s>0?[20,7,34.4]:[27,6.4,31],
+    [mx-3.19,my-1.21,mz+5.61],[mx-.09,my+.29,mz-.99]];
   line(ink,1.08,...boom.map(([x,y,z])=>[x,y,z*s]));
   line('#93929b',.32,...boom.map(([x,y,z])=>[x+.69,y+.59,z*s]));
   oval(ink,6,17,s*39,3.1,3,2.5);
   oval(gold,7,17,s*41,1.4,1.4,.89);
-  oval(metal,37.28,7.67,22.9*s,1.54,1.53,2.67,.03,-.41*s);
-  oval('#111224',39.59,8.31,s*18.39,3.11,3.32,5.16,.07,-.41*s,-.19*s);
+  oval(metal,mx-2.31,my-.64,(mz+4.51)*s,1.54,1.53,2.67,.03,-.41*s);
+  oval('#111224',mx,my,s*mz,3.11,3.32,5.16,.07,-.41*s,-.19*s);
 }
 
 export function announcer(scene,atlas,des){

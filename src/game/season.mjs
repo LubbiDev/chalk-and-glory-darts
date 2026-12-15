@@ -1,13 +1,14 @@
 // The tour is a sequence of actual legs. A season seed and the player's
 // results reconstruct the draw. Reopening a save cannot reroll a table.
-import { withNumbers } from './scorecard.mjs?v=121';
-import { atForm, BOT_IDS, FORM, simulateBotMatchVisit } from '../bots.mjs?v=121';
-import { CAST, dressVisit } from './exhibition.mjs?v=121';
-import { rivalById } from './circuit.mjs?v=121';
+import { withNumbers } from './scorecard.mjs?v=122';
+import { atForm, BOT_IDS, FORM, simulateBotMatchVisit } from '../bots.mjs?v=122';
+import { CAST, dressVisit } from './exhibition.mjs?v=122';
+import { rivalById } from './circuit.mjs?v=122';
 
-import {programme} from './programme.mjs?v=121';
-import {pointsList,movement} from './race.mjs?v=121';
-import {campaignState,readCampaign,recordCampaignLeg,selectSide,nextCampaign} from './campaign.mjs?v=121';
+import {leagueCast,seasonCast} from './draws.mjs?v=122';
+import {programme} from './programme.mjs?v=122';
+import {pointsList,movement} from './race.mjs?v=122';
+import {campaignState,readCampaign,recordCampaignLeg,selectSide,nextCampaign} from './campaign.mjs?v=122';
 
 // End-of-visit calls are always part of Tour x01. The two optional
 // drills are deliberately independent of Academy and Match Night.
@@ -65,9 +66,9 @@ export const divisions=['Pub circuit','County circuit','National circuit','World
 export const queueScores=[61,81,100,121,132,141,170];
 export const gameName={...Object.fromEntries(queueScores.map(n=>[n,n+' double out'])),'301':'301','301di':'301 Double In','501':'501','501di':'501 Double In','701':'Pairs 701','1001':'Team 1001',cricket:'Cricket',quad:'Quadruples'};
 const roster=[...BOT_IDS,...CAST.map(r=>r.id)];
+const places=19;
 const you='you';
 const whole=n=>Number.isSafeInteger(n)&&n>=0;
-const validId=id=>id===you||roster.includes(id);
 const winner=g=>g.players[g.won];
 const rand=seed=>()=>{
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
@@ -84,18 +85,34 @@ function shuffle(field,seed){
 function yearSeed(tour,offset){return (tour.seed+Math.imul(2371,tour.year)+Math.imul(64901,offset))>>>0;}
 export function newTour(form='league',rng=Math.random){
   const seed=Math.floor(rng()*4294967296);
-  return {v:2,fieldVersion:2,castSeed:seed,form:Object.hasOwn(FORM,form)?form:'league',year:1,division:0,seed,log:[],history:[],partner:null};
+  return {v:2,fieldVersion:2,castSize:roster.length,castSeed:seed,form:Object.hasOwn(FORM,form)?form:'league',year:1,division:0,seed,log:[],history:[],partner:null};
 }
 export function tourBot(id,form){
   const bot=rivalById(id);
   return atForm(bot,form);
 }
-// Stride round a fixed deck so all 45 players get bookings within three
+// Stride round a fixed deck so all players get bookings within three
 // seasons. The seven league places rotate independently of the event draw.
 export function tourField(t){
-  const deck=shuffle(roster,t.castSeed);
-  const first=((t.year-1)%deck.length)*19;
-  return Array.from({length:19},(_,i)=>deck[(first+i)%deck.length]);
+  const eligible=seasonCast(t),oneCardSize=leagueCast.length+1;
+  // Recreate the deck this career actually started with. The first open
+  // card may have been in its shuffle, or added later to an older tour.
+  const initial=t.openYear?leagueCast:t.secondOpenYear?eligible.slice(0,oneCardSize):eligible;
+  const deck=shuffle(roster.filter(id=>initial.includes(id)),t.castSeed);
+  let epoch=1;
+  function expand(year,size){
+    // Continue at the next unbooked rival. Keep both newcomers on the
+    // first bill when an old career skips straight from 45 to 47.
+    const first=(year-epoch)%deck.length*places%deck.length;
+    deck.push(...deck.splice(0,first));
+    const added=eligible.slice(deck.length,size);
+    deck.splice(t.castSeed%(places-added.length+1),0,...added);
+    epoch=year;
+  }
+  if(t.openYear)expand(t.openYear,t.secondOpenYear?oneCardSize:eligible.length);
+  if(t.secondOpenYear)expand(t.secondOpenYear,eligible.length);
+  const first=(t.year-epoch)%deck.length*places;
+  return Array.from({length:places},(_,i)=>deck[(first+i)%deck.length]);
 }
 function newState(t){
   const field=tourField(t);
@@ -307,7 +324,7 @@ function append(t,s,r){
   if(won!==null){advanceRound(t,s,won);ready(t,s);}
 }
 const cache=new WeakMap();
-const seasonKey=t=>[t.seed,t.castSeed,t.year,t.form,t.fieldVersion,t.log.length,t.partner,t.division].join('/');
+const seasonKey=t=>[t.seed,t.castSeed,t.year,t.form,t.fieldVersion,t.castSize,t.openYear,t.secondOpenYear,t.log.length,t.partner,t.division].join('/');
 export function tourState(t){
   if(t?.v===3)return campaignState(t);
   if(!t)return null;
@@ -357,16 +374,33 @@ export function nextYear(t,form){
   if(!s||s.next)return null;
   const record={year:t.year,champion:s.months.at(-1).champion,rank:position(s),division:t.division,
     wins:s.months.filter(m=>m.win).length,cash:s.stats.you.cash,points:s.stats.you.points,titles:s.stats.you.titles};
-  return {...newTour(form,rand(yearSeed(t,1100))),castSeed:t.castSeed,year:t.year+1,division:promotion(s,t.division),history:[record,...t.history].slice(0,20)};
+  const next={...newTour(form,rand(yearSeed(t,1100))),castSeed:t.castSeed,year:t.year+1,division:promotion(s,t.division),history:[record,...t.history].slice(0,20)};
+  if(t.openYear)next.openYear=t.openYear;
+  if(t.secondOpenYear)next.secondOpenYear=t.secondOpenYear;
+  const size=seasonCast(t).length;
+  if(size<next.castSize)next[size===leagueCast.length?'openYear':'secondOpenYear']=next.year;
+  return next;
 }
 export function readTour(raw){
   if(raw?.v===3)return readCampaign(raw);
   if(!raw||raw.v!==2||!whole(raw.castSeed)||raw.castSeed>4294967295||!whole(raw.seed)||raw.seed>4294967295||!whole(raw.year)||!raw.year||
     !Object.hasOwn(FORM,raw.form)||!whole(raw.division)||!divisions[raw.division]||!Array.isArray(raw.log))return null;
-  const t={v:2,castSeed:raw.castSeed,seed:raw.seed,form:raw.form,year:raw.year,division:raw.division,log:[],history:[],partner:roster.includes(raw.partner)?raw.partner:null};
+  const eligible=seasonCast(raw);
+  if(!eligible)return null;
+  const t={v:2,castSeed:raw.castSeed,seed:raw.seed,form:raw.form,year:raw.year,division:raw.division,log:[],history:[],partner:eligible.includes(raw.partner)?raw.partner:null};
   if(raw.fieldVersion===2)t.fieldVersion=2;
+  if(raw.castSize!==undefined)t.castSize=raw.castSize;
+  if(raw.openYear!==undefined){
+    if(!whole(raw.openYear)||raw.openYear<2||raw.openYear>t.year||eligible.length<=leagueCast.length)return null;
+    t.openYear=raw.openYear;
+  }
+  if(raw.secondOpenYear!==undefined){
+    const year=raw.secondOpenYear;
+    if(!whole(year)||year<=(t.openYear||1)||year>t.year||eligible.length<=leagueCast.length+1)return null;
+    t.secondOpenYear=year;
+  }
   for(const h of (Array.isArray(raw.history)?raw.history:[]).slice(0,20)){
-    if(h&&validId(h.champion)&&whole(h.wins)&&h.wins<=12&&[h.year,h.rank,h.points,h.cash,h.titles,h.division].every(whole)
+    if(h&&(h.champion===you||eligible.includes(h.champion))&&whole(h.wins)&&h.wins<=12&&[h.year,h.rank,h.points,h.cash,h.titles,h.division].every(whole)
       &&h.rank>0&&h.rank<=8&&h.division<=3&&h.year<t.year){
       const {year,rank,points,cash,titles,division,wins,champion}=h;
       t.history.push({year,rank,points,cash,titles,division,wins,champion});

@@ -450,3 +450,20 @@
   #players-lounge .press-field:has(.press-card:nth-child(11)) .press-card{padding:0 6%;font-size:14px;gap:2px}
   .press-field:has(.press-card:nth-child(11)) img{display:none}
 }
+
+/* New blood stays in two rows on a phone. */
+@media (max-width:720px) and (orientation:portrait),(min-width:721px) and (max-aspect-ratio:5/6){
+  #players-lounge footer:has(.pl-card:nth-child(9)){grid-template-columns:repeat(10,minmax(0,1fr));column-gap:clamp(3px,1vw,7px)}
+  #players-lounge footer:has(.pl-card:nth-child(9)) .pl-card{grid-column:span 2}
+  #players-lounge footer:has(.pl-card:nth-child(9):last-child) .pl-card:nth-child(6){grid-column:2 / span 2}
+}
+
+#players-lounge .pl-bio abbr{
+  display:inline-block;color:#091420;background:#ffdb8b;border-radius:2px;
+  padding:.19em .38em .16em;letter-spacing:.06em;line-height:1;text-decoration:none
+}
+#players-lounge .pl-identity span{text-wrap:balance}
+@media(max-width:450px) and (orientation:portrait){
+  #players-lounge .pl-bio>span{letter-spacing:.055em}
+  #players-lounge .pl-identity span{letter-spacing:.084em}
+}

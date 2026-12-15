@@ -1,26 +1,26 @@
-import {headshot} from './portraits.mjs?v=121';
-import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=121';
-import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=121';
-import { academyScout, scoutStats } from '../game/scouts.mjs?v=121';
-import { shortName, sideName, nextPartner } from './bulletin.mjs?v=121';
-import { scoringVisit } from './scorer.mjs?v=121';
-import { cricketPanel } from './festival.mjs?v=121';
-import {phoneHint} from './view-tip.mjs?v=121';
-import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=121';
-import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=121';
-import { reviewVisit } from '../game/film.mjs?v=121';
-import { openForm } from './form-book.mjs?v=121';
-import { average,percent } from '../game/scorecard.mjs?v=121';
-import { legReport } from '../game/review.mjs?v=121';
-import { BILL, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=121';
+import {headshot} from './portraits.mjs?v=122';
+import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=122';
+import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=122';
+import { academyScout, scoutStats } from '../game/scouts.mjs?v=122';
+import { shortName, sideName, nextPartner } from './bulletin.mjs?v=122';
+import { scoringVisit } from './scorer.mjs?v=122';
+import { cricketPanel } from './festival.mjs?v=122';
+import {phoneHint} from './view-tip.mjs?v=122';
+import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=122';
+import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=122';
+import { reviewVisit } from '../game/film.mjs?v=122';
+import { openForm } from './form-book.mjs?v=122';
+import { average,percent } from '../game/scorecard.mjs?v=122';
+import { legReport } from '../game/review.mjs?v=122';
+import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=122';
 // A single route through the same ladder, trial and rival selections used by
 // the pause menu. Stage locks and progress always come from the save engine.
-import { BOT_PROFILES, FORM } from '../bots.mjs?v=121';
+import { BOT_PROFILES, FORM } from '../bots.mjs?v=122';
 import {
   MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, SECTORS, SECTOR_INDEX,
   matchTask, resolveMatchDart, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart, getRealOcheAdvice, isBogeyWatchScore, getBogeyCoverInfo,
   R_INNER_BULL, getNeighborSectors, xyToSectorNumber, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT
-} from '../engine.mjs?v=121';
+} from '../engine.mjs?v=122';
 
 export const stations = [
   ['LEVEL_0','Meet the board','Find the numbers, read the rings and finish on a double.'],
@@ -211,7 +211,7 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       '<div class="cl-choices" role="group" aria-label="Game">'+['301','301di','501'].map(g=>btn('game'+g,games[g],'',game===g)).join('')+'</div>'+
       '<div class="cl-choices" role="group" aria-label="Length">'+['single','bo3'].map(f=>btn('legs'+f,seriesLabel(f),'',format===f)).join('')+'</div>'+
       '<p class="cl-note"><span>'+(advice?`Try ${advice.form} form. `:'')+notice+'</span>'+(gated?'':btn('switchMode',stars?'Switch to friendly':'Play for stars','cl-guide'))+'</p>'+
-      '<div class="cl-act">'+btn('play', (stars?'Play for stars':'Play friendly')+' <b>›</b>','cl-go')+btn('directory','All 45 players','cl-outline')+'</div></div></section>'+
+      '<div class="cl-act">'+btn('play', (stars?'Play for stars':'Play friendly')+' <b>›</b>','cl-go')+btn('directory','All '+rivalCount+' players','cl-outline')+'</div></div></section>'+
       '<nav aria-label="Rivals" class="cl-roster">'+portraits.map(x=>btn('rival'+x.id,headshot(x)+' <strong>'+x.short+'</strong>'+(mastery.isRivalUnlocked(x.id)?'<i aria-label="Academy unlocked">★</i>':''),'',x.id===rival)).join('')+'</nav>';
   }
   function showtime(){
@@ -225,7 +225,7 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       '<div class="act-copy"><div class="cl-caption">Showtime &nbsp; / &nbsp; '+(count===8?'Cup champion':'Exhibition Cup · '+count+' of 8 beaten')+'</div>'+
       '<h1>'+r.name+'</h1><div class="act-id">'+r.tier+' &nbsp; / &nbsp; '+scores.wins+'W · '+scores.losses+'L'+(scores.best?' &nbsp; / &nbsp; Best '+scores.best+' darts':'')+'</div>'+
       '<blockquote>“'+(callback(data.ledger,r.id)||r.quote)+'”</blockquote><p>'+r.strategy+'</p>'+
-      '<div class="cl-act">'+btn('exhibit','Cup<span> leg</span> · 301 <b>›</b>','cl-go')+btn('pressure','Pressure legs','cl-outline')+btn('directory','All 45 players','cl-outline')+'</div></div></section>'+
+      '<div class="cl-act">'+btn('exhibit','Cup<span> leg</span> · 301 <b>›</b>','cl-go')+btn('pressure','Pressure legs','cl-outline')+btn('directory','All '+rivalCount+' players','cl-outline')+'</div></div></section>'+
       '<nav class="bill-list" aria-label="Choose exhibition opponent">'+BILL.map(x=>btn('guest'+x.id,
       headshot(x)+'<b>'+x.short+'</b>'+(cupRecord(data,x.id).wins?'<i aria-label="Beaten">★</i>':''),'',guest===x.id)).join('')+'</nav>';
   }
@@ -382,6 +382,12 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
     get open(){return screen.open;},
     // A shared link is a spectator entrance. Existing matches, settings
     // and standings stay intact. Close the film to return to its playbill.
+    pressure(id){
+      if(!performer(id)||screen.open)return;
+      this.show('show',mastery.data.lastStage);
+      screen.querySelector('[data-club=pressure]')?.focus({preventScroll:true});
+      players(id,mastery.data.rivalForm,{pressureBoard:true,scoring});
+    },
     watch(id){
       const feature=id==='nine'||id==='wire'?id:null;
       if(feature)id='flash';

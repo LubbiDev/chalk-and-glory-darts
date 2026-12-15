@@ -1,8 +1,8 @@
 // The slate is part of Watch Throw. Read the three landings from the
 // same visit the director showed. Highlight pins in board coordinates.
-import {R_BOARD_EDGE} from '../engine.mjs?v=121';
+import {R_BOARD_EDGE} from '../engine.mjs?v=122';
 
-const notes={
+export const finishNotes=Object.freeze({
   sal:'Two trebles leave 50. Sal wants the bull and the whole balcony on its feet.',
   silk:'Vic uses the 17s. On 70 the big single 20 leaves one dart at the bull.',
   dot:'A single 20 leaves 89. Switching to treble 19 gets Dot back to her favourite double.',
@@ -43,12 +43,14 @@ const notes={
   lex:'From 90, treble 18 leaves the matching double. Lex can stay in the same wedge.',
   remy:'Second visit, first dart on 19. Treble 18 sets up Remy’s double 16.',
   zap:'With 82 left Zap goes straight at the bull. Fifty leaves double 16.',
+  sid:'T19 leaves 62. Treble 12 gives Sid double 13. Single 12 still gives him a dart at the bull.',
+  riff:'Ronnie starts on 19s. Two trebles score 117 either way round, leaving 24. Watch his front foot as he goes up for double 12.',
   steady_eddie:'From 41, a single nine leaves 32. Follow the even numbers down if you miss inside.',
   big_dave:'From 52, single 20 leaves 32. A treble here would bust the visit.',
   pub_shark:'A first treble 18 leaves 74. Treble 14 takes it down to double 16.',
   nervy_nigel:'Nigel just misses tops inside. The single 20 still leaves double 10.',
   treble_hunter:'Two different trebles score 108. That leaves 32, a dart at double 16.'
-};
+});
 const named=bed=>bed.code==='BULL'?'Bull':bed.code==='MISS'?'Miss':bed.code;
 const asName=name=>name[0]+name.slice(1).toLowerCase();
 
@@ -67,7 +69,7 @@ export function finishSheet(review,rival,plan,texture){
       <article>
         <small>${rival.name.replaceAll('"','')} &nbsp; / &nbsp; ${plan.studyLabel||'Game shot'}</small>
         <h2>The <em>${from}</em> finish</h2>
-        <p>${plan.note||notes[rival.id]}</p>
+        <p>${plan.note||finishNotes[rival.id]||'Follow the score after each dart, then play the finish.'}</p>
         <div class="pr-chalk" role="group" aria-label="Select a dart to locate it on the board">
           ${darts.map(({bed,before,left,aimed},i)=>`<button type="button" data-pin="${i}" aria-pressed="false"
             aria-label="Dart ${i+1}. ${aimed.code!==bed.code?'Aimed at '+named(aimed)+'. ':''}${named(bed)}. ${before} minus ${bed.value} leaves ${left}.">

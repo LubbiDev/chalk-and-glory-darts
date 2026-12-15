@@ -1,9 +1,9 @@
 // A pair of trousers is one cloth surface. Two half panels meet at the
 // fly and seat, then wrap into closed tubes beyond the fork. Creases are
 // built in pattern space so that movement also carries the grain of cloth.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {poseNormals} from './form.mjs?v=121';
-import { coversBelt,sheet } from './jersey.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {poseNormals} from './form.mjs?v=122';
+import { coversBelt,sheet } from './jersey.mjs?v=122';
 const {sin,cos,PI}=Math;
 const sat=x=>Math.max(0,Math.min(1,x));
 const fade=t=>{t=sat(t);return t*t*(3-2*t);};
@@ -33,6 +33,7 @@ function outfit(cut,tone,shoe,hide,metal=brass,seam=''){
 // Dress each bill as a group. Dyes stay quiet below the shirt, with
 // contrasting braid reserved for the match kit and the evening suits.
 const wardrobe={
+  sid:           outfit('pleat','#1e202a','oxford',leather,brass),
   big_dave:      outfit('pleat','#3e4b55','brogue',tan),
   steady_eddie:  outfit('pleat','#55575d','loafer',oxblood),
   nervy_nigel:   outfit('taper','#303d49','oxford',tan,nickel),
@@ -312,6 +313,7 @@ function shoe({part,line,oval},p,side){
 // knee, calf and hem. They dress the existing joints and foot targets.
 const trouserFit={
   //             fork  thigh   knee   calf    hem
+  sid:           [151,   .91, -2.20,   .38,  1.09],
   big_dave:      [151,  1.21,  -.86,   .25,  2.64],
   steady_eddie:  [151,  1.28, -2.57,   .42,  -.78],
   nervy_nigel:   [148,   .69, -2.88,   .21,  -.42],

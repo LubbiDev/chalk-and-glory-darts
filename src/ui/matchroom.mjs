@@ -1,8 +1,8 @@
-import {createFoyer} from './foyer.mjs?v=121';
-import {recallPhase} from '../game/transfer.mjs?v=121';
-import {scalps} from '../game/exhibition.mjs?v=121';
-import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=121';
-import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=121';
+import {createFoyer} from './foyer.mjs?v=122';
+import {recallPhase} from '../game/transfer.mjs?v=122';
+import {scalps,rivalCount} from '../game/exhibition.mjs?v=122';
+import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=122';
+import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=122';
 
 const byId = id => document.getElementById(id);
 const button = (action, text, style = '') => '<button class="'+style+'" data-room="'+action+'">'+text+'</button>';
@@ -29,7 +29,7 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
     const check=mastery.data.checks;
     const waiting=check.base&&!check.week&&recallPhase(check).ready;
     byId('home-progress').textContent=recalls||waiting?'Recall ready':stars?stars+' ★ earned':'Start here';
-    byId('home-cup').textContent=wins?wins+' / 8 in Cup':'45 rivals & Cup';
+    byId('home-cup').textContent=wins?wins+' / 8 in Cup':rivalCount+' rivals & Cup';
     byId('club-record').textContent = stats.played ? stats.wins+(stats.wins === 1 ? ' win' : ' wins')+'  ·  '+stats.played+(stats.played === 1 ? ' match' : ' matches') : 'Two-dart finishes';
   }
   function show(where, focus='career') {

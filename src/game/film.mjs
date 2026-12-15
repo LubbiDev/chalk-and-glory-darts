@@ -1,10 +1,13 @@
 // The live visit and the fifth-speed deciding dart share the same clock,
 // sights, handovers and scoring. An example landing never enters a match.
-import {firstDart,turnBeat,rivalLaunch} from './actions.mjs?v=121';
-import {gapForShot} from './tactics.mjs?v=121';
-import {performer,dressVisit} from './exhibition.mjs?v=121';
-import {BOT_PROFILES,chooseBotAimBed} from '../bots.mjs?v=121';
-import {layoutVisitDartCoords,parseBedCode,resolveMatchDart,getRealOcheAdvice} from '../engine.mjs?v=121';
+import {visitPace} from './visit-pace.mjs?v=122';
+import {rivalEntry} from './entry.mjs?v=122';
+import {fitGroup} from './grouping.mjs?v=122';
+import {firstDart,turnBeat,rivalLaunch} from './actions.mjs?v=122';
+import {gapForShot} from './tactics.mjs?v=122';
+import {performer,dressVisit} from './exhibition.mjs?v=122';
+import {BOT_PROFILES,chooseBotAimBed} from '../bots.mjs?v=122';
+import {layoutVisitDartCoords,parseBedCode,resolveMatchDart,getRealOcheAdvice} from '../engine.mjs?v=122';
 
 const mark=t=>Math.round(t*1000)/1000;
 const visit=3.6;
@@ -19,7 +22,7 @@ const scenes={
   rory:[98,'S1'],len:120,mo:141,nell:138,marge:116,pip:134,brock:104,ida:117,reg:145,
   vera:[121,'S20'],basil:153,ezra:164,dino:153,nora:[100,0,'S20'],eli:140,pearl:150,rhea:160,
   frank:144,gus:[120,'S20'],ada:146,raf:158,pat:98,stan:[101,'S20'],ivy:121,vito:156,
-  flo:161,tess:[113,'S20'],alf:[99,'S5'],joy:155,lex:150,remy:143,zap:142
+  flo:161,tess:[113,'S20'],alf:[99,'S5'],joy:155,lex:150,remy:143,zap:142,sid:119,riff:141
 };
 const films=new Map();
 const centre=()=>.5;
@@ -41,6 +44,17 @@ export function reviewVisit(id){
     priorDarts.push(bed.code);
   }
   const sights=layoutVisitDartCoords(priorDarts,{jitter:0,rng:centre});
+  const prior=[];
+  for(const [i,sight] of sights.entries()){
+    const {x,y}=sight;
+    const pose=rivalEntry(id,bot.visitNumber,i);
+    if(!pose)continue;
+    const dart={end:{x,y},rivalId:id,visitNumber:bot.visitNumber,...pose};
+    fitGroup(dart,prior);
+    const {entryPitch,entryYaw,entryRoll}=dart;
+    sight.placement={x,y,entryPitch,entryYaw,entryRoll};
+    prior.push(dart);
+  }
   const reel={from,away,darts,sights,bot};
   films.set(id,reel);
   return reel;
@@ -65,9 +79,11 @@ export function compareFinish(id,used,remaining,favourite){
 }
 
 export function reviewPlan(tempo,id){
-  const lead=firstDart(tempo),beat=turnBeat(tempo);
   const {darts,sights,bot,from,away}=reviewVisit(id)||reviewVisit('sal');
-  const gaps=darts.map((dart,i)=>gapForShot(bot,beat,dart,i,sights.slice(0,i).map(s=>s.code)));
+  // Match Ronnie's measured first lift and quick following pair in rehearsal.
+  const pace=id==='riff'?visitPace(bot,tempo,darts.map(d=>({...d,landed:d.bed}))):null;
+  const lead=pace?.[0].lead??firstDart(tempo),beat=turnBeat(tempo);
+  const gaps=pace?pace.map(d=>d.beat):darts.map((dart,i)=>gapForShot(bot,beat,dart,i,sights.slice(0,i).map(s=>s.code)));
   const at=[0,gaps[1],gaps[1]+gaps[2]],travel=rivalLaunch(bot.id,tempo).delivery.duration;
   // Keep impact and the deciding release locked to the same delivery.
   const featured=darts.length-1;

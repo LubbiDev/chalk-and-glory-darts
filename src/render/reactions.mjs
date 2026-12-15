@@ -1,10 +1,13 @@
 // Each row is the rival winning, the rival conceding, and their timing.
 // The call comes after a dart has counted. No predicted results reach here.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {exchange} from './stroke.mjs?v=121';
-import {palmAt} from './keepsakes.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {exchange} from './stroke.mjs?v=122';
+import {entranceGrip,turnDown} from './entrances.mjs?v=122';
+import {palmAt} from './keepsakes.mjs?v=122';
 
 const book={
+  riff:['levelDown','fadeOut',1.08],
+  sid:['seconds','afterYou',.98],
   sal:['wave','curtsy',1.16],silk:['velvet','seat',1.15],
   dot:['clock','leap',1.22],flash:['record','cab',.76],
   kit:['forever','pockets',.97],ice:['silence','louder',1.27],
@@ -67,7 +70,9 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
   const breath=sin(seconds*2.52+.25), rhythm=sin(seconds*3.7)*.015;
   const weight=rivalWon?(big?1.22:1):.76;
   const pulse=weight*(kick+.58*counter);
-  const hold=start*(1-.36*release);
+  // Hands return closer to the sides after a concession. The winner
+  // can stay up in the light for the photograph.
+  const hold=start*(1-(rivalWon?.36:.81)*release);
   const beat=sin((t-.22)*10.76)*bell(t,.22,1.35);
   let yaw=-.68+.41*turn,tilt=.04,roll=.035*sign,look=-.29+.24*turn;
   let lift=rivalWon?.53:.05, closed=rivalWon?.05:.64, squint=.036, gazeY=.04;
@@ -104,11 +109,39 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     if(carry&&A===L)return liftSpares(x,y,-z,
       [act==='record'?-.35:-.16,-.79,Math.min(1.26,.96+y*.009)],strength,bend);
     // Take the wrist out around the shirt before bringing the palm in.
-    const arc=z<20?sin(PI*strength):0;
+    const clear=rivalWon?(z<20?1:0):ease((24-z)/10);
+    const arc=clear?clear*sin(PI*strength):0;
+    const settle=rivalWon?0:release*ease((.67-strength)/.49);
     A.reach(18+(x-18)*strength+(18+8*strength)*arc,-124+(y+124)*strength,
-      s*(lane+(z-lane)*strength+13*arc),.54+strength*(bend-.54));
+      s*(lane+(z-lane)*strength+13*arc+9*settle),.54+strength*(bend-.54),null,.59,.66*settle);
     if(angles)palmAt(A,s*angles[0],s*angles[1],angles[2],strength);
-    A.act(...grips[gesture]);
+    // A null gesture defers the hand until the forearm has rolled.
+    // Rebuild the finger mesh once, in its final shape for the pose.
+    if(gesture===null)return;
+    if(Array.isArray(gesture))empty(A,...gesture);
+    else if(!rivalWon&&(gesture==='fist'||gesture==='point'||gesture==='pinch'))entranceGrip(A,...grips[gesture]);
+    else A.act(...grips[gesture]);
+  }
+  // As the index uncurls, let the thumb pass around the middle
+  // knuckle. The gap belongs to the palm now that the dart has gone.
+  function empty(A,open,point=0,pinch=0,thumb=0){
+    A.act(open,0,point,pinch,thumb,0,0,0,0,0,0,0,goal=>{
+      for(let i=1;i<4;i++)goal[i][1]+=18*point+29*thumb;
+      goal[0][1]+=29*thumb;
+      goal[1][0]-=.9*pinch;
+      goal[4][0]+=3*point+4.4*pinch;
+      goal[4][1]+=12.8*point+26*point*(1-point);
+    });
+  }
+  // An idle arm trails the turn of the body with the elbow softly
+  // bent. Keep the fingers outside even the widest belt.
+  function trail(A,swing,raise=0){
+    A.reach(18+(6+swing+1.5*breath)*start,-124+(9+raise+2*breath)*start,
+      A.side*(lane+start*(10+5*kick)),.42,null,.59,.83*start);
+    A.take('relaxed');
+  }
+  function fold(A,height){
+    arm(A,[sections(height)[0]+15,height,-21],[-.21,1.56,.078],'flat',start,.93);
   }
   function hip(A){
     if(carry&&A===L){
@@ -125,12 +158,88 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
   }
   function chest(A,g='flat'){
     if(carry&&A===L)return liftSpares(57+room,-32+4*liftBeat,-7,[-.16,-1.14,.27],start,.62,.13);
-    const allowance=act==='wave'?11.25:chestEase[p.id]||(g==='curl'?12:10);
+    const allowance=act==='wave'?11.25:act==='curtsy'?12.4:chestEase[p.id]||(g==='curl'?12:10);
     arm(A,[sections(-27)[0]+allowance,-22,-12],[-.06,1.66,.33],g,start,.82);
   }
   switch(act) {
+    case 'levelDown':{
+      // The room erupts. He winds the level down one notch, waits to
+      // see if that did it, then concedes a very small nod.
+      const find=ease((t-.18)/.48),trim=ease((t-.69)/.4);
+      const hand=find*(1-ease((t-1.33)/.67));
+      const nod=bell(t,1.21,.54);
+      arm(L,[53,-66+3*kick,11],[-.06,.84,-.41],'loose',start,.74);
+      turnDown(R,start,hand,trim,breath,wrist=>arm(R,wrist,null,null,start,.94));
+      frame.position.y=1.2*breath-1.37*nod;
+      yaw=-.56+.23*turn-.115*hand;tilt=.065-.117*hand-.153*nod;
+      roll=-.092-.044*hand;pitch=-.021-.037*nod;
+      gazeY-=.39*hand;lift=.28+.32*trim;closed=.76;
+      break;
+    }
+    case 'fadeOut':{
+      // One finger takes the fader all the way down. The winner gets
+      // a quiet 'fair play' as Ronnie looks back up.
+      const fade=ease((t-.55)/.61),accept=bell(t,1.04,.82);
+      const touch=1-ease((t-1.16)/.38);
+      trail(L,-7+8*accept);
+      arm(R,[101-32*fade,2-53*fade,19-3*fade],
+        [.14,.43,.11-.46*fade],[.33*(1-touch),touch],hold,.89);
+      yaw-=.34*kick-.12*accept;tilt-=.16*kick+.14*accept;
+      roll-=.093*turn;gazeY-=.29*fade*(1-release);
+      pitch-=.049*turn;lift+=.24*accept;
+      break;
+    }
+    case 'seconds':{
+      // Two tugs on an imaginary bell cord. Keep the spare darts
+      // in his other hand while he calls the order back to the bar.
+      const tug=bell(t,.47,.44),again=bell(t,.94,.47);
+      const ring=tug+.72*again, laugh=bell(t,1.24,.78);
+      const greet=ease((t-1.27)/.47);
+      if(carry)hip(L);
+      else arm(L,[57,-39+11*tug+6*greet,17],[-.13,.79,.53],'loose',hold,.96);
+      arm(R,[59+9*ring+12*greet,58-47*ring-31*greet,49-14*ring+6*greet],
+        [.06,.54+.27*ring,1.31-.26*ring-.25*greet],'loose',hold,1.13);
+      const close=start*(1-greet);
+      entranceGrip(R,.5*(1-start)+.93*greet,.95*close);
+      R.fore.rotateX(-1.38*greet*hold);
+      yaw-=.19*kick-.27*turn;roll+=.18*tug-.097*again;
+      tilt+=.23*kick-.24*ring+.16*laugh;lift+=.43*kick;
+      look+=.29*kick;gazeY+=.39*kick-.24*ring;
+      pitch+=.064*kick-.092*ring+.095*laugh;
+      frame.position.y-=6*ring-3*laugh;
+      break;
+    }
+    case 'afterYou':{
+      // Look for the number in an empty hand. A private laugh, then
+      // the palm turns out to wave the winner straight through.
+      const check=bell(t,.21,.78),offer=ease((t-.63)/.62);
+      const bow=bell(t,1.11,.74);
+      chest(L);
+      arm(R,[57+30*offer,6-29*offer+10*counter,21+33*offer],
+        [.85+.48*offer,1.28-1.08*offer,.96-.54*offer],null,hold,.89);
+      R.act(.49+.46*offer,.14*(1-offer));
+      pitch-=.084*bow;tilt-=.34*check+.13*bow-.12*turn;
+      yaw-=.14*check-.41*offer;roll+=.19*check-.073*bow;
+      look+=.26*check-.34*offer;gazeY-=.59*check;
+      lift+=.37*check+.23*turn;frame.position.y-=3*bow;
+      break;
+    }
+    case 'leap':{
+      // The clock can't be right. Check the dial once more, purse the
+      // lips and let it hang instead of showing it to the house.
+      const peer=bell(t,.32,1.07),lower=ease((t-.85)/.84);
+      const shake=sin(10*(t-1.42))*bell(t,1.18,1.18);
+      p.trinket.hang(R,seconds,false,true);
+      arm(L,[65-14*lower,-16-68*lower,-7+18*lower],
+        [.04,1.24-.33*lower,.36-.76*lower],'loose',start,.76);
+      yaw=-.51-.35*peer+.29*lower+.144*shake;
+      tilt=-.13-.28*peer+.098*lower;roll=.13*peer-.094*lower;
+      look=-.43*peer+.29*lower;gazeY=-.17-.43*peer;
+      pitch-=.068*peer+.032*lower;lift+=.36*peer-.11*lower;
+      L.upper.position.y-=3*lower;frame.position.y-=4*lower;
+      break;
+    }
     case 'buzzer':
-    case 'leap':
     case 'clock':{
       const check=ease((t-.17)/.31)*(1-ease((t-1.32)/.45));
       // A second glance at the actual watch, then turn the dial out
@@ -145,17 +254,11 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
           arm(L,[61,8+29*click,34],[.15,.71,.87+.33*click],'thumb',hold,1.03);
           L.act(0,click,0,0,1-click);
         }
-      }else if(act==='leap'){
-        // Dot checks the date too. Same time next leap year?
-        const when=ease((t-.62)/.59);
-        arm(L,[62,-17+42*when,36],[.09,.78,.48+.59*when],'open',hold,1.08);
-        L.fore.rotateX(-1.19*hold);
       }else hip(L);
       tilt=-.21*check+.1*turn; yaw=-.63-.37*check+.32*open;
       look=.21*check-.16*open;gazeY=-.39*check;lift=.33+.54*counter;
-      roll=.09*turn;closed=rivalWon?.12:.15+.62*check;
+      roll=.09*turn;closed=.12;
       if(act==='buzzer'){tilt+=.24*counter;yaw+=.32*counter;lift+=.21*counter;}
-      else if(act==='leap'){roll-=.2*counter;yaw+=.49*counter;lift+=.27*counter;}
       else {tilt+=.17*open;gazeY+=.26*open;}
       break;
     }
@@ -185,13 +288,17 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       break;
     }
     case 'bend':{
-      // Rhea dips for the line anyway. A look sideways tells her who got there.
-      const lean=bell(t,.13,.89),see=ease((t-.61)/.48);
-      arm(R,[78,-36+41*lean,28],[.04,.57,.44+.31*lean],'fist',hold,.94);
-      arm(L,[51,-43+42*see,26],[.12,.68,.56+.29*see],'open',hold,.91);
-      pitch-=.24*lean;tilt-=.12*lean;roll+=.17*see;
-      bodyTurn+=.27*lean-.29*see;yaw+=.57*see;look+=.26*see;
-      frame.position.y-=9*lean;lift+=.58*see;
+      // She crosses the line second. The running arms give out
+      // one at a time, and she catches her breath over her knees.
+      const lean=bell(t,.16,.82),see=ease((t-.52)/.57);
+      const winded=ease((t-.73)/.66),back=ease((t-1.52)/.98);
+      arm(R,[74-17*see,-22+23*lean-89*see+32*back,25],
+        [.08,.63-.39*see,.61+.18*lean-1.53*see+.64*back],'loose',start,.83);
+      trail(L,12*lean+21*winded+12*back,30*lean+11*back);
+      pitch-=.27*lean+.39*winded-.21*back;tilt+=.11*winded-.24*counter-.13*back;
+      bodyTurn+=.24*lean-.29*see;roll+=.16*see-.13*back;
+      yaw+=.72*see-.28*back;look+=.38*see-.27*back;
+      frame.position.y-=8*lean+7*winded-6*back;lift+=.47*see;
       break;
     }
     case 'take':{
@@ -232,10 +339,11 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       const listen=ease((t-.55)/.61);
       for(const A of [R,L]){
         const hear=A===R?1-listen:listen;
-        arm(A,[51,3+34*hear,31-10*hear],[.11,.93,1.02+.31*hear],'open',hold,1.02);
+        arm(A,[57,-57+81*hear,31-10*hear],
+          [.11,.78+.18*hear,-.24+1.51*hear],[.25+.47*hear],hold,1.02);
       }
       roll+=.23*(kick-counter);yaw+=.51*(counter-kick);look+=.19*(counter-kick);
-      tilt+=.12*turn;lift+=.69*turn;
+      tilt-=.14*turn;lift+=.62*turn;bodyTurn+=.23*counter-.23*kick;
       break;
     }
     case 'valve':{
@@ -251,10 +359,9 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'freebie':{
       // She was going to charge for that. Waves the call-out fee away.
       const waive=ease((t-.61)/.5);
-      hip(L);
-      arm(R,[61+28*waive,-3+29*waive,24+23*waive+5*beat],
-        [.11,.67,.65+.54*waive+.15*beat],'pinch',hold,1.02);
-      R.act(.82*waive,0,0,1-waive);
+      trail(L,-14+14*waive);
+      arm(R,[61+28*waive,-13-26*waive,24+23*waive+5*beat],
+        [.11,.67,.58-.49*waive+.15*beat],[.78*waive,0,1-waive],hold,1.02);
       tilt-=.17*kick;roll+=.14*waive;yaw+=.18*beat;
       lift+=.39*waive;
       break;
@@ -296,20 +403,23 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       // The chairwoman's hand takes its time going up for the opposition.
       const agree=ease((t-.68)/.65);
       hip(L);
-      arm(R,[63-12*agree,-17+49*agree,31],[.21,.72,.61+.61*agree],
+      arm(R,[63-12*agree,-17+37*agree,31],[.21,.72,.61+.61*agree],
         'loose',hold,1.13);
       R.act(.21+.53*agree,.23*(1-agree));
-      tilt+=.09*kick-.16*bell(t,1.22,.69);yaw-=.33*kick;
+      tilt-=.079*kick+.24*bell(t,1.22,.69);yaw-=.33*kick;
       roll-=.17*agree;lift+=.48*agree;
       break;
     }
     case 'repeat':{
-      // Stan asks for another demonstration with two matching short strokes.
-      const again=bell(t,.44,.76)+bell(t,1.14,.71);
-      hip(L);
-      arm(R,[51+39*again,27-19*again,28],[.09,.78-.42*again,1.21-.86*again],
-        'flat',hold,1.04);
-      tilt-=.16*again;pitch-=.078*again;roll+=.13*turn;lift+=.51*turn;
+      // With his first reaction still on his face, Stan tries to
+      // reconstruct that finish twice. He leaves the second one low.
+      const again=bell(t,.26,.67)+.73*bell(t,.98,.68);
+      const concede=ease((t-.87)/.63);
+      fold(L,-56+4*turn);
+      arm(R,[51+41*again,14-25*again-41*concede,32-24*concede],
+        [.09,.84-.49*again,.93-.82*again-.54*concede],'pinch',hold,1.01);
+      tilt-=.21*again+.29*concede-.12*release;pitch-=.108*again;roll+=.17*turn;
+      yaw-=.31*kick-.33*counter;lift+=.37*turn;gazeY-=.26*counter;
       break;
     }
     case 'tile':{
@@ -358,10 +468,10 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'slow':{
       // Rory asks to see the stroke again at half speed.
       const play=ease((t-.58)/1.03);
-      arm(L,[52,19-28*play,31],[.13,.72,1.21-.65*play],'flat',hold,1.01);
-      arm(R,[48+63*play,27-19*play,37-17*play],[.11,.73-.47*play,1.13-.97*play],
+      arm(L,[52,9-35*play,31],[.13,.72,1.21-.65*play],'flat',hold,1.01);
+      arm(R,[48+63*play,21-39*play,37-17*play],[.11,.73-.47*play,1.11-1.15*play],
         'point',start*(1-.39*release),.89);
-      yaw+=.24*kick-.34*play;roll-=.19*turn;tilt+=.17*kick-.18*play;
+      yaw+=.24*kick-.34*play;roll-=.19*turn;tilt+=.09*kick-.24*play;
       pitch-=.113*play;lift+=.55*kick;gazeY-=.14*play;
       break;
     }
@@ -378,12 +488,11 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'decision':{
       // The same umpire's call, reluctantly given the other way.
       const giveIt=ease((t-.71)/.56);
-      hip(L);
-      arm(R,[55+45*giveIt,31-33*giveIt,29+12*giveIt],
-        [.13,.75-.47*giveIt,1.18-.88*giveIt],'point',hold,1.17);
-      R.act(.71*giveIt,0,1-giveIt);
-      bodyTurn-=.19*giveIt;tilt+=.14*kick-.23*counter;
-      yaw-=.17*kick+.14*giveIt;roll+=.18*turn;lift+=.41*kick;
+      trail(L,9-21*giveIt,12*kick);
+      arm(R,[55+45*giveIt,6-41*giveIt,29+12*giveIt],
+        [.13,.75-.47*giveIt,.91-.86*giveIt],[.71*giveIt,1-giveIt],hold,1.17);
+      bodyTurn-=.28*giveIt;tilt+=.03*kick-.32*counter-.07*giveIt;pitch-=.11*counter;
+      yaw-=.17*kick+.14*giveIt;roll+=.13*turn;lift+=.41*kick;
       break;
     }
     case 'archive':{
@@ -399,10 +508,10 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'rewind':{
       // Watch it back. Her eyes follow a little circle in reverse.
       const rewind=2*PI*ease((t-.32)/1.37);
-      hip(L);
-      arm(R,[63,16+17*sin(rewind),36+15*sin(rewind+PI/2)],
-        [.09,.63,1+.18*sin(rewind)],'point',hold,1.12);
-      yaw-=.19*sin(rewind+.8);tilt+=.16*sin(rewind);
+      fold(L,-53);
+      arm(R,[63,-5+21*sin(rewind),36+15*sin(rewind+PI/2)],
+        [.09,.63,.74+.26*sin(rewind)],[.21*release,1-release],hold,1.12);
+      yaw-=.19*sin(rewind+.8);tilt+=.16*sin(rewind)-.13*turn;
       roll-=.13*turn;lift+=.44*counter;
       break;
     }
@@ -421,23 +530,21 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'biscuit':{
       // She'll part with a biscuit. One.
       const one=ease((t-.72)/.48);
-      hip(L);
-      arm(R,[92-37*one,-11+42*one,42-17*one],
-        [.16,.35+.45*one,.38+.86*one],'open',hold,1.16);
-      R.act(.85*(1-one),0,one);
-      bodyTurn-=.21*kick;roll-=.17*one;tilt-=.2*counter;
-      yaw+=.17*one;lift+=.55*one;
+      arm(L,[72,-48+14*one,26],[.65,.79,.33],'curl',hold,.98);
+      arm(R,[92-37*one,-37+46*one,42-17*one],
+        [.16,.35+.45*one,.16+.72*one],[.78*(1-one),one*(1-release)],hold,1.16);
+      bodyTurn-=.21*kick;roll-=.17*one;tilt-=.21*kick+.26*counter+.109*one;pitch-=.13*kick;
+      yaw+=.37*one;lift+=.55*one;
       break;
     }
     case 'prize':{
       // Marge indicates the biggest bear, then the smallest.
       const small=ease((t-.68)/.57);
       for(const A of [R,L]){
-        arm(A,[62,1-14*small,54-66*small],[.13,.58+.67*small,.82+.31*small],
-          'open',hold,1.13);
-        A.act(.84*(1-small),0,0,small);
+        arm(A,[62,1-21*small,54-70*small],[.13,.58+.67*small,.82+.31*small],
+          [.84*(1-small),0,small],hold,1.13);
       }
-      tilt+=.15*kick-.19*counter;roll-=.13*small;lift+=.53*small;
+      tilt+=.04*kick-.23*counter;pitch-=.08*counter+.063*release;roll-=.13*small;lift+=.53*small;
       sway+=.087*kick;bodyTurn-=.16*small;
       break;
     }
@@ -454,11 +561,11 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'late':{
       // A late checkout. Pip consults the watch on his other wrist.
       const extra=ease((t-.68)/.47);
-      arm(L,[72,-11-34*extra,2],[.04,.83,.38],'curl',start,.78);
-      arm(R,[56+35*extra,-17+41*extra,21+16*extra],
-        [.11,.73,.76+.37*extra],'open',hold,1.02);
-      tilt-=.29*kick-.09*extra;look+=.36*kick;gazeY-=.33*kick;
-      yaw+=.69*kick-.14*extra;pitch-=.06*kick;roll+=.15*extra;
+      arm(L,[72,-11-47*extra,2],[.04,.83,.38-.59*extra],'curl',start,.78);
+      arm(R,[56+35*extra,-24-43*extra,21+16*extra],
+        [.11,.73,.27-.53*extra],'open',hold,1.02);
+      tilt-=.38*kick+.06*extra;look+=.36*kick;gazeY-=.33*kick;
+      yaw+=.69*kick-.14*extra;pitch-=.06*kick;roll+=.15*extra;bodyTurn+=.18*extra;
       break;
     }
     case 'harbour':{
@@ -474,8 +581,8 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'sunk':{
       // A steady salute sinks below the waterline. The head follows last.
       const sink=ease((t-.56)/.79),after=bell(t,1.03,.89);
-      hip(L);
-      arm(R,[60,31-87*sink,32],[.03,.64,1.02-.83*sink],'flat',start,1.02);
+      trail(L,-16+21*kick,-4);
+      arm(R,[60,10-78*sink,32],[.03,.64,.81-1.14*sink],'flat',start,1.02);
       tilt-=.31*after;gazeY-=.26*after;roll+=.16*sink;lift+=.61*after;
       pitch-=.11*after;frame.position.y-=7*after;
       break;
@@ -494,7 +601,7 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'polish':{
       // A last inspection and a little buff before handing it over.
       const wipe=sin(11*t)*bell(t,.18,.97),pass=ease((t-.92)/.52);
-      hip(L);
+      arm(L,[65+13*pass,-39-14*pass,26],[.77,.58,.28],'flat',hold,.87);
       arm(R,[67+27*pass,1+14*wipe-16*pass,32+12*wipe+12*pass],
         [.19,.81-.54*pass,1.07+.2*wipe-.68*pass],'flat',hold,1.05);
       tilt-=.17*kick+.12*counter;roll+=.08*wipe;look-=.2*wipe;
@@ -548,12 +655,12 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'interview':{
       // One very short question, then hold the floor open for the winner.
       const pass=ease((t-.66)/.75);
-      hip(L);
-      arm(R,[59+53*pass,18-20*pass,3+31*pass],[.22,.71-.39*pass,1.08-.55*pass],
-        'fist',start*(1-.23*release),.86);
-      R.act(.71*pass,1-pass);
+      trail(L,-12+24*pass,17*pass);
+      arm(R,[59+53*pass,9-33*pass,3+31*pass],[.22,.71-.39*pass,.91-.66*pass],
+        'loose',hold,.86);
+      entranceGrip(R,.71*pass,.96*(1-pass));
       lift+=.88*kick;bodyTurn-=.32*pass;yaw+=.34*kick-.23*pass;
-      tilt-=.127*kick;roll+=.19*pass;look-=.19*pass;
+      tilt-=.16*kick+.12*counter;roll+=.19*pass;look-=.19*pass;
       break;
     }
     case 'chorus':{
@@ -593,7 +700,7 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'dawn':{
       // He has seen this sort of light before. Sunrise.
       const shade=bell(t,.19,1.45);
-      hip(L);
+      trail(L,11+13*shade,18*shade);
       arm(R,[52,21+51*shade,18-19*shade],[-.16,1.09+.31*shade,.94-.79*shade],
         'flat',hold,.91);
       yaw+=.38*shade;tilt+=.23*shade-.15*counter;roll-=.17*counter;
@@ -615,8 +722,7 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'floor':{
       // Dino starts the routine anyway, catches himself, clears the floor.
       const stop=ease((t-.57)/.51);
-      arm(R,[63,16+27*kick-51*stop,45+19*stop],[.13,.67,1.2-1.23*stop],'point',hold,1.14);
-      R.act(.83*stop,0,1-stop);
+      arm(R,[63,16+27*kick-51*stop,45+19*stop],[.13,.67,1.2-1.23*stop],[.83*stop,1-stop],hold,1.14);
       arm(L,[57,-37+20*kick,24],[.16,.74,.64],'fist',start);
       tilt+=.14*kick-.29*counter;gazeY-=.3*counter;bodyTurn+=.3*kick-.27*stop;
       pitch-=.154*counter;roll-=.17*turn;lift+=.35*kick;
@@ -636,8 +742,7 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       // Checks the clearance with a pinch. Can't fault the workmanship.
       const pass=ease((t-.72)/.47);
       hip(L);
-      arm(R,[52+29*pass,27-9*pass,33+9*pass],[.32,.45+.37*pass,1.14-.71*pass],'pinch',hold,1.08);
-      R.act(0,0,0,1-pass,pass);
+      arm(R,[52+29*pass,17-39*pass,33+9*pass],[.32,.45+.37*pass,.94-.71*pass],[0,0,1-pass,pass],hold,1.08);
       yaw-=.33*kick;roll+=.21*kick;tilt-=.14*kick+.18*counter;
       squint+=.23*kick;lift+=.46*pass;look+=.34*kick;
       break;
@@ -679,13 +784,13 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       const offer=ease((t-1.09)/.52);
       for(const A of [R,L]){
         const check=A===R?kick:counter;
-        arm(A,[66+21*offer,-23+28*check+18*offer,19+12*offer],
+        arm(A,[66+21*offer,-26+32*check-18*offer,19+12*offer],
           [.08,.54,.49+.24*check],'open',hold,1.13);
         A.fore.rotateX(1.21*A.side*hold);
       }
-      tilt-=.24*(kick+counter);gazeY-=.25*(kick+counter);
-      yaw+=.44*(counter-kick);look+=.29*(counter-kick);roll-=.15*offer;
-      lift+=.51*offer;
+      tilt-=.35*(kick+counter)+.083*offer;pitch-=.11*counter+.09*offer;gazeY-=.25*(kick+counter);
+      yaw+=.44*(counter-kick);look+=.29*(counter-kick);roll-=.24*offer;frame.position.y-=6*offer;
+      lift+=.26*offer;tilt-=.13*offer;
       break;
     }
     case 'crowdShot':{
@@ -701,15 +806,16 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       break;
     }
     case 'thumbnail':{
-      // Frames one profile, tries the other, likes that one too.
-      const change=ease((t-.62)/.56);
+      // Vito starts framing his own shot. The smile goes first,
+      // then the thumbs. He turns the frame towards the winner.
+      const other=ease((t-.59)/.51),sink=ease((t-.81)/.64);
       for(const A of [R,L]){
-        const near=A===R?1-change:change;
-        arm(A,[53,8+26*near,23+13*near],[.11,.76,.71+.42*near],
-          'thumb',hold,1.07);
+        const side=A===R?1:-1;
+        arm(A,[62+21*other,17-63*sink-side*17*other,23+13*other],
+          [.19,.81-.52*other,.98-1.12*sink],[.31*sink,.48*(1-sink),0,.52*(1-sink)],hold,1.07);
       }
-      yaw+=.54*(change-kick);roll+=.2*(kick-counter);lift+=.6*turn;
-      tilt+=.14*turn;bodyTurn-=.23*change;
+      yaw-=.32*other+.21*kick;roll+=.2*(kick-counter);lift+=.34*turn;
+      tilt-=.25*counter+.11*sink;pitch-=.13*sink;bodyTurn-=.26*other;
       break;
     }
     case 'sleep':{
@@ -727,11 +833,11 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       // Her head wakes up a beat before her hands.
       const wake=ease((t-.44)/.38),startle=bell(t,.55,.82);
       for(const A of [R,L]){
-        arm(A,[62,-48+61*wake+15*startle,28+7*A.side*startle],
-          [.09,.72,.41+.78*wake],'open',hold,1.01);
+        arm(A,[62,-46+19*wake+46*startle,28+7*A.side*startle],
+          [.09,.72,.41+.29*wake+.44*startle],'open',hold,1.01);
         A.upper.position.y+=6*startle;
       }
-      tilt-=.25*kick-.24*startle;roll+=.17*kick;
+      tilt-=.31*kick-.24*startle+.16*turn;roll+=.17*kick;
       squint+=.77*(1-wake);lift+=.94*wake;yaw+=.32*counter;
       frame.position.y+=9*startle;
       break;
@@ -749,10 +855,9 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'reset':{
       // Wipes the slate. Already on the next one.
       const wipe=ease((t-.43)/.49),one=ease((t-.86)/.36);
-      hip(L);
-      arm(R,[74-15*one,9+23*one,9+42*wipe-22*one],
-        [-.37+.46*one,.71,1+.29*one],'flat',hold,1.02);
-      R.act(.77*(1-one),0,one);
+      fold(L,-54+4*wipe);
+      arm(R,[74-15*one,-13+28*one,9+42*wipe-22*one],
+        [-.37+.46*one,.71,.56+.41*one],[.77*(1-one),one*(1-release)],hold,1.02);
       bodyTurn+=.14*wipe;tilt-=.17*counter;
       yaw+=.32*(kick-counter);lift+=.51*one;
       break;
@@ -791,19 +896,21 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       break;
     }
     case 'thursday':{
-      // A friendly fist bump, then a quick check that the rematch is on.
-      const meet=bell(t,.24,.79),again=ease((t-.78)/.48);
-      hip(L);
-      arm(R,[66+46*meet,4+28*again,24],
-        [.13,.59,.68-.34*meet+.31*again],'fist',hold,.96);
-      R.act(0,1-again,0,0,again);
-      pitch-=.12*meet;tilt-=.19*meet;roll+=.17*again;lift+=.51*again;
+      // Joy offers the winner a glove. She lets the arm fall,
+      // turns to leave and checks for a rematch over her shoulder.
+      const meet=bell(t,.21,.82),again=ease((t-.74)/.59);
+      trail(L,-12+11*meet);
+      arm(R,[66+44*meet,4-72*again,24],
+        [.13,.59,.68-.34*meet-1.01*again],null,start,.88);
+      entranceGrip(R,.32*again,.98-.84*again);
+      pitch-=.19*meet;bodyTurn+=.48*again;tilt-=.24*meet+.16*counter;
+      yaw-=.71*again-.25*release;roll+=.11*again;lift+=.34*again;
       break;
     }
     case 'sliver':{
       // Lex checks just how little time he was beaten by.
       const tick=ease((t-.62)/.59);
-      hip(L);
+      trail(L,-13+18*counter);
       arm(R,[62,37-32*tick,22+22*tick],[.24,.71,1.27-.66*tick],
         'pinch',hold,1.07);
       yaw-=.39*tick;look-=.21*tick;tilt+=.11*kick-.17*tick;
@@ -845,13 +952,12 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     }
     case 'initials':{
       // Three quick taps to enter the winner's initials, then over to them.
-      const tap=bell(t,.27,.42)+bell(t,.62,.38)+bell(t,.95,.38);
-      const go=ease((t-1.13)/.47);
-      hip(L);
-      arm(R,[72+11*tap,17-13*tap+16*go,23+22*turn],
-        [.11,.58,1-.31*tap+.18*go],'point',hold,.96);
-      R.act(.81*go,0,1-go);
-      tilt-=.12*tap;roll-=.12*go;yaw-=.31*turn;lift+=.57*go;
+      const tap=bell(t,.25,.44)+bell(t,.61,.42)+bell(t,.96,.42);
+      const go=ease((t-1.03)/.45);
+      arm(L,[60+16*tap,-34-36*go,22],[.7,.7,.42-.64*go],'loose',hold,1.07);
+      arm(R,[72+19*tap,-2-22*tap-31*go,23+22*turn+24*go],
+        [.11,.58,.68-.43*tap-.42*go],[.81*go,1-go],hold,.96);
+      tilt-=.16*tap+.12*go;roll-=.12*go;yaw-=.44*turn;lift+=.43*go;
       break;
     }
     case 'velvet':{
@@ -877,14 +983,22 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       break;
     }
     case 'cab':{
-      // The call for a taxi comes before the shrug has even settled.
-      const hail=ease((t-.47)/.48);
-      arm(R,[59,4+51*hail,42],[.11,.82,.81+.46*hail],
-        'open',hold,1.12);
-      arm(L,[66,-9-33*hail,31],[.09,.71,.58],'loose',hold,1.08);
-      R.upper.position.y=L.upper.position.y=6*kick-1;
-      tilt+=.18*hail;roll-=.14*counter;yaw-=.41*hail;
-      bodyTurn-=.17*hail;lift+=.77*kick;
+      // The glove comes up for a protest but he's already seen the
+      // double. His shoulder folds, then his eyes find the way out.
+      const drop=ease((t-.43)/.58),away=ease((t-1.08)/.74);
+      const wince=bell(t,.33,.88),back=bell(t,1.79,1.06);
+      const late=bell(t,.58,1.59);
+      arm(R,[65+13*drop-32*away,14-49*drop-18*away-49*release,27-27*drop+9*away+18*release],
+        [.23,.86+.33*drop-.74*release,.98-.91*drop-.12*away-.86*release],null,start,.99);
+      R.fore.rotateX(1.01*start*(1-away));
+      entranceGrip(R,.73-.54*drop,.72*late+.097*drop);
+      trail(L,-9+21*kick,24*kick);
+      R.upper.position.y-=5*wince+2*away;
+      pitch-=.12*wince+.088*late+.076*away;bodyTurn+=.38*away;
+      yaw-=.26*kick-.43*away+.81*back+.26*release;
+      tilt-=.26*wince+.241*late+.141*turn+.23*back;roll+=.21*wince-.11*away;
+      look+=.62*away-.72*back;gazeY-=.36*wince+.14*late+.09*away;
+      frame.position.y-=5*wince+5*late+2*away;
       break;
     }
     case 'forever':{
@@ -903,11 +1017,11 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       const left=ease((t-.61)/.44);
       for(const A of [R,L]){
         const search=A===R?1-left:left;
-        arm(A,[51+18*(1-search),-19-39*search,13],
-          [.14,.93,.32-.54*search],'loose',start,.82);
+        arm(A,[51+18*(1-search),-19-59*search-13*turn,13],
+          [.14,.93,.32-.77*search],'loose',start,.82);
       }
-      yaw+=.6*(counter-kick);tilt-=.21*turn;look+=.32*(counter-kick);
-      roll+=.14*(kick-counter);lift+=.62*counter;pitch-=.08*turn;
+      yaw+=.71*(counter-kick);tilt-=.29*turn+.115*counter;look+=.32*(counter-kick);
+      roll+=.19*(kick-counter);lift+=.52*counter;pitch-=.14*turn;
       break;
     }
     case 'silence':{
@@ -920,13 +1034,15 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       break;
     }
     case 'louder':{
-      // The winner deserved a louder room. She brings the applause up.
-      const up=ease((t-.53)/.67);
-      for(const A of [R,L]){
-        arm(A,[69,-22+49*up,31],[.08,.71,.47+.54*up],'open',hold,1.02);
-        A.fore.rotateX(1.12*A.side*hold);
-      }
-      tilt+=.14*up-.19*kick;yaw+=.31*counter;lift+=.53*up;
+      // Faye listens for the winner's applause. One hand cups the
+      // ear, then drops with a reluctant nod towards the other player.
+      const listen=bell(t,.24,1.18),nod=ease((t-.83)/.66);
+      arm(R,[56-21*listen+29*nod,4+30*listen-48*nod,23-12*listen+17*nod],
+        [.26,.9+.47*listen-.42*nod,.89+.28*listen-.61*nod],'flat',hold,1.08);
+      fold(L,-55+4*listen);
+      tilt-=.13*kick+.24*counter;roll+=.27*listen-.09*turn;
+      yaw+=.57*listen-.22*nod;look+=.37*listen-.25*nod;
+      pitch-=.13*counter+.04*turn;lift+=.57*listen;
       break;
     }
     case 'level':{
@@ -940,14 +1056,14 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       break;
     }
     case 'gap':{
-      // Cal opens up the gap and squints through it.
+      // Cal checks the gap again as his hands sink.
       const room=ease((t-.62)/.55);
       for(const A of [R,L]){
-        arm(A,[73,-8+29*room,8+22*room],
-          [.1,.63,1.13],'flat',hold,.97);
+        arm(A,[73,-8-28*room,8+22*room],
+          [.1,.63,.76-.52*room],'flat',hold,.97);
       }
-      pitch-=.13*room;roll+=.18*room;tilt+=.13*room;
-      squint+=.43*room;lift+=.34*kick;
+      pitch-=.11*room;roll+=.18*room;tilt-=.23*room;
+      gazeY-=.44*room;squint+=.43*room;lift+=.34*kick;
       break;
     }
     case 'order':{
@@ -963,13 +1079,14 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     }
     case 'oneChip':{
       // He nearly hands the lot over. One chip will do.
-      const save=ease((t-.57)/.46);
-      arm(L,[71-12*save,-21+6*save,24],[.07,.72,.57],'curl',hold,1.06);
+      const save=ease((t-.57)/.46),count=bell(t,.77,1.04);
+      arm(L,[71-12*save,-21-46*save,24],[.07,.72,.57-.66*save],'curl',hold,1.06);
       L.fore.rotateX(-1.16*hold);
-      arm(R,[89-32*save,1+23*save,35],[.16,.56,.58+.49*save],
-        'open',hold,1.03);
-      R.act(.75*(1-save),0,0,save);
-      tilt-=.21*kick;roll+=.2*save;lift+=.5*counter;
+      arm(R,[89-32*save,-11+13*save+9*count,35-7*save],[.16,.56,.58+.49*save],
+        [.75*(1-save),0,save],hold,1.03);
+      tilt-=.31*kick+.26*count+.16*save;
+      pitch-=.11*counter;roll+=.17*save;lift+=.33*counter;bodyTurn-=.21*count;
+      yaw+=.35*kick-.53*count;gazeY-=.21*kick+.29*count;
       break;
     }
     case 'glasses':{
@@ -983,10 +1100,10 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       // Mid-curtsy, Sal remembers to ask for another leg.
       const dip=bell(t,.17,1.19),again=ease((t-.77)/.58);
       chest(R);
-      arm(L,[55+16*again,-42+62*again,22+17*again],
-        [.12,.67,.51+.56*again],'open',hold,.98);
-      pitch-=.31*dip;tilt=-.17*dip+.14*again;roll-=.14*again;
-      frame.position.y-=13*dip;squint+=.58*dip;lift=.37*turn+.34*again;
+      arm(L,[55+16*again,-62+46*again,22+27*again],
+        [.94,.72-.35*again,.04+.53*again],'open',hold,.98);
+      pitch-=.31*dip;tilt=-.21*dip-.076*again;roll-=.17*again;yaw-=.36*again;
+      frame.position.y-=13*dip;squint+=.58*dip;lift=.28*turn+.28*again;
       closed*=.47;
       break;
     }
@@ -1010,14 +1127,14 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       const sigh=bell(t,.49,.91),drop=ease((t-.54)/.49),fair=ease((t-.97)/.46);
       const respect=bell(t,1.41,.54);
       arm(R,[68+25*fair,20-57*drop+58*fair,54-22*drop+27*fair],
-        [.13,.58+.13*drop+.03*fair,1.02-.71*drop+.02*fair],'open',hold,1.08);
+        [.13,.58+.13*drop+.03*fair,1.02-.71*drop+.02*fair],null,hold,1.08);
       R.fore.rotateX(1.12*(1-fair)*hold);
       // Close the fingers against the palm without folding the thumb.
       R.act(.88*(1-fair),0,0,0,fair,0,0,0,0,0,0,0,goal=>{
         for(let i=0;i<4;i++)goal[i][1]+=38*fair;
       });
       arm(L,[68-18*drop,20-91*drop,54-30*drop],
-        [.13,.58+.38*drop,1.02-1.16*drop],'open',start,1.08);
+        [.13,.58+.38*drop,1.02-1.16*drop],null,start,1.08);
       L.fore.rotateX(-1.12*(1-drop)*hold);
       L.act(.88-.62*drop,.14*drop);
       R.upper.position.y=L.upper.position.y=-1+4*kick-5*sigh;
@@ -1047,12 +1164,11 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       // A missed beat. He starts counting again from one.
       const halt=bell(t,.47,.86),one=ease((t-.65)/.56);
       hip(L);
-      arm(R,[77+15*one,-11+27*one,19+38*one],
-        [.09,.86-.56*one,.43+.18*one],'flat',hold,1.05);
-      R.act(.62*(1-one),0,one);
-      yaw-=.37*kick-.16*one;tilt-=.21*kick-.09*one;
+      arm(R,[77+15*one,-11+6*one,19+38*one],
+        [.09,.86-.56*one,.43+.18*one],[.62*(1-one),one*(1-release)],hold,1.05);
+      yaw-=.37*kick-.16*one;tilt-=.21*kick+.13*one;
       roll+=.19*halt;look+=.31*halt;gazeY-=.34*kick;
-      pitch-=.061*halt;lift+=.54*one;closed=.81;
+      pitch-=.061*halt;lift+=.33*one;closed=.81;
       break;
     }
     case 'surprise':{
@@ -1073,9 +1189,9 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       const shake=sin(27*t)*bell(t,.11,.95),hide=ease((t-.67)/.54);
       const shrug=bell(t,.75,1.03);
       arm(R,[61-20*hide,34-126*hide+5*shake,35-11*hide+4*shake],
-        [.11,.86-.39*hide,1.18-1.39*hide+.13*shake],'open',start,1.03);
-      R.act(.88*(1-hide),.49*hide);
-      arm(L,[63,-22+56*shrug,43],[.14,.67,.51+.72*shrug],'open',hold,1.07);
+        [.11,.86-.39*hide,1.18-1.39*hide+.13*shake],null,start,1.03);
+      entranceGrip(R,.88*(1-hide),.58*hide);
+      arm(L,[63,-44+42*shrug,43],[.14,.67,.12+.59*shrug],'open',hold,1.07);
       L.fore.rotateX(-1.21*shrug);
       R.upper.position.y=L.upper.position.y=-1+5*shrug;
       yaw-=.32*kick-.39*shrug;tilt+=.14*kick-.29*hide;
@@ -1096,16 +1212,16 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       break;
     }
     case 'salute':{
-      // A salute becomes a formal introduction of the winner.
-      const present=ease((t-.59)/.57),bow=bell(t,.78,1.08);
-      hip(L);
-      arm(R,[54+38*present,58-52*present,28+24*present],
-        [.14,1.22-.95*present,.95-.67*present],'flat',hold,1.21);
-      R.fore.rotateX(1.31*present*hold);
-      R.act(.64+.22*present);
-      yaw-=.23*present;tilt+=.16*kick-.15*bow;
-      pitch-=.26*bow;roll+=.13*present;frame.position.y-=8*bow;
-      lift=.6*kick+.33*bow;
+      // The Guv'nor keeps his chin up until he names the better
+      // player. The hand that would have claimed the leg yields it.
+      const present=ease((t-.57)/.62),bow=bell(t,.64,1.14);
+      trail(L,-15+12*bow);
+      arm(R,[55+39*present,6-35*present,22+28*present],
+        [.26,1.09-.84*present,.78-.68*present],'flat',hold,1.03);
+      R.fore.rotateX(1.23*present*hold);
+      yaw-=.34*present;tilt+=.056*kick-.32*bow-.045*turn;
+      pitch-=.23*bow;roll+=.14*present;frame.position.y-=8*bow;
+      lift=.39*kick+.22*bow;
       break;
     }
     case 'slice':{
@@ -1120,21 +1236,38 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
       break;
     }
     case 'edge':{
-      // On the other side of that line by this much.
-      const small=ease((t-.61)/.51),dip=bell(t,1.15,.53);
-      hip(L);
-      arm(R,[59+8*small,-17+54*small,12+45*small],
-        [.11,1.02-.64*small,.52+.53*small],'flat',hold,1.06);
-      R.fore.rotateX(-1.51*small*hold);
-      R.act(.61*(1-small),0,0,small);
-      yaw-=.32*small;tilt+=.14*small-.19*dip;roll-=.23*small;
-      squint+=.31*small;lift+=.41*small;bodyTurn-=.08*small;
+      // Rita measures the margin at eye height, then takes the
+      // same tiny gap down to the chalk line without a word.
+      const tiny=ease((t-.43)/.28),cut=ease((t-.69)/.55);
+      const no=sin(10*(t-1.09))*bell(t,1.01,1.07);
+      trail(L,-13+17*cut);
+      arm(R,[63+27*cut,19-49*cut,24+22*cut],
+        [.11,.84-.58*cut,.92-.91*cut],[.57*(1-tiny),0,tiny],hold,1.01);
+      R.fore.rotateX(-1.17*tiny*hold);
+      yaw-=.31*cut-.16*no;tilt-=.21*cut-.15*release;
+      roll-=.17*kick;gazeY-=.36*cut-.26*release;
+      squint+=.42*kick;lift+=.44*kick;bodyTurn-=.21*cut;
       break;
     }
     default:{
       hip(L);hip(R);
       tilt+=.035*turn-.265*kick-.149*counter;
       gazeY-=.12*pulse;
+    }
+  }
+  if(!rivalWon){
+    // Let the player register the score in the shoulders before
+    // looking back at the winner. A full bow has its own descent.
+    const bow=act==='curtsy'||act==='salute'||act==='afterYou';
+    const shock=act==='alarm'||act==='drama'||act==='slow';
+    const sink=bell(t,shock?.6:.17,shock?1.28:1.06);
+    const end=ease((t-1.31)/1.21);
+    if(!bow&&act!=='outplayed'&&act!=='leap'){
+      const dip=act==='tragedy'||act==='dawn'?0:sink;
+      frame.position.y-=4.1*dip+2.2*end;
+      pitch-=.048*dip+.049*end;
+      tilt-=.093*dip+.063*end;
+      gazeY-=.21*dip+.054*end;
     }
   }
   if(rivalWon&&(act==='roar'||act==='record'||act==='finish')){
@@ -1158,7 +1291,7 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
   let open=0, corners=0, wry=0;
   if(rivalWon){
     const shout=act==='roar'||act==='pump'||act==='record'||act==='finish'||act==='bounce'||act==='foghorn';
-    const greeting=act==='cheers'||act==='dance'||act==='chorus'||act==='encore'||act==='hamper'||act==='flex'||act==='shelf'||act==='crowdShot'||act==='twoNames'||act==='grabber'||act==='order';
+    const greeting=act==='seconds'||act==='cheers'||act==='dance'||act==='chorus'||act==='encore'||act==='hamper'||act==='flex'||act==='shelf'||act==='crowdShot'||act==='twoNames'||act==='grabber'||act==='order';
     const held=act==='silence'||act==='slice'||act==='tick'||act==='level'||act==='velvet'||act==='torque'||act==='harbour'||act==='appeal'||act==='tile'||act==='sleep'||act==='tally';
     if(shout||greeting){
       const intensity=shout?1:.64;
@@ -1177,7 +1310,7 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     }
   }else{
     const stung=['drama','cab','pockets','gap','inspect','slow','decision'].includes(act);
-    const generous=['louder','oneChip','seat','solo','interview','approved','payout',
+    const generous=['afterYou','louder','oneChip','seat','solo','interview','approved','payout',
       'rewind','biscuit','prize','late','polish','echo','groove','freebie','pattern','thursday','otherHalf','initials','thumbnail'].includes(act);
     closed=Math.max(closed,.97-.57*turn*(generous?1:.04));
     corners=stung?-.75*hold:generous?-.21*kick+.59*turn:-.39*kick+.19*turn;

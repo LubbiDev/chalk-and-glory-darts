@@ -1,7 +1,7 @@
 // Stage business. Props use the same knuckles and pivot as the live dart.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 
-import {clasp,bead,swivel,pinRadius,bob,links,suspension} from './suspension.mjs?v=121';
+import {clasp,bead,swivel,pinRadius,bob,links,suspension} from './suspension.mjs?v=122';
 
 const PI=Math.PI, tau=PI*2;
 const brass='#cf730e', gold='#ffc24d', light='#fff4b1', well='#542815';
@@ -160,6 +160,7 @@ export function attachKeepsake(body,p,sculpt){
   const strap=chain(body,sculpt);
   const second=item.material.userData.second={value:0};
   const walk=suspension(p.id,p.speed,true),reply=suspension(p.id,p.speed,false);
+  let concession;
   const pieces=[clip,item,strap.mesh];
   for(const part of pieces){
     part.material.roughness=.33;
@@ -170,8 +171,11 @@ export function attachKeepsake(body,p,sculpt){
   return {
     dispose:()=>map.dispose(),hide,
     hinge:()=>item.getWorldPosition(v()),
-    hang(arm,seconds,approach){
-      const sample=(approach?walk:reply)(seconds);
+    hang(arm,seconds,approach,concede=false){
+      // Each motion has its own pendulum history, including a direct
+      // seek from a loss to a win. Build the spare path on first use.
+      if(concede)concession??=suspension(p.id,p.speed,false,true);
+      const sample=(approach?walk:concede?concession:reply)(seconds);
       const {wrist,palm,pin,rot,size,points,bend}=sample;
       // Half-second escapement. Keep the two stage ticks on the beat.
       const tick=seconds*2,index=Math.floor(tick);

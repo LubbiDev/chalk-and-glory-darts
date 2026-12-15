@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {shoulder,creaseField} from './drape.mjs?v=121';
-import {sat,poseNormals} from './form.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {shoulder,creaseField} from './drape.mjs?v=122';
+import {sat,poseNormals} from './form.mjs?v=122';
 
 // Continue the bend in the first centimetres of the palm instead of
 // forcing the entire wrist turn into the narrow strip above a bracelet.
@@ -84,7 +84,7 @@ function sleeveMaterial(finish,hinge,coarseHair){
     `);
     shader.fragmentShader='uniform vec4 hinge; uniform bool coarseHair; varying vec4 bend;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      if(stroke.z>4.5 && stroke.z<6.5)roughnessFactor=mix(.598,.67,smoothstep(126.,139.,stroke.y));
+      if(stroke.z>4.5 && stroke.z<6.5)roughnessFactor=mix(.74,.67,smoothstep(126.,139.,stroke.y));
     `).replace('#include <opaque_fragment>',`
       if(stroke.z>4.5 && stroke.z<6.5){
         float t=stroke.y;
@@ -112,14 +112,14 @@ function sleeveMaterial(finish,hinge,coarseHair){
         skin*=1.+cup*(.31*lightEdge-.38*pocket-.49*crease-.28*fold)*vec3(.67,.84,.86);
         skin*=1.-elbow*vec3(.053,.079,.069);
         skin*=1.-.19*(1.-smoothstep(.86,6.74,t-hinge.w));
-        // The narrow warm key breaks into two heights as it crosses
-        // the radius. The rim on the opposite side carries the sky fill.
+        // The shared skin pass already catches the key. Scatter warm
+        // light across the radius and retain the local pigment.
         float turn=max(.0,dot(n,normalize(vec3(-.39,.47,.812))));
         float warm=max(.0,dot(n,normalize(vec3(-.79,.49,-.21))));
         float cool=max(.0,dot(n,normalize(vec3(.813,.42,-.209))));
         float ridge=1.-smoothstep(.047,.44,abs(bend.w-.27+.017*(t-95.)));
-        float sheen=pow(turn,32.)+.69*pow(turn,71.);
-        skin+=vec3(.137,.105,.083)*sheen*(.65+.63*ridge)*(1.-.75*elbow);
+        vec3 scatter=vec3(.018,.014,.012)+diffuseColor.rgb*vec3(.113,.099,.114);
+        skin+=scatter*pow(turn,12.)*(.81+.28*ridge)*(1.-.65*elbow);
         skin+=vec3(.061,.149,.229)*pow(cool,4.24)+vec3(.27,.137,.047)*pow(warm,4.32);
         // Sparse low-contrast freckles on the outside of the forearm.
         // Project the direction, not the angle across the wrist seam.
@@ -180,13 +180,13 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const {skin,trim,id}=p;
   const scholar=id==='stan',hooped=id==='big_dave';
   const sleeve=hooped?'#11234b':scholar?'#dfebf1':p.sleeve;
-  const cap=shoulder(upper,p.fit,side,hooped?1.89:1);
-  const cuff=hooped?'#15274d':scholar?'#eff7fa':id==='sal'?'#211827':suit?'#e2e4e9':rolled?'#edcca7':long?sleeve:id==='steady_eddie'||id==='dot'||id==='gauge'||id==='treble_hunter'?'#e6d4b8':trim;
-  const length=long?124:rolled?68:scholar?66:id==='pearl'?47:id==='rhea'?33:id==='vera'?49:
+  const cuff=id==='riff'?sleeve:id==='sid'?'#02a2aa':hooped?'#15274d':scholar?'#eff7fa':id==='sal'?'#211827':suit?'#e2e4e9':rolled?'#edcca7':long?sleeve:id==='steady_eddie'||id==='dot'||id==='gauge'||id==='treble_hunter'?'#e6d4b8':trim;
+  const length=id==='riff'?42:long?124:rolled?68:scholar?66:id==='pearl'?47:id==='rhea'?33:id==='vera'?49:
     id==='dot'?46:hooped||id==='alf'?50:p.guest?(id==='nora'?44:36):id==='steady_eddie'||id==='gauge'||id==='treble_hunter'?67:39;
   const player=!p.fit.studio;
   const bareArm=player&&!long;
   const short=player&&length<=50;
+  const cap=shoulder(upper,p.fit,side,hooped?1.89:1,short&&side===1&&p.fit.heavy?length:0);
   const checks=id==='vito';
   const sprint=id==='flash'||id==='rhea';
   const blouse=id==='vito'||id==='pearl'||id==='sal';
@@ -198,7 +198,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const row=(x,r,h,color=sleeve,light=1,type=4,crease=0)=>rows.push({x,r,h,color,light,type,crease});
   // A set-in sleeve. The cap rolls smoothly onto the deltoid. Folds
   // below the armhole taper with the pattern and stop at a stitched cuff.
-  const finishAt=length-(suit?8:rolled?12.93:hooped?11.17:scholar?11.83:5.2);
+  const finishAt=length-(id==='sid'?9.03:suit?8:rolled?12.93:hooped?11.17:scholar?11.83:id==='sal'?3.94:5.2);
   const end=suit?12.54:rolled?15.33:long?11.57:length>60?15.67:17.32;
   const belly=!player?18.83:p.fit.heavy?18.14:p.fit.slim?17.28:17.57;
   // A closer cut leaves less slack to gather over a lifted shoulder.
@@ -218,13 +218,14 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     const crown=ramp((x+18)/27),t=sat((x-6)/20);
     const r=17.72+2.48*crown-1.37*t+(player?-.86*ramp((x+13)/26):0)+(suit?.27:rolled?-1.63+1.05*t:0);
     const h=r-(rolled?1.39:.37);
-    const insert=p.has('split')&&x<21?p.cloth:id==='nora'&&x===23?trim:
+    const insert=p.has('split')&&id!=='riff'&&x<21?p.cloth:id==='nora'&&x===23?trim:
       hooped&&x>=10&&x<=26?'#e7cfa2':id==='brock'&&x>=12&&x<=21?'#faeace':sleeve;
     // A green binding joins the chequered sleeve to the body.
     const facing=checks&&x<= -7.54?(x===-8.41?'#e485a5':'#113d32'):insert;
     row(x,r,h,facing,.72+.27*ramp((x+20)/10),silk?7:4,.18+.87*ramp((x+7)/34));
   }
-  let count=Math.ceil((finishAt-26)/(p.fit.studio?1.16:1.81));
+  // Recut a narrow binding within the same number of sleeve rows.
+  const count=Math.ceil((Math.min(finishAt,length-5.2)-26)/(p.fit.studio?1.16:1.81));
   for(let j=1;j<=count;j++){
     const t=j/count,x=26+(finishAt-26)*t;
     const forearm=ramp((x-75)/38),bicep=ramp((x-25)/49);
@@ -277,8 +278,20 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     // keeps it flush with the run of the sleeve, even on a bent arm.
     if(checks)row(finishAt+.04,end-.07,end-.41,cuff,.74);
     row(finishAt+.14,end-.23,end-.57,sleeve,.59);
-    row(finishAt+.28,end+.07,end-.27,cuff,.86);
-    row(finishAt+.64,end+.28,end-.06,cuff,1.027);
+    row(finishAt+.28,end+.07,end-.27,id==='sid'?'#fe3749':cuff,.86);
+    row(finishAt+.64,end+.28,end-.06,id==='sid'?'#fe3749':cuff,1.027);
+    if(id==='sid'){
+      row(finishAt+2.99,end+.33,end-.01,'#fe3749',1);
+      row(finishAt+3.11,end+.34,end,'#ffc114',1);
+      row(finishAt+5.98,end+.34,end,'#ffc114',1);
+      row(finishAt+6.11,end+.31,end-.03,cuff,.97);
+    }
+    if(id==='riff'){
+      row(length-4.17,end+.31,end-.03,cuff,1);
+      row(length-4.04,end+.35,end,'#fce4ae',1);
+      row(length-3.03,end+.35,end,'#fce4ae',1);
+      row(length-2.91,end+.24,end-.1,cuff,.96);
+    }
     if(sprint||checks){
       const stripe=checks?'#104833':id==='rhea'?'#23191b':'#841537';
       row(finishAt+1.02,end+.31,end-.03,cuff,1);
@@ -287,10 +300,10 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
       row(finishAt+1.97,end+.27,end-.07,cuff,.91);
     }
     if(id==='sal'){
-      row(length-3.71,end+.05,end-.29,cuff,.91);
-      row(length-3.55,end+.09,end-.25,'#f9cd72',1.11);
-      row(length-3.03,end+.09,end-.25,'#f4ba5c',1.07);
-      row(length-2.87,end+.03,end-.31,cuff,.83);
+      row(length-2.79,end+.05,end-.29,cuff,.91);
+      row(length-2.63,end+.09,end-.25,'#f9cd72',1.11);
+      row(length-2.08,end+.09,end-.25,'#f4ba5c',1.07);
+      row(length-1.92,end+.03,end-.31,cuff,.83);
     }
     row(length-1.08,end+.26,end-.08,cuff,.97);
     row(length-.83,end+.17,end-.17,cuff,.74);
@@ -302,7 +315,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   if(player){
     // Turn the binding back inside the sleeve and bring the arm out of
     // the shaded opening. Keep one indexed surface through the return.
-    const depth=long?1.97:3.48;
+    const depth=long?1.97:short?1.24:3.48;
     const r=long?9.44:length>60?13.34:15.17;
     const h=long?8.83:length>60?12.97:14.52;
     row(length-.19,end+(short?.17:.04),end-(short?.17:.3),cuff,.95);
@@ -310,11 +323,14 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     row(length-.09,end-.45,end-.79,cuff,.36);
     row(length-.47,end-.57,end-.91,cuff,.19);
     row(length-depth,end-.67,end-1.01,cuff,.044);
-    row(length-depth,r-.14,h-.09,skin,.066,bare);
-    row(length-.88,r-.06,h-.04,skin,.14,bare);
-    row(length+.24,r,h,skin,.265,bare);
+    // Let the top of the arm catch the reflected warmth at the lip.
+    // A short binding only needs a shallow return to hide its lining.
+    const seat=short?(blouse?.61:.32):0;
+    row(length-depth,r+seat-.14,h+seat-.09,skin,short?.14:.066,bare);
+    row(length-(short?.61:.88),r+seat-.06,h+seat-.04,skin,short?.27:.14,bare);
+    row(length+.24,r+seat,h+seat,skin,short?.41:.265,bare);
     if(length<=50){
-      row(length+1.91,r+.11,h+.06,skin,.49,bare);
+      row(length+1.91,r+.11+.56*seat,h+.06+.56*seat,skin,.61,bare);
       row(Math.min(53,length+5.12),r+.26,h+.11,skin,length>48?.76:.87,bare);
       if(length<47)row(53,15.55,14.62,skin,.98,bare);
       row(59,14.94,14.26,skin,1,bare);
@@ -540,8 +556,8 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
         blush=sculpt*(.71*jointLine+.48*soft(x-81,9)*back+.33*heel-1.01*cord*tendon-.45*channel*sweep);
       }
       let X=x;
-      if(hooped&&cloth){
-        const turn=ramp((x-17)/19);
+      if(hooped&&x<length+11){
+        const turn=ramp((x-17)/19)*(1-ramp((x-length)/11));
         X+=turn*(1.09*Math.cos(2*angle+.37*side)+.81*sn+.69*cs);
       }
       if(!player){
@@ -697,6 +713,10 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           const fall=ramp(.38-.84*above)*(1-.53*reach);
           const swing=blouse?1.29:sprint?.62:.87;
           section.ease+=swing*(1.21*fall-.53*z*above-.29*turn);
+          // A soft blouse pulls taut with the arm raised. On the
+          // support arm the inner rim rests against the shirt.
+          if(blouse)section.ease-=reach*(.71*ramp(.61-.81*above)+.62*Math.max(0,section.ease));
+          if(side<0)section.ease-=ramp(-z)*Math.max(0,section.ease+.07);
         }
       }
       v.copy(ray).applyQuaternion(toHole);

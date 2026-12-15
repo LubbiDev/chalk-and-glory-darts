@@ -1,12 +1,13 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=121';
-import { pointOnArc, poseFlight } from './flight.mjs?v=121';
-import { fitGroup, vaneProfile } from '../game/grouping.mjs?v=121';
-import { getDartSetSpec } from '../game/config.mjs?v=121';
-import { getFlightPatternTexture } from './textures.mjs?v=121';
-import { mergeStaticGeometries, makeTransformMatrix } from './geometry.mjs?v=121';
-import { rivalKit } from '../game/rival-kit.mjs?v=121';
-import { rivalDartGeometry } from './rival-dart.mjs?v=121';
-import { audio } from '../audio/mix.mjs?v=121';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=122';
+import { pointOnArc, poseFlight } from './flight.mjs?v=122';
+import {playerEntry,rivalEntry} from '../game/entry.mjs?v=122';
+import { fitGroup, vaneProfile } from '../game/grouping.mjs?v=122';
+import { getDartSetSpec } from '../game/config.mjs?v=122';
+import { getFlightPatternTexture } from './textures.mjs?v=122';
+import { mergeStaticGeometries, makeTransformMatrix } from './geometry.mjs?v=122';
+import { rivalKit } from '../game/rival-kit.mjs?v=122';
+import { rivalDartGeometry } from './rival-dart.mjs?v=122';
+import { audio } from '../audio/mix.mjs?v=122';
 
 // Shared static dart sub-geometries (built once, never re-allocated per throw!)
 // Collapses each 3D dart from 15 draw calls -> JUST 3 draw calls (metal body, stem, 4 merged flight vanes)!
@@ -600,10 +601,19 @@ function throwDartTo(
   mesh.visible = delay <= 0;
   dartPoolGroup.add(mesh);
 
-  // Realistic tail-up entry angle; yawBias fans stacked same-bed darts cleanly apart like a real V-cluster!
-  const entryPitch = -(profile?.pitch ?? 0.105) - Math.random() * (0.045 + instab * 0.045);
-  const entryYaw = (Number.isFinite(yawBias) ? yawBias : 0) + (Math.random() - 0.5) * (0.038 + instab * 0.065);
-  const entryRoll = (Math.random()-(held ? .5 : 0)) * Math.PI;
+  // Always consume exactly the three existing visual samples. Choosing a
+  // lie does not advance the score stream. Demonstration darts retain
+  // their authored yaw fan and are independent of the player's setup.
+  const pitchNoise=Math.random(),yawNoise=Math.random(),rollNoise=Math.random();
+  const sample=resolvedStart?.sample;
+  const planned=rivalId&&profile?rivalEntry(canonicalRival(rivalId),visitNumber,activeDarts.length):null;
+  const heldRoll=held?new THREE.Euler().setFromQuaternion(new THREE.Quaternion().fromArray(held)).z:0;
+  const roll=sample?sample.hand*(sample.precise?.29:.16+.52*rollNoise):(rollNoise-(held?.5:0))*Math.PI;
+  const entry=planned||(sample?playerEntry(sample,2*pitchNoise-1,2*yawNoise-1,roll):{
+      entryPitch:-(profile?.pitch??.105)-pitchNoise*(.045+instab*.045),
+      entryYaw:(Number.isFinite(yawBias)?yawBias:0)+(yawNoise-.5)*(.038+instab*.065),
+      entryRoll:roll
+    });
 
   // High-speed tip-pivot tail-whip amplitude scaled from Beat-1 stability & bed type (0.048..0.115)
   const bedWobbleBias =
@@ -618,7 +628,7 @@ function throwDartTo(
     wobbleAmp,
     wobbleYawRatio: (Math.random() < 0.5 ? 1 : -1) * (0.45 + instab * 0.30),
     wobbleRollRatio: (Math.random() < 0.5 ? 1 : -1) * (0.20 + instab * 0.18),
-    entryPitch, entryYaw, entryRoll,
+    ...entry,
     stability: stab,
     clutch: Boolean(clutch),
     loft,
@@ -636,6 +646,19 @@ function throwDartTo(
     bRz: (Math.random() - 0.5) * 11.0,
   };
   dart.contact=fitGroup(dart,activeDarts);
+  if(Number.isFinite(entry.preferred)){
+    dart.freePitch=entry.entryPitch;
+    dart.freeYaw=entry.entryYaw;
+    if(planned)dart.placement={x,y,entryPitch:dart.entryPitch,entryYaw:dart.entryYaw,entryRoll:dart.entryRoll};
+  }
+  if(sample){
+    const travel=dart.entryRoll-heldRoll;
+    // Pick the nearest folded vane to the one at release. Avoid a full
+    // turn during a short flight when the orientation wraps through pi.
+    const turns=Math.round(travel/(Math.PI/2));
+    dart.entryRoll-=turns*(Math.PI/2);
+    dart.flightSpin=dart.entryRoll-heldRoll;
+  }
   if(held)poseFlight(mesh,dart,0);
   activeDarts.push(dart);
   return dart;
@@ -659,7 +682,7 @@ function updateDarts(dt,skippingTo=null) {
   for (let i = activeDarts.length - 1; i >= 0; i--) {
     const d = activeDarts[i];
     if (!d.landed) {
-      if (!skippingTo && d.beat != null && !d.ephemeral && d.t < 0 && d.t + dt >= 0) audio.playRivalRelease?.(d.start.x);
+      if (!skippingTo && d.beat != null && d.t < 0 && d.t + dt >= 0) audio.playRivalRelease?.(d.start.x);
       d.t += dt;
       if (d.t < 0) continue;
       d.mesh.visible = true;

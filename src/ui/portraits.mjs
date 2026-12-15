@@ -7,7 +7,7 @@ const frames={
   ice:[52,54],ida:[45,54],ivy:[55,48],joy:[56,52],kit:[53,49],len:[42,53],lex:[36,46],
   marge:[62,57],mo:[49,53],nell:[43,49],nora:[56,46],pat:[42,49],pearl:[60,53],pip:[35,52],
   raf:[42,49],reg:[53,49],remy:[51,47],rhea:[56,55],rory:[48,53],sal:[55,56],silk:[48,54],
-  stan:[63,52],tess:[47,44],vera:[48,53],vito:[45,51],zap:[52,53]
+  stan:[63,52],tess:[47,44],vera:[48,53],vito:[45,51],zap:[52,53],sid:[48,47],riff:[48,42]
 };
 const cache=new Map();
 export function portraitAttrs({id,portrait}){

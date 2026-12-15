@@ -1,8 +1,9 @@
-import {portraitAttrs} from './portraits.mjs?v=121';
+import {playsFor} from '../game/exhibition.mjs?v=122';
+import {portraitAttrs} from './portraits.mjs?v=122';
 // Menus display the same fixture objects the match engine consumes.
-import {eventFor,fixtureGame,gameName} from '../game/season.mjs?v=121';
-import {matchScore} from './bulletin.mjs?v=121';
-import {nights, rivalById, pairings, champions, table, competitionName, roundName, fixture, callback} from '../game/circuit.mjs?v=121';
+import {eventFor,fixtureGame,gameName} from '../game/season.mjs?v=122';
+import {matchScore} from './bulletin.mjs?v=122';
+import {nights, rivalById, pairings, champions, table, competitionName, roundName, fixture, callback} from '../game/circuit.mjs?v=122';
 const name=id=>id==='you'?'You':rivalById(id)?.short||'To play';
 const initials=id=>id==='you'?'<span class="ev-person">You</span>':`<img class="ev-person" ${portraitAttrs(rivalById(id))} alt="">`;
 const button=(key,label,active=false,cls='')=>`<button type="button" data-club="${key}" class="${cls}" aria-pressed="${active}">${label}</button>`;
@@ -90,6 +91,7 @@ export function eventWalk(event,r,ledger,venue,pace='Adaptive',tourCalls={}){
   if(event.kind==='tour'){
     const month=eventFor(event),{partner}=event;
     const squad=event.team?.length>2,score=matchScore(event);
+    const country=!(squad||partner)&&playsFor(r.id)?.country;
     const pair=squad?'Your team <i>v</i> '+r.short+'’s team':partner?'You &amp; '+name(partner)+' <i>v</i> '+r.short+' &amp; '+name(event.other):'You <i>v</i> '+r.name;
     const tie=score?score+' &nbsp; / &nbsp; ':'';
     const order=squad?`<p class="ev-order">Throwing order<br>${event.team.map(name).join(' → ')}<br>${event.opponents.map(name).join(' → ')}</p>`:'';
@@ -111,7 +113,7 @@ export function eventWalk(event,r,ledger,venue,pace='Adaptive',tourCalls={}){
      ${drills}
      ${!partner&&(remembered||r.quote)?`<blockquote>“${remembered||r.quote}”</blockquote>`:''}
      <div class="cl-act">${play('throw',event.rule?.multi?'Start game':event.special?'Play':'Start leg')}<button class="cl-outline" data-club="cancelEvent">Back</button></div>
-     <small>${month.venue||venue} &nbsp; / &nbsp; ${event.form} form</small></section>`;
+     <small>${month.venue||venue} &nbsp; / &nbsp; ${event.form} form${country?' &nbsp; / &nbsp; '+r.short+' · '+country:''}</small></section>`;
   }
   return `<section class="walk-poster"><div class="cl-caption">${title} &nbsp; / &nbsp; ${event.round}</div>
     <h2>You <i>v</i> ${r.name}</h2>

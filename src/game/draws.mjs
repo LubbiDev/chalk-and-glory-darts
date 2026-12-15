@@ -1,12 +1,24 @@
 // Tournament primitives. Results on other boards use a seeded model fitted
 // to the scouting reports. Every human fixture still runs dart by dart.
-import { firstField } from './field.mjs?v=121';
-import { scoutStats } from './scouts.mjs?v=121';
-import { gateScores } from './programme.mjs?v=121';
+import { firstField } from './field.mjs?v=122';
+import { scoutStats } from './scouts.mjs?v=122';
+import { gateScores } from './programme.mjs?v=122';
 
 export const player='you';
-export const cast=Object.freeze(Object.keys(scoutStats));
+// Keep the original deck order even when a new scouting report is
+// inserted before the pub regulars. League seats stay in those divisions.
+// Later arrivals play on open cards, with their own ranking and prizes.
+export const leagueCast=Object.freeze(Object.keys(firstField));
+export const cast=Object.freeze([...leagueCast,...Object.keys(scoutStats).filter(id=>!Object.hasOwn(firstField,id))]);
 export const roster=Object.freeze([player,...cast]);
+// Earlier seasons stored the ratings model but no deck size. Never put
+// a new entrant on a historic board or invent a rating for that model.
+export function seasonCast(t){
+  if(t?.castSize===undefined)return leagueCast;
+  const n=t.castSize;
+  if(t.fieldVersion!==2||!Number.isInteger(n)||n<leagueCast.length||n>cast.length)return null;
+  return n===cast.length?cast:cast.slice(0,n);
+}
 export const winner=g=>g.players[g.won];
 export function random(seed){
   let x=seed>>>0;

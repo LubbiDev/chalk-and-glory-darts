@@ -21,9 +21,9 @@ import {
   resolve501Dart,
   resolveMatchDart,
   audit501Decision,
-} from './engine.mjs?v=121';
-import { guestAim, guestSpread } from './game/tactics.mjs?v=121';
-import { getProEvUpgradeCard } from './pro-routes.mjs?v=121';
+} from './engine.mjs?v=122';
+import { guestAim, guestSpread } from './game/tactics.mjs?v=122';
+import { getProEvUpgradeCard } from './pro-routes.mjs?v=122';
 
 const CLEAN_DOUBLES = [32, 40, 36, 16, 20, 24, 28, 8, 12];
 const AWKWARD_SPLIT_MAP = {
@@ -55,7 +55,7 @@ export const BOT_PROFILES = {
     name: 'Steady Eddie',
     archetype: 'Steady Scorer',
     short: 'EDDIE',
-    portrait: './assets/rivals/steady_eddie.webp?v=121',
+    portrait: './assets/rivals/steady_eddie.webp?v=122',
     ladderOrder: 2,
     tagline: 'Methodical T20/S20 rhythm & crisp D16/D20 setups',
     flowLabel: 'Cap 78% · Metronomic',
@@ -89,7 +89,7 @@ export const BOT_PROFILES = {
     name: 'Big Dave',
     archetype: 'Pub Veteran',
     short: 'DAVE',
-    portrait: './assets/rivals/big_dave.webp?v=121',
+    portrait: './assets/rivals/big_dave.webp?v=122',
     ladderOrder: 1,
     tagline: 'Streaky pub veteran — big tons mixed with 26s, gritty on doubles',
     flowLabel: 'Cap 65% · Easy to Rattle',
@@ -123,7 +123,7 @@ export const BOT_PROFILES = {
     name: '"Razor" Rita',
     archetype: 'Pub Shark',
     short: 'RITA',
-    portrait: './assets/rivals/pub_shark.webp?v=121',
+    portrait: './assets/rivals/pub_shark.webp?v=122',
     ladderOrder: 5,
     tagline: 'Tactical pub shark — sharp FDIs, bogey covers & ice-cold outs',
     flowLabel: 'Cap 100% · Ice-Cold Zone',
@@ -157,7 +157,7 @@ export const BOT_PROFILES = {
     name: 'Nervy Nigel',
     archetype: 'Power Scorer',
     short: 'NIGEL',
-    portrait: './assets/rivals/nervy_nigel.webp?v=121',
+    portrait: './assets/rivals/nervy_nigel.webp?v=122',
     ladderOrder: 3,
     tagline: 'Heavy T20 scorer whose arm twitches on match-winning doubles',
     flowLabel: 'Cap 96% · Volatile Doubles',
@@ -191,7 +191,7 @@ export const BOT_PROFILES = {
     name: "The Guv'nor",
     archetype: 'Treble Hunter',
     short: 'GUV',
-    portrait: './assets/rivals/treble_hunter.webp?v=121',
+    portrait: './assets/rivals/treble_hunter.webp?v=122',
     ladderOrder: 4,
     tagline: 'High-variance aggressor chasing T19/T18 switches & Bull finishes',
     flowLabel: 'Cap 92% · Sticky Covers',
@@ -325,7 +325,7 @@ function pickSingleSetup(rem, favDoubles = CLEAN_DOUBLES) {
 }
 
 export function chooseBotAimBed(bot, { rem, dartsLeft, rivalScore, priorDarts = [], rng = Math.random }) {
-  // 40 touring guests share a legal-route solver. Pub players retain
+  // Touring guests share a legal-route solver. Pub players retain
   // their original habits and occasional mistakes in board management.
   if(bot.signature)return parseBedCode(guestAim(bot,rem,dartsLeft,rivalScore,priorDarts));
   const smart = rng() < bot.tacticalIQ;

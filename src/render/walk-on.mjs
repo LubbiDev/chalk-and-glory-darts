@@ -17,6 +17,9 @@ const delivery={
   dip:  walk(.93,1.14,.046,-.028,-.27,.12,[14,27,133],[26,23,123])
 };
 const entrance={
+  // Ronnie watches the back of the room. Keep one hand half ready.
+  riff: walk(.48,.77,-.011,.054,-.22,.09,[26,13,122,6],[11,23,134,8],-.041),
+  sid:  walk(.66,.77,.026,.077,-.19,.47,[35,14,96],[25,18,102],-.036),
   // Mick keeps the timepiece up. Rhea drives both elbows as she walks.
   flash:walk(1.21,.68,.072,.08,-.36,.57,[23,43,120],[52,16,89],.051),
   rhea: walk(1.46,.81,.118,.103,-.11,-.29,[41,40,92],[38,43,94],.071),

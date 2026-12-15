@@ -1,5 +1,5 @@
-import { firstVisitReview } from '../game/first-visit.mjs?v=121';
-import { R_BOARD_EDGE } from '../engine.mjs?v=121';
+import { firstVisitReview } from '../game/first-visit.mjs?v=122';
+import { R_BOARD_EDGE } from '../engine.mjs?v=122';
 
 // Each crop looks straight at the board. Both marks are in world units,
 // never moved to the centre of a scoring segment or rotated to face 20.
@@ -36,7 +36,7 @@ export function firstVisitCard(panel,texture,shots,startLeg){
     <span class="${r.lifted?'fw-match':''}">${r.lift}</span>
   </button>`;
   panel.innerHTML=`<section class="fw-report">
-    <div class="lab-x"><small>Warm-up · Unscored</small><button type="button" data-lab="close" aria-label="Back to the board">Close ×</button></div>
+    <div class="lab-x"><small>Warm-up · Unscored</small><button type="button" data-lab="angles" aria-haspopup="dialog">Angles</button><button type="button" data-lab="close" aria-label="Back to the board">Close ×</button></div>
     <h2>${hits===3?'Three on target':'Your three darts'}</h2>
     <div class="fw-stats"><span>${hits}/3 on target</span> <span>${clean}/3 clean releases</span></div>
     <div class="fw-cards">${rows.map(row).join('')}</div>

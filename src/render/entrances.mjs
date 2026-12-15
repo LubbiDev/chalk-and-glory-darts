@@ -1,9 +1,9 @@
 // A signature gesture has a set-up, a single accent and a resting pose.
 // Adjust the eye line and the palm in the same space as the prop.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import { seat,pitch } from './hand.mjs?v=121';
-import { cupSeat } from './mounts.mjs?v=121';
-import { palmAt } from './keepsakes.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import { seat,pitch } from './hand.mjs?v=122';
+import { cupSeat } from './mounts.mjs?v=122';
+import { palmAt } from './keepsakes.mjs?v=122';
 
 const {PI,sin,cos}=Math;
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
@@ -33,6 +33,41 @@ export function entranceGrip(arm,open=0,curl=0,point=0,pinch=0){
       goal[1][0]-=.9;
       thumb[1]+=4.4;
     }
+  });
+}
+
+// Measure this grip against the gold dial at (21,18) in Ronnie's
+// shirt print. Both pads turn with the cloth's normal as their axis.
+// Keep the elbow free to move around them, even with two spares.
+export function turnDown(R,rise,reach,trim,breath,place,fold=0){
+  const dial=new T.Vector3(39+.27*breath,-17.59,24.71);
+  const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(.966,-.064,.252).normalize(),.5*trim-.25);
+  const target=new T.Vector3(10.8,-19.71,25.24).applyQuaternion(turn).add(dial).sub(R.upper.position);
+  const palm=angle(.05,.73,-.62).slerp(turn.multiply(angle(-.328,1.431,.419)),reach);
+  const wrist=[46+(target.x-46)*reach+9*sin(PI*reach),-72+(72+target.y)*reach,16+(target.z-16)*reach];
+  if(fold){
+    // Lift the fingers off the print before crossing the other arm.
+    const arc=sin(PI*fold);
+    wrist[0]+=(65.1-wrist[0])*fold+19*arc;
+    wrist[1]+=(-43.2-wrist[1])*fold+4*arc;
+    wrist[2]+=(-64-wrist[2])*fold;
+    palm.slerp(angle(-.36,1.75,.34),fold);
+  }
+  place(wrist);
+  const local=R.upper.quaternion.clone().multiply(R.fore.quaternion).invert().multiply(palm);
+  R.hand.quaternion.slerp(local,rise);
+  // Open the thumb over the gold and take the index to its lower
+  // edge. Curl the last three fingers back towards the palm.
+  const touch=reach*(1-fold);
+  R.act(.37*(1-reach)+.74*fold,0,0,.92*touch,0,0,0,0,0,0,0,0,goal=>{
+    goal[0][0]+=3*touch;goal[0][1]+=5.3*touch;
+    goal[1][0]-=1.6*touch;
+    for(let i=1;i<4;i++){
+      goal[i][1]+=(21+5*i)*touch;
+      goal[i][2]+=8*touch;
+    }
+    goal[4][0]+=12*touch;
+    goal[4][1]-=4.3*touch;
   });
 }
 
@@ -114,6 +149,52 @@ export function introduction({p,body,lead:R,free:L,head,spine,blink,props,arm,t,
   R.dart.visible=false;
   spine.position.y=-110+idle*.74;
   switch(id){
+    case 'riff':{
+      // A check with the back row, one tiny turn of the level and a nod.
+      const check=smooth((clock-.63)/.84)*(1-smooth((clock-1.99)/.68));
+      const listen=sin(PI*smooth((clock-1.04)/1.16));
+      const reach=smooth((clock-1.24)/.68);
+      const tuck=smooth((clock-2.16)/.73),fold=smooth((clock-2.43)/.72);
+      const arc=sin(PI*tuck);
+      const trim=smooth((clock-1.95)/.39);
+      const nod=sin(PI*smooth((clock-2.44)/.55));
+      const stage=smooth((clock-.68)/.84);
+      // Cup the palm just outside the silver hoop. After the check,
+      // tuck this hand under the other elbow before crossing the arms.
+      arm(-1,L,[42-16*check+14.5*tuck+38*arc,-86+115*check+19.9*tuck-2*arc,
+        -21+12*check+72.3*tuck],stage,.86-.64*check-.11*tuck);
+      palmAt(L,-.23-.09*check+.42*tuck,-.73+1.91*check-1.01*tuck,
+        -.54+2.46*check+.98*tuck,stage*(1-.33*sin(PI*check)));
+      L.act(.19+.41*check-.03*tuck,.13*(1-check)*(1-tuck));
+      turnDown(R,rise,reach,trim,idle,wrist=>arm(1,R,wrist,rise,.94+.29*fold),fold);
+      look(-.41-.37*listen+.24*reach-.48*fold,.067+.094*listen-.19*reach-.16*nod+.223*fold,
+        -.075-.147*check+.063*reach,.22+.36*check,.23*check-.31*reach,.08*check-.42*reach,.73,.055);
+      openShoulder(.18*check+.29*fold);
+      spine.rotation.z-=.054*check+.027*nod;
+      break;
+    }
+    case 'sid':{
+      // He offers the bag first. Wrong hand. Flash the ticket, call
+      // the number across the room and let the bag rise in reply.
+      const bag=sin(PI*smooth((clock-.57)/1.04));
+      const show=smooth((clock-1.03)/.69);
+      const call=sin(PI*smooth((clock-1.41)/.69));
+      const answer=sin(PI*smooth((clock-2.19)/.67));
+      const turn=sin(PI*smooth((clock-1.19)/.98));
+      const laugh=sin(PI*smooth((clock-2.11)/.91));
+      const turnBag=.54-.142*rise-.07*bag;
+      const brace=1-bag;
+      serve('paperBag',L,[77.5+12.5*bag,-81+idle+36*bag+11*answer,-55-7*bag],
+        turnBag,.018*idle+.19*brace,.29*brace-.003*bag,1.207-turnBag);
+      card('orderTicket',R,[33+9*call,52+idle+12*call-80*(1-show),80+5*call],
+        -.7+.18*show,-.092+.126*call,-.046+.146*turn-.102*answer);
+      look(-.42+.87*bag-.35*turn+.17*glance,.078-.46*bag+.123*call-.14*answer,
+        .09+.09*turn-.17*bag+.091*laugh,.49+.27*bag+.44*call,
+        .67*turn-.69*bag,-.59*bag+.12*call,.13+.39*bag,.11+.24*laugh);
+      openShoulder(.14*rise*(1-glance));
+      spine.rotation.z-=.046*bag-.043*laugh;
+      break;
+    }
     case 'dot':{
       const rise=reduced?1:smooth((t-.58)/.92);
       const invite=reduced?1:smooth((t-1.58)/.73);

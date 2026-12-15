@@ -1,13 +1,15 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=121';
-import { explainThrow, wireReview } from '../game/review.mjs?v=121';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=122';
+import {visitAt} from '../game/lie.mjs?v=122';
+import { explainThrow, wireReview, retainedDart } from '../game/review.mjs?v=122';
 
 // An isolated, silent presentation of a completed throw. The live leg,
 // score, camera targets, dart pool and player settings stay untouched.
-export function createReview({analyse,scene,camera,pool,buildDartMesh,poseFlight,pointOnArc,reducedMotion}) {
+export function createReview({angles,analyse,scene,camera,pool,buildDartMesh,poseFlight,pointOnArc,reducedMotion}) {
   const root=document.getElementById('replay');
   const find=q=>root.querySelector(q);
   const slider=find('input'), play=find('[data-run]'), panel=find('section'),heading=find('header');
   let log=[], i=0, u=0, running=false, last=0, mesh=null;
+  const settles=find('[data-angles]');
   const lens=find('[data-wire]'),boxButton=find('[data-box]');
   let closeup=false,wire=null,coaching='';
   const ghost=new THREE.Group();
@@ -26,7 +28,7 @@ export function createReview({analyse,scene,camera,pool,buildDartMesh,poseFlight
     const count=shot.inVisit ?? (shot.lab?index:3-shot.left);
     if (Number.isInteger(count) && count>=1 && count<=2) {
       for(let n=Math.max(0,index-count);n<index;n++) {
-        if(log[n].hit!=='MISS')poseFlight(copyDart(log[n]),log[n].flight,1);
+        if(retainedDart(log[n]))poseFlight(copyDart(log[n]),log[n].flight,1);
       }
     }
     mesh=copyDart(shot);
@@ -67,6 +69,7 @@ export function createReview({analyse,scene,camera,pool,buildDartMesh,poseFlight
     i=index;
     setGroup(index);
     const shot=log[i], info=explainThrow(shot);
+    settles.hidden=!angles||!visitAt(log,i).some(d=>Number.isFinite(d.flight?.entryPitch));
     boxButton.hidden=!!(shot.lab||shot.special||!analyse);
     text('[data-count]','Dart '+shot.ordinal+' of '+log.length);
     text('h2',shot.lab ? (shot.model?'No spread':shot.noSpread?'Spread off':'Lab')+' · '+shot.aim+' › '+shot.hit : shot.from+'  ›  '+info.result);
@@ -122,6 +125,11 @@ export function createReview({analyse,scene,camera,pool,buildDartMesh,poseFlight
   find('[data-exit]').onclick=close;
   for(const step of root.querySelectorAll('[data-step]')) step.onclick=()=>select(i+Number(step.dataset.step));
   lens.onclick=()=>setLens(!closeup);
+  settles.onclick=()=>{
+    run(false);
+    u=1;
+    angles({trigger:settles,shots:visitAt(log,i),readOnly:true});
+  };
   boxButton.onclick=()=>{
     run(false);
     analyse(log[i].ordinal,ordinal=>{

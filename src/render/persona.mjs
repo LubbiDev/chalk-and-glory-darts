@@ -2,6 +2,8 @@
 // in the same order as its painted features, not a random seed.
 // width · length · jaw · nose · smile · jaw opening · brow · eye tilt · age · iris
 const character={
+  riff:         [.975,1.066,.44,1.38,.084,.008,.56,.13,.764,0x502715],
+  sid:          [1.09,.991,.55,1.33,1.16,.93,.76,.085,.81,0x378376],
   dot:          [1.02,.97, .08,.86, .65,.12, .4,.4, .86,0x5d2f18],
   sal:          [1.12,.94, .56,.87,1.15,.91, .6,.65,.67,0x394d4c],
   silk:         [.92,1.02,-.55,1.19,.40, .0,-.6,.67,.15,0x573421],
@@ -52,10 +54,13 @@ const character={
 // Volume below the cheekbones and the strength of the warm flush in
 // each portrait. These change independently of the width of the skull.
 const fullness={
+  sid:.84,
   sal:1,chip:.96,basil:.91,big_dave:.63,alf:.81,pearl:.42,nell:.62,
   marge:.36,dot:.44,flo:.51,ada:.59,ida:.28
 };
 const flush={
+  riff:.061,
+  sid:.92,
   sal:1,chip:1,big_dave:1.19,nell:.91,pearl:.96,alf:.78,vera:.57,
   rory:.97,flash:.69,frank:.47,rhea:.36,lex:.51,zap:.72,raf:.67,
   gauge:.67,pip:.76,ida:.71,dino:.77,stan:.46,ivy:.43,nervy_nigel:.77,

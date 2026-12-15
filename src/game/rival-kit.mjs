@@ -19,6 +19,7 @@ const paint=k=>metal[k]?.[1]||k;
 const material=(name,shape,k,profile,bands)=>({name,shape,finish:metal[k][0],colour:paint(k),profile,bands});
 const strip=([a,w,k])=>[a,round(a+w),paint(k)];
 const bevels={
+  'Bell collar':[[10.22,.425],[10.55,.375],[10.86,.375],[11.12,.43],[11.44,.43],[11.74,.356],[18.28,.348],[19.45,.317],[20.64,.191]],
   'Low step':[[10.2,.432],[10.45,.39],[11.1,.39],[11.24,.407],[18.6,.361],[20.15,.329],[20.8,.233]],
   'Fine taper':[[10.23,.425],[11.1,.401],[17.5,.35],[19.4,.313],[20.6,.225],[20.92,.128]],
   'Short collar':[[10.28,.447],[10.6,.447],[10.78,.363],[16.55,.363],[19.8,.326],[20.75,.213]],
@@ -47,6 +48,7 @@ function point([name,k,shape,...marks]){
 }
 // Shoulder curves on either side of the sixteen fixed finger lands.
 const shoulders={
+  'Two decks':[[[-11.08,.83],[-10.86,.96],[-10.23,.96],[-10.06,.892],[-9.77,.892],[-9.5,1.082],[-8.94,1.082]],[[8.42,1.195],[8.71,1.162],[8.98,1.006],[9.32,1.006],[9.71,.756]]],
   'Torpedo':[[[-10.87,.86],[-10.07,.95],[-9.45,1.06],[-8.91,1.11]],[[8.45,1.22],[8.9,1.14],[9.32,1.003],[9.74,.785]]],
   'Straight':[[[-11.12,.83],[-10.84,.975],[-10.53,1.09],[-10.37,1.12]],[[8.45,1.22],[9.14,1.152],[9.45,.982],[9.81,.675]]],
   'Pear':[[[-10.85,.788],[-10.26,.777],[-9.8,.819],[-9.25,.94],[-8.64,1.07]],[[8.47,1.222],[8.96,1.138],[9.43,1.021],[9.84,.813]]],
@@ -70,7 +72,7 @@ const cuts={
 };
 // The last two lands sit ahead of the middle finger. Carry the chosen
 // shoulder back into them, leaving the fourteen contact lands unchanged.
-const rake={'Torpedo':-.095,'Straight':-.022,'Pear':.012,'Twin shoulder':-.053,
+const rake={'Two decks':-.061,'Torpedo':-.095,'Straight':-.022,'Pear':.012,'Twin shoulder':-.053,
   'Scallop':-.107,'Taper':-.145,'Round nose':.007,'Flat shoulder':-.079};
 function barrel([name,k,shape,sequence,...enamel]){
   const [rear,nose]=shoulders[shape],delta=rake[shape];
@@ -91,6 +93,7 @@ function barrel([name,k,shape,sequence,...enamel]){
   return material(name,shape,k,profile,bands);
 }
 const sockets={
+  'Spool':[[.035,.946],[.135,.946],[.213,.79],[.6,.742],[.664,.931],[.743,.931],[.836,.817]],
   'Plain':[[.02,.922],[.27,.895],[.9,.832]],
   'Beaded':[[.04,.857],[.18,.89],[.28,.99],[.37,.99],[.49,.9],[.82,.822]],
   'Flared':[[.06,1.01],[.17,1.008],[.42,.883],[.62,.829],[.86,.82]],
@@ -114,6 +117,8 @@ function stem([name,k,shape,tail,stop,...marks]){
 // A wing is traced from the slot, round the upper edge to the trailing
 // corner. Coordinates are proportions of the chosen span and height.
 const wings={
+  'Speaker cab':[[.192,.706],[.27,.918],[.307,.972],[.472,.994],[.823,1],[.895,.971],[.946,.906],[.978,.267],[1,.166]],
+  'Ticket punch':[[.214,.754],[.278,.918],[.33,.971],[.601,1],[.88,.992],[.924,.96],[.956,.865],[.973,.71],[.932,.645],[.918,.572],[.934,.493],[.983,.432],[1,.245],[.96,.147]],
   'Round':[[.22,.735],[.295,.846],[.435,.942],[.59,.992],[.704,1],[.81,.961],[.91,.853],[.974,.684],[1,.455],[.985,.269],[.917,.119]],
   'Square':[[.224,.766],[.301,.936],[.46,.979],[.648,1],[.9,.999],[.931,.966],[1,.154]],
   'Pear':[[.207,.631],[.297,.793],[.462,.93],[.633,.986],[.752,1],[.849,.962],[.935,.868],[.99,.68],[1,.539],[.986,.394],[.92,.228],[.804,.109]],
@@ -124,8 +129,8 @@ const wings={
   'Swift':[[.234,.674],[.343,.833],[.527,.939],[.754,1],[.97,.907],[.933,.662],[1,.318],[.86,.146]],
   'Standard':[[.216,.757],[.248,.826],[.35,.897],[.56,.977],[.735,1],[.878,.985],[1,.166]]
 };
-function flight([name,shape,finish,width,height],colour,layers){
-  const xx=u=>round(-17.62-width*u),yy=v=>round(.18+(height-.18)*v);
+function flight([name,shape,finish,width,height],colour,layers,shoulder=17.62){
+  const xx=u=>round(-shoulder-width*u),yy=v=>round(.18+(height-.18)*v);
   const edge=wings[shape],foot=edge.at(-1)[0];
   const outline=[[xx(0),.18],...edge.map(([u,v])=>[xx(u),yy(v)]),[xx(foot===1?1:foot-.045),.18]];
   const art=layers.map(([ink,...coords])=>{
@@ -137,6 +142,24 @@ function flight([name,shape,finish,width,height],colour,layers){
 }
 // Artwork occupies a 24 by 12 panel, with its top left at (0,0).
 const sets={
+  riff:soundcheck,
+  sid:{
+    name:'The 119 Home',
+    story:'The 119 is Sid’s last bus home. Ask him for the stops and he’ll give you treble 19, treble 12, double 13.',
+    point:['Exact Fare','slate','Bell collar',[11.14,.24,'gold'],[14.92,.2,'gold'],[15.45,.2,'gold']],
+    barrel:['Double Decker','teal','Two decks','hagf',[-7,'#ffb928'],[-6,'#ffb928'],[-2,'#ff6753'],[2,'#ff6753'],[5,'#ffb928'],[6,'#ffb928']],
+    stem:['Bell Cord','basalt','Spool',26.12,'#ffb928',[-16.52,.38,'#ff6753'],[-14.46,.87,'#ffb928'],[-12.73,.24,'#ffb928']],
+    flight:['Order 119','Ticket punch','Saffron satin',15.21,6.08],colour:'#ffb928',
+    art:[
+      ['#054651',-4,-1.7,23.6,-1.7,27,12.5,-4,12.5],
+      ['#ff6753',22,-1.7,23.6,-1.7,27,12.5,25.4,12.5],
+      ['#fff0c9',-2,0,22,0,22,4,20.8,6,22,8,22,11,-2,11,-2,8,-.8,6,-2,4],
+      ['#102428',.7,3,3,1.25,5,1.25,5,8,6,8,6,9.75,.8,9.75,.8,8,2.55,8,2.55,4,.7,5],
+      ['#102428',7,3,9.3,1.25,11.3,1.25,11.3,8,12.3,8,12.3,9.75,7.1,9.75,7.1,8,8.85,8,8.85,4,7,5],
+      ['#102428',13.5,2.6,15,1.25,18.6,1.25,20,2.6,20,8.1,18.35,9.75,13.75,9.75,13.75,8,17.6,8,17.6,6.6,14.8,6.6,13.5,5.3],
+      ['#fff0c9',15.8,3,17.6,3,17.6,4.9,15.8,4.9]
+    ]
+  },
   big_dave:{
     name:'Closing Time',
     story:'Dave has rubbed the pewter smooth between two brass bands. The pint on the flight is still full at closing time.',
@@ -809,11 +832,62 @@ const sets={
     ]
   }
 };
+// Ronnie's larger set uses the board mount's axial and radial scales.
+// Keep the nose seated at x=21. The shoulders at -7.68 and 10.51 leave
+// 51.9 mm of barrel and 29.9 mm of steel ahead of it before insertion.
+function soundcheck(){
+  const red='#ff4436',black='#171923',scarlet='#d8142b';
+  // Riff's thumb and index close on the -8 land. His middle finger
+  // rests on the 0 land and the spare hand uses the usual stem stops.
+  const rear=1.25+.10*Math.sin(-8*.32);
+  const profile=[[-7.68,.886],[-7.59,1.052],[-7.47,rear],[-7,rear],[-6.984,rear-.044]];
+  const bands=[];
+  // A narrow seat under the thumb gives way to a broad front shoulder.
+  const lands=[1.171,1.527,1.696,1.711,1.695,1.514,1.249,1.25,
+    1.389,1.733,1.862,1.884,1.884,1.884,1.884,1.73,1.45];
+  for(const [i,r] of lands.entries()){
+    const x=i-7,low=round(r-(i<6?.145:.15));
+    profile.push([x+.07,low],[x+.30,low],[x+.37,round(r-.06)]);
+    if([1,5,7,11,12,15].includes(i))bands.push([x+.055,x+.32,i===7||i===12?red:scarlet]);
+    profile.push([x+.53,r],[x+1,r],[x+1.016,r-.044]);
+  }
+  profile.push([10.12,1.33],[10.28,1.17],[10.415,.825],[10.51,.446]);
+  return {id:'riff',name:'Soundcheck 32',
+    story:'Ronnie’s 32 g darts put the meters in the red. He asks for a little less treble and leaves tops.',
+    point:{name:'Jack Plug',shape:'Long taper',finish:'Blued steel',colour:'#535868',
+      profile:[[10.47,.441],[10.75,.441],[10.92,.389],[11.16,.389],[11.22,.437],[11.51,.437],[11.58,.39],
+        [11.96,.39],[12.05,.427],[12.44,.427],[12.54,.388],[18.6,.363],[20.13,.306],[20.74,.165],[21,0]],
+      bands:[[10.91,11.17,'#d5dce5'],[11.59,11.95,red],[12.12,12.32,'#bcc0ca']]},
+    barrel:{name:'Gain Control',shape:'Knurled taper',finish:'32 g matte tungsten',colour:black,profile,bands},
+    stem:{name:'Live Cable',shape:'Midi',finish:'Stage red',colour:scarlet,
+      profile:[[-26.64,0],[-26.64,.71],[-26.48,.94],[-25.93,.94],[-25.84,.842],[-24.92,.814],
+        [-23.2,.776],[-21.1,.778],[-20.9,.852],[-20.62,.852],[-20.5,.778],[-17.6,.817],[-16.85,.807],
+        [-15,.785],[-14.68,.805],[-13.2,.788],[-12.39,.841],[-11.85,.841],[-11.4,.742],[-10,.724],
+        [-8.84,.792],[-8.71,.852],[-8.24,.853],[-8.13,.768],[-7.99,.885],[-7.68,.885],[-7.52,.82]],
+      bands:[[-17.47,-17.04,'#191927'],[-8.68,-8.26,'#141626'],[-7.76,-7.67,'#ecce96']]},
+    // A red edge at match size, then a smoked face with a rising
+    // level meter and a white gain dial on each folded vane.
+    flight:flight(['Red Line','Speaker cab','Smoked black',12.23,6.10],red,[
+      [black,-5.23,-1.92,-4.4,-2.6,22.52,-2.6,24.5,-1.65,27.84,4.88,24.5,11.9,22.52,13.35,-4.4,13.35,-5.23,13],
+      ['#78ffbf',-3.65,11.9,-3.65,7.89,-0.8,7.89,-0.8,11.77,0.21,11.77,0.21,5.48,3.06,5.48,3.06,11.9],
+      ['#fdea65',4.07,11.9,4.07,3.24,6.92,3.24,6.92,11.9],
+      ['#ff9325',7.93,11.9,7.93,0.86,10.78,0.86,10.78,11.9],
+      [red,11.79,11.9,11.79,-1.11,14.64,-1.11,14.64,11.9],
+      ['#fff2d8',18.34,8.54,16.77,7.27,16.08,5.54,16.41,3.74,17.7,2.26,19.66,1.43,21.86,1.43,23.82,2.26,
+        25.11,3.74,25.44,5.54,24.75,7.27,23.18,8.54,22.57,7.7,23.74,6.75,24.26,5.45,24.01,4.11,23.05,3,21.58,2.38,
+        19.94,2.38,18.47,3,17.51,4.11,17.26,5.45,17.78,6.75,18.95,7.7],
+      [red,19.53,5.36,23.69,2.63,21.51,6.21,20.18,6.21]
+    ],20.69)};
+}
 const cache=new Map();
 const wingsForKit=['#ff38aa','#16caff','#aff235'];
 export function rivalKit(id,visit=1){
   if(typeof id!=='string'||!Object.hasOwn(sets,id))return null;
   const row=sets[id];
+  if(typeof row==='function'){
+    if(!cache.has(id))cache.set(id,row());
+    return cache.get(id);
+  }
   const turn=Number.isSafeInteger(visit)&&visit>0?visit-1:0;
   const colour=id==='kit'?wingsForKit[turn%wingsForKit.length]:row.colour;
   const key=id+colour;

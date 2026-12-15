@@ -1,15 +1,16 @@
-import { readTour,tourCalls } from './season.mjs?v=121';
-import { cabinet } from './trophies.mjs?v=121';
-import { readSayings } from './lingo.mjs?v=121';
-import { readLedger } from './circuit.mjs?v=121';
-import { physicalStats } from './physical.mjs?v=121';
-import { readChecks } from './transfer.mjs?v=121';
-import { readPracticeBook } from './practice-book.mjs?v=121';
-import { notebook } from './academy.mjs?v=121';
-import { FORM } from '../bots.mjs?v=121';
-import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=121';
-import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=121';
-import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=121';
+import { entryChoice } from './entry.mjs?v=122';
+import { readTour,tourCalls } from './season.mjs?v=122';
+import { cabinet } from './trophies.mjs?v=122';
+import { readSayings } from './lingo.mjs?v=122';
+import { readLedger } from './circuit.mjs?v=122';
+import { physicalStats } from './physical.mjs?v=122';
+import { readChecks } from './transfer.mjs?v=122';
+import { readPracticeBook } from './practice-book.mjs?v=122';
+import { notebook } from './academy.mjs?v=122';
+import { FORM } from '../bots.mjs?v=122';
+import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=122';
+import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=122';
+import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=122';
 
 const _masteryHooks = { onReset: null };
 export function bindMasteryHooks(hooks = {}) {
@@ -87,7 +88,7 @@ export class MasteryEngine {
       routingMode: 'shortcuts', proSkillTier: 'county',
       seen3BeatClinic: false, seenOcheClinic: false, seenDesirableDiffTip: false, seenLandscapeTip: false,
       firstPintLastDate: null, firstPintCompletedCount: 0,
-      exhibition:{}, ledger:readLedger(), tour:null, secondTour:null, cabinet:cabinet(), sayings:readSayings(), readExtras:false, quietBar:false, tourCalls:tourCalls(), commentary:'stadium', delivery:'classic', flick:false, notebook:notebook(), practiceBook:readPracticeBook(), checks:readChecks(), physical:physicalStats(), rivalForm:'league', sight:true, stillCamera:false,
+      exhibition:{}, ledger:readLedger(), tour:null, secondTour:null, cabinet:cabinet(), sayings:readSayings(), readExtras:false, quietBar:false, tourCalls:tourCalls(), commentary:'stadium', delivery:'classic', entryStyle:'natural', flick:false, notebook:notebook(), practiceBook:readPracticeBook(), checks:readChecks(), physical:physicalStats(), rivalForm:'league', sight:true, stillCamera:false,
       lastOrders: { played: 0, wins: 0 },
       records: createDefaultRecords(),
       daily: createDefaultDaily(),
@@ -119,6 +120,7 @@ export class MasteryEngine {
           flick: parsed.flick === true,
           tourCalls:tourCalls(parsed.tourCalls),
           commentary:['stadium','all','captions','off'].includes(parsed.commentary)?parsed.commentary:'stadium',
+          entryStyle:entryChoice(parsed.entryStyle),
           delivery: ['float','classic','drive'].includes(parsed.delivery) ? parsed.delivery : 'classic',
           lastOrders: validOrders ? { played, wins } : base.lastOrders,
           migratedL10: true,
@@ -254,7 +256,7 @@ export class MasteryEngine {
       careerMode: 'progressive', placementDone: false, placedStage: null, placedLevels: {}, unlockedMaxIdx: 0, migratedProgressiveV1: true,
       seen3BeatClinic: false, seenDesirableDiffTip: false,
       firstPintLastDate: null, firstPintCompletedCount: 0,
-      exhibition:{}, ledger:readLedger(), tour:null, secondTour:null, cabinet:cabinet(), sayings:readSayings(), readExtras:false, quietBar:false, tourCalls:tourCalls(), commentary:'stadium', delivery:'classic', flick:false, notebook:notebook(), practiceBook:readPracticeBook(), checks:readChecks(), physical:physicalStats(), rivalForm:'league', sight:true, stillCamera:false,
+      exhibition:{}, ledger:readLedger(), tour:null, secondTour:null, cabinet:cabinet(), sayings:readSayings(), readExtras:false, quietBar:false, tourCalls:tourCalls(), commentary:'stadium', delivery:'classic', entryStyle:'natural', flick:false, notebook:notebook(), practiceBook:readPracticeBook(), checks:readChecks(), physical:physicalStats(), rivalForm:'league', sight:true, stillCamera:false,
       lastOrders: { played: 0, wins: 0 },
       records: createDefaultRecords(),
       daily: createDefaultDaily(),

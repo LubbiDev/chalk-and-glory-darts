@@ -1,21 +1,23 @@
-import {headshot} from './portraits.mjs?v=121';
-import {FORM,BOT_PROFILES} from '../bots.mjs?v=121';
-import {CAST} from '../game/exhibition.mjs?v=121';
-import {circuits} from '../game/visitors.mjs?v=121';
-import {scoutStats,scoutSamples} from '../game/scouts.mjs?v=121';
-import {rivalNotes} from '../game/rivalry.mjs?v=121';
-import {callback} from '../game/circuit.mjs?v=121';
-import {decidingLeg} from '../game/perfect.mjs?v=121';
-import {sameDouble} from '../game/same-double.mjs?v=121';
-import {reviewVisit} from '../game/film.mjs?v=121';
-import {openReview} from './film.mjs?v=121';
-import {tempo} from './stage.mjs?v=121';
-import {scoreOptions} from './events.mjs?v=121';
+import {headshot} from './portraits.mjs?v=122';
+import {FORM,BOT_PROFILES} from '../bots.mjs?v=122';
+import {CAST,playsFor} from '../game/exhibition.mjs?v=122';
+import {circuits,circuitIndex} from '../game/visitors.mjs?v=122';
+import {scoutStats,scoutSamples} from '../game/scouts.mjs?v=122';
+import {rivalNotes} from '../game/rivalry.mjs?v=122';
+import {callback} from '../game/circuit.mjs?v=122';
+import {decidingLeg} from '../game/perfect.mjs?v=122';
+import {sameDouble} from '../game/same-double.mjs?v=122';
+import {reviewVisit} from '../game/film.mjs?v=122';
+import {openReview} from './film.mjs?v=122';
+import {tempo} from './stage.mjs?v=122';
+import {scoreOptions} from './events.mjs?v=122';
 
 const names=[...circuits,'Pub locals'];
 const people=[...CAST,...Object.values(BOT_PROFILES).sort((a,b)=>a.ladderOrder-b.ladderOrder)];
 const reports=people.filter(r=>rivalNotes(r.id));
-const divisions=names.map((_,i)=>people.slice(i*8,(i+1)*8));
+const groupAt=i=>i<CAST.length?circuitIndex(i):circuits.length;
+const divisions=names.map((_,g)=>people.filter((_,i)=>groupAt(i)===g));
+const firstIn=g=>people.indexOf(divisions[g][0]);
 const count=n=>String(n).padStart(2,'0');
 const btn=(act,text,cls='',on,aria='')=>`<button type="button" data-pro="${act}" class="${cls}"
   ${aria?'aria-label="'+aria.replaceAll('"','&quot;')+'"':''} ${on==null?'':'aria-pressed="'+on+'"'}>${text}</button>`;
@@ -110,7 +112,7 @@ function scoutingReport(r,record,notes){
     </div>
   </header>
   <article class="pl-report" aria-labelledby="pl-subject">
-    <div class="pl-identity"><span>${r.archetype}</span>
+    <div class="pl-identity"><span>${r.archetype} &nbsp; · &nbsp; ${playsFor(r.id).country}</span>
       <h2 id="pl-subject" tabindex="-1">${r.name}</h2>
     </div>
     <div class="pl-picture"><i aria-hidden="true">${number}</i><img alt="" src="${r.portrait}"></div>
@@ -217,7 +219,7 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
   }
   function render(key=document.activeElement?.dataset.pro){
     camera.stop();
-    const rival=people[i],group=Math.floor(i/8),field=divisions[group];
+    const rival=people[i],group=groupAt(i),field=divisions[group];
     const book=mastery.data.ledger,record=book.records[rival.id];
     const notes=rivalNotes(rival.id);
     el.style.setProperty('--player',rival.colour||'#'+rival.flightHex.toString(16).padStart(6,'0'));
@@ -242,12 +244,13 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
     const [avg,open,checkout]=scoutStats[rival.id][form];
     const comment=callback(book,rival.id)||rival.quote||locals[rival.id][0];
     const advice=rival.strategy||locals[rival.id][1];
-    const pace=tempo(rival);
+    const pace=tempo(rival),nation=playsFor(rival.id);
+    const badge=nation?`<abbr title="${nation.country}" aria-label="${nation.country}">${nation.code}</abbr>`:'№ '+count(i+1);
     el.innerHTML=`<header>${btn('back','‹ &nbsp; Back')}<h1>Players’ lounge</h1>
       <select data-pro="group" aria-label="Player groups">${names.map((n,j)=>item(j,n,j===group)).join('')}</select>
       <span class="pl-total">${beat} <i>/</i> ${people.length} <small>beaten</small></span>${btn('draw',shuffle+' Surprise me','pl-random')}</header>
     <section class="pl-feature" aria-live="polite" aria-atomic="true">
-      <div class="pl-bio"><span>№ ${count(i+1)} &nbsp; / &nbsp; ${rival.archetype}</span>
+      <div class="pl-bio"><span>${badge} &nbsp; / &nbsp; ${rival.archetype}</span>
         <h2>${rival.name.replaceAll('"','')}</h2>
         <b>${rival.favDouble} &nbsp; · &nbsp; ${pace<.35?'Quick':pace>.5?'Measured':'Steady'} throw${rival.outfit?.details?.includes('left')?' &nbsp; · &nbsp; Left-handed':''}</b>
         <q>${comment}</q></div>
@@ -368,13 +371,13 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
       const pool=unplayed.length?unplayed:people.filter((r,j)=>j!==i);
       i=people.indexOf(pool[Math.floor(Math.random()*pool.length)]);
       audio.playJukeboxCoinClack();
-    }else if(a.startsWith('set-'))i=Number(a.slice(4))*8;
+    }else if(a.startsWith('set-'))i=firstIn(Number(a.slice(4)));
     else i=people.findIndex(r=>r.id===a);
     render();
   });
   el.addEventListener('change',e=>{
     const {dataset:{pro},value}=e.target;
-    if(pro==='group'){i=Number(value)*8;render();}
+    if(pro==='group'){i=firstIn(Number(value));render();}
     if(pro==='form'){
       form=value;
       if(pressureBoard)return;
@@ -405,8 +408,12 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
     if(!['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key))return;
     e.preventDefault();
     const delta=e.key==='ArrowLeft'||e.key==='PageUp'?-1:1;
-    if(scouting)return turnPage(e.key.startsWith('Page')?delta*8:delta);
-    i=e.key.startsWith('Page')?8*((Math.floor(i/8)+delta+names.length)%names.length):(i+delta+people.length)%people.length;
+    const page=e.key.startsWith('Page');
+    if(scouting){
+      const next=firstIn((groupAt(i)+delta+circuits.length)%circuits.length);
+      return turnPage(page?next-i:delta);
+    }
+    i=page?firstIn((groupAt(i)+delta+names.length)%names.length):(i+delta+people.length)%people.length;
     render();
     el.querySelector('.pl-card[aria-pressed="true"]')?.focus({preventScroll:true});
   });

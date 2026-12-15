@@ -1,5 +1,6 @@
-import {callInstructions} from './scorer.mjs?v=121';
-import {matchView} from './club.mjs?v=121';
+import {callInstructions} from './scorer.mjs?v=122';
+import {CAST,rivalCount} from '../game/exhibition.mjs?v=122';
+import {matchView} from './club.mjs?v=122';
 
 // The same navigation set is used on both sides of the mobile breakpoint.
 // Menus never derive an answer from a live dart. Only committed scores appear.
@@ -191,8 +192,8 @@ export function controls(state,{touch,example,stars,pace,live,shot}){
       <p>Already play darts? Take the skill check. Free Roam in Options opens the whole Academy without changing the stars you earned.</p>`)}
     ${tab('Flow and Bev in the Bank',`<p>Clean, quick calls build Flow. As Flow rises, the green window gets more forgiving. A mistake can cost you some Flow.</p>
       <p>Reach 100% to bank a hand from Bev. Hold up to three. When Call Bev appears on a pressure double, use one for steadier aim.</p>`)}
-    ${tab('Choose a competition',`<p><b>Match Night</b> has five pub regulars. Beat them in the Academy to unlock their dart sets. Use All 45 players to book a friendly against the whole field.</p>
-      <p><b>Club Nights</b> has deciding legs, a knockout and a league. <b>Showtime</b> has the eight-player Cup and 40 pressure legs. Watch a finish on the poster or choose a rival from <b>All 45 players</b>. Tap the score in the film to study each landing, then play from that score. Any legal route counts.</p>
+    ${tab('Choose a competition',`<p><b>Match Night</b> has five pub regulars. Beat them in the Academy to unlock their dart sets. Use All ${rivalCount} players to book a friendly against the whole field.</p>
+      <p><b>Club Nights</b> has deciding legs, a knockout and a league. <b>Showtime</b> has the eight-player Cup and ${CAST.length} pressure legs. Watch a finish on the poster or choose a rival from <b>All ${rivalCount} players</b>. Tap the score in the film to study each landing, then play from that score. Any legal route counts.</p>
       <p>Choose <b>World Tour</b> to play a season. Each event explains its scoring before you throw. Choose <b>Last Orders</b> for quick two-dart finishes.</p>`)}
     ${touch?'':tab('Keyboard shortcuts',keys)}
   </section>`;

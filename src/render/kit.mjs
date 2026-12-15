@@ -1,13 +1,13 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {rivalKit} from '../game/rival-kit.mjs?v=121';
-import {rivalDartGeometry} from './rival-dart.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {rivalKit} from '../game/rival-kit.mjs?v=122';
+import {rivalDartGeometry} from './rival-dart.mjs?v=122';
 
 // All three darts, the in-flight model and the darts in the replay
 // share one geometry. Switch the complete set only at a visit boundary.
-export function visitDart(id,visit=1){
+export function visitDart(id,visit=1,reversePrint=false){
   let kit=rivalKit(id,visit);
   if(!kit)return null;
-  const geometry=rivalDartGeometry(kit);
+  const geometry=rivalDartGeometry(kit,{reversePrint});
   function setFlight(number=1){
     if(id!=='kit')return;
     const next=rivalKit(id,number);

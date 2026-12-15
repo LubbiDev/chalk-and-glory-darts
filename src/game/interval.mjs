@@ -1,14 +1,14 @@
 // Local, short-lived scorecards. Portable files contain the permanent
 // player record only. Never load a leg from another draw into this one.
-import { rivalById, fixture, decider } from './circuit.mjs?v=121';
-import { tourState,tourCalls } from './season.mjs?v=121';
-import { rivalNotes } from './rivalry.mjs?v=121';
-import { reviewVisit } from './film.mjs?v=121';
-import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=121';
-import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=121';
-import { playerKey } from './config.mjs?v=121';
-import { checksum } from './locker.mjs?v=121';
-import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=121';
+import { rivalById, fixture, decider } from './circuit.mjs?v=122';
+import { tourState,tourCalls } from './season.mjs?v=122';
+import { rivalNotes } from './rivalry.mjs?v=122';
+import { reviewVisit } from './film.mjs?v=122';
+import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=122';
+import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=122';
+import { playerKey } from './config.mjs?v=122';
+import { checksum } from './locker.mjs?v=122';
+import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=122';
 
 export const rooms=['season','events','match','show'];
 export const intervalKey=room=>playerKey('chalk_glory_table_v1.'+room);
@@ -190,6 +190,8 @@ export function encodeCard(state,rival,turn='you',seed=0,now=Date.now(),replyVer
         'credited','mathWrongCount','usedMethodAssist','mathRatios','mathTimedOut','hopped','snappedPair','chalkChainBonusMs','awardedCoverXp','awardedBiasXp']){
       if(ch[k]!==undefined)visit[k]=ch[k];
     }
+    if([-1,0,1].includes(ch.ocheSide))visit.ocheSide=ch.ocheSide;
+    if(Number.isFinite(ch.aimSkill)&&ch.aimSkill>=0&&ch.aimSkill<=1)visit.aimSkill=ch.aimSkill;
     if(ch.darts.length===3&&ch.phase==='throw'){
       visit.phase=m.festival?'festival_count':'chalk_visit';
       if(!m.festival)visit.expectedRem=ch.startScore-ch.visitTotal;

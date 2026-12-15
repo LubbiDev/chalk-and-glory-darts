@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import { tailoring } from './trousers.mjs?v=121';
-import { walkOn } from './walk-on.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import { tailoring } from './trousers.mjs?v=122';
+import { walkOn } from './walk-on.mjs?v=122';
 const {cos,sin,PI}=Math;
 const sat=x=>Math.max(0,Math.min(1,x));
 const ease=t=>{t=sat(t);return t*t*(3-2*t);};
@@ -101,7 +101,7 @@ export function posture(frame,spine,body,head,p,sculpt,style){
   const turn=.39+.33*front;
   // Plant the leading foot side-on. The back leg provides support
   // with its heel just clear. Keep pressure forward through release.
-  const toe=.91+.36*front;
+  const toe=style.toe??(.91+.36*front);
   const anchorX=last(suit.feet[1],-toe);
   const planted=()=>contact(anchorX,19,-toe,0);
   const anchor=-78.2-7.6*front;
@@ -118,7 +118,8 @@ export function posture(frame,spine,body,head,p,sculpt,style){
   ];
   // Turn the leading toe during the final swing. Both soles are
   // still flat for the salute, a short step shy of the match stance.
-  const salute=[[-.43*length,-32,.2-.28*front],[0,24,-.63*toe]];
+  const leadX=style.toe?last(suit.feet[1],-.63*toe)-19:0;
+  const salute=[[-.43*length,-32,.2-.28*front],[leadX,24,-.63*toe]];
   function walk(beat,idle,settle,reduced,address=false,arrive=false){
     const path=address?marks:null,stance=arrive?salute:null;
     const {shift,feet}=approach(fit,beat,path,stance);

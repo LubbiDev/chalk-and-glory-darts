@@ -2,7 +2,7 @@
 // +Y points towards the thumb and +Z is the back of the hand.
 // On each ray the three distances are rigid. On the thumb they start
 // at the saddle joint, so that opposition also turns the thumbnail.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 export const digits=['index','middle','third','little','thumb'];
 export const rays=[
   [22.51,9.06,.69, 8.11,5.18,4.56],

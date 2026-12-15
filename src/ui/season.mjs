@@ -1,9 +1,10 @@
-import {headshot} from './portraits.mjs?v=121';
-import {partnerDouble} from './bulletin.mjs?v=121';
-import {createCalendar,formLabels,matchDay} from './campaign.mjs?v=121';
-import {queueScores,calendar,divisions,nextYear,position,rankings,promotion,groupTable,pairsFor,tourState,choosePartner} from '../game/season.mjs?v=121';
-import {rivalById} from '../game/circuit.mjs?v=121';
-import {FORM} from '../bots.mjs?v=121';
+import {headshot} from './portraits.mjs?v=122';
+import {partnerDouble} from './bulletin.mjs?v=122';
+import {createCalendar,formLabels,matchDay} from './campaign.mjs?v=122';
+import {queueScores,calendar,divisions,nextYear,position,rankings,promotion,groupTable,pairsFor,tourState,choosePartner} from '../game/season.mjs?v=122';
+import {rivalCount} from '../game/exhibition.mjs?v=122';
+import {rivalById} from '../game/circuit.mjs?v=122';
+import {FORM} from '../bots.mjs?v=122';
 const name=id=>id==='you'?'You':rivalById(id)?.name||'To be decided';
 const short=id=>id==='you'?'You':rivalById(id)?.short||'–';
 const money=n=>'£'+n.toLocaleString('en-GB');
@@ -97,7 +98,7 @@ export function createTour({mastery,audio,launch,players,practice,drill,tryVisit
     screen.dataset.scene=front?'poster':s.next?.mood||'league';
     screen.innerHTML=`<header>${button('back',page==='home'&&!back?'‹ &nbsp; Home':'‹ &nbsp; Back')}
     ${t?`<nav aria-label="Career">${Object.entries({home:s.next?'Next up':'Year end',calendar:'Calendar',table:'Standings',archive:'Honours',players:'Players'}).map(([id,label])=>button(id,label,'',page===id)).join('')}</nav>
-    <div class="wt-position"><b>${s.months.length?'#'+position(s):'–'}</b><div>Year ${t.year} · ${t.form}<small>${s.stats.you.points} pts · ${money(s.stats.you.cash)}</small></div></div>`:button('players','Meet the 45 players ›')}</header>
+    <div class="wt-position"><b>${s.months.length?'#'+position(s):'–'}</b><div>Year ${t.year} · ${t.form}<small>${s.stats.you.points} pts · ${money(s.stats.you.cash)}</small></div></div>`:button('players','Meet the '+rivalCount+' players ›')}</header>
     ${page==='partner'?partnerPage(s):page==='calendar'?months(s,selected):page==='table'?standings(t,s):page==='archive'?history(t,s):page==='draw'?drawPage(s,selected):s.next?matchDay(s,!!pending):overview(t,s)}
     ${page==='home'&&!front?`<footer aria-label="Season calendar">${streak(s)}</footer>`:''}`;
     const current=focus&&screen.querySelector('[data-world="'+focus+'"]');

@@ -1,7 +1,7 @@
-import {boardCard,cycleBoard} from './venues.mjs?v=121';
-import {houseFor} from '../game/houses.mjs?v=121';
-import {maximumFileBytes} from '../game/locker.mjs?v=121';
-import {delivery} from '../game/delivery.mjs?v=121';
+import {boardCard,cycleBoard} from './venues.mjs?v=122';
+import {houseFor} from '../game/houses.mjs?v=122';
+import {maximumFileBytes} from '../game/locker.mjs?v=122';
+import {delivery} from '../game/delivery.mjs?v=122';
 
 const copy={
   local:'Saved in this browser. Export a copy before you move to another file, browser or device.',
@@ -37,7 +37,7 @@ const settings = {
   room:['venueMood','Venue',[['auto','Auto'],['boozer','Pub'],['sunday','Sunday'],['league','County'],['ally_pally','Arena']]]
 };
 
-export function createLocker({mastery, change, board, afterRestore, darts, commentary, form, tryBoard, setFeet, controls}) {
+export function createLocker({mastery, change, board, afterRestore, darts, commentary, form, tryBoard, setFeet, controls, angles}) {
   const el=document.createElement('dialog');
   el.id='recovery-dialog';
   el.setAttribute('aria-labelledby','locker-name');
@@ -117,6 +117,7 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       ${d.aimMode==='oche'?field('release')+field('line')+'<p>'+delivery(d.delivery).help+'</p>':''}
       ${action('devices','Touch, keys &amp; controller &nbsp; ›')}
       ${d.aimMode==='oche'?action('stance','Set your feet &nbsp; ›'):''}
+      ${action('angles','Dart angles &amp; markers &nbsp; ›')}
       ${field('favourite')}${field('pace')}
       <p>This sets your aim and the Academy timer. Adaptive adjusts as you play. Choose Rival form before a match to set your opponent’s skill.</p>
       ${action('form','My stats &nbsp; ›')}`;
@@ -219,6 +220,7 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       commentary(el)?.addEventListener('change',syncCalls);
       return;
     }
+    if(safe==='angles'){angles(target,()=>{el.close();tryBoard();});return;}
     if(safe==='devices'){controls();return;}
     if(safe==='stance'){setFeet(target);return;}
     if(safe==='form'){form(el,target);return;}

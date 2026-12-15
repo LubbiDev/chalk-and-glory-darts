@@ -41,6 +41,8 @@ export const scoutStats={
   lex:{"local":[55,61,26],"league":[73,79,39],"county":[80,85,44],"masters":[89,100,45],"world":[99,113,46]},
   remy:{"local":[52,62,21],"league":[68,80,32],"county":[79,93,40],"masters":[87,99,46],"world":[95,111,46]},
   zap:{"local":[53,61,21],"league":[70,76,33],"county":[77,84,39],"masters":[86,92,45],"world":[94,103,49]},
+  sid:{"local":[54,63,24],"league":[72,78,38],"county":[79,82,41],"masters":[88,97,47],"world":[98,109,49]},
+  riff:{"local":[52,62,20],"league":[71,76,36],"county":[81,88,41],"masters":[89,101,46],"world":[100,115,49]},
   steady_eddie:{"local":[46,56,18],"league":[61,70,26],"county":[69,78,31],"masters":[80,90,40],"world":[90,100,45]},
   big_dave:{"local":[43,48,20],"league":[58,66,27],"county":[66,73,34],"masters":[77,84,42],"world":[86,95,46]},
   pub_shark:{"local":[55,58,24],"league":[71,78,37],"county":[82,89,43],"masters":[91,103,48],"world":[101,113,47]},

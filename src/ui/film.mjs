@@ -1,8 +1,9 @@
-import {filmBox} from './call-film.mjs?v=121';
-import {finalBroadcast} from './perfect.mjs?v=121';
-import {refreshSpeakers} from './speaker.mjs?v=121';
-import {finishSheet} from './film-study.mjs?v=121';
-import {reviewPlan,reviewClock,followThrough} from '../game/film.mjs?v=121';
+import {playsFor} from '../game/exhibition.mjs?v=122';
+import {filmBox} from './call-film.mjs?v=122';
+import {finalBroadcast} from './perfect.mjs?v=122';
+import {refreshSpeakers} from './speaker.mjs?v=122';
+import {finishSheet} from './film-study.mjs?v=122';
+import {reviewPlan,reviewClock,followThrough} from '../game/film.mjs?v=122';
 
 const names=['Director','Full','Oche','Player','Board','Detail','Front','Side','Reverse'];
 const button=(key,label,content=label)=>`<button type="button" data-cut="${key}" aria-label="${label}">${content}</button>`;
@@ -17,6 +18,8 @@ export function openReview(rival,tempo,audio,film,still,texture,playFrom,story){
   const clamp=t=>Math.min(duration,Math.max(0,t));
   const el=document.createElement('dialog');
   const name=rival.name.replaceAll('"','');
+  const nation=playsFor(rival.id);
+  const billing=nation?rival.archetype+'    ·    '+nation.country:rival.archetype;
   el.className='pl-review';
   el.setAttribute('aria-label',name+' · Throw analysis');
   const phases=['Walk-on','At the oche','Slow motion','Celebration'];
@@ -168,7 +171,7 @@ export function openReview(rival,tempo,audio,film,still,texture,playFrom,story){
       const equation=last?last.bed.code+'    ·    '+last.before+' − '+last.bed.value+' = '+last.left:'';
       find('.pr-bug>span').textContent=segment===2?'Replay  × '+(rate*.2).toFixed(rate===.25?2:1):
         (hands?'Grip':phases[segment])+(rate===1?'':'  × '+rate);
-      title.querySelector('span').textContent=segment===0?rival.archetype:segment===1?'Dart  '+step+'  /  3':segment===2?'Dart '+(featured+1)+'   ·   '+20*rate+'% speed':'Signature celebration';
+      title.querySelector('span').textContent=segment===0?billing:segment===1?'Dart  '+step+'  /  3':segment===2?'Dart '+(featured+1)+'   ·   '+20*rate+'% speed':'Signature celebration';
       title.querySelector('b').textContent=segment===2?['Address','Draw back','Release','Follow through','In flight','Game shot'][step]:
         segment===1&&!hands?(out?out+' left':'Game shot'):name;
       title.querySelector('small').textContent=hands?'How the spare darts change hands':

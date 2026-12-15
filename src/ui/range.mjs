@@ -1,11 +1,11 @@
-import {warmTargets,warmCue} from '../game/first-visit.mjs?v=121';
-import {firstVisitCard} from './first-visit.mjs?v=121';
-import {boardCard,cycleBoard,rooms} from './venues.mjs?v=121';
-import { finishVisit } from '../game/academy.mjs?v=121';
-import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=121';
-import { showTwentyResult } from './twenty.mjs?v=121';
-import { plotVisit } from './group.mjs?v=121';
-import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=121';
+import {warmTargets,warmCue} from '../game/first-visit.mjs?v=122';
+import {firstVisitCard} from './first-visit.mjs?v=122';
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=122';
+import { finishVisit } from '../game/academy.mjs?v=122';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=122';
+import { showTwentyResult } from './twenty.mjs?v=122';
+import { plotVisit } from './group.mjs?v=122';
+import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=122';
 
 const byId=id=>document.getElementById(id);
 const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;
@@ -16,7 +16,7 @@ const fmt=v=>v.toFixed(1)+' mm';
 
 // A trace lives in this visit. Keeping multiple visits and downloading a
 // session are both explicit actions. Nothing leaves this browser.
-export function createRange({aim,exit,again,replay,guard,change,slates,flick,venue,touch,stance,sight,texture,testAtBoard,controls}) {
+export function createRange({aim,exit,again,replay,guard,change,slates,flick,venue,touch,stance,sight,texture,testAtBoard,controls,angles}) {
   const root=byId('throw-lab'),panel=byId('lab-detail');
   const find=(q)=>root.querySelector(q);
   let ground='pub',visiting=false;
@@ -259,7 +259,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     const compared=shots.some(s=>!s.noSpread);
     const gap=span==null?'Mean error':'Widest gap';
     const row=(s,i)=>`<li><span>${i+1}</span><b>${s.hit}</b><small>${points(s.points)}</small></li>`;
-    panel.innerHTML=`<div class="lab-x"><small>Visit review · ${hits} of 3 on target</small>${button('close','Close ×')}</div>
+    panel.innerHTML=`<div class="lab-x"><small>Visit review · ${hits}/3</small>${button('angles','Angles','aria-haspopup="dialog"')}${button('close','Close ×')}</div>
       <h2>${verdict}</h2>
       ${tabs('visit')}
       <div class="lab-summary" aria-live="polite"><ol>${shots.map(row).join('')}</ol><strong>${total}</strong></div>
@@ -329,7 +329,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       <polyline points="${line(4)}" fill="none" stroke="#ffd075" stroke-width="2.6" stroke-dasharray="6 3"/>
       </svg><div class="trace-key"><b>━ Line</b><b>┅ Height</b><span>${time} ms</span></div>`:'<p>Choose the Oche pad for a full release trace.</p>';
     const statsRow=[['Target',shot.aim],['No spread',shot.centre],['Landed',shot.hit],['Off aim',fmt(shot.deviation)]];
-    panel.innerHTML=`<div class="lab-x"><small>${name} / ${shot.delivery} · ${shot.hand} hand</small>${button('close','Close ×')}</div>
+    panel.innerHTML=`<div class="lab-x"><small>${name} / ${shot.delivery} · ${shot.hand} hand</small>${button('angle','Angles','aria-haspopup="dialog"')}${button('close','Close ×')}</div>
       <h2>Release trace</h2>
       ${tabs('shot-'+index)}
       <dl>${statsRow.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -349,6 +349,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       <p>${visit?.series?'Throw all 15 darts at treble 20. Use Move to compare views of the red. Open Trace to inspect a dart or Review to see a whole visit. After five visits, compare hits by dart position.':'Choose a bed on the board or use the target list. Throw three darts. Open Trace after a dart or Review after three. Try the suggested targets or choose your own.'}</p>
       <p>If the flight hides your next target, choose <strong>Move</strong> before drawing. Try either side of the oche or press Q and E. The board stays put.</p>
       <div class="lab-buttons">${button('footwork','Set your feet','aria-haspopup="dialog"')}${button('real','Find your line · Real board','aria-haspopup="dialog"')}</div>
+      <div class="lab-buttons">${button('lie','Dart angles &amp; markers','aria-haspopup="dialog"')}</div>
       <h3>Two ways to throw</h3>
       <div class="lab-buttons">${button('devices','Touch, keys &amp; controller','aria-haspopup="dialog"')}</div>
       <p><strong>Timed</strong> · Press as the line enters green. Pull down past PAUSE. Lift on either green pass. On a keyboard, hold Space on green and trim the line with ← →.</p>
@@ -413,6 +414,9 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     if(!landed||!guard())return;
     if(id==='stance'){stance(b,warm?null:()=>restart(true));return;}
     if(id==='devices'){b.focus({preventScroll:true});controls();return;}
+    if(id==='angle'||id==='angles'||id==='lie'){
+      angles({trigger:b,shots:id==='lie'?[]:shots,index:id==='angle'?index:undefined});return;
+    }
     if(id==='footwork'){stance(b);return;}
     if(id==='real'){testAtBoard(b);return;}
     if(id==='warm'){restart(true);return;}

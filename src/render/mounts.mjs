@@ -1,8 +1,8 @@
 // Stage marks specify a point on the object, rather than a guessed
 // offset from a wrist. Solve the arm backwards from that contact and
 // respect the length of both bones, even when presenting to the gallery.
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
-import {clasp,swivel,bead,weightedDrop} from './suspension.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
+import {clasp,swivel,bead,weightedDrop} from './suspension.mjs?v=122';
 const {PI,sin,cos}=Math;
 const v=(...p)=>new T.Vector3(...p);
 const q=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
@@ -17,8 +17,8 @@ export function plant(hand,fingers,wrist,palm,bend){
 
 // Palm coordinates in the level plane before the actor turns their
 // wrist. The sign is the hand, independent of the camera mirror.
-export function servicePose(s){
-  return q(s*PI/2,0,0).multiply(q(0,s*.239,0)).multiply(q(s*.022,0,0));
+export function servicePose(s,pitch=.239,roll=.022){
+  return q(s*PI/2,0,0).multiply(q(0,s*pitch,0)).multiply(q(s*roll,0,0));
 }
 export const restHeight=11.449;
 export const cupSeat=[24.79,5.77,-14.68];
@@ -33,9 +33,9 @@ export const coinFrame=q(.42,0,0).multiply(new T.Quaternion()
   .setFromUnitVectors(v(.69,.13,.71).normalize(),v(1,0,0)));
 export const coinCentre=[0,4.6,-5.66];
 const penFrame=new T.Quaternion().setFromUnitVectors(Y,stylus);
-const bases={bell:0,lighthouse:0,metronome:.5,level:-6.57,cups:-3,medals:-5,joystick:-5.5,tea:-15.45};
+const bases={paperBag:0,bell:0,lighthouse:0,metronome:.5,level:-6.57,cups:-3,medals:-5,joystick:-5.5,tea:-15.45};
 const centres={level:33,cups:30,medals:33,joystick:24,tea:24};
-const bend={bell:.52,lighthouse:.42,metronome:.37,level:.46,cups:.38,medals:.51,joystick:.48,tea:.45};
+const bend={paperBag:1.34,bell:.52,lighthouse:.42,metronome:.37,level:.46,cups:.38,medals:.51,joystick:.48,tea:.45};
 export function arrange(items,rise,pace,speed){
   // Carry heavy pieces close to the body. A short forward arc clears
   // the waist before the hand turns the object out to the audience.
@@ -51,9 +51,12 @@ export function arrange(items,rise,pace,speed){
     const pose=q(tilt*rise,yaw,bank*rise);
     const aim=spot(hand,at,key==='metronome'?-58:-49);
     const plane=pose.clone().multiply(new T.Quaternion().setFromAxisAngle(Y,s*turn-yaw));
-    const delta=v(centres[key]??24,restHeight,4.8*s).applyQuaternion(plane);
-    const palm=plane.clone().multiply(servicePose(s));
-    const wrist=plant(hand,'shelf',aim.sub(delta),palm,bend[key]);
+    // Sid cups the base with the outer fingers, then turns thumb
+    // and first two fingers up around the front of the folded paper.
+    const bag=key==='paperBag';
+    const delta=(bag?v(21.86,11.455,-12.38*s):v(centres[key]??24,restHeight,4.8*s)).applyQuaternion(plane);
+    const palm=plane.clone().multiply(bag?servicePose(s,.193,-.198):servicePose(s));
+    const wrist=plant(hand,bag?'parcel':'shelf',aim.sub(delta),palm,bend[key]);
     obj.quaternion.copy(pose);
     obj.position.copy(wrist).add(delta).add(v(0,-bases[key],0).applyQuaternion(pose));
     return obj;
@@ -81,6 +84,7 @@ export function arrange(items,rise,pace,speed){
     const delta=v(cardSeat[0],cardSeat[1],cardSeat[2]*s).applyQuaternion(palm);
     const wrist=plant(hand,'slate',aim.sub(delta),palm,.92);
     const [centre,h,width,depth]=key==='board'?[.28,-13,26.5,.654]:
+      key==='orderTicket'?[.05,-6,21.25,.922]:
       key==='clipboard'?[.28,-10,23.5,1.07]:[.05,-1,21.25,.91];
     obj.scale.x=depth;
     obj.quaternion.copy(pose);

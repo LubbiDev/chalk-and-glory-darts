@@ -1,9 +1,11 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import * as T from '../../vendor/three/three.module.min.mjs?v=122';
 
 // The tabletop is its own studio. Keep its exposure, reflection cards
 // and finish controls independent of the live board renderer.
 function finish(part,shaft=false){
   const f=part.finish;
+  // The third channel is negative for a knurled collar, positive for resin.
+  if(/matte tungsten/i.test(f))return new T.Vector3(.58,.84,-1);
   if(/blued steel/i.test(f))return new T.Vector3(.22,.91,0);
   if(/enamel|glaze|gloss|red|ocean|oxblood|green|blue|ivory|ink|white|pink/i.test(f))return new T.Vector3(.18,.13,shaft?.75:0);
   if(/oxide|graphite|smoked|gunmetal/i.test(f))return new T.Vector3(.39,.73,0);
@@ -87,6 +89,18 @@ vec3 metal(vec3 n){
   float rim=grip*line(fract(x-.03)-.5,.023,.71*dx+.017);
   float lip=grip*line(fract(x+.5)-.5,.021,.71*dx+.018);
   n=normalize(n+axis*(.014*tool-.29*rim+.265*lip));
+  // The rear collar of the black tungsten taper has the cross-cut
+  // texture of a gain knob. Filter the grooves out below pixel size.
+  float knurl=0.,width=length(fwidth(local.yz))/max(.1,r);
+  if(stock.z<-.5){
+    float dial=smoothstep(-5.76,-5.43,x)*(1.-smoothstep(-1.48,-1.04,x));
+    float weight=dial*(1.-smoothstep(.054,.172,max(dx,width)));
+    float left=24.*angle+16.*x,right=24.*angle-16.*x;
+    float a=sin(left),b=sin(right);
+    vec3 across=cross(axis,radial)/max(.1,r);
+    n=normalize(n+.147*weight*((a+b)*across+(a-b)*axis));
+    knurl=weight*(.5+.5*max(cos(left),cos(right)));
+  }
   vec3 reflected=reflect(vec3(0.,0.,-1.),n);
   vec3 studio=reflection(reflected,rough,x);
   float fres=sq(1.-abs(n.z));
@@ -100,6 +114,10 @@ vec3 metal(vec3 n){
   float wear=(1.+.58*tool)*(.17+.83*sat(n.y+.25));
   surface+=vec3(.73,.85,1.)*(.038*cut+wear*(rim*.34+lip*.18));
   surface*=(1.-root*.72)*(1.-cut*.29*grip);
+  if(stock.z<-.5){
+    surface*=.83-.46*knurl;
+    surface+=tint*(.48+.072*fine);
+  }
   // Light from the folded flight reflects into the back of the socket.
   if(part>1.5){
     float backlight=smoothstep(.26,.96,abs(n.y));
