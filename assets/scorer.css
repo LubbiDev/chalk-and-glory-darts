@@ -203,14 +203,59 @@ body[data-scorer].phone-landscape #numpad-panel #numpad-display.delta #np-eq{fon
  body[data-scorer].phone-landscape #trev-dock #trev-bubble #trev-text{font-size:13.5px;line-height:1.25}
 }
 
-/* Keep the final contact, score and coaching in separate parts of the rail. */
-body[data-scorer].match-desk:has(#optic.optic-mark:not([hidden])) #trev-dock{
+/* Keep the last dart visible in friendlies as well as Tour play. Both
+   a requested tip and a live reaction use the measured gap above it. */
+body.match-desk:has(#optic.optic-mark) #trev-dock,
+body.match-desk[data-cast=match]:has(#optic.optic-mark) #pub-call:not([hidden]){
   left:var(--desk-score);right:auto;top:auto;bottom:var(--mark-base,var(--lane-footer));width:var(--lane-side);
 }
-body[data-scorer].match-desk:has(#optic.optic-mark:not([hidden])) #trev-dock #trev-bubble:not(.hidden){
-  box-sizing:border-box;min-height:0;min-width:0;width:100%;max-height:var(--mark-space,26vh);
+body.match-desk:has(#optic.optic-mark) #trev-dock #trev-bubble:not(.hidden),
+body.match-desk[data-cast=match]:has(#optic.optic-mark) #pub-call:not([hidden]){
+  box-sizing:border-box;min-height:0;min-width:0;max-height:var(--mark-space,26vh);
   overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
 }
+body.match-desk:has(#optic.optic-mark) #pub-call:not([hidden]){
+  padding:5px 8px;gap:7px;font-size:14px;line-height:1.25;
+}
+body.match-desk:has(#optic.optic-mark) #pub-call img{width:44px;height:50px}
+body.match-desk:has(#optic.optic-mark) #trev-dock #trev-bubble{width:100%}
+body.match-desk:not([data-scorer]):has(#optic.optic-mark) #trev-bubble{padding:4px 8px}
+body.match-desk:not([data-scorer]):has(#optic.optic-mark) .trev-bubble-head{margin-bottom:2px;padding-bottom:1px}
+body.match-desk:not([data-scorer]):has(#optic.optic-mark) #trev-bubble :is(.fam-tab,.trev-mini-btn){min-width:26px;min-height:26px;font-size:13px}
+body.match-desk:not([data-scorer]):has(#optic.optic-mark) #trev-text{font-size:13px;line-height:1.27;max-height:none}
+body.match-desk:has(#optic.optic-mark) #trev-acts:empty,
+body.match-desk:has(#optic.optic-mark) #trev-bubble.hidden,
+body.match-desk:has(#optic.optic-mark) #trev-bubble:after{display:none}
+
+/* Make the actual coach a button alongside sound. Mirror the slot with
+   the score side and keep it in place as a tip opens or closes. */
+body.match-desk:not([data-scorer]):has(#optic.optic-mark) #trev-stage{
+  --chip:clamp(44px,calc(var(--lane-footer) - 10px),64px);
+  display:flex;align-items:center;gap:9px;height:var(--chip);width:auto;
+  position:fixed;left:calc(var(--desk-score) + var(--lane-side) * .5);bottom:calc((var(--lane-footer) - var(--chip)) * .5);
+  translate:-50% 0;overflow:hidden;background:#061a19f0;filter:none;border-radius:50px 3px 3px 50px;
+  border:1px solid color-mix(in srgb,var(--mic) 48%,transparent);padding-right:15px;
+}
+body.match-desk:has(#optic.optic-mark) #trev-stage:focus-visible{outline:2px solid white;outline-offset:1px}
+body.match-desk:has(#optic.optic-mark) #trev-stage:after{
+  content:"Coaches";text-transform:uppercase;letter-spacing:.05em;color:var(--mic);font:700 17px/1 var(--club-face)
+}
+body.match-desk:has(#optic.optic-mark) #trev-stage .trev-rig{
+  width:var(--chip);height:var(--chip);border:1px solid var(--mic);border-radius:50%;
+  overflow:hidden;background:#0d2929;
+}
+body.match-desk:has(#optic.optic-mark) #trev-stage .trev-img{object-fit:cover;object-position:50% 9%;scale:1.26;transform-origin:50% 13%}
+body.match-desk:has(#optic.optic-mark) #trev-stage .trev-halo{display:none}
+@media(max-height:800px),(max-height:880px) and (min-aspect-ratio:9/5){
+  body.match-desk:not([data-scorer]):has(#optic.optic-mark) .hud-top .prompt-main{padding-block:2px;gap:4px}
+  body.match-desk:not([data-scorer]):has(#optic.optic-mark) #tv-score .tv-centre{padding-block:7px 4px;gap:5px}
+  body.match-desk.cabinet-view.numpad-open:not([data-scorer]) #optic.optic-mark canvas{max-width:clamp(80px,calc(50vh - 225px),22vh)}
+}
+@media(max-height:620px){
+  body.match-desk:not([data-scorer]):has(#optic.optic-mark) #tv-score :is(.tv-home,.tv-away){min-height:35px}
+  body.match-desk:not([data-scorer]):has(#optic.optic-mark) #tv-score .tv-centre{padding-block:3px 2px;gap:3px}
+}
+
 @media(max-width:1220px),(max-height:685px){
   body[data-scorer].match-desk #trev-dock #trev-bubble #trev-speaker-name{display:none}
   body[data-scorer].match-desk #trev-dock #trev-bubble{padding:5px 8px}
@@ -219,10 +264,10 @@ body[data-scorer].match-desk:has(#optic.optic-mark:not([hidden])) #trev-dock #tr
 }
 
 @media(max-height:685px){
-  body.match-desk.cabinet-view.numpad-open:has(#trev-bubble:not(.hidden)) #optic.optic-mark:not([hidden]){
+  body.match-desk.cabinet-view.numpad-open:is(:not([data-scorer]),:has(#trev-bubble:not(.hidden))) #optic.optic-mark:not([hidden]){
     grid-template-columns:.84fr 1.16fr;gap:3px 5px;padding:5px;align-items:center;
   }
-  body.match-desk.cabinet-view.numpad-open:has(#trev-bubble:not(.hidden)) #optic.optic-mark canvas{max-width:clamp(66px,calc(40vh - 151px),92px)}
+  body.match-desk.cabinet-view.numpad-open:is(:not([data-scorer]),:has(#trev-bubble:not(.hidden))) #optic.optic-mark canvas{max-width:clamp(66px,calc(40vh - 151px),92px)}
   body.match-desk #optic.optic-mark>div:first-child{flex-flow:row wrap;gap:2px 6px;align-items:center;font-size:13px}
   body.match-desk #optic.optic-mark .optic-feel span{font-size:15px}
   body.match-desk #optic.optic-mark .optic-feel{padding-top:2px}

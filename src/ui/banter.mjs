@@ -1,5 +1,5 @@
-import {pubBook,sceneFor} from '../game/lingo.mjs?v=120';
-import {trevClips} from '../audio/voices.mjs?v=120';
+import {pubBook,sceneFor} from '../game/lingo.mjs?v=121';
+import {trevClips} from '../audio/voices.mjs?v=121';
 // Independent of the coaching bubble. The commentary can never close an
 // exercise, move a button or consume the player's next throw.
 export function createBanter({mastery,cast,audio,coach}){
@@ -46,21 +46,14 @@ export function createBanter({mastery,cast,audio,coach}){
   }
   function read(line,done){
     if(!window.speechSynthesis || !window.SpeechSynthesisUtterance)return;
-    const u=new SpeechSynthesisUtterance(coach.toSpokenText(line.txt).replaceAll('B&B','bed and breakfast').replaceAll('Nein','Nine').replaceAll('nein','nine'));
-    u.lang='en-GB';
-    const voices=window.speechSynthesis.getVoices().filter(v=>/^en[-_]GB/i.test(v.lang)&&v.localService);
-    u.voice=voices.find(v=>(line.who==='trev'?/Daniel|George|Oliver|Arthur/i:/Serena|Kate|Martha|Flo|Hazel/i).test(v.name))||voices[0]||null;
-    u.pitch=({trev:.85,bev:1.02,kev:1.2})[line.who];
-    u.rate=line.who==='kev'?1.08:1;
-    u.volume=.86;
+    const u=coach.browserLine(line.txt,line.who);
     browserVoice=u;
     u.onstart=()=>{if(browserVoice===u)audio.duckAmbience(true);};
     u.onend=u.onerror=()=>{if(browserVoice===u){browserVoice=null;audio.duckAmbience(false);done();}};
     window.speechSynthesis.speak(u);
   }
   function speaking(){
-    return audio.enabled&&coach.voiceOn&&(audio.voiceSrc||browserVoice||
-      coach.voiceMode==='browser'&&window.speechSynthesis?.speaking);
+    return audio.enabled&&coach.voiceOn&&(audio.voiceSrc||browserVoice||coach.browserSpeaking);
   }
   function afterSpeech(ticket,delay,task){
     clearTimeout(timer);

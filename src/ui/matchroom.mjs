@@ -1,8 +1,8 @@
-import {createFoyer} from './foyer.mjs?v=120';
-import {recallPhase} from '../game/transfer.mjs?v=120';
-import {scalps} from '../game/exhibition.mjs?v=120';
-import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=120';
-import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=120';
+import {createFoyer} from './foyer.mjs?v=121';
+import {recallPhase} from '../game/transfer.mjs?v=121';
+import {scalps} from '../game/exhibition.mjs?v=121';
+import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=121';
+import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=121';
 
 const byId = id => document.getElementById(id);
 const button = (action, text, style = '') => '<button class="'+style+'" data-room="'+action+'">'+text+'</button>';
@@ -192,7 +192,7 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
     slates();
   }
   function action(id) {
-    if (id === 'sound') { audio.toggle(); soundChanged(); return; }
+    if (id === 'sound') { audio.toggle({ beforePlay: mode === 'lobby' }); soundChanged(); return; }
     if (id === 'exit') { exit(); return; }
     if (mode === 'lobby') {
       if(id==='opening')id=cover.defaultAction();

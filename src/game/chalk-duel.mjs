@@ -1,6 +1,6 @@
 // Two independent visits per round. Resolve the darts with the live match
 // rules before the chalker has a chance to mix up the two columns.
-import {bedValue,isCheckoutable3Dart,resolveMatchDart} from '../engine.mjs?v=120';
+import {bedValue,isCheckoutable3Dart,resolveMatchDart} from '../engine.mjs?v=121';
 
 export function markVisit(start,darts,doubleIn=false){
   let left=start,opened=!doubleIn,bust=false,won=false;

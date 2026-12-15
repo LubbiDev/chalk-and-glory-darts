@@ -18,7 +18,7 @@ export function sightFrame(dx,dy,r,vertical,left){
 }
 export function createSight(canvas){
   const ctx=canvas.getContext('2d');
-  return (x,y,line,lift,vertical,held,bounds,mirror,stroke=false,cx=window.innerWidth/2,cy=window.innerHeight/2,r=240,match=null)=>{
+  return (x,y,line,lift,vertical,held,bounds,mirror,stroke=false,cx=window.innerWidth/2,cy=window.innerHeight/2,r=240,match=null,padCue=null)=>{
     const {scale,along,off,labelEnd}=sightFrame(x-cx,y-cy,r,vertical,mirror);
     const green=!held && Math.abs(vertical?lift:line)<=(vertical?bounds.vSweet:bounds.hSweet);
     const colour=held?'#ff8067':green?'#76ffcb':'#ffcf74';
@@ -58,9 +58,9 @@ export function createSight(canvas){
       bar(a,b,1.38*a,1.38*b,4,'#041511');
       bar(a,b,1.38*a,1.38*b,2,colour);
     }
-    const label=match&&!stroke ? held?'HELD':vertical ? green?'LIFT':match.arc>1?'RISE':'FALL':match.drawing?'PULL':green?'DRAW':'LINE' : stroke ? vertical ? green ? 'LIFT' : lift>0?'DOWN':'UP' : 'DRAW' : held?'HELD':vertical?(green?'LIFT':'ARC'):(green?'CENTRE':'LINE');
+    const label=padCue?padCue:match&&!stroke ? held?'HELD':vertical ? green?'LIFT':match.arc>1?'RISE':'FALL':match.drawing?'PULL':green?'DRAW':'LINE' : stroke ? vertical ? green ? 'LIFT' : lift>0?'DOWN':'UP' : 'DRAW' : held?'HELD':vertical?(green?'LIFT':'ARC'):(green?'CENTRE':'LINE');
     const xx=vertical?-off:along,yy=vertical?along+labelEnd*60:off+Math.sign(off)*14;
-    const width=label==='CENTRE'?48:match?42:36;
+    const width=label==='CENTRE'||label==='LET GO'?48:match?42:36;
     ctx.fillStyle='#051a18f5';ctx.fillRect(xx-width/2,yy-7,width,14);
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=match?'800 11px Manrope,sans-serif':'bold 10px sans-serif';
     ctx.fillStyle=colour;ctx.fillText(label,xx,yy+.5);
@@ -70,11 +70,11 @@ export function createSight(canvas){
 // Only suggest changing a movement that could have improved this dart.
 // The two control samples remove lateral error or height error in turn,
 // using the same board, aim point and release settings, without spread.
-export function nextDart(aim,{centreBed,fixLine,fixHeight,arc,stroke,locked,u,v,hSweet,vSweet,pulse,canBreathe,pressure,intentU=u}){
+export function nextDart(aim,{centreBed,fixLine,fixHeight,arc,stroke,stick,locked,u,v,hSweet,vSweet,pulse,canBreathe,pressure,intentU=u}){
   if(!locked)return 'Draw past pause';
   if(!stroke&&arc>2.02)return 'Use the first pass';
-  // Under pressure the horizontal reading can move even after a clean
-  // pull. Judge the visible press plus deliberate steering separately.
+  // Historic match records can include a pulse offset after the press.
+  // Current throws retain their visible line and deliberate trim.
   const horizontal=Math.abs(pressure?intentU:u)/Math.max(.001,hSweet);
   const vertical=Math.abs(v)/Math.max(.001,vSweet);
   // Over a side treble an early lift can still project just inside the
@@ -85,7 +85,8 @@ export function nextDart(aim,{centreBed,fixLine,fixHeight,arc,stroke,locked,u,v,
   const line=!across&&(fixLine===aim)!==(fixHeight===aim)?fixLine===aim:horizontal>vertical;
   if(line&&pressure&&!stroke&&horizontal<=1){
     if(vertical<=1)return 'Aim mid-bed';
-  }else if(line)return stroke?'Return straight':'Start in centre';
+  }else if(line)return stroke?'Return straight':'Press on green';
+  if(stick)return v>0?'Ease the push':'Push quicker';
   if(stroke)return v>0?'Lift lower':'Lift higher';
   // One cue around the bottom turn, regardless of which frame fell
   // on pointerup. A millisecond either way must not reverse the advice.
@@ -107,7 +108,7 @@ export function shotReadout(aim,point,drop,controls=null){
   const result=inside?'Inside':code==='MISS'?'Off '+drift.toLowerCase():drift;
   // A dart can find the bed through spread after a loose release.
   const clean=drop.horizZone==='green' && drop.vertZone==='green';
-  const copy=matched ? (code==='BULL'?'Bullseye':clean?'Dead on':'On target')
+  const copy=matched ? (code==='BULL'?'Bullseye':clean?'Clean release':'On target')
     : result+(adjust?' · '+adjust:'');
   return {code,aim,hit,label,copy,short:matched?copy:result,adjust,
     mark:{x:point.x,y:point.y},impact:{x:drop.x,y:drop.y}};
@@ -156,7 +157,7 @@ export function createThrowRail(){
     show(code,detail,kind);
     until=performance.now()+(document.body.classList.contains('in-clinic')?1400:2450);
   }
-  function frame(active,now,gauge,touch,stroke,clinic,bev,visit,opening=false){
+  function frame(active,now,gauge,touch,stroke,clinic,bev,visit,opening=false,pad=false){
     document.body.classList.toggle('throw-lane',active);
     if(!active){until=0;flight=null;return;}
     if(visit?.kind==='match501'&&visit.bust){
@@ -174,27 +175,34 @@ export function createThrowRail(){
     if(now<until&&!draw&&!pressure&&!obstructed&&!positioned)return;
     until=0;
     if(!gauge.active){
-      if(opening&&!clinic)show('Treble 20','Inner red band in 20 · 60 pts');
+      if(pad)show('Aim','Left stick · D-pad ↑ out, ↓ in. A selects.');
+      else if(opening&&!clinic)show('Treble 20','Inner red band in 20 · 60 pts');
       else show('Your throw',clinic?'Choose the glowing target.':(touch?'Tap':'Click')+' a bed to aim.');
     }else if(!draw&&obstructed&&!pressure&&!clinic&&!visit.noPeekFdi){
-      show('Blocked','Try Move or pick another bed.','warn');
+      show('Blocked',pad?'LB / RB to step along the oche.':'Use Move to compare views.','warn');
     }else if(!draw&&positioned&&!pressure){
       show('Set again','Same dart. Check your line.');
     }else if(!draw&&gauge.isOche&&now-gauge.oche.resetAt<2200){
       show('Same dart','Take your time. Draw when ready.');
     }else if(draw&&gauge.oche.arcT>2.02&&!stroke){
-      show('Held',gauge.oche.viaSpace?'Esc resets the draw.':'Slide back up to reset.','warn');
+      show('Held',gauge.oche.pad?'B to lower your dart.':gauge.oche.viaSpace?'Esc resets the draw.':'Slide back up to reset.','warn');
     }else if(pressure&&!draw){
       const n=gauge.nerves, p=gauge.nerveParams;
       const status=bev?'Bev’s hand':n.calmed?'Steady':p.is180Dart?'For 180':p.dartLabel;
       const lie=gauge.bedLie;
       const note=lie?(lie.lie==='blocked'?'Blocked bed':'Guide dart')
-        : n.calmed?'Wider green':gauge.breathUsed?'Pulse sway':'Breathe to steady';
+        : n.calmed?'Wider green':gauge.breathUsed?'Pulse sway':pad?'X to breathe':'Breathe to steady';
       show(status,`${n.bpm} bpm · ${note}`,n.calmed?'ok':'warn');
     }else if(!gauge.isOche){
       show('Timing',touch?'Tap when the marker is green.':'Press Space on green.');
+    }else if(pad&&!draw){
+      show('Line','Hold A / × on green or use RS ↓ ↑.');
+    }else if(gauge.oche.viaStick){
+      show(gauge.oche.stroke?.ready?'Push':'Draw',gauge.oche.stroke?.ready?'Straight up through centre.':'Pull the right stick down.');
+    }else if(gauge.oche.pad){
+      show('Hold','Let go on green. B to reset.');
     }else if(!draw){
-      show(stroke?'Flick':'Line',stroke?'Draw down, then flick back up.':touch?'Pull down as the line turns green.':'Pull down or hold Space on green.');
+      show(stroke?'Flick':'Line',stroke?'Draw down, then flick back up.':touch?'Press on green. Pull straight down.':'Press on green, then pull or hold Space.');
     }else if(gauge.oche.state==='pulling'){
       show('Draw',stroke?'Pull straight down to the turn line.':'Keep pulling to the pause line.');
     }else if(stroke&&!gauge.oche.stroke?.raised){

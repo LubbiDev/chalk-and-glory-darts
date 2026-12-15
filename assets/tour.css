@@ -126,7 +126,7 @@ body[data-showtime] #levelup-rival-img,body[data-showtime] .rival-mini-avatar{di
 #aim-gauge-panel.oche-mode{background:linear-gradient(165deg,#103b35f7,#041615fa 66%);border-top-color:#ffda92}
 #aim-oche-pad{background:radial-gradient(ellipse at top,#10403d66 12%,#031012 93%),repeating-linear-gradient(90deg,#ccfff012 0 1px,transparent 1px 5%),repeating-linear-gradient(#ccfff012 0 1px,transparent 1px 15px),#061f20}
 #aim-oche-pad .grip-gate,#aim-oche-pad .release-gate{position:absolute;pointer-events:none;background:linear-gradient(90deg,#5cf7af11,#43dc9b63,#5cf7af11);border:solid #78ffbd90}
-#aim-oche-pad .grip-gate{left:50%;width:var(--gate-w);transform:translateX(-50%);top:0;height:65%;border-width:0 1px}
+#aim-oche-pad .grip-gate{left:50%;width:var(--gate-w);transform:translateX(-50%);top:0;height:var(--grip-h,64%);border-width:0 1px}
 #aim-oche-pad .release-gate{left:0;right:0;top:45%;height:var(--gate-h);transform:translateY(-50%);border-width:1px 0}
 #aim-oche-pad.paused .release-gate{display:block}
 #aim-oche-pad.paused .aim-oche-pause-line,#aim-oche-pad.paused .grip-gate,#aim-oche-pad.overheld .grip-gate{display:none}

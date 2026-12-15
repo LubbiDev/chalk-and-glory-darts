@@ -3975,7 +3975,7 @@
   .ts-rotate-ico, .ltb-ico {
     display: inline-flex; align-items: center; justify-content: center;
     flex: 0 0 auto; font-size: 16px; line-height: 1;
-    animation: phoneTiltHint 3.2s ease-in-out infinite;
+    animation: none;
   }
   @media (max-width: 780px) {
     .ts-landscape-tip { display: flex; }

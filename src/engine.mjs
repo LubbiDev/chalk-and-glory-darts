@@ -8,7 +8,7 @@ import {
   isProEvOptimalOpener,
   getProEvMasterclassDeck,
   SHORTCUT_EFFICIENCY_PCT,
-} from './pro-routes.mjs?v=120';
+} from './pro-routes.mjs?v=121';
 
 export const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export const SECTOR_INDEX = Object.fromEntries(SECTORS.map((s, i) => [s, i]));
@@ -264,6 +264,16 @@ export function xyToSectorNumber(x, y) {
   return SECTORS[idx] || null;
 }
 
+// For feedback only. The scoring wire has zero forgiveness. A tip in
+// the right slice within three millimetres of the double sounds close.
+export function nearFinishWire(target,point) {
+  if(!point)return false;
+  const {x,y}=point,r=Math.hypot(x,y);
+  const close=3*BOARD_MM+1e-9;
+  if(target==='BULL')return r>R_INNER_BULL&&r<=R_INNER_BULL+close;
+  return target==='D'+xyToSectorNumber(x,y)&&
+    ((r<R_DOUBLE_IN && r>=R_DOUBLE_IN-close)||(r>R_DOUBLE_OUT && r<=R_DOUBLE_OUT+close));
+}
 export function xyToBed(x, y, clickPad = 0, touchAssist = false) {
   const r = Math.hypot(x, y);
   const outerPad = touchAssist ? Math.max(clickPad, 0.12) : (clickPad > 0 ? clickPad : 0);
@@ -2493,8 +2503,26 @@ export function evaluateBoardSwitchFriction(prevBed, nextBed) {
   return { level: 'near', settleSec: 0.30, swayBoost: 0.10, label: 'BULL SWITCH' };
 }
 
-// Exact Honest Visible Dispersion Ring Radius (board units) — sampleDartGrouping strictly clamps inside rMax!
-export function computeOcheDispersionRadius(aimBed, focusRes, cfg, horizU = 0, vertV = 0) {
+// Distance from the forecast centre to the nearest scoring wire, in board
+// units. This is computed *before* the roll. No checking the outcome,
+// changing the score or picking another random point after a miss.
+export function wireRoom(bed, {x,y}) {
+  const r=Math.hypot(x,y);
+  if(bed.code==='BULL')return Math.max(0,R_INNER_BULL-r);
+  if(bed.code==='25')return Math.max(0,Math.min(r-R_INNER_BULL,R_OUTER_BULL-r));
+  const angle=(SECTOR_INDEX[bed.sector]??0)*Math.PI/10;
+  const s=Math.sin(angle),c=Math.cos(angle);
+  const edge=(x*s+y*c)*Math.sin(Math.PI/20)-Math.abs(x*c-y*s)*Math.cos(Math.PI/20);
+  const [inner,outer]=bed.ring==='T'?[R_TREBLE_IN,R_TREBLE_OUT]:
+    bed.ring==='D'?[R_DOUBLE_IN,R_DOUBLE_OUT]:
+    r<R_TREBLE_IN?[R_OUTER_BULL,R_TREBLE_IN]:[R_TREBLE_OUT,R_DOUBLE_IN];
+  return Math.max(0,Math.min(edge,r-inner,outer-r));
+}
+
+// The same circle is drawn and sampled. On a clean, two-green throw it
+// fits in the bed. As either control moves past green the circle grows
+// continuously, including across wires. It never moves the centre.
+export function computeOcheDispersionRadius(aimBed, focusRes, cfg, horizU = 0, vertV = 0, forecast = null) {
   const { hSweet, vSweet } = getEffectiveCorridorBounds(cfg, focusRes);
   const centerFrac = Math.min(1.2, Math.hypot(horizU / Math.max(0.01, hSweet), vertV / Math.max(0.01, vSweet)) * 0.72);
   const centerBonus = 0.72 + 0.32 * Math.min(1, centerFrac);
@@ -2508,10 +2536,19 @@ export function computeOcheDispersionRadius(aimBed, focusRes, cfg, horizU = 0, v
   const depth = aimBed?.ring==='D'||aimBed?.ring==='T' ? STRIP_WIDTH/.16 :
     aimBed?.code==='BULL' ? R_INNER_BULL/.09 :
     aimBed?.code==='25' ? (R_OUTER_BULL-R_INNER_BULL)/.12 : 1;
-  const baseSig = depth * (cfg.groupSigma || 0.104) * (focusRes?.sigmaMult ?? 1.0) * (cfg.jitterMult || 1.0) * centerBonus * bedMult;
+  const off = Math.max(0,Math.abs(horizU)/hSweet-1,Math.abs(vertV)/vSweet-1);
+  const clean = aimBed && aimBed.ring!=='Q' && focusRes?.zone!=='red';
+  const t = clean ? Math.min(1,off/1.3) : 1;
+  const grip = .30 + .70*t*t*(3-2*t);
+  let baseSig = depth * (cfg.groupSigma || 0.104) * (focusRes?.sigmaMult ?? 1.0) * (cfg.jitterMult || 1.0) * centerBonus * bedMult * grip;
+  if(clean && t<1){
+    const p=forecast||computeMultiAxisDrop(aimBed,bedToXY(aimBed.code,{rng:()=>.5}),focusRes,horizU,vertV,cfg,true);
+    const budget=.96*wireRoom(aimBed,p)+.14*off;
+    baseSig=Math.min(baseSig,budget/(1.02*1.85));
+  }
   const rx = baseSig * 0.44 * 1.85;
   const ry = baseSig * 1.02 * 1.85;
-  const rMax = Math.max(0.038, Math.min(0.32, ry));
+  const rMax = Math.min(0.32, ry);
   return { baseSig, rx, ry, rMax };
 }
 
@@ -2549,7 +2586,7 @@ export function diagnoseOcheThrow({ aimedBed, landedBed, horizU = 0, vertV = 0, 
 
 // True Adaptive Aiming Skill Tracker (0.0 = Relaxed Pub -> 0.5 = League -> 1.0 = Pro Stage)
 export const DEFAULT_ADAPTIVE_AIM = Object.freeze({
-  skill: 0.35,
+  skill: 0.20,
   throws: 0,
   streak: 0,
 });
@@ -2578,7 +2615,7 @@ export function updateAdaptiveAim(prev = null, { aimedBed = null, landedBed = nu
     );
     if (hit) {
       streak += 1;
-      skill = Math.min(1, skill + (streak >= 3 ? 0.028 : 0.024));
+      skill = Math.min(1, skill + (streak >= 3 ? 0.032 : 0.028));
     } else if (wide) {
       streak = 0;
       skill = Math.max(0, skill - 0.022);
@@ -2594,22 +2631,22 @@ const MULTI_AXIS_TIERS = Object.freeze({
   relaxed: Object.freeze({
     focusSpeed: 3.68, horizSpeed: 4.05, vertSpeed: 3.85,
     focusSweet: 0.144, focusAmber: 0.44,
-    horizSweet: 0.116, horizAmber: 0.35,
-    vertSweet:  0.124, vertAmber:  0.43,
-    groupSigma: 0.106,
+    horizSweet: 0.145, horizAmber: 0.35,
+    vertSweet:  0.158, vertAmber:  0.43,
+    groupSigma: 0.095,
   }),
   league: Object.freeze({
     focusSpeed: 4.72, horizSpeed: 5.20, vertSpeed: 4.94,
     focusSweet: 0.120, focusAmber: 0.39,
-    horizSweet: 0.096, horizAmber: 0.30,
-    vertSweet:  0.104, vertAmber:  0.38,
-    groupSigma: 0.104,
+    horizSweet: 0.114, horizAmber: 0.30,
+    vertSweet:  0.122, vertAmber:  0.38,
+    groupSigma: 0.100,
   }),
   pro: Object.freeze({
     focusSpeed: 5.75, horizSpeed: 6.32, vertSpeed: 6.02,
     focusSweet: 0.100, focusAmber: 0.34,
-    horizSweet: 0.080, horizAmber: 0.25,
-    vertSweet:  0.086, vertAmber:  0.32,
+    horizSweet: 0.068, horizAmber: 0.25,
+    vertSweet:  0.072, vertAmber:  0.32,
     groupSigma: 0.102,
   }),
 });
@@ -2668,8 +2705,8 @@ export function evaluateFocusBeat(focusU, cfg) {
 
 // Anisotropic Real-Dart Flight Grouping (tight horizontal line, natural vertical elevation arc):
 // Strictly clamped inside computeOcheDispersionRadius().rMax so the 3D dispersion ring is 100% honest!
-export function sampleDartGrouping(aimBed, focusRes, cfg, horizU = 0, vertV = 0, rng = Math.random) {
-  const { baseSig, rMax } = computeOcheDispersionRadius(aimBed, focusRes, cfg, horizU, vertV);
+export function sampleDartGrouping(aimBed, focusRes, cfg, horizU = 0, vertV = 0, rng = Math.random, forecast = null) {
+  const { baseSig, rMax } = computeOcheDispersionRadius(aimBed, focusRes, cfg, horizU, vertV, forecast);
   const gauss = () => {
     let u1 = 0;
     while (u1 <= 1e-7) u1 = rng();
@@ -2861,6 +2898,10 @@ export function updateFlowMeter(prevState, event = {}) {
       zoneGraceUsed = true;
       const clamped = Math.max(85, meter - 3);
       delta = clamped - meter;
+    } else if(event.severity==='close'){
+      // An inch-perfect line can just dip under the double three times.
+      // Never turn that small miss into a progressively harsher penalty.
+      delta = -4;
     } else {
       delta = -(4 + Math.min(8, (wireMissStreak - 1) * 3));  // -4, -7, -10, -12
     }
@@ -4281,7 +4322,7 @@ export function evaluateBedLie(dartsSoFar, targetBedCode, remScore = null) {
           vertMult: 0.90,
           horizMult: 0.95,
           tag: '🧱 LOW FLIGHT BLOCK',
-          cue: `Low dart sits in front of ${targetBedCode} — aim cleanly around the flight (or use High Marker next time)!`,
+          cue: `A flight covers ${targetBedCode}. Check your view before you throw.`,
         };
       }
     }
@@ -4376,9 +4417,9 @@ export function getDoubleMarkerBias(targetBedCode, dartsLeft = 1) {
     shiftU: 0,
     shiftV: 0.10,
     xyShift: { x: +(urx * 0.029).toFixed(4), y: +(ury * 0.029).toFixed(4) },
-    btnLabel: '🎯 High Marker [B]',
-    tag: `HIGH MARKER ${targetBedCode}`,
-    cue: `High Marker · Aim outside centre on ${targetBedCode}. A miss outside keeps the double.`,
+    btnLabel: '🎯 Outer marker [B]',
+    tag: `OUTER MARKER ${targetBedCode}`,
+    cue: `Outer marker · Aim near the outside wire of ${targetBedCode}. A miss outside keeps the double.`,
   };
 }
 
@@ -5688,7 +5729,7 @@ export function resolveFinishMissStep(remBefore, aimedBed, landedBed, dartsLeftA
         landedCode,
         nextTarget: aimedBed ? aimedBed.code : (remBefore === 50 ? 'BULL' : 'D' + (remBefore / 2)),
         needsAction: true,
-        label: `Wired ${aimedBed ? aimedBed.code : 'double'} — 1 dart left!`,
+        label: `Outside ${aimedBed ? aimedBed.code : 'double'} · 1 dart left!`,
       };
     }
     if (newRem === 50 || (newRem >= 2 && newRem <= 40 && newRem % 2 === 0)) {
@@ -5730,7 +5771,7 @@ export function resolveFinishMissStep(remBefore, aimedBed, landedBed, dartsLeftA
     landedCode,
     nextTarget: newRem === 50 ? 'BULL' : (newRem >= 2 && newRem <= 40 && newRem % 2 === 0) ? ('D' + (newRem / 2)) : null,
     needsAction: false,
-    label: landedVal === 0 ? `Wired ${aimedBed ? aimedBed.code : 'double'} (${newRem} left)` : `Landed ${landedCode} (${newRem} left)`,
+    label: landedVal === 0 ? `Outside ${aimedBed ? aimedBed.code : 'double'} (${newRem} left)` : `Landed ${landedCode} (${newRem} left)`,
   };
 }
 

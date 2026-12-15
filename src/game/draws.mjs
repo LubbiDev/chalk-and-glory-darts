@@ -1,8 +1,8 @@
 // Tournament primitives. Results on other boards use a seeded model fitted
 // to the scouting reports. Every human fixture still runs dart by dart.
-import { firstField } from './field.mjs?v=120';
-import { scoutStats } from './scouts.mjs?v=120';
-import { gateScores } from './programme.mjs?v=120';
+import { firstField } from './field.mjs?v=121';
+import { scoutStats } from './scouts.mjs?v=121';
+import { gateScores } from './programme.mjs?v=121';
 
 export const player='you';
 export const cast=Object.freeze(Object.keys(scoutStats));

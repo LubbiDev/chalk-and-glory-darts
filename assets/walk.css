@@ -122,3 +122,31 @@ body[data-venue-mood=ally_pally] #stage-cam .player-camera{background:linear-gra
 @media(max-height:400px) and (min-width:700px){
  #club-screen .walk-lesson.cl-act:has([data-club=rules]){grid-template-columns:1fr 1.05fr 1.12fr .64fr}
 }
+/* Two ways to play, two ways to learn. Back lives by the screen edge. */
+#club-screen[data-page=walk] .walk-back{
+  z-index:4;position:fixed;right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
+  font-size:16px;gap:4px;min-height:44px;padding:0 14px;background:#071916df;color:#ffedd1
+}
+#club-screen .cl-act.walk-ready.walk-lesson{
+  display:grid;grid-template-columns:1.06fr 1.32fr 1.02fr .98fr;gap:clamp(5px,.56vw,12px)
+}
+#club-screen .cl-act.walk-lesson.walk-ready>button{
+  min-width:0;padding-inline:4px;gap:3px;justify-content:center;font-size:clamp(14px,1.36vw,24px)
+}
+#club-screen .cl-act.walk-lesson.walk-ready [data-club=visit]{
+  background:linear-gradient(107deg,#144a40f5,#0b382deb);color:#d8ffee;border-color:#83e9ba
+}
+#club-screen .cl-act.walk-ready [data-club=warmup]{color:#ffebce;border-color:#edcc8555;background:#0b1c1ad6}
+@media(max-width:1089px){
+  #club-screen .cl-act.walk-lesson.walk-ready{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #club-screen .cl-act.walk-lesson.walk-ready>button{font-size:clamp(15px,4vw,18px)}
+}
+@media(max-height:465px) and (min-width:800px){
+  #club-screen .cl-act.walk-lesson.walk-ready{grid-template-columns:1.07fr 1.3fr 1.09fr 1fr;gap:4px}
+  #club-screen .cl-act.walk-lesson.walk-ready>button{font-size:14px;letter-spacing:.015em;padding-inline:1px}
+}
+@media(max-height:465px),(max-width:356px){
+  #club-screen .cl-act.walk-lesson.walk-ready>button{font-size:14px;letter-spacing:.017em}
+  #club-screen .walk-ready .cl-go b{display:none}
+  #club-screen[data-page=walk] .walk-back{padding-inline:9px;font-size:14px}
+}

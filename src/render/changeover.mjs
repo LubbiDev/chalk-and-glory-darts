@@ -1,8 +1,8 @@
 // The last switch of throw in The perfect leg is played in real time.
 // Times are relative to the point landing, so a seek to either side of a
 // cut has the same blocking and the same three physical darts.
-import {boardFace} from './lane-flight.mjs?v=120';
-import {collect} from './collect.mjs?v=120';
+import {boardFace} from './lane-flight.mjs?v=121';
+import {collect} from './collect.mjs?v=121';
 
 const {PI,sin,cos,sqrt,min,max}=Math;
 const clamp=t=>min(1,max(0,t));

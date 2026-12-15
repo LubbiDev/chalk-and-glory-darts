@@ -9,7 +9,7 @@ export const lessons = {
     check:['Which 14 scores 28?','D14','T14','14 × 2 = 28. A treble adds another 14.']
   },
   LEVEL_1: {
-    title:'Find the double', goal:'With a keypad, enter points and press Call. On the board, select the thin outer ring.',
+    title:'Find the double', goal:'On the keypad, enter the points. On the board, select the thin outer ring.',
     steps:[['D16','Call the points','Twice the number. Double 16 scores 32. To find the bed worth 32, halve the points.'],
       ['S16','Miss inside','You need 32 but land inside the double. Single 16 scores 16. Subtract it to get 16 left.'],
       ['D8','Recover','With 16 left, D8 wins. Only halve an even leave. S5 inside D5 leaves 5, so take S1 for D2. S1 inside D1 busts.']],
@@ -25,7 +25,7 @@ export const lessons = {
   LEVEL_3: {
     title:'Count the visit', goal:'A visit is one turn. Add the darts that landed. If asked for a pair, enter just those two before adding the last dart.',
     steps:[['T20','Start high','T20 scores 60. In throwing rounds, pick the gold target first. Always count what landed.'],
-      ['S5','Make a pair','Add the 5 next door. For a pair question, enter 65 and press Call.'],
+      ['S5','Make a pair','Add the 5 next door. For a pair question, enter 65.'],
       ['T19','Count on','Add 57 to 65. Add 60, take back 3. Enter 122 for the whole visit.']],
     check:['T20 + S5 + S19. Call the visit.','122','84','60 + 5 + 19 = 84. A single scores the number just once.']
   },

@@ -1,11 +1,11 @@
-import {headshot} from './portraits.mjs?v=120';
+import {headshot} from './portraits.mjs?v=121';
 // The diary is a view of the existing ledger. No extra save, random draws
 // or projected results. A place decided on the boards stays decided.
-import {canFinish} from '../game/academy.mjs?v=120';
-import {acts,divisionNames} from '../game/programme.mjs?v=120';
-import {contenders,pointsList,weeklyTable} from '../game/race.mjs?v=120';
-import {rivalById} from '../game/circuit.mjs?v=120';
-import {entryStatus,qualification,shortName} from './bulletin.mjs?v=120';
+import {canFinish} from '../game/academy.mjs?v=121';
+import {acts,divisionNames} from '../game/programme.mjs?v=121';
+import {contenders,pointsList,weeklyTable} from '../game/race.mjs?v=121';
+import {rivalById} from '../game/circuit.mjs?v=121';
+import {entryStatus,qualification,shortName} from './bulletin.mjs?v=121';
 
 const player=id=>id==='you'?'You':rivalById(id).name;
 const small=id=>shortName(id).slice(0,1)+shortName(id).slice(1).toLowerCase();

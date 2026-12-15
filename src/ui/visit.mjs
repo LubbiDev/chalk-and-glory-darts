@@ -1,4 +1,4 @@
-import {openers,permittedOpener,rehearse,visitHeader,visitTurn} from '../game/routine.mjs?v=120';
+import {openers,permittedOpener,rehearse,visitHeader,visitTurn} from '../game/routine.mjs?v=121';
 
 const name=bed=>bed==='BULL'?'Bull':bed;
 const describe=({code,left,status})=>name(code)+' → '+(
@@ -109,7 +109,7 @@ export function createVisitDesk(state,arm,feet) {
   const get=s=>card.querySelector(s);
   const score=get('strong'),rival=get('header span'),quick=get('.visit-quick'),
         menu=get('#visit-bed'),foot=get('.visit-position select'),note=get('p'),calc=get('.visit-calc'),go=get('.visit-action');
-  let plannedSide=0;
+  let plannedSide=feet.home?.()??0;
   let owner=null,key='',pick='',saved='',revealed=false,view='',enabled=false;
   function close(returnFocus=false){
     card.hidden=true;
@@ -124,7 +124,7 @@ export function createVisitDesk(state,arm,feet) {
     paint();
   }
   function clear(){
-    saved=pick=view='';plannedSide=0;
+    saved=pick=view='';plannedSide=feet.home?.()??0;
     revealed=false;
     close();
   }
@@ -203,7 +203,7 @@ export function createVisitDesk(state,arm,feet) {
     if(!enabled||!visitTurn(state))return;
     if(!card.hidden){close(true);paint();return;}
     if(saved&&visitTurn(state)==='ready'){step(saved);return;}
-    foot.value=String(saved?plannedSide:visitTurn(state)==='ready'?feet.side():0);
+    foot.value=String(saved?plannedSide:visitTurn(state)==='ready'?feet.side():feet.home?.()??0);
     pick=saved;revealed=false;
     card.hidden=false;
     trigger.setAttribute('aria-expanded','true');

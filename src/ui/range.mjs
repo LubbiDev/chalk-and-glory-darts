@@ -1,9 +1,11 @@
-import {boardCard,cycleBoard,rooms} from './venues.mjs?v=120';
-import { finishVisit } from '../game/academy.mjs?v=120';
-import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=120';
-import { showTwentyResult } from './twenty.mjs?v=120';
-import { plotVisit } from './group.mjs?v=120';
-import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=120';
+import {warmTargets,warmCue} from '../game/first-visit.mjs?v=121';
+import {firstVisitCard} from './first-visit.mjs?v=121';
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=121';
+import { finishVisit } from '../game/academy.mjs?v=121';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=121';
+import { showTwentyResult } from './twenty.mjs?v=121';
+import { plotVisit } from './group.mjs?v=121';
+import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=121';
 
 const byId=id=>document.getElementById(id);
 const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;
@@ -14,22 +16,24 @@ const fmt=v=>v.toFixed(1)+' mm';
 
 // A trace lives in this visit. Keeping multiple visits and downloading a
 // session are both explicit actions. Nothing leaves this browser.
-export function createRange({aim,exit,again,replay,guard,change,slates,flick,venue,touch}) {
+export function createRange({aim,exit,again,replay,guard,change,slates,flick,venue,touch,stance,sight,texture,testAtBoard,controls}) {
   const root=byId('throw-lab'),panel=byId('lab-detail');
   const find=(q)=>root.querySelector(q);
   let ground='pub',visiting=false;
   let summary=null,plan=null,cancelled=false,visit=null,out=null;
+  let warm=false,beginLeg=null;
   let rounds=[],shots=[],index=0,log=[],logging=false,spread=true,current='T20',landed=true;
   const targets=[...new Set(beds)].map(b=>`<option value="${b}">${b}</option>`).join('');
   root.innerHTML=`<div class="lab-menu">
     ${button('exit','‹ Home')}<div><small>East End · practice</small><strong>Throw Lab</strong></div>
     <label><span>Target</span><select data-lab="aim" aria-label="Practise a bed">${targets}</select></label>
     ${button('spread','Spread on','aria-pressed="true"') }
+    ${button('help','How to','aria-haspopup="dialog" hidden')}
     ${button('settings','Setup')}
   </div>
   <div class="lab-board">
     <div class="lab-live" role="status"><span></span><b></b></div>
-    <div class="lab-acts">${button('trace','Trace','disabled')}${button('replay','Replay','disabled')}${button('again','Re-aim','class="lab-go"')}</div>
+    <div class="lab-acts">${button('stance','Set feet','aria-haspopup="dialog" hidden')}${button('trace','Trace','disabled')}${button('warm','Warm-up','hidden')}${button('replay','Replay','disabled')}${button('free','Free aim','hidden')}${button('again','Re-aim','class="lab-go"')}</div>
   </div>`;
   const moveSlot=find('.lab-acts');
   const slip=document.createElement('aside');
@@ -109,10 +113,14 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   }
   function label() {
     const last=shots.at(-1);
-    if(visit?.series){
+    if(warm){
+      const cue=warmCue({shots,aim:current,...sight(),touch:touch(),flick:flick(),landed});
+      find('.lab-live span').textContent=cue.tag;
+      find('.lab-live b').textContent=cue.text;
+    }else if(visit?.series){
       find('.lab-live span').textContent=visitLabel()+' · T20 · '+(summary?summary.hits+' of 3 hit':'Dart '+(shots.length+1)+' / 3');
       find('.lab-live b').textContent=summary?shots.map(s=>s.hit).join(' + ')+' = '+summary.total:
-        !landed?'In flight…':last?'Hit '+last.hit+'. Find a clear spot on the red.':
+        !landed?'In flight…':last?'Hit '+last.hit+'. Use Move to check your view of T20.':
         flick()?'Pull down. Flick up and lift where you started.':
         touch()?'Pull down, then lift on green.':'Pull down or hold Space. Lift on green.';
     }else if(out)finishLabel(last);
@@ -136,6 +144,19 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     if(cancelled&&landed&&!summary){
       find('.lab-live b').textContent=touch()?'Aim cancelled. Pick a bed or tap Re-aim.':'Aim cancelled. Pick a bed or press Enter to re-aim.';
     }
+    if(landed&&!summary&&!out&&sight().pad&&(!warm||cancelled)){
+      find('.lab-live b').textContent=cancelled?'Aim with the left stick or D-pad.':'Hold A / × on green or use the right stick ↓ ↑.';
+    }
+    const canStand=!!stance&&!last&&!visit;
+    const offer=canStand&&!warm;
+    find('[data-lab=warm]').hidden=!offer;
+    find('[data-lab=replay]').hidden=offer;
+    if(warm&&canStand)find('[data-lab=replay]').hidden=true;
+    find('[data-lab=spread]').hidden=warm;
+    find('[data-lab=free]').hidden=!warm||!canStand;
+    find('[data-lab=help]').hidden=!warm;
+    find('[data-lab=stance]').hidden=!canStand;
+    find('[data-lab=trace]').hidden=canStand;
     find('[data-lab=trace]').textContent=summary?'Review':'Trace';
     find('[data-lab=again]').textContent=visit?.series&&summary?nextLabel():out?.done?'Retry '+visit.q[0]:shots.length===3?'New visit':'Re-aim';
     find('[data-lab=aim]').value=current;
@@ -149,17 +170,21 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   function reset() {
     shots=[];summary=null;plan=null;index=0;landed=true;cancelled=false;
     out=visit&&!visit.series?finishVisit(visit.q,visit.route,[]):null;
-    if(visit?.series)current='T20';
+    if(warm)current=warmTargets[0];
+    else if(visit?.series)current='T20';
     if(out){current=out.route[0];tally.replaceChildren();}
     summarySlip();label();
   }
   function roomLabel(){
     find('.lab-menu small').textContent=rooms[ground][0];
-    find('.lab-menu strong').textContent=visit?.series?'Treble 20':'Throw Lab';
-    find('[data-lab=exit]').textContent=visit?.analysis?'‹ Analysis':visit?.booth?'‹ Booth':visit?.tour?'‹ Tour':visit?'‹ Route':visiting?'‹ Room':'‹ Home';
+    find('.lab-menu strong').textContent=warm?'Warm-up':visit?.series?'Treble 20':'Throw Lab';
+    root.classList.toggle('lab-warm',warm);
+    find('[data-lab=exit]').classList.toggle('lab-go',!!beginLeg);
+    find('[data-lab=exit]').textContent=beginLeg?'Start leg':visit?.analysis?'‹ Analysis':visit?.booth?'‹ Booth':visit?.tour?'‹ Tour':visit?'‹ Route':visiting?'‹ Room':'‹ Home';
   }
   function open(id='pub',fromLocker=false,exercise=null){
-    visiting=fromLocker;visit=exercise;rounds=[];
+    visiting=fromLocker;warm=!!exercise?.warm;beginLeg=exercise?.beginLeg||null;
+    visit=warm?null:exercise;rounds=[];
     const finish=!!visit&&!visit.series;
     root.classList.toggle('lab-finish',finish);
     slip.classList.toggle('lab-card',finish);
@@ -176,7 +201,15 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     rounds=[];log=[];shots=[];summary=null;plan=null;logging=false;
     const back=visit?.back,home=visit?.home;
     visit=out=null;tally.replaceChildren();
-    exit(visiting,back,home);
+    const launch=beginLeg;
+    beginLeg=null;warm=false;
+    exit(visiting,back,home,launch);
+  }
+  function back(){
+    if(!beginLeg)return close();
+    // A second Escape must never start a match behind the player's back.
+    find('[data-lab=exit]').focus({preventScroll:true});
+    find('.lab-live b').textContent='Choose Start leg to play or Re-aim to practise.';
   }
   function select(bed) {
     if(plan&&plan.route[shots.length]!==bed)plan=null;
@@ -200,6 +233,12 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     }
     summary=rangeReview(shots);
     if(summary&&visit?.series)rounds.push(shots.map(s=>s.hit==='T20'));
+    if(warm){
+      if(!summary)current=warmTargets[shots.length];
+      label();
+      if(summary){redraw();report();}
+      return summary?null:current;
+    }
     summarySlip();
     if(plan&&!summary)current=plan.route[shots.length];
     redraw();label();
@@ -212,6 +251,10 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     return `<div class="lab-switch">${summary?tab('visit','Visit'):''}${shots.map((s,i)=>tab('shot-'+i,'Dart '+(i+1))).join('')}</div>`;
   }
   function report(){
+    if(warm){
+      firstVisitCard(panel,texture,shots,!!beginLeg);
+      show();return;
+    }
     const {next,hits,total,verdict,span,mean}=summary;
     const compared=shots.some(s=>!s.noSpread);
     const gap=span==null?'Mean error':'Widest gap';
@@ -278,7 +321,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     function line(i){
       return shot.path.map(p=>[8+394*p[0]/Math.max(1,time),66-56*p[i]].join(',')).join(' ');
     }
-    const name=shot.input==='Space'?'Key hold':shot.input==='Flick'?'Flick':'Timed draw';
+    const name=shot.input==='Stick'?'Right stick · '+shot.execution.pushMs+' ms':shot.input==='Button'?'Button':shot.input==='Space'?'Key hold':shot.input==='Flick'?'Flick':'Timed draw';
     const guide=shot.path.length>1?`<svg viewBox="0 0 410 132" aria-label="Horizontal and vertical release over time" role="img">
       <rect x="8" y="60" width="394" height="12" fill="#a9f6be15"/>
       <path d="M8 10H402M8 66H402M8 122H402" fill="none" stroke="#fff2cd40" stroke-dasharray="3 3"/>
@@ -303,10 +346,12 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       <h2>Throw Lab</h2>
       ${boardCard(ground,true,ground)}
       <p>Try another room with the same darts. Your match venue and scores stay as they are.</p>
-      <p>${visit?.series?'Throw all 15 darts at treble 20. Choose a spot inside the red. Open Trace to inspect a dart or Review to see a whole visit. After five visits, compare hits by dart position.':'Choose a bed on the board or use the target list. Throw three darts. Open Trace after a dart or Review after three. Try the suggested targets or choose your own.'}</p>
+      <p>${visit?.series?'Throw all 15 darts at treble 20. Use Move to compare views of the red. Open Trace to inspect a dart or Review to see a whole visit. After five visits, compare hits by dart position.':'Choose a bed on the board or use the target list. Throw three darts. Open Trace after a dart or Review after three. Try the suggested targets or choose your own.'}</p>
       <p>If the flight hides your next target, choose <strong>Move</strong> before drawing. Try either side of the oche or press Q and E. The board stays put.</p>
+      <div class="lab-buttons">${button('footwork','Set your feet','aria-haspopup="dialog"')}${button('real','Find your line · Real board','aria-haspopup="dialog"')}</div>
       <h3>Two ways to throw</h3>
-      <p><strong>Timed</strong> · Pull down through the line when the marker is central. Release on either green pass. On a keyboard, hold Space and trim the line with ← →.</p>
+      <div class="lab-buttons">${button('devices','Touch, keys &amp; controller','aria-haspopup="dialog"')}</div>
+      <p><strong>Timed</strong> · Press as the line enters green. Pull down past PAUSE. Lift on either green pass. On a keyboard, hold Space on green and trim the line with ← →.</p>
       <p><strong>Flick</strong> · Switch on Flick. Pull down, return straight up, then lift at your starting height. Space always uses timing.</p>
       <p>Float gives more time and a wider group. Drive is quicker and tighter. Spread adds a little random variation. Turn it off to see just your release.</p>
       <div class="lab-buttons">${button('hand',change('read')?'Left hand':'Right hand')}${mode('timed','Timed')}${mode('flick','Flick')}</div>
@@ -329,6 +374,27 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   panel.addEventListener('change',e=>{
     if(e.target.matches('[data-grounds]'))cycleBoard(e.target,ground);
   });
+  function restart(asWarm){
+    if(visit||!landed||!guard())return;
+    if(panel.open)panel.close();
+    warm=asWarm;
+    if(warm)spread=true;
+    roomLabel();reset();again();aim(current);
+  }
+  function how(){
+    panel.innerHTML=`<div class="lab-x"><small>Warm-up · No match score</small>${button('close','Close ×')}</div>
+      <h2>Take three darts</h2>
+      <p>Start with the wide single 20. Move to the thin treble 20, then try double 16. You can always choose a different target.</p>
+      <h3>${flick()?'Flick':'Press, pull, lift'}</h3>
+      <p>${flick()?'Pull down to TURN. Come straight back up. Lift where you started.':'Press anywhere on the pad as the line enters green. Already leaving? Wait for the next crossing. Pull past PAUSE and hold. Lift on green, on the way down or back up.'}</p>
+      ${touch()?'':'<p>On a keyboard, hold Space on green and release on green. Press Esc to lower the dart.</p>'}
+      <div class="lab-buttons">${button('devices','Touch, keys &amp; controller','aria-haspopup="dialog"')}</div>
+      <h3>Keep your view clear</h3>
+      <p><b>Set feet</b> saves the spot where you start each visit. <b>Move</b> changes the view for this visit. If you can see the target, stay where you are.</p>
+      <p>Look for the gold ring you aimed at and the white tip where you landed. Choose any dart for a slow replay.</p>
+      ${button('close','Back to the board ›','class="lab-go"')}`;
+    show();
+  }
   function action(e) {
     const pick=e.target.closest('button[data-card]');
     if(pick){
@@ -345,6 +411,15 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     if(id==='exit'){close();return;}
     if(id==='close'){panel.close();return;}
     if(!landed||!guard())return;
+    if(id==='stance'){stance(b,warm?null:()=>restart(true));return;}
+    if(id==='devices'){b.focus({preventScroll:true});controls();return;}
+    if(id==='footwork'){stance(b);return;}
+    if(id==='real'){testAtBoard(b);return;}
+    if(id==='warm'){restart(true);return;}
+    if(id==='help'){how();return;}
+    if(id==='continue'){if(beginLeg)close();else restart(false);return;}
+    if(id==='free'){restart(false);return;}
+    if(id==='again'&&summary&&warm){restart(true);return;}
     if(id==='spread'){spread=!spread;label();return;}
     if(visit?.series&&summary&&['again','quick','drill'].includes(id)){
       if(panel.open)panel.close();
@@ -379,13 +454,13 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   find('select').onchange=e=>{
     if(!visit?.series&&guard()&&landed){
       const code=e.target.value;
-      if(shots.length===3){reset();again();}
+      if(shots.length===3){warm=false;roomLabel();reset();again();}
       aim(code);
     }
     e.target.blur();
   };
-  return {open,close,select,arrival,redraw,reset,refresh:label,moveSlot,get inspecting(){return panel.open;},get completed(){return !!summary;},get ground(){return ground;},
+  return {open,close,back,select,arrival,redraw,reset,refresh:label,moveSlot,get inspecting(){return panel.open;},get completed(){return !!summary;},get ground(){return ground;},
     cancel(){cancelled=true;label();},fly(){landed=false;label();},
-    get series(){return !!visit?.series;},get active(){return !root.hidden;},get spread(){return spread;},get limit(){return visit?.q[1]||3;},
+    get warm(){return warm;},get series(){return !!visit?.series;},get active(){return !root.hidden;},get spread(){return spread;},get limit(){return visit?.q[1]||3;},
     get aiming(){return landed&&!out?.done&&shots.length<3;}};
 }

@@ -215,6 +215,21 @@ body.pocket-match.numpad-open.m-coach-peek .trev-bubble-head{column-gap:2px}
 body.pocket-match.numpad-open.m-coach-peek .trev-family-tabs{margin-left:0}
 body.phone-landscape.pocket-match.numpad-open.m-coach-peek .trev-family-tabs{order:1}
 body.phone-landscape.pocket-match.numpad-open.m-coach-peek #trev-bubble #trev-text{max-height:none}
+/* Explicit coach review may cover the board while counting, never the
+   score or keys. Keep the portrait chat between the measured panels. */
+body.pocket-match.numpad-open.m-coach-peek #trev-acts:empty{display:none}
+body.pocket-match.numpad-open.m-coach-peek:not(.phone-landscape) #trev-bubble{
+  max-height:var(--m-coach-h,36dvh);overflow:auto;overscroll-behavior:contain;
+}
+body.pocket-match.numpad-open.m-coach-peek:not(.phone-landscape) .trev-bubble-head{margin-bottom:2px;padding:0}
+@media(max-height:540px){
+  body.phone-landscape.pocket-match.numpad-open.m-coach-peek #trev-bubble:not(.hidden){
+    --chat:min(400px,calc(100vw - 2*(var(--lane-side) + var(--lane-x) + var(--lane-gap))));
+    width:var(--chat);left:calc(50% - var(--chat)*.5);right:auto;
+  }
+  body.phone-landscape.pocket-match.numpad-open.m-coach-peek .trev-family-tabs{order:0}
+}
+
 /* A brief match correction fits on the unused controls side after impact.
    Keep the score visible and give the space back on aim or call. */
 body.phone-landscape[data-tv-throw=player]:not(.aim-open,.numpad-open,.m-coach-peek)
@@ -825,4 +840,35 @@ body[data-booth] #tv-score .tv-centre i:not(.hit)::after{
   body:not([data-booth])[data-cast=match] #tv-score[data-side=away] .tv-away b{
     color:#06191c;background:var(--turn)
   }
+}
+
+/* The same gate drives the sight and grip. Its centre can be narrower
+   than a thumb in landscape. Show the crossing outside the grip too. */
+#aim-gauge-panel #aim-oche-pad #aim-oche-puck{transition:none}
+#aim-gauge-panel #aim-oche-pad.on-line #aim-oche-puck{
+  background:radial-gradient(ellipse at 37% 18%,#e8fff5,#7bf4c4 58%,#2e9b7a);
+  border-color:#e2fff4;box-shadow:0 0 0 2px #08251e,0 0 0 4px #8dffd4,0 0 14px #7dfbce80
+}
+#aim-oche-pad.on-line .grip-gate{border-color:#b0ffdf}
+#aim-oche-pad.on-line .puck-grip{color:#043727}
+#aim-oche-pad.on-time .release-gate{
+  border-color:#ddfff3;box-shadow:inset 6px 0 #d4ffec,inset -6px 0 #d4ffec;
+}
+#aim-gauge-panel #aim-oche-pad #aim-oche-pause-line{
+  justify-content:flex-start;left:5px;right:5px;border-color:#fae3a58a
+}
+body.left-handed #aim-gauge-panel #aim-oche-pad #aim-oche-pause-line{justify-content:flex-end}
+#aim-gauge-panel #aim-oche-pad #aim-oche-pause-line span{
+  font:700 13px/1 var(--club-face);letter-spacing:.04em;padding:1px 4px;background:#072221;
+  color:#ffe0a1;transform:translateY(-9px)
+}
+body:not(.left-handed) .rh-depth::after{left:2%;right:auto}
+body.phone-landscape #aim-gauge-panel #aim-oche-hint{
+  font:700 clamp(13.5px,1.7vw,17px)/1.02 var(--club-face);
+  letter-spacing:.01em;left:3px;right:3px;bottom:3px;text-wrap:balance
+}
+body.phone-landscape #delivery button{font-size:clamp(12px,1.68vw,17px)}
+@media(max-width:605px){
+  body.phone-landscape #aim-gauge-panel #delivery{margin-inline:calc(-1 * var(--gutter))}
+  body.phone-landscape #aim-gauge-panel #aim-oche-pad #aim-oche-pause-line span{font-size:12px}
 }

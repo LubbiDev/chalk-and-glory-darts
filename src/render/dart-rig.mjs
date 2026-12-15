@@ -1,12 +1,12 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=120';
-import { pointOnArc, poseFlight } from './flight.mjs?v=120';
-import { fitGroup, vaneProfile } from '../game/grouping.mjs?v=120';
-import { getDartSetSpec } from '../game/config.mjs?v=120';
-import { getFlightPatternTexture } from './textures.mjs?v=120';
-import { mergeStaticGeometries, makeTransformMatrix } from './geometry.mjs?v=120';
-import { rivalKit } from '../game/rival-kit.mjs?v=120';
-import { rivalDartGeometry } from './rival-dart.mjs?v=120';
-import { audio } from '../audio/mix.mjs?v=120';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=121';
+import { pointOnArc, poseFlight } from './flight.mjs?v=121';
+import { fitGroup, vaneProfile } from '../game/grouping.mjs?v=121';
+import { getDartSetSpec } from '../game/config.mjs?v=121';
+import { getFlightPatternTexture } from './textures.mjs?v=121';
+import { mergeStaticGeometries, makeTransformMatrix } from './geometry.mjs?v=121';
+import { rivalKit } from '../game/rival-kit.mjs?v=121';
+import { rivalDartGeometry } from './rival-dart.mjs?v=121';
+import { audio } from '../audio/mix.mjs?v=121';
 
 // Shared static dart sub-geometries (built once, never re-allocated per throw!)
 // Collapses each 3D dart from 15 draw calls -> JUST 3 draw calls (metal body, stem, 4 merged flight vanes)!
@@ -117,48 +117,89 @@ function cylinderFinish(shader){
   `+shader.fragmentShader;
 }
 
-// One lighting pass for all four parts of a rival's dart. The flight is
-// printed colour, while the highlight moves round the turned surfaces.
+// One lighting pass for all four parts of a rival's dart. The light
+// catches opposite sides of the same print without painting a gradient
+// into the artwork. The far view integrates the thin metal reflections.
 function rivalFinish(shader){
   cylinderFinish(shader);
-  shader.vertexShader='attribute float section;\nattribute vec3 finish;\nvarying vec4 kitPart;\n'+
+  const vary='varying vec4 kitPart; varying vec3 vane;\n';
+  shader.vertexShader='attribute float section;\nattribute vec3 finish;\n'+vary+
     shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       kitPart=vec4(section,finish.zxy);
+      vec3 spoke=vec3(position.xy,0.);
+      #ifdef USE_INSTANCING
+        spoke=mat3(instanceMatrix)*spoke;
+      #endif
+      vane=mat3(modelViewMatrix)*spoke;
     `);
-  shader.fragmentShader='varying vec4 kitPart;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.fragmentShader=vary+`
+    // Integrate small strip reflections without blowing out a narrow
+    // point when the footprint covers nearly its whole diameter.
+    float cardLight(float a,float centre,float width,float blur){
+      float w=inversesqrt(width*width+blur*blur);
+      float q=(a-centre)*w;
+      return exp(-q*q)*(width*w);
+    }
+  `+shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 ink=diffuseColor.rgb;
     vec3 eye=normalize(vViewPosition);
     float rim=pow(1.-clamp(dot(normal,eye),0.,1.),3.);
     vec3 room=min(outgoingLight,vec3(1.25));
-    float localX=kitPart.z;
-    float fine=1.-smoothstep(.23,.76,fwidth(localX));
+    float x=kitPart.z;
+    float dx=fwidth(x);
+    float fine=1.-smoothstep(.19,.72,dx);
     if(kitPart.x>2.5){
-      // A thin reflection along the crease of each printed vane.
-      float trim=step(9.34,-kitPart.y);
-      float fold=1.-smoothstep(.07,.36,kitPart.w);
-      float upper=.5+.5*dot(normal,normalize(vec3(-.2,.8,.44)));
-      float line=dot(reflect(-eye,normal),normalize(vec3(.28,.86,.34)))+.05*kitPart.w;
-      float box=stripLight(line,.5,.12);
-      outgoingLight=ink*(.48+.57*upper+.28*box+.53*trim+.32*(1.-fine))+.17*room;
-      outgoingLight+=vec3(1.,.89,.74)*(.034*rim+.18*trim+.09*fold+.045*box);
-      // Keep dark wings legible over black sisal in the distant phone view.
-      outgoingLight+=(1.-fine)*(ink*.34+vec3(.024,.034,.047)*(.52+rim));
+      // The opposing folds block the light near the socket. Follow the
+      // rolled rim and let a wide reflection sweep across the laminate.
+      float trim=step(9.34,-kitPart.y),print=step(9.12,-kitPart.y);
+      float h=kitPart.w;
+      vec3 outwards=vane*inversesqrt(max(.0000001,dot(vane,vane)));
+      vec3 lamp=normalize(vec3(-.29,.89,.37));
+      float up=dot(outwards,lamp);
+      float lit=dot(normal,lamp);
+      float wing=.87+.47*up+.39*lit;
+      float fold=1.-smoothstep(.12,1.59,h);
+      float bow=smoothstep(.67,4.83,h);
+      float beam=x+25.8+.79*(h-2.6)+2.25*lit+1.25*up+dot(eye,shaftAxis)*1.4;
+      float box=stripLight(beam,0.,2.44);
+      float edgeLight=stripLight(beam,-1.31,.34+min(.5,dx));
+      vec3 card=mix(vec3(.57,.77,1.),vec3(1.,.85,.58),.5+.5*lit);
+      vec3 paper=ink*(.19+.81*wing+.43*box+.21*print+.21*bow+.42*(1.-fine))+.15*room;
+      vec3 sheen=card*(.016+.041*rim+.053*box+.081*edgeLight*fine);
+      vec3 surface=(paper+sheen*(1.-.70*print))*(1.-.64*fold);
+      vec3 edge=ink*(.64+wing)+card*(.15+.45*box+.22*rim+.13*lit);
+      outgoingLight=mix(surface,edge,trim);
     }else{
       float shaft=step(1.5,kitPart.x);
-      float h=latheHeight(normal);
-      float key=stripLight(h,.51,.21),fill=stripLight(h,-.58,.17);
-      float line=stripLight(h,.54,.115),edge=stripLight(h,.87,.084);
       float face=abs(dot(normal,shaftAxis));
-      // Leave enamel in the roots of the sixteen grip cuts visible.
-      float grip=step(-8.,localX)*(1.-step(8.,localX));
-      float cut=grip*(1.-smoothstep(.44,.555,fract(localX)))*fine;
-      vec3 broad=ink*(.27+.76*key-.16*stripLight(h,-.16,.23)+.26*shaft+.19*rim);
-      vec3 spec=vec3(1.,.96,.91)*line*1.16+vec3(1.,.72,.42)*edge*1.34;
-      spec+=vec3(.68,.83,1.)*(.52*fill+.11*rim);
-      vec3 shine=(.12+ink*1.12)*spec*(1.-.65*shaft)*(1.-.74*face);
-      outgoingLight=(broad+.13*room)*(1.-.44*cut)+shine*(1.-.93*cut);
-      outgoingLight+=(1.-fine)*vec3(.75,.86,1.)*(.07+.44*key+.32*fill);
+      float h=latheHeight(normal);
+      float blur=min(.36,.43*fwidth(h));
+      float a=h-.0075*x-.09*dot(reflect(-eye,normal),shaftAxis);
+      float key=cardLight(a,.48,.25,blur);
+      float line=cardLight(a,.33,.085,blur);
+      float rail=cardLight(a,.86,.078,blur);
+      float fill=cardLight(a,-.62,.14,blur);
+      float low=cardLight(a,-.79,.055,blur);
+      // Recess the roots of the grip cuts and polish their entry lips.
+      float grip=step(-8.,x)*(1.-step(8.,x))*fine;
+      float halfPixel=.025+.45*dx;
+      float root=grip*(1.-smoothstep(.23-halfPixel,.23+halfPixel,abs(fract(x+.26)-.5)));
+      float lip=grip*cardLight(fract(x),.545,.044,halfPixel);
+      vec3 broad=ink*(.24+.88*key+.38*shaft+.22*rim-.17*stripLight(a,-.18,.18));
+      vec3 spec=vec3(.77,.91,1.)*(.59*key+2.79*line+1.26*rail);
+      spec+=vec3(1.,.69,.39)*(.73*fill+1.41*low);
+      vec3 alloy=.143+ink*1.55;
+      vec3 shine=alloy*spec*(1.-.58*shaft)*(1.-.67*face);
+      vec3 wear=vec3(.73,.86,1.)*(.35*lip+.067*rim+.074*face);
+      float seat=min(abs(x-10.),abs(x+11.4));
+      outgoingLight=((broad+.13*room)*(1.-.55*root)+shine*(1.-.91*root)+wear)*
+        (.53+.47*smoothstep(0.,.34,seat));
+      outgoingLight+=(1.-fine)*vec3(.75,.86,1.)*(.054+.34*key+.25*fill);
+      // Recover distance to the board plane from the view-space point.
+      // Keep the steel lit in flight, then darken its contact with sisal.
+      float gap=cameraPosition.z-dot(viewMatrix[2].xyz,vViewPosition);
+      outgoingLight*=1.-.78*smoothstep(16.85,18.25,x)*(1.-smoothstep(.05,.16,gap));
     }
     #include <opaque_fragment>
   `);
@@ -178,6 +219,9 @@ function stemFinish(shader){
     vec3 sleeve=diffuseColor.rgb*1.9+vec3(.021,.019,.016);
     vec3 shine=vec3(1.,.84,.68)*(.063*over+.24*accent)+vec3(.78,.87,1.)*(.046*cool+.032*rim);
     outgoingLight=.48*min(outgoingLight,vec3(.38))+sleeve+shine*(.61+.39*endFade);
+    float clear=1.-smoothstep(.008,.023,fwidth(z));
+    float strip=stripLight(h-.29*(z-.8),.29,.115);
+    outgoingLight+=clear*vec3(.63,.81,1.)*(.18*strip+.044*rim);
     float small=smoothstep(.015,.068,fwidth(z))*smoothstep(4.5,9.,vViewPosition.z);
     outgoingLight+=small*(vec3(.53,.71,.92)*(.022+.59*stripLight(h,-.51,.26))+
       vec3(1.,.82,.52)*(.036+1.27*stripLight(h,.72,.25)));
@@ -228,6 +272,16 @@ function steelFinish(shader){
     float grooves=mix(.16,1.,smoothstep(.19,.93,cut));
     vec3 finishLight=broad*grooves+(.088+alloy*1.46)*shine*polish*grooves;
     outgoingLight=(finishLight+.14*min(outgoingLight,vec3(1.25)))*ridges;
+    // In the live lens, a cool top light and a thinner warm return
+    // break across the grip. The distant oche keeps its broad lights.
+    float close=1.-smoothstep(.005,.017,grainSize);
+    float polished=close*smoothstep(.16,.23,z);
+    float a=h-.44*(z-.44)-.09*dot(env,shaftAxis);
+    float glint=stripLight(a,.32,.10);
+    float rail=stripLight(a,-.69,.097);
+    vec3 cards=vec3(.73,.89,1.)*glint*1.45+vec3(1.,.67,.35)*rail*1.17;
+    outgoingLight*=1.-polished*(.27+.36*dark);
+    outgoingLight+=cards*(.13+alloy*.93)*grooves*polished*(1.-.72*bevel);
     // The point is still visible in the red and black beds even at
     // shallow entry angles. Keep the very end dark where it meets sisal.
     if(z<.21)outgoingLight=(outgoingLight+vec3(.15,.113,.078))*smoothstep(-.006,.026,z);

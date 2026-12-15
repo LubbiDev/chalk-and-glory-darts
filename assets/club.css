@@ -534,3 +534,7 @@ dialog.mc-report{
   #club-screen[open][data-page=career]{gap:3px;padding-block:max(3px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
   #club-screen[data-page=career] .cl-detail{margin-block:2px}
 }
+
+/* The two-line return replaces the station blurb. Keep practice in the
+   colours of its own button, away from gold trial stars and locks. */
+#club-screen .cl-practice strong{display:block;color:#a8edd4;font-weight:800;font-variant-numeric:tabular-nums}

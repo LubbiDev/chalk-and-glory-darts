@@ -1,4 +1,5 @@
-import {matchView} from './club.mjs?v=120';
+import {callInstructions} from './scorer.mjs?v=121';
+import {matchView} from './club.mjs?v=121';
 
 // The same navigation set is used on both sides of the mobile breakpoint.
 // Menus never derive an answer from a live dart. Only committed scores appear.
@@ -60,6 +61,9 @@ export function createPause(){
     scene.querySelector('.pause-rule').textContent=sub;
     const score=scene.querySelector('.pause-points');
     score.hidden=!duel;
+    const strip=byId('pause-strip');
+    strip.hidden=!duel;
+    strip.textContent='';
     if(duel){
       // The bot's visit is simulated before it throws. Use exactly
       // the numbers already visible on TV, even on the first flight.
@@ -67,6 +71,7 @@ export function createPause(){
       const view=ch?.kind==='match501'?matchView(ch,m,rival,state.matchFormat):null;
       score.firstElementChild.textContent=view?.home??m.playerScore;
       score.lastElementChild.textContent=view?.awayScore??m.rivalScore;
+      strip.textContent='You '+score.firstElementChild.textContent+'  ·  '+rival.short+' '+score.lastElementChild.textContent;
       scene.querySelector('img').src=rival.portrait;
     }else scene.querySelector('img').removeAttribute('src');
     scene.querySelector('.pause-saved').textContent=duel&&saved?'Leg saved on this device':'';
@@ -159,15 +164,15 @@ export function controls(state,{touch,example,stars,pace,live,shot}){
     ['H / R','Use a cue or see the rules.'],
     ['L / N','Open the ledger or skip an eligible practice question.']
   ].map(([key,action])=>`<dt>${key}</dt><dd>${action}</dd>`).join('')}</dl>`;
-  const call=touch?'Enter the number on the keypad and tap Call.':'Type the number and press Enter, or use the keypad and Call.';
+  const call=live?.auto?'':callInstructions({...state,isTouch:touch});
   return `<section class="pause-help">
     <article class="pause-fixture">
       <small>${touch?'Touch controls':'Mouse &amp; keyboard'}</small>
       <h3>${live?live.title+' · '+live.series:'At the board'}</h3>
       <p>${live?live.goal:select+' Some lessons just ask you to find a bed.'}</p>
       <p><b>Throw</b> ${shot}</p>
-      <p><b>${live?.marking||'Call'}</b> ${live?.call||''} ${live?.auto?'':call}
-        ${state.autoCall&&!live?.auto?'Auto-call submits a recognised answer for you.':''}</p>
+      <p><b>${live?.marking||'Call'}</b> ${live?.call||''} ${call}</p>
+      <button class="seg-btn" id="ht-controls" type="button" aria-haspopup="dialog">Touch, keys &amp; controller ›</button>
       ${example?'<button class="seg-btn" id="pause-example">Show me a worked example ›</button>':''}
     </article>
     ${live?.special?tab(live.title+' scoring',live.steps.map(([,title,line])=>`<p><b>${title}</b> ${line}</p>`).join('')):`

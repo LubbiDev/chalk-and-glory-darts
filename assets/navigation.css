@@ -185,6 +185,9 @@ body :is(#club-screen,#tour-calendar,#players-lounge,#trophy-case,#interval,#aca
   grid-area:scene;padding:var(--space);border-right:1px solid var(--line);
   background:linear-gradient(2deg,#081411 2%,#030d0bbf 35%,#030d0b1c 68%),url(matchroom/club.webp) 70%/cover;
 }
+#pause-strip{display:none}
+.pause-heading{min-width:0}
+.pause-heading #drawer-m-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pause-scene.is-match{background:linear-gradient(#09261e08,#0214128a),url(matchroom/arena.webp) 72% center/cover}
 #pause-scene img[src]{position:absolute;z-index:-2;right:0;top:3%;height:92%;width:100%;object-fit:contain;object-position:center 12%;filter:drop-shadow(0 0 22px #03160fe6)}
 #pause-scene.is-match:before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(3deg,#071413 0%,#071412db 24%,transparent 65%),linear-gradient(60deg,#06201cf5,transparent 58%)}
@@ -318,6 +321,10 @@ body :is(#club-screen,#tour-calendar,#players-lounge,#trophy-case,#interval,#aca
     --space:max(13px,env(safe-area-inset-left),env(safe-area-inset-right));
   }
   #pause-scene{display:none}
+  #pause-strip:not([hidden]){
+    display:block;overflow:hidden;text-overflow:ellipsis;white-space:pre;
+    font:700 clamp(13px,3.7vw,16px)/1.1 var(--club-face);letter-spacing:.02em;color:#92efcf
+  }
   #drawer-backdrop .drawer-head{padding:max(8px,env(safe-area-inset-top)) var(--space) 7px}
   #drawer-backdrop .drawer-m-title{font-size:clamp(16px,4.6vw,24px);min-width:0}
   #drawer-backdrop .drawer-head-right button{padding-inline:10px;min-width:37px;height:38px;min-height:38px}

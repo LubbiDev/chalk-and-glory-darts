@@ -1,4 +1,40 @@
-import { buildCroupierSnap } from '../engine.mjs?v=120';
+import { buildCroupierSnap } from '../engine.mjs?v=121';
+
+// In the second shift the marker has to distinguish a checkout from a
+// bogey. Keep the entire range through 179 manual, including near misses.
+// The public prompt must never disclose a bust or the hidden remainder.
+export function finishChoice(state){
+  const ch=state.challenge;
+  return ch?.kind==='chalker'&&ch.phase==='chalk_rem'&&state.chalkerMatch?.enforceFinishCalls!==false;
+}
+export function canAutoCall(state){
+  if(!state.autoCall||state.ghostMode)return false;
+  const ch=state.challenge;
+  if(ch?.kind!=='chalker')return true;
+  if(ch.phase==='chalk_visit')return !ch.busted;
+  return ch.phase==='chalk_rem'&&(!finishChoice(state)||ch.expectedRem>179);
+}
+export function acceptsEntry(state,expected){
+  return canAutoCall(state)&&Number.isInteger(expected)&&state.numInput===String(expected);
+}
+
+// Only the final submission instruction changes. Keep the raw question
+// for a change of pad or input mode, including its original punctuation.
+export function scorePrompt(state,raw){
+  if(!canAutoCall(state)||state.challenge?.kind==='chalker')return raw;
+  return raw.replace(/(?: &| and|, then|\.) (?:press )?call(?=[.!]?$)/i,'');
+}
+export function callInstructions(state){
+  const desk=state.challenge?.kind==='chalker';
+  const manual=state.isTouch?'Tap Call':'Press Call or Enter';
+  if(desk&&finishChoice(state)){
+    const finish=state.chalkPadMode?'Circle a finish or use Call + Finish.':'Use Call + Finish for a checkout.';
+    return (state.autoCall?'Auto pauses at 179 or less. ':manual+' for a normal score. ')+finish;
+  }
+  if(!state.autoCall)return manual+' to submit.';
+  return desk&&state.challenge.phase==='chalk_visit'?'Correct totals go in automatically. Call a bust yourself.':
+    'Correct entries go in automatically. You can edit the rest.';
+}
 
 // In the arena the scorer owns the maths. The TV strip keeps the match
 // context until the number is accepted and the next player steps up.

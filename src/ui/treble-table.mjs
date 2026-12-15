@@ -1,9 +1,9 @@
-import { createCoverLens } from './cover-view.mjs?v=120';
-import { createVisitLens } from './visit-lens.mjs?v=120';
-import { bedValue } from '../engine.mjs?v=120';
+import { createCoverLens } from './cover-view.mjs?v=121';
+import { createVisitLens } from './visit-lens.mjs?v=121';
+import { bedValue } from '../engine.mjs?v=121';
 import { tableNumbers, callsPerRound, beginTable, currentCall, recordCall, tableReport,
   coverTargets, chooseCover, showPair, pairTotal,
-  answerFor, calculation, correction, method, ladder } from '../game/treble-table.mjs?v=120';
+  answerFor, calculation, correction, method, ladder } from '../game/treble-table.mjs?v=121';
 
 const button=(key,text,extra='')=>`<button type="button" data-tt="${key}" ${extra}>${text}</button>`;
 const visit=q=>q.beds.reduce((sum,b)=>sum+bedValue(b),0);

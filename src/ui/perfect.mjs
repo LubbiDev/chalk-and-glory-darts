@@ -1,6 +1,6 @@
 // One cut of the full leg with an optional, unscored call-along.
 // Keep all teaching overlays separate from the engine and player's save.
-import {legFrame} from '../game/perfect.mjs?v=120';
+import {legFrame} from '../game/perfect.mjs?v=121';
 
 export function finalBroadcast(root,film,audio,transport){
   const {wire,questions}=film,total=questions.length;

@@ -1,7 +1,7 @@
-import { releaseCorrection } from './delivery.mjs?v=120';
+import { releaseCorrection } from './delivery.mjs?v=121';
 import {BOARD_MM,R_INNER_BULL,R_OUTER_BULL,R_TREBLE_IN,R_TREBLE_OUT,
-  R_DOUBLE_IN,R_DOUBLE_OUT,xyToBed,resolveMatchDart} from '../engine.mjs?v=120';
-import { getProEvComparison } from '../pro-routes.mjs?v=120';
+  R_DOUBLE_IN,R_DOUBLE_OUT,xyToBed,resolveMatchDart} from '../engine.mjs?v=121';
+import { getProEvComparison } from '../pro-routes.mjs?v=121';
 
 // Store one leg of launch data, never the live meshes, callbacks or random
 // generator. Only the assessed throw is recorded, including busts.
@@ -67,12 +67,17 @@ export function explainThrow(shot) {
   return {result,advice,comparison};
 }
 
-export function executionReport({u,hSweet,arc,locked,report,centreBed}) {
-  const line=Math.abs(u)<=hSweet?'Centred':u<0?'Left':'Right';
+export function executionReport({u,hSweet,arc,locked,report,centreBed,baseHoriz}) {
+  const grade=x=>Math.abs(x)<=hSweet?'Centred':x<0?'Left':'Right';
+  const line=grade(u);
   const release=report.split(' · ').at(-1);
   const cue=release==='On time'||release==='Spot on'?'Keep that rhythm.':!locked?'Pull through the pause line before you release.':arc>2.02?'Lift on an earlier pass.':
     arc<(arc>1?1.5:.5)?'Give the release bar a little longer.':'Try lifting a little sooner.';
-  return {line,release,centreBed,cue};
+  // Fatigue after two passes can sway a centred line. Keep the actual
+  // trajectory for replay and the controlled line for the coach.
+  const reading={line,release,centreBed,cue};
+  if(release==='Held'&&Number.isFinite(baseHoriz))reading.pressLine=grade(baseHoriz);
+  return reading;
 }
 
 // A miss can come from spread even when the player released over the target.
@@ -128,8 +133,10 @@ export function legReport(shots=[],chalk=0,correct=0,assisted=0) {
     [timed.filter(s=>s.execution.line==='Right').length,'right','Bring your line a little left.'],
     [timed.filter(s=>s.execution.release.endsWith('early')).length,'early','Give the release bar a little longer.'],
     [timed.filter(s=>s.execution.release.endsWith('late')).length,'late','Lift a little sooner.'],
-    [swing.filter(s=>s.execution.release==='Low').length,'low','Flick back up to your starting height.'],
-    [swing.filter(s=>s.execution.release==='High').length,'high','End the return stroke a little lower.']
+    [swing.filter(s=>s.execution.stick&&s.execution.release==='Low').length,'low','Push through a little quicker.'],
+    [swing.filter(s=>s.execution.stick&&s.execution.release==='High').length,'high','Ease the forward push a little.'],
+    [swing.filter(s=>!s.execution.stick&&s.execution.release==='Low').length,'low','Flick back up to your starting height.'],
+    [swing.filter(s=>!s.execution.stick&&s.execution.release==='High').length,'high','End the return stroke a little lower.']
   ];
   const [n,direction,action]=counts.sort((a,b)=>b[0]-a[0])[0];
   const misses=chalk-correct-assisted;

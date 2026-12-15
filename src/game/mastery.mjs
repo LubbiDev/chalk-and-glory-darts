@@ -1,15 +1,15 @@
-import { readTour,tourCalls } from './season.mjs?v=120';
-import { cabinet } from './trophies.mjs?v=120';
-import { readSayings } from './lingo.mjs?v=120';
-import { readLedger } from './circuit.mjs?v=120';
-import { physicalStats } from './physical.mjs?v=120';
-import { readChecks } from './transfer.mjs?v=120';
-import { readPracticeBook } from './practice-book.mjs?v=120';
-import { notebook } from './academy.mjs?v=120';
-import { FORM } from '../bots.mjs?v=120';
-import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=120';
-import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=120';
-import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=120';
+import { readTour,tourCalls } from './season.mjs?v=121';
+import { cabinet } from './trophies.mjs?v=121';
+import { readSayings } from './lingo.mjs?v=121';
+import { readLedger } from './circuit.mjs?v=121';
+import { physicalStats } from './physical.mjs?v=121';
+import { readChecks } from './transfer.mjs?v=121';
+import { readPracticeBook } from './practice-book.mjs?v=121';
+import { notebook } from './academy.mjs?v=121';
+import { FORM } from '../bots.mjs?v=121';
+import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=121';
+import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=121';
+import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=121';
 
 const _masteryHooks = { onReset: null };
 export function bindMasteryHooks(hooks = {}) {
@@ -81,7 +81,7 @@ export class MasteryEngine {
       levelPips: {}, levelStars: {}, level6Stamps: {}, stageStamps: {}, seenL2TrebleSlate: false, seenL1HalvingIntro: false, seenIntros: {}, seenLessons: {}, seenMenuTour: false, adaptive: {},
       adaptiveAim: { ...DEFAULT_ADAPTIVE_AIM }, aimMode: 'oche', migratedOcheAim: true,
       autoCall: true, dartSet: 'pub_brass', matchFinishThrow: false, venueMood: 'auto',
-      leftHanded: false, grip:'two',
+      leftHanded: false, grip:'two', ocheSide:0,
       metKev: false, metBev: false, bevFinishingIntroDone: false,
       careerMode: 'progressive', placementDone: false, placedStage: null, placedLevels: {}, unlockedMaxIdx: 0,
       routingMode: 'shortcuts', proSkillTier: 'county',
@@ -127,6 +127,7 @@ export class MasteryEngine {
           routingMode: parsed.routingMode === 'pro_ev' ? 'pro_ev' : 'shortcuts',
           proSkillTier: ['pub', 'county', 'pro'].includes(parsed.proSkillTier) ? parsed.proSkillTier : 'county',
           leftHanded: !!parsed.leftHanded,
+          ocheSide: parsed.ocheSide===1||parsed.ocheSide===-1?parsed.ocheSide:0,
           grip:['off','one','two','three','four','five'].includes(parsed.grip)?parsed.grip:'two',
           seen3BeatClinic: !!parsed.seen3BeatClinic,
           seenOcheClinic: !!parsed.seenOcheClinic,
@@ -247,7 +248,7 @@ export class MasteryEngine {
       xp: 0, difficulty: diff, welcomed: false, promotedStages: {},
       levelPips: {}, levelStars: {}, level6Stamps: {}, stageStamps: {}, seenL2TrebleSlate: false, seenL1HalvingIntro: false, seenIntros: {}, seenLessons: {}, seenMenuTour: false, adaptive: {},
       adaptiveAim: { ...DEFAULT_ADAPTIVE_AIM }, aimMode: this.data.aimMode || '2beat',
-      leftHanded: !!this.data.leftHanded, grip:this.data.grip||'two',
+      leftHanded: !!this.data.leftHanded, grip:this.data.grip||'two', ocheSide:this.data.ocheSide||0,
       autoCall: this.data.autoCall !== false, dartSet: 'pub_brass', matchFinishThrow: false,
       metKev: false, metBev: false, bevFinishingIntroDone: false,
       careerMode: 'progressive', placementDone: false, placedStage: null, placedLevels: {}, unlockedMaxIdx: 0, migratedProgressiveV1: true,

@@ -1,8 +1,8 @@
 // The fourth visit in The perfect leg. The board supplies the real
 // impact poses again on every seek. Keep the lane meshes in place and
 // solve the two arms against them, then pull the same darts out.
-import * as T from '../../vendor/three/three.module.min.mjs?v=120';
-import {spareSeat} from './stroke.mjs?v=120';
+import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import {spareSeat} from './stroke.mjs?v=121';
 
 const v=(...args)=>new T.Vector3(...args);
 const x=v(1,0,0),q=()=>new T.Quaternion();

@@ -1,9 +1,9 @@
 // The film owns its own playhead. A cue can only speak while its
 // picture is playing in real time. Scrubbing still shows the caption
 // and the matching mouth shape without starting a voice.
-import {createCommentarySound,recordedCalls} from '../audio/broadcast.mjs?v=120';
-import {createBooth} from '../render/booth.mjs?v=120';
-import {refreshSpeakers} from './speaker.mjs?v=120';
+import {createCommentarySound,recordedCalls} from '../audio/broadcast.mjs?v=121';
+import {createBooth} from '../render/booth.mjs?v=121';
+import {refreshSpeakers} from './speaker.mjs?v=121';
 
 export function filmBox(root,film,audio,reduced){
   if(film.commentary==='off')return null;
@@ -33,7 +33,7 @@ export function filmBox(root,film,audio,reduced){
     b.type='button';b.className='pr-listen';b.textContent='▶  Play with voices';
     b.addEventListener('click',e=>{
       e.stopPropagation();
-      audio.unlock();
+      audio.unlock({ unmute: true });
       refreshSpeakers(audio);
       run();
     });

@@ -1,12 +1,12 @@
-import { markerMethod } from './chalker.mjs?v=120';
-import { onTour, scoringVisit } from './scorer.mjs?v=120';
-import { visitSaying } from '../game/lingo.mjs?v=120';
-import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=120';
-import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=120';
-import { mastery } from '../game/mastery.mjs?v=120';
-import { audio, formatRichPubText } from '../audio/mix.mjs?v=120';
-import { trevClips } from '../audio/voices.mjs?v=120';
-import { TREV_IMG_URI } from './trev-portrait.mjs?v=120';
+import { markerMethod } from './chalker.mjs?v=121';
+import { onTour, scoringVisit } from './scorer.mjs?v=121';
+import { visitSaying } from '../game/lingo.mjs?v=121';
+import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=121';
+import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=121';
+import { mastery } from '../game/mastery.mjs?v=121';
+import { audio, formatRichPubText } from '../audio/mix.mjs?v=121';
+import { trevClips, clipEdits } from '../audio/voices.mjs?v=121';
+import { TREV_IMG_URI } from './trev-portrait.mjs?v=121';
 
 const _castDeps = {
   getState: () => ({}),
@@ -200,7 +200,7 @@ export const TREV_DECKS = {
 function castPortraitUrl(who, expr = 'neutral') {
   const safeWho = (who === 'bev' || who === 'kev') ? who : 'trev';
   const safeExpr = (expr === 'proud' || expr === 'tease' || expr === 'hype') ? expr : 'neutral';
-  return `./assets/cast/${safeWho}_${safeExpr}.webp?v=120`;
+  return `./assets/cast/${safeWho}_${safeExpr}.webp?v=121`;
 }
 function moodToExpression(mood = '', who = 'trev', clipId = null) {
   const m = String(mood || '').toLowerCase();
@@ -286,12 +286,13 @@ export class CoachTrev {
     this.bubbleHidden = false;
     this.moodTimer = null;
     this.talkTimer = null;
-    this.ukVoice = null;
+    this.browserStart = null;
     this.recent = []; // { ok, fast, bell }
     this.lastPaceTipAt = 0;
     this.clickCount = 0;
 
-    this.initVoice();
+    // Prime the platform list. Some browsers populate it asynchronously.
+    window.speechSynthesis?.getVoices();
     this.bindUI();
     this.updateHdButton();
     this.syncVoiceToggleUI();
@@ -362,21 +363,23 @@ export class CoachTrev {
       return;
     }
   }
-  initVoice() {
-    if (!('speechSynthesis' in window)) return;
-    this.pickVoice = () => {
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return;
-      // Prefer authentic British male voices (Daniel on macOS, Arthur, Google UK English Male, George, Ryan)
-      this.ukVoice =
-        voices.find(v => /en[-_]GB/i.test(v.lang) && /(Google UK English Male|Daniel|Arthur|George|Ryan|Malcolm|Oliver)/i.test(v.name)) ||
-        voices.find(v => /en[-_]GB/i.test(v.lang)) ||
-        voices.find(v => /en[-_]AU|en[-_]IE/i.test(v.lang)) ||
-        voices.find(v => /^en/i.test(v.lang)) ||
-        null;
-    };
-    this.pickVoice();
-    window.speechSynthesis.onvoiceschanged = this.pickVoice;
+  // The same member of the family can appear in a live caption, an
+  // exchange or the coaching dock. Use one local voice for all three.
+  browserLine(text,who) {
+    const u=new SpeechSynthesisUtterance(this.toSpokenText(text)
+      .replaceAll('B&B','bed and breakfast').replaceAll('Nein','Nine').replaceAll('nein','nine'));
+    const voices=window.speechSynthesis.getVoices().filter(v=>v.localService&&/^en[-_]GB/i.test(v.lang));
+    const name=who==='trev'?/Daniel|George|Oliver|Arthur|Ryan|Malcolm/i:/Serena|Kate|Martha|Flo|Hazel/i;
+    u.voice=voices.find(v=>name.test(v.name))||voices[0]||null;
+    u.lang='en-GB';
+    u.pitch=who==='bev'?1.02:who==='kev'?1.2:.85;
+    u.rate=who==='kev'?1.08:1;
+    u.volume=.86;
+    return u;
+  }
+  get browserSpeaking(){
+    const synth=window.speechSynthesis;
+    return this.voiceMode==='browser'&&!!(this.browserStart||synth?.speaking||synth?.pending);
   }
   toSpokenText(raw) {
     let s = String(raw || '')
@@ -391,8 +394,7 @@ export class CoachTrev {
       .replace(/\bav'\b/gi, 'have')
       .replace(/'em\b/gi, 'them')
       .replace(/'specially\b/gi, 'especially')
-      .replace(/\byer\b/gi, 'your')
-      .replace(/\bme\b/gi, 'my');
+      .replace(/\byer\b/gi, 'your');
     return s;
   }
   _setTalking(on) {
@@ -401,34 +403,35 @@ export class CoachTrev {
     const deckImg = document.querySelector('#theater-deck .theater-slide-img');
     if (deckImg) deckImg.classList.toggle('talking', !!on);
   }
-  speakBrowser(text) {
-    if (!('speechSynthesis' in window)) return;
+  speakBrowser(text,who) {
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
     try {
-      if (!this.ukVoice && this.pickVoice) this.pickVoice();
-      const synth = window.speechSynthesis;
-      const wasActive = synth.speaking || synth.pending;
-      if (wasActive) synth.cancel();
-      const runSpeak = () => {
+      const synth=window.speechSynthesis;
+      const wasActive=synth.speaking||synth.pending;
+      if(wasActive)synth.cancel();
+      const runSpeak=()=>{
+        this.browserStart=null;
+        if(!this.voiceOn||!audio.enabled||this.voiceMode!=='browser'||audio.voiceSrc)return;
         try {
-          if (synth.paused) synth.resume();
-          const u = new SpeechSynthesisUtterance(this.toSpokenText(text));
-          if (this.ukVoice) u.voice = this.ukVoice;
-          u.lang = (this.ukVoice && this.ukVoice.lang) || 'en-GB';
-          u.rate = 1.02;
-          u.pitch = 0.85; // warm gruff East End bloke timbre
-          u.volume = 0.96;
-          this._activeUtterance = u; // prevent Chrome GC cutting off onend!
-          u.onstart = () => { audio.duckAmbience(true); this._setTalking(true); };
-          u.onend = u.onerror = () => { audio.duckAmbience(false); this._setTalking(false); };
+          if(synth.paused)synth.resume();
+          const u=this.browserLine(text,who);
+          this._activeUtterance=u;
+          u.onstart=()=>{if(this._activeUtterance===u){audio.duckAmbience(true);this.followVoice();}};
+          u.onend=u.onerror=()=>{
+            if(this._activeUtterance!==u)return;
+            this._activeUtterance=null;
+            audio.duckAmbience(false);this._setTalking(false);
+          };
           synth.speak(u);
-        } catch (_) {}
+        }catch(_){}
       };
-      // Chromium/macOS workaround: brief 45ms gap after cancel() prevents speak() from being swallowed
-      if (wasActive) setTimeout(runSpeak, 45);
+      // Chromium can swallow a replacement immediately after cancel.
+      clearTimeout(this.browserStart);
+      if(wasActive)this.browserStart=setTimeout(runSpeak,45);
       else runSpeak();
-    } catch (_) {}
+    }catch(_){}
   }
-  speakNow(text, clipId = null, onClipEnded = null, onAudioMeta = null, { forceReplay = false } = {}) {
+  speakNow(text, clipId = null, onClipEnded = null, onAudioMeta = null, { forceReplay = false, speaker = null, live = false } = {}) {
     if (!this.voiceOn || !audio.enabled) return;
     trevClips.cancelPending();
     if (this.voiceMode === 'cockney') {
@@ -441,15 +444,15 @@ export class CoachTrev {
         return;
       }
       trevClips.play(clipId, {
-        forceReplay,
+        forceReplay,live,
         onAudioMeta,
-        onStart: () => { this._setTalking(true); },
+        onStart: () => { this.followVoice(); },
         onEnd: () => { this._setTalking(false); if (onClipEnded) onClipEnded(); },
         onFallback: () => { this._setTalking(false); if (onClipEnded) onClipEnded(); },
       });
       return;
     }
-    this.speakBrowser(text);
+    this.speakBrowser(text,this.inferSpeaker(speaker,clipId));
   }
   bindUI() {
     if (this.elHdBtn) {
@@ -474,7 +477,7 @@ export class CoachTrev {
     if (this.elMutedChip) {
       this.elMutedChip.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (!audio.ctx || !audio.enabled) { audio.unlock(); _castDeps.syncSoundPillUI(); }
+        if (!audio.enabled) { audio.toggle(); _castDeps.syncSoundPillUI(); }
         this.toggleVoice(true);
       });
     }
@@ -681,11 +684,18 @@ export class CoachTrev {
       });
       if (!willSpeak) {
         const waitMs = Math.max(2400, Math.min(4800, st.txt.length * 42));
-        this.exchangeTimer = setTimeout(() => {
+        const next = () => {
+          if (mySeq !== this.exchangeSeq) return;
+          // The caption estimate can expire halfway through a device voice.
+          if (this.voiceOn && audio.enabled && this.browserSpeaking) {
+            this.exchangeTimer = setTimeout(next, 150);
+            return;
+          }
           this.exchangeTimer = null;
           if (hasNext) runStep(idx + 1);
           else finishExchange();
-        }, waitMs);
+        };
+        this.exchangeTimer = setTimeout(next, waitMs);
       }
     };
     runStep(0);
@@ -937,6 +947,15 @@ export class CoachTrev {
       mastery.data.bevFinishingIntroDone = true;
       mastery.save();
     }
+    // In a live leg leave the next arrow to the player. Keep the full
+    // family story for the Academy where they have time to hear it.
+    const s=_state(),visit=s.challenge;
+    if(['match501','countdown301'].includes(visit?.kind)){
+      if(!audio.voiceSrc&&!this.bar?.active&&!this.browserSpeaking)
+        this.quickRead(visit.darts?.length>=3||visit.bust?'bev_voice_miss_honest':'bev_voice_marbella_gt',
+          {speaker:'bev',mood:'cheer'});
+      return;
+    }
     this.sayExchange([
       { who: 'trev', mood: 'wince', holdMs: 2600, clipId: 'trev_handover_nervous', txt: "Right mate, you're on the finishing doubles now — whatever you do, don't twitch, don't drop your elbow, don't look at the wire!" },
       { who: 'bev',  mood: 'cheer', holdMs: 4400, clipId: 'bev_voice_marbella_gt', txt: "Move over Trevor, you're giving them palpitations! Finishing's all about breathing out and keeping steady — just like my G&T in a straight glass, not that Marbella goldfish bowl!" },
@@ -970,6 +989,12 @@ export class CoachTrev {
         { who: 'bev',  mood: 'neutral', holdMs: 3200, clipId: 'bev_voice_tap', txt: "Alright sweetheart? Bev's keeping an eye on Trevor for you — make sure you listen to Kev's maths tricks, he's cleverer than the pair of us!" },
       ],
     ];
+    // Bev tells this one on request at the bar. Trev's answer only
+    // makes sense if we leave room for the whole story.
+    routines.push([
+      {who:'bev',mood:'tease',txt:"Forty-two. That's what Trevor bust on our anniversary. Still blames the flight."},
+      {who:'trev',mood:'wince',clipId:'trev_reply_bev',txt:"Oi, watch it Bev! That forty-two bust on our anniversary was a dodgy dart flight and you know it!"},
+    ]);
     const pick = routines[this.bevBanterIdx % routines.length];
     this.bevBanterIdx = (this.bevBanterIdx + 1) % routines.length;
     this.sayExchange(pick, { allowInGhost: true });
@@ -1021,12 +1046,20 @@ export class CoachTrev {
     if (this.elBubble) this.elBubble.classList.add('hidden');
     document.body.classList.remove('m-coach-peek');
   }
-  say(text, { speaker = null, mood = '', holdMs = 0, actions = [], speak = true, forceOpen = false, allowInGhost = false, clipId = null, demoId = null, fromExchange = false, onClipEnded = null, onAudioMeta = null } = {}) {
+  quickRead(id,opts={}){
+    const edit=clipEdits[id];
+    if(!edit?.caption)return;
+    this.say(edit.caption,{holdMs:Math.max(2100,edit.duration*1000+320),...opts,clipId:id,shortRead:true});
+  }
+  say(text, { shortRead = false, speaker = null, mood = '', holdMs = 0, actions = [], speak = true, forceOpen = false, allowInGhost = false, clipId = null, demoId = null, fromExchange = false, onClipEnded = null, onAudioMeta = null } = {}) {
     const live=['match501','countdown301'].includes(_state().challenge?.kind);
+    // The next speaker answers the whole line, even at the match board.
+    const take=(shortRead||(live&&!fromExchange))&&clipId&&clipEdits[clipId]?.caption;
+    if(take)text=take;
     // A throw never has to wait for speech. Incidental praise mustn't
     // cancel a studio line or replace its matching subtitle.
     if(live&&speak&&!forceOpen&&!fromExchange&&!actions?.length&&!demoId&&
-      (this.bar?.active||audio.voiceSrc))return;
+      (this.bar?.active||audio.voiceSrc||this.browserSpeaking))return;
     this.elBubble?.removeAttribute('data-route-review');
     if(live&&!fromExchange&&!actions?.length&&!demoId)this.elBubble?.setAttribute('data-landing','');
     else this.elBubble?.removeAttribute('data-landing');
@@ -1086,7 +1119,8 @@ export class CoachTrev {
       if (this.bubbleAutoTimer) clearTimeout(this.bubbleAutoTimer);
       this.bubbleAutoTimer = setTimeout(() => {
         const st = _state();
-        if (st.tutorialActive || st.kevDemoActive || st.theaterOpen || this.bubbleHovered) {
+        if (st.tutorialActive || st.kevDemoActive || st.theaterOpen || this.bubbleHovered ||
+            (fromExchange && this.elStage.classList.contains('talking'))) {
           scheduleAutoTuck(2500);
           return;
         }
@@ -1107,8 +1141,15 @@ export class CoachTrev {
       if (this.bar?.active && !clipId && this.voiceMode==='cockney') return;
       if (this.bar?.active && !fromExchange && !forceOpen && !targetDemoId && !allActions.length) return;
       this.bar?.stop();
-      this.speakNow(text, clipId, onClipEnded, onAudioMeta);
+      this.speakNow(text, clipId, onClipEnded, onAudioMeta, { speaker: who, live:!!take });
     }
+  }
+  followVoice(){
+    // The text estimate is for silent captions and loading. Once
+    // the sound starts, its real end owns the portrait.
+    clearTimeout(this.talkTimer);
+    this.talkTimer=null;
+    this._setTalking(true);
   }
   pulseTalk(ms = 1400) {
     if (this.talkTimer) clearTimeout(this.talkTimer);
@@ -1133,15 +1174,25 @@ export class CoachTrev {
     }
     // A bed-selection exercise never bounces off a wire. Reuse lines
     // whose words still fit a dart sticking in a different bed.
-    const src = deckKey==='toast'?[TREV_DECKS.pint[0],...TREV_DECKS.praise.filter(line=>
+    const match=['match501','countdown301'].includes(_state().challenge?.kind);
+    const quick=match&&{
+      rival_miss_dbl:['rival_miss_dbl_2','bev_voice_rival_miss'],
+      rival_bust:['rival_bust_2'],
+      wire_miss:['wire_miss_1','wire_miss_2','wire_miss_4'],
+      wire_pull:['wire_pull_1','wire_pull_2'],
+      bust:['bust_2','bev_bust'],
+    }[deckKey];
+    if(quick)deckKey='live_'+deckKey;
+    const src = quick?TREV_DECKS[deckKey.slice(5)].filter(line=>quick.includes(line.cid)):
+      deckKey==='toast'?[TREV_DECKS.pint[0],...TREV_DECKS.praise.filter(line=>
       ['praise_03','praise_06','praise_12','bev_praise_3'].includes(line.cid))]:
       deckKey==='applause'?[TREV_DECKS.streak8[1],...TREV_DECKS.praise.filter(line=>
         ['praise_04','praise_13','bev_praise_3'].includes(line.cid))]:
       deckKey==='eight'?TREV_DECKS.streak8.filter(line=>line.cid!=='streak_8a'):
       deckKey==='clean_treble'?TREV_DECKS.praise.filter(line=>
-        ['praise_02','praise_03','praise_04'].includes(line.cid)):
+        ['praise_07','praise_10','praise_13'].includes(line.cid)):
       deckKey==='off_bed'?TREV_DECKS.wire_pull.filter(line=>
-        ['wire_pull_1','wire_pull_2','bev_wire_pull'].includes(line.cid)):
+        ['wire_pull_1','wire_pull_2'].includes(line.cid)):
       deckKey==='locate' ? TREV_DECKS.miss.filter(line=>
       ['miss_04','miss_06','miss_08','miss_09'].includes(line.cid)) : TREV_DECKS[deckKey];
     if (!src || !src.length) return null;
@@ -1328,7 +1379,11 @@ export class CoachTrev {
   }
 
   onWrongBedNeighbour({ aimedCode = '', landedCode = '' } = {}) {
-    if (!this._canFireLore('wrong_bed', 4200)) return false;
+    if (!this._canFireLore('wrong_bed', 5500)) return false;
+    if(['match501','countdown301'].includes(_state().challenge?.kind)){
+      this.sayDeck('off_bed',{mood:'tease',holdMs:2200});
+      return true;
+    }
     this.say("Wrong bed, don't tell 'em!", {
       speaker: 'trev', mood: 'tease', holdMs: 2600, forceOpen: true, speak: true, clipId: 'trev_wrong_bed',
     });

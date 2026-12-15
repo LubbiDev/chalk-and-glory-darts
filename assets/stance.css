@@ -1,0 +1,182 @@
+/* A choice of oche position is independent of the example foot angle. */
+body:is(.in-lobby,.in-orders)>dialog#stance-guide[open]{visibility:visible!important;pointer-events:auto!important}
+#stance-guide{
+  --st-pad:clamp(14px,3vw,32px);--st-gap:clamp(10px,2dvh,21px);
+  --st-mint:#9df2cd;--st-cream:#fff4dd;--st-gold:#ffda91;--st-edge:#d3dbad38;
+  color-scheme:dark;isolation:isolate;overscroll-behavior:contain;user-select:none;
+  width:min(1060px,96vw);max-width:100%;max-height:96dvh;min-width:0;
+  position:fixed;inset:0;margin:auto;overflow:auto;padding:0;
+  border:1px solid #d9b477;border-radius:12px;color:var(--st-cream);
+  background:radial-gradient(ellipse at 16% 24%,#154338,#09251f 56%,#061916);
+  font:600 clamp(15px,1.3vw,18px)/1.4 var(--club-text);box-shadow:0 38px 118px #000c;
+}
+#stance-guide::backdrop{background:#010a0ace;backdrop-filter:blur(7px)}
+#stance-guide,#stance-guide *{box-sizing:border-box}
+#stance-guide :is(h2,h3,p,button,small){margin:0}
+#stance-guide .st-keys{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#stance-guide button{
+  display:inline-flex;justify-content:center;align-items:center;min-width:0;min-height:46px;
+  padding:6px 12px;cursor:pointer;touch-action:manipulation;
+  border:1px solid #b5d9bc57;border-radius:6px;color:var(--st-cream);
+  background:linear-gradient(170deg,#21463c,#103129);box-shadow:inset 0 -2px #0002;
+  font:700 clamp(17px,1.56vw,22px)/1 var(--club-face);letter-spacing:.035em;text-transform:uppercase;
+}
+#stance-guide button:focus-visible{outline:3px solid #ffdc8e;outline-offset:2px}
+#stance-guide button:active{transform:translateY(1px)}
+#stance-guide button[aria-checked=true]{color:#102921;background:#a1eed0;border-color:#c3ffe2;box-shadow:inset 0 -3px #48ab84}
+@media(hover:hover){#stance-guide button:hover{border-color:#ffe0a1;filter:brightness(1.1)}}
+#stance-guide :is(header,footer){display:flex;align-items:center;gap:14px;padding:var(--st-gap) var(--st-pad);background:#03151465}
+#stance-guide header{border-bottom:1px solid var(--st-edge)}
+#stance-guide h2{font:400 clamp(24px,2.38vw,34px)/1.08 Anton,Impact,sans-serif;letter-spacing:.015em;transform:skew(-6deg);text-transform:uppercase}
+#stance-guide h2::before{content:"";display:inline-block;height:.86em;width:.18em;background:var(--st-gold);box-shadow:.29em 0 var(--st-gold);margin-right:.64em}
+#stance-guide header span,#stance-guide small{color:var(--st-gold);font:800 clamp(12px,1.1vw,15px)/1.24 var(--club-text);letter-spacing:.07em;text-transform:uppercase}
+#stance-guide header span{margin-left:auto}
+#stance-guide [data-st=close]{min-height:42px;width:42px;border-radius:50%;padding:0;background:#112c26;font:600 25px/1 var(--club-text)}
+.st-panels{display:grid;grid-template-columns:1fr 1fr;padding:calc(var(--st-gap) + 6px) 0}
+.st-panels section{min-width:0;display:flex;flex-direction:column;gap:var(--st-gap);padding-inline:var(--st-pad)}
+.st-panels section+section{border-left:1px solid var(--st-edge)}
+#stance-guide h3{display:flex;align-items:center;justify-content:space-between;color:var(--st-cream);
+  font:700 clamp(23px,2.2vw,31px)/1.06 var(--club-face);letter-spacing:.012em}
+.st-mat{box-sizing:border-box;display:block;width:100%;height:auto;aspect-ratio:600/316;
+  font:700 24px var(--club-face);border-radius:7px;box-shadow:0 0 0 1px #a1d6ab48}
+.st-feet{filter:drop-shadow(3px 6px 6px #0009)}
+.st-angle,.st-spots{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,.64vw,11px)}
+#stance-guide .st-angle button{padding:4px 0}
+#stance-guide .st-note{color:#dfebdd}
+.st-spots{flex:1;align-items:center}
+#stance-guide .st-spots button{display:flex;flex-direction:column;gap:8px;padding:14px 6px;line-height:1}
+#stance-guide .st-spots button canvas{display:block;width:92%;max-width:140px;height:auto;aspect-ratio:1;
+  border-radius:50%;box-shadow:0 0 0 2px #f4d79799,0 4px 12px #0008;margin:0 auto 4px}
+.st-spots b{font-weight:700}
+.st-spots span{font:800 clamp(13.5px,1.18vw,16px)/1 var(--club-text);text-transform:none;letter-spacing:0;color:var(--st-mint)}
+.st-spots [data-view=blocked] span{color:#ffba9d}
+.st-spots [aria-checked=true] span{color:#0d3828}
+#stance-guide :is(#st-shape,#st-answer){min-height:2.8em}
+#stance-guide #st-explain b{color:var(--st-mint)}
+#stance-guide footer{border-top:1px solid var(--st-edge);justify-content:flex-end}
+#stance-guide footer span{margin-right:auto;color:#c0d8cb;font-size:.88em}
+#stance-guide footer button{min-width:clamp(132px,14vw,185px);min-height:51px}
+#stance-guide footer button:last-child{color:#0e271d;background:var(--club-metal);border-color:#ffe4ae;box-shadow:inset 0 -3px #b58042}
+@media (max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+  #stance-guide{width:min(96vw,510px);--st-pad:clamp(12px,4vw,20px);--st-gap:clamp(6px,1dvh,12px);font-size:clamp(14px,3.82vw,16px);line-height:1.35}
+  #stance-guide header{gap:8px}
+  #stance-guide :is(header,footer){padding-block:var(--st-gap)}
+  #stance-guide h2{font-size:clamp(20px,6vw,28px)}
+  #stance-guide header span,#stance-guide small{font-size:clamp(11px,3vw,13px);letter-spacing:.045em}
+  #stance-guide h3{font-size:clamp(21px,5vw,26px)}
+  .st-panels{grid-template-columns:1fr;gap:calc(var(--st-gap) * 1.4);padding-block:calc(var(--st-gap) * 1.28)}
+  .st-panels section+section{padding-top:calc(var(--st-gap) * 1.25);border-left:0;border-top:1px solid var(--st-edge)}
+  .st-mat{width:min(100%,42dvh);align-self:center}
+  #stance-guide .st-spots button{padding:10px 4px;gap:4px}
+  #stance-guide .st-spots button canvas{width:min(85%,11.3dvh)}
+  #stance-guide button{min-height:42px}
+  #stance-guide footer{gap:var(--st-gap);flex-wrap:wrap}
+  #stance-guide footer button{flex:1;min-height:46px;min-width:0;padding:5px}
+  #stance-guide footer span{flex-basis:100%;font-size:14px;text-align:center}
+  #stance-guide #st-shape{min-height:2.7em}
+  #stance-guide #st-answer{min-height:1.35em}
+}
+@media (max-height:825px) and (orientation:portrait){
+  #stance-guide .st-note{display:none}
+}
+@media (max-height:770px) and (orientation:portrait){
+  #stance-guide{--st-gap:clamp(5px,.98dvh,9px)}
+  #stance-guide .st-panels section:first-child h3{display:none}
+}
+@media (max-height:660px) and (orientation:portrait){
+  #stance-guide{--st-pad:10px;--st-gap:5px;width:97vw;max-height:98dvh}
+  .st-mat{width:min(100%,41dvh)}
+  #stance-guide [data-st=close]{min-height:36px;width:36px}
+  #stance-guide .st-spots button{padding:8px 2px;gap:3px}
+  #stance-guide .st-angle button{min-height:38px}
+  #stance-guide footer button{min-height:42px}
+}
+@media (orientation:landscape) and (max-height:600px){
+  #stance-guide{--st-pad:clamp(12px,2.3vw,20px);--st-gap:clamp(6px,1.65dvh,10px);max-height:98dvh;
+    width:min(98vw,916px);font-size:clamp(14px,1.77vw,16px);line-height:1.28}
+  #stance-guide :is(header,footer){padding-block:5px}
+  #stance-guide h2{font-size:22px}
+  #stance-guide [data-st=close]{min-height:36px;width:36px}
+  #stance-guide footer button,#stance-guide button{min-height:38px}
+  #stance-guide footer span{font-size:13.5px}
+  #stance-guide h3{font-size:21px}
+  .st-panels{padding-block:var(--st-gap)}
+  .st-panels section{justify-content:center}
+  #stance-guide .st-note{display:none}
+  .st-mat{width:min(100%,calc((100dvh - 248px) * 1.895));align-self:center}
+  #stance-guide .st-spots button{gap:5px;padding:8px 4px}
+  #stance-guide .st-spots button canvas{width:min(86%,27dvh)}
+  #stance-guide :is(#st-shape,#st-answer){min-height:2.56em}
+}
+@media (orientation:landscape) and (max-height:369px){
+  #stance-guide{--st-pad:11px;--st-gap:5px}
+  #stance-guide :is(header,footer){padding-block:3px}
+  #stance-guide h3{font-size:19px}
+  #stance-guide .st-panels section:first-child h3{display:none}
+  .st-mat{width:min(100%,calc((100dvh - 191px) * 1.895))}
+  #stance-guide footer button{min-width:0;padding:4px 9px;min-height:36px}
+  #stance-guide footer span{max-width:37%;line-height:1.14}
+  #stance-guide small{font-size:11px}
+}
+
+#throw-lab [hidden][data-lab],#trev-theater .rh-foot [hidden]{display:none!important}
+#trev-theater[data-lesson=AIM_OCHE_INTRO] .rh-foot .rh-stance,
+#throw-lab [data-lab=stance]{color:#ffdf9d;border-color:#bb945bbb;background:#163227;white-space:nowrap}
+#trev-theater[data-lesson=AIM_OCHE_INTRO] .rh-foot .rh-stance{padding-inline:.55em}
+@media(max-width:350px),(max-height:390px){
+  #trev-theater[data-lesson=AIM_OCHE_INTRO] .rh-foot .rh-stance{font-size:14px;padding-inline:5px}
+}
+#stance-guide button[data-st=next]{
+  min-height:38px;padding:4px 9px;border-color:#d5ab60a6;background:#08251f;
+  color:var(--st-gold);font-size:clamp(14px,1.23vw,18px);letter-spacing:.018em;white-space:nowrap
+}
+@media(max-width:370px),(max-height:400px){
+  #stance-guide button[data-st=next]{font-size:13px;min-height:36px;padding-inline:6px}
+  #stance-guide .st-panels section+section h3{font-size:19px}
+}/* A short, optional lesson. Turning the support foot leaves the current
+   sight, hand and unsaved starting spot intact. */
+#stance-guide:not(.st-coaching) .st-example,#stance-guide.st-coaching .st-setup{display:none!important}
+#stance-guide button[data-st=tips]{border-color:#ffda9170;color:var(--st-gold);gap:8px;font-size:clamp(16px,1.4vw,21px);white-space:nowrap;padding:3px 11px 3px 4px}
+#stance-guide button[data-st=tips] img{
+  object-fit:cover;object-position:center 10%;width:32px;height:32px;border-radius:50%;
+  box-shadow:0 0 0 1px #ffda9180;background:radial-gradient(#fbdba0,#93602e)
+}
+#stance-guide .st-tips{justify-content:center;gap:calc(var(--st-gap) * 1.4)}
+#stance-guide .st-tips h3{color:var(--st-gold);margin-bottom:4px}
+#stance-guide .st-tips p{color:#e3eee3}
+#stance-guide button[data-st=turn]{color:var(--st-mint);border-color:#9df2cd80}
+#stance-guide #st-turn-cue{min-height:2.8em}
+.st-support{transform:rotate(-14deg)}
+.st-turned .st-support{transform:rotate(-42deg)}
+@media(prefers-reduced-motion:no-preference){
+  .st-support{transition:transform .54s cubic-bezier(.16,.7,.32,1)}
+}
+@media(max-width:480px){
+  #stance-guide header span{display:none}
+  #stance-guide header h2{margin-right:auto}
+  #stance-guide button[data-st=tips]{padding:2px 7px 2px 4px;gap:6px;font-size:15px}
+  #stance-guide button[data-st=tips] img{width:27px;height:27px}
+}
+@media(max-width:350px){
+  #stance-guide button[data-st=tips] img{display:none}
+  #stance-guide button[data-st=tips]{min-height:36px;padding-inline:7px}
+}
+@media (max-height:670px) and (orientation:portrait){
+  #stance-guide .st-tips{gap:6px}
+  #stance-guide .st-tips h3{font-size:19px;margin-bottom:2px}
+  #stance-guide.st-coaching .st-mat{width:min(100%,37dvh)}
+  #stance-guide.st-coaching footer span{display:none}
+  #stance-guide .st-tips p,#stance-guide #st-turn-cue{font-size:13.5px;line-height:1.27}
+}
+@media (orientation:landscape) and (max-height:470px){
+  #stance-guide .st-tips{gap:7px}
+  #stance-guide.st-coaching .st-mat{width:min(100%,calc((100dvh - 252px) * 1.895))}
+  #stance-guide button[data-st=tips] img{width:26px;height:26px}
+}
+@media (orientation:landscape) and (max-height:370px){
+  #stance-guide.st-coaching .st-mat{width:min(100%,calc((100dvh - 202px) * 1.895))}
+  #stance-guide.st-coaching footer span{max-width:59%}
+  #stance-guide .st-tips p{font-size:13.5px;line-height:1.21}
+  #stance-guide .st-tips h3{font-size:18px;margin-bottom:2px}
+  #stance-guide .st-tips{gap:5px}
+}

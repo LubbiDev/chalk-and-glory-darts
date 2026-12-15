@@ -1,10 +1,19 @@
-import {drawLie,inLieWindow} from './optic.mjs?v=120';
-import {positionName,lineOfSight,fixedInBoard} from '../game/footwork.mjs?v=120';
+import {drawLie,inLieWindow} from './optic.mjs?v=121';
+import {positionName,lineOfSight,fixedInBoard} from '../game/footwork.mjs?v=121';
 
-// Position belongs to the player’s current visit. It never follows the
-// match into the rival view, a scoring question, or the next player’s turn.
-export function footing(state,gauge,canMove,moved,darts,board,edge){
-  const positions=new WeakMap(),steps=[-1,0,1];
+// Start each new set of darts on the player's saved mark. Temporary
+// steps belong to these darts even if a challenge object is reused.
+export function visitPositions(start=()=>0){
+  const spots=new WeakMap();
+  const mark=()=>{const x=start();return x===1||x===-1?x:0;};
+  const key=visit=>visit?.darts||visit;
+  return {mark,
+    side:visit=>visit&&!visit.onOche&&!visit.isIntroDemo?(spots.get(key(visit))??mark()):0,
+    set:(visit,x)=>{if(visit&&!visit.onOche&&[-1,0,1].includes(x))spots.set(key(visit),x);}
+  };
+}
+export function footing(state,gauge,canMove,moved,darts,board,edge,start){
+  const positions=visitPositions(start),steps=[-1,0,1];
   const trigger=document.createElement('button'),card=document.createElement('aside');
   trigger.id='move-line';trigger.type='button';trigger.className='hud-btn';
   trigger.title='Move along the oche (Q or E)';
@@ -43,12 +52,12 @@ export function footing(state,gauge,canMove,moved,darts,board,edge){
     help.textContent=!marked?'Set your feet. Aim stays on '+name+'.'
       :lines.every(line=>line==='open')?'All three give you a clear view.'
       :lines.includes('open')?'Pick a clear view of the gold dot.'
-      :lines.includes('tight')?'A narrow gap. Try the other side of the bed.'
-      :'All three are hidden. Try a different aim point.';
+      :lines.includes('tight')?'Pick a tight gap to see '+name+'.'
+      :'Dot hidden. You can still throw at '+name+'.';
   }
   document.body.append(card);
   function side(visit=state.challenge){
-    return positions.get(visit)||0;
+    return positions.side(visit);
   }
   function choose(x){
     if(!state.challenge||!steps.includes(x)||state.challenge.onOche||side()===x)return;
@@ -131,5 +140,5 @@ export function footing(state,gauge,canMove,moved,darts,board,edge){
     }
     return !card.hidden||e.target===trigger&&[' ','Enter'].includes(e.key);
   }
-  return {frame,keydown,side,set:choose};
+  return {frame,keydown,side,set:choose,home:positions.mark};
 }

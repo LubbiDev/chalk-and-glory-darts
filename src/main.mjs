@@ -1,61 +1,68 @@
-import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint,festivalHint,startFestival,addHit,nextSide,visitPoints} from './game/festival.mjs?v=120';
-import {fourthRing,summerTask,cricketCall} from './ui/festival.mjs?v=120';
-import { createLounge, friendly } from './ui/roster.mjs?v=120';
-import { friendlyRules } from './ui/events.mjs?v=120';
-import { createTour } from './ui/season.mjs?v=120';
-import { tourResult } from './ui/bulletin.mjs?v=120';
-import { noteForm,workedLeg } from './game/form-book.mjs?v=120';
-import { legNumbers,pubRow,matchNumbers } from './game/scorecard.mjs?v=120';
-import { recordTourLeg,tourBot,tourState,eventFor,nextMember,tourCalls } from './game/season.mjs?v=120';
-import {approachCamera,projectedLane,readLie,lineOfSight,positionName,soundCover,coverAvailable} from './game/footwork.mjs?v=120';
-import {footing} from './ui/footing.mjs?v=120';
-import {createVisitDesk,visitSubtraction} from './ui/visit.mjs?v=120';
-import {carryLine,rememberLine,routineNote} from './game/routine.mjs?v=120';
-import { houseFor } from './game/houses.mjs?v=120';
-import { createCabinet } from './ui/trophies.mjs?v=120';
-import { createBanter } from './ui/banter.mjs?v=120';
-import { refreshSpeakers } from './ui/speaker.mjs?v=120';
-import { createMatchroom, drawOrderSlates } from './ui/matchroom.mjs?v=120';
-import { releaseCorrection, delivery, groupForDelivery, sweepAt, inReleaseWindow, throwReport, drawCrossing, returnStroke, strokeReport, inputTime, heldLine, keyTrim, aimWaveAt } from './game/delivery.mjs?v=120';
-import { onTour, scoringVisit, scoreAssist, scoreNote, renderScoreCall } from './ui/scorer.mjs?v=120';
-import { createCommentary } from './ui/commentary.mjs?v=120';
-import { compareFinish } from './game/film.mjs?v=120';
-import { matchAdvice,perfectLeg,markRivalOpening,rivalNine,checkoutStake } from './game/commentary.mjs?v=120';
-import { clinicAdvice, executionReport, recordFlight } from './game/review.mjs?v=120';
-import { rangeThrow, samplePath } from './game/range.mjs?v=120';
-import { addPhysicalLeg } from './game/physical.mjs?v=120';
-import { createChecks } from './ui/transfer.mjs?v=120';
-import { visitSlates } from './ui/group.mjs?v=120';
-import { rooms as practiceRooms } from './ui/venues.mjs?v=120';
-import { createRange } from './ui/range.mjs?v=120';
-import { createReview } from './ui/review.mjs?v=120';
-import { createStage, tempo } from './ui/stage.mjs?v=120';
-import { createSight, createThrowRail, shotReadout } from './ui/sight.mjs?v=120';
-import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket} from './ui/cabinet.mjs?v=120';
-import {resultLens} from './render/result-lens.mjs?v=120';
-import { createLandingLens } from './render/landing-lens.mjs?v=120';
-import { createOptic, createTouchLens } from './ui/optic.mjs?v=120';
-import { fixture, champions, rememberLeg, rivalById, callback } from './game/circuit.mjs?v=120';
-import { performer, dressVisit, signCard, scalps } from './game/exhibition.mjs?v=120';
-import {budget,pixels} from './render/quality.mjs?v=120';
-import {createInterval} from './ui/interval.mjs?v=120';
-import {scorecards,roomFor,trophyRoom,replyStream,newSeed} from './game/interval.mjs?v=120';
-import {openForm} from './ui/form-book.mjs?v=120';
-import {createLocker} from './ui/locker.mjs?v=120';
-import { createCollection, collectionLink } from './ui/collection.mjs?v=120';
-import { createPause, confirmAction, canSkip, controls, throwTip } from './ui/pause.mjs?v=120';
-import { portraitAttrs } from './ui/portraits.mjs?v=120';
-import { createClub, updateBroadcast, presentResult, recallCard, answerRecall, illustrateBoardRules, stations, throwPrompt, routeReview } from './ui/club.mjs?v=120';
-let matchroom, club, trophies, tour, players, lab;
+import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint,festivalHint,startFestival,addHit,nextSide,visitPoints} from './game/festival.mjs?v=121';
+import {fourthRing,summerTask,cricketCall} from './ui/festival.mjs?v=121';
+import { openHomeSpot } from './ui/home-spot.mjs?v=121';
+import {createPadControls} from './ui/gamepad.mjs?v=121';
+import {createInputDesk} from './ui/input-desk.mjs?v=121';
+import {padTarget,selectPadTarget} from './game/pad-input.mjs?v=121';
+import {phoneHint,phonePair} from './ui/view-tip.mjs?v=121';
+import { openStance } from './ui/stance.mjs?v=121';
+import { openGear } from './ui/gear.mjs?v=121';
+import { createLounge, friendly } from './ui/roster.mjs?v=121';
+import { friendlyRules } from './ui/events.mjs?v=121';
+import { createTour } from './ui/season.mjs?v=121';
+import { tourResult } from './ui/bulletin.mjs?v=121';
+import { noteForm,workedLeg } from './game/form-book.mjs?v=121';
+import { legNumbers,pubRow,matchNumbers } from './game/scorecard.mjs?v=121';
+import { recordTourLeg,tourBot,tourState,eventFor,nextMember,tourCalls } from './game/season.mjs?v=121';
+import {approachCamera,projectedLane,readLie,lineOfSight,positionName,soundCover,coverAvailable} from './game/footwork.mjs?v=121';
+import {footing} from './ui/footing.mjs?v=121';
+import {createVisitDesk,visitSubtraction} from './ui/visit.mjs?v=121';
+import {carryLine,rememberLine,routineNote} from './game/routine.mjs?v=121';
+import { houseFor } from './game/houses.mjs?v=121';
+import { createCabinet } from './ui/trophies.mjs?v=121';
+import { createBanter } from './ui/banter.mjs?v=121';
+import { refreshSpeakers } from './ui/speaker.mjs?v=121';
+import { createMatchroom, drawOrderSlates } from './ui/matchroom.mjs?v=121';
+import { openingPhase, rememberGaugeFrame, lastGaugeFrame, releaseFrame, drawSpan, padGeometry, releaseCorrection, delivery, groupForDelivery, sweepAt, inReleaseWindow, throwReport, drawCrossing, returnStroke, strokeReport, inputTime, heldLine, keyTrim, aimWaveAt } from './game/delivery.mjs?v=121';
+import { onTour, scoringVisit, scoreAssist, scoreNote, renderScoreCall, finishChoice, acceptsEntry, scorePrompt, callInstructions } from './ui/scorer.mjs?v=121';
+import { createCommentary } from './ui/commentary.mjs?v=121';
+import { compareFinish } from './game/film.mjs?v=121';
+import { matchAdvice,perfectLeg,markRivalOpening,rivalNine,checkoutStake } from './game/commentary.mjs?v=121';
+import { clinicAdvice, executionReport, recordFlight } from './game/review.mjs?v=121';
+import { rangeThrow, samplePath } from './game/range.mjs?v=121';
+import { addPhysicalLeg } from './game/physical.mjs?v=121';
+import { createChecks } from './ui/transfer.mjs?v=121';
+import { visitSlates } from './ui/group.mjs?v=121';
+import { rooms as practiceRooms } from './ui/venues.mjs?v=121';
+import { createRange } from './ui/range.mjs?v=121';
+import { createReview } from './ui/review.mjs?v=121';
+import { createStage, tempo } from './ui/stage.mjs?v=121';
+import { createSight, createThrowRail, shotReadout } from './ui/sight.mjs?v=121';
+import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket} from './ui/cabinet.mjs?v=121';
+import {resultLens} from './render/result-lens.mjs?v=121';
+import { createLandingLens } from './render/landing-lens.mjs?v=121';
+import { createOptic, createTouchLens } from './ui/optic.mjs?v=121';
+import { fixture, champions, rememberLeg, rivalById, callback } from './game/circuit.mjs?v=121';
+import { performer, dressVisit, signCard, scalps } from './game/exhibition.mjs?v=121';
+import {budget,pixels} from './render/quality.mjs?v=121';
+import {createInterval} from './ui/interval.mjs?v=121';
+import {scorecards,roomFor,trophyRoom,replyStream,newSeed} from './game/interval.mjs?v=121';
+import {openForm} from './ui/form-book.mjs?v=121';
+import {createLocker} from './ui/locker.mjs?v=121';
+import { createCollection, collectionLink } from './ui/collection.mjs?v=121';
+import { createPause, confirmAction, canSkip, controls, throwTip } from './ui/pause.mjs?v=121';
+import { portraitAttrs } from './ui/portraits.mjs?v=121';
+import { createClub, updateBroadcast, presentResult, recallCard, answerRecall, illustrateBoardRules, stations, throwPrompt, routeReview } from './ui/club.mjs?v=121';
+let matchroom, club, trophies, tour, players, lab, controller, inputDesk;
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion = {get matches(){return motionPreference.matches || !!mastery.data.stillCamera;}};
-import * as THREE from '../vendor/three/three.module.min.mjs?v=120';
+import * as THREE from '../vendor/three/three.module.min.mjs?v=121';
 import {
   createSeededRng, SECTORS, SECTOR_INDEX,
   R_INNER_BULL, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT, R_NUM_RING, R_BOARD_EDGE,
   ESSENTIAL_TREBLES, BOGEY_NUMBERS, HOT_SECTORS, canVisitBust, summarizeDoubleInVisit,
   sectorWeight, getNeighborSectors, adjacentWedges, bedValue, parseBedCode, bedPretty as standardBedPretty, bedToXY, pinToBed, aimForWire, layoutVisitDartCoords, xyToBed,
-  sectorNumberXY, xyToSectorNumber,
+  sectorNumberXY, xyToSectorNumber, nearFinishWire,
   GOLDEN_44, G44_BY_SCORE, FDI_SCORES, getFdiRule, isLiveFinishScore,
   GOLDEN_44_FAMILIES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, STAGE_STAMPS, getGolden44FamilyId, createGolden44ExamState, gradeGolden44Exam,
   HALVING_CHAINS, BELOW_60_ITEMS, SODS_LAW_ITEMS, TON_PLUS_ITEMS, TON_PLUS_BY_SCORE, BOGEY_ITEMS, MARKING_ITEMS, getMarkingPairInfo,
@@ -90,57 +97,71 @@ import {
   PLACEMENT_RUNG_ORDER, MATCH_CIRCUIT_UNLOCKS, getStageUnlockReward,
   createAdaptivePlacementState, stepAdaptivePlacement, finalizeAdaptivePlacement,
   TREV_3BEAT_CLINIC_STEPS, grade3BeatClinicThrow,
-} from './engine.mjs?v=120';
-import { academyScout, scoutSamples } from './game/scouts.mjs?v=120';
-import { noteCall, noteLeg, legPractice } from './game/academy.mjs?v=120';
-import {rivalLaunch,turnBeat,firstDart} from './game/actions.mjs?v=120';
-import {gapForShot} from './game/tactics.mjs?v=120';
-import { rivalNotes } from './game/rivalry.mjs?v=120';
-import { freshReply, walkUpLine, switchLine } from './game/exhibition.mjs?v=120';
-import { playerCamera } from './render/players.mjs?v=120';
-import { firstGrip } from './render/grip.mjs?v=120';
-import { boardTip, boardResult, locationAnswer, boardTrial, trialPicker } from './game/lessons.mjs?v=120';
-import { rehearseThrow } from './ui/rehearsal.mjs?v=120';
-import { examples, mountExample } from './ui/academy-entry.mjs?v=120';
-import { createLessonGuide, guideFor, matchLesson } from './ui/lesson-guide.mjs?v=120';
-import { createAcademy } from './ui/academy.mjs?v=120';
-import { BOT_PROFILES, BOT_IDS, rivalForm, simulateBot501Visit, simulateBotMatchVisit, updateBotFlow } from './bots.mjs?v=120';
+} from './engine.mjs?v=121';
+import { academyScout, scoutSamples } from './game/scouts.mjs?v=121';
+import { noteCall, noteLeg, legPractice } from './game/academy.mjs?v=121';
+import {rivalLaunch,turnBeat,firstDart} from './game/actions.mjs?v=121';
+import {gapForShot} from './game/tactics.mjs?v=121';
+import { rivalNotes } from './game/rivalry.mjs?v=121';
+import { freshReply, walkUpLine, switchLine } from './game/exhibition.mjs?v=121';
+import { playerCamera } from './render/players.mjs?v=121';
+import { firstGrip } from './render/grip.mjs?v=121';
+import { boardTip, boardResult, locationAnswer, boardTrial, trialPicker } from './game/lessons.mjs?v=121';
+import { rehearseThrow } from './ui/rehearsal.mjs?v=121';
+import { examples, mountExample } from './ui/academy-entry.mjs?v=121';
+import { createLessonGuide, guideFor, matchLesson } from './ui/lesson-guide.mjs?v=121';
+import { createAcademy } from './ui/academy.mjs?v=121';
+import { BOT_PROFILES, BOT_IDS, rivalForm, simulateBot501Visit, simulateBotMatchVisit, updateBotFlow } from './bots.mjs?v=121';
 import {
   STAGES, LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, STORAGE_KEY, PRACTICE_PIPS_NEEDED, LEVEL_TRIAL_TARGETS,
   DIFFICULTY_PROFILES, DIFFICULTY_ORDER, DART_SETS, PUB_RANKS, STAGE_FLOW_ORDER, STAGE_BRIEFS, STAGE_BRIEFING_CARDS,
   EXTRA_CHALLENGES, getDartSetSpec as _getDartSetSpec,
-} from './game/config.mjs?v=120';
-import { MasteryEngine, mastery, bindMasteryHooks, getPubPaceGrade } from './game/mastery.mjs?v=120';
-import { PubAudio, audio, JUKEBOX_TRACKS, GOLDEN_44_RE, formatRichPubText } from './audio/mix.mjs?v=120';
-import { trevClips } from './audio/voices.mjs?v=120';
-import { TREV_IMG_URI } from './ui/trev-portrait.mjs?v=120';
-import { TREV_DECKS, FAMILY_CAST, TREV_PINT_LINE, TREV_SUB_TRICK_LINE, CoachTrev, trev, bindCastDeps } from './ui/cast.mjs?v=120';
-import { openRealOcheCompanion, closeRealOcheCompanion, isRealOcheOpen } from './ui/real-oche.mjs?v=120';
-import { openDailyScorecard, closeDailyScorecard, isDailyScorecardOpen } from './ui/daily.mjs?v=120';
-import { markerMethod, recordMarkerCall, openChalkerSetupModal, openChalkerReportModal, closeChalkerModal, isChalkerModalOpen } from './ui/chalker.mjs?v=120';
-import { createChalkPadController } from './ui/chalkpad.mjs?v=120';
-import { openTrebleTable } from './ui/treble-table.mjs?v=120';
-import { openWireCall } from './ui/wire-call.mjs?v=120';
-import { openPlayMiss } from './ui/play-miss.mjs?v=120';
-import { openChalkDuel } from './ui/chalk-duel.mjs?v=120';
-import { markRound, nextTreble, trebleResult } from './game/practice-book.mjs?v=120';
-import { openGolden44WallChart, openGolden44ExamReport, closeGolden44Modal, isGolden44ModalOpen, getGolden44Summary } from './ui/golden44.mjs?v=120';
-import { openFillSlateModal, openCoasterFlashModal, openStageStampsHubModal, closePubModeModal, isPubModeModalOpen, handlePubModeKeydown } from './ui/pub-modes.mjs?v=120';
+} from './game/config.mjs?v=121';
+import { MasteryEngine, mastery, bindMasteryHooks, getPubPaceGrade } from './game/mastery.mjs?v=121';
+import { PubAudio, audio, JUKEBOX_TRACKS, GOLDEN_44_RE, formatRichPubText } from './audio/mix.mjs?v=121';
+import { trevClips } from './audio/voices.mjs?v=121';
+import { TREV_IMG_URI } from './ui/trev-portrait.mjs?v=121';
+import { TREV_DECKS, FAMILY_CAST, TREV_PINT_LINE, TREV_SUB_TRICK_LINE, CoachTrev, trev, bindCastDeps } from './ui/cast.mjs?v=121';
+import { openRealOcheCompanion, closeRealOcheCompanion, isRealOcheOpen } from './ui/real-oche.mjs?v=121';
+import { openDailyScorecard, closeDailyScorecard, isDailyScorecardOpen } from './ui/daily.mjs?v=121';
+import { markerMethod, recordMarkerCall, openChalkerSetupModal, openChalkerReportModal, closeChalkerModal, isChalkerModalOpen } from './ui/chalker.mjs?v=121';
+import { createChalkPadController } from './ui/chalkpad.mjs?v=121';
+import { openTrebleTable } from './ui/treble-table.mjs?v=121';
+import { openWireCall } from './ui/wire-call.mjs?v=121';
+import { openPlayMiss } from './ui/play-miss.mjs?v=121';
+import { openChalkDuel } from './ui/chalk-duel.mjs?v=121';
+import { explainRoute } from './game/route-book.mjs?v=121';
+import { markRound, nextTreble, trebleResult } from './game/practice-book.mjs?v=121';
+import { openGolden44WallChart, openGolden44ExamReport, closeGolden44Modal, isGolden44ModalOpen, getGolden44Summary } from './ui/golden44.mjs?v=121';
+import { openFillSlateModal, openCoasterFlashModal, openStageStampsHubModal, closePubModeModal, isPubModeModalOpen, handlePubModeKeydown } from './ui/pub-modes.mjs?v=121';
 import {
   getSafe2DContext, verifyCanvasNonBlank, recoverAllProceduralTextures,
   makeSisalBoardTextures, makeWoodTexture, makeWoodPBRMaps, makeBrickTexture, makeBrickPBRMaps,
   makeBrushedBrassRoughnessMap, makeSlateBumpMap, makePubGlassTexture,
   getFlightPatternTexture, makeSpongeTexture, makeChalkStickTexture, makeChalkTrayDustTexture,
   CHALK_FONT, SLATE_SERIF, SLATE_MONO, drawSlateBackdrop, drawChalkText, wrapText,
-} from './render/textures.mjs?v=120';
-import { mergeStaticGeometries, makeTransformMatrix, spider } from './render/geometry.mjs?v=120';
-import { VENUE_MOODS, VENUE_MOOD_ORDER, createPubLightingRig } from './render/lighting.mjs?v=120';
-import { tourWall, tourColours } from './render/pavilion.mjs?v=120';
-import {boardKit,kitFor} from './render/board-kit.mjs?v=120';
-import {numberRing} from './render/number-ring.mjs?v=120';
-import { createBoardWear } from './render/textures.mjs?v=120';
-import { createImpacts } from './render/impact.mjs?v=120';
-import { createDartRig } from './render/dart-rig.mjs?v=120';
+} from './render/textures.mjs?v=121';
+import { mergeStaticGeometries, makeTransformMatrix, spider } from './render/geometry.mjs?v=121';
+import { VENUE_MOODS, VENUE_MOOD_ORDER, createPubLightingRig } from './render/lighting.mjs?v=121';
+import { tourWall, tourColours } from './render/pavilion.mjs?v=121';
+import {boardKit,kitFor} from './render/board-kit.mjs?v=121';
+import {numberRing} from './render/number-ring.mjs?v=121';
+import { createBoardWear } from './render/textures.mjs?v=121';
+import { createImpacts } from './render/impact.mjs?v=121';
+import { createDartRig } from './render/dart-rig.mjs?v=121';
+
+// A stale entry page can arrive during a static-host rollout. Stop before
+// state or controls exist. Only an uncontrolled first load may retry.
+const entryScript=document.querySelector('script[src*="src/main.mjs?"]');
+const releaseTag='./src/main.mjs?v=121'.split('?')[1];
+if(entryScript&&!entryScript.src.endsWith('?'+releaseTag)){
+  const retry=new URL(location.href);
+  if(/^https?:$/.test(retry.protocol)&&!navigator.serviceWorker?.controller&&!retry.searchParams.has('club-refresh')){
+    retry.searchParams.set('club-refresh',releaseTag.slice(2));
+    location.replace(retry.href);
+  }
+  throw Error('Inconsistent game version');
+}
 
 // A cancelled aim may change the sway. It must never re-roll the
 // grouping of the next dart or alter the opponent's next visit.
@@ -458,7 +479,10 @@ function kbHint(key) {
 
 function adaptCopyForInput(raw) {
   if (typeof raw !== 'string' || !raw) return raw;
-  let s = raw;
+  let s = scorePrompt(state,raw);
+  const writing = state.challenge?.kind==='chalker' ? state.chalkPadMode : state.chalkPadDrillMode;
+  if (writing) s = s.replace(/\bType (?=total|remaining|the|your|\d)/g,'Write ')
+    .replace(/\bEnter (the value of|the total|the points|what’s left)/g,'Write $1');
   if (isTouchInputMode()) {
     s = s.replace(/\b(Click|click|Tap|tap)\s+or\s+press\s+\[?Space\]?\b/g, (m, v) => (v[0] === v[0].toUpperCase() ? 'Tap' : 'tap'));
     s = s.replace(/\b(Press|press)\s+\[?Space\]?\s+or\s+(click|tap)\b/g, (m, v) => (v[0] === v[0].toUpperCase() ? 'Tap' : 'tap'));
@@ -476,7 +500,7 @@ function adaptCopyForInput(raw) {
     s = s.replace(/\bor\s+Play\s+\[Esc\]/gi, 'or tap Play');
     s = s.replace(/\bClick\s+keys\s+on\s+the\s+3×4\s+Pub\s+Till\s+OR\s+use\s+keyboard\s+digits\b/gi, 'Tap digits on the 3×4 Pub Till below');
     s = s.replace(/\bpress\s+CALL\s+or\s+Enter\b/gi, 'tap CALL');
-    s = s.replace(/\bpress\s+CALL\b/gi, 'tap CALL');
+    s = s.replace(/\bpress\s+CALL\b/gi, 'tap Call');
     s = s.replace(/\bType\s+score…/g, 'Tap digits…');
     s = s.replace(/\bType\s+(total|value|remaining|your|the|\d+|D\d+|T\d+)/g, 'Tap $1');
     s = s.replace(/\bEnter\s+the\s+value\s+of\b/g, 'Tap the value of');
@@ -1330,9 +1354,17 @@ const darkWoodMat = new THREE.MeshStandardMaterial({
   metalness: 0.08,
   envMapIntensity: 0.85,
 });
+// The first venue request precedes worker control. A single delayed
+// retry recovers a temporary outage while the procedural wall stays up.
+function loadVenueTexture(url,paint){
+  const loader=new THREE.TextureLoader();
+  loader.load(url,paint,undefined,()=>{
+    if(/^https?:$/.test(location.protocol)&&navigator.onLine!==false)setTimeout(()=>loader.load(url,paint),650);
+  });
+}
 // Keep the procedural oak until the veneer arrives, and on texture
 // decode failure. The colour and relief share a UV frame on the doors.
-new THREE.TextureLoader().load('./assets/matchroom/walnut.webp?v=120', veneer=>{
+loadVenueTexture('./assets/matchroom/walnut.webp?v=121', veneer=>{
   veneer.colorSpace=THREE.SRGBColorSpace;
   veneer.anisotropy=safeMaxAniso;
   veneer.wrapS=veneer.wrapT=THREE.MirroredRepeatWrapping;
@@ -2145,8 +2177,8 @@ function updateVenuePlate() {
   const finals = document.body.dataset.venueMood === 'ally_pally';
   brickWall.material.map = finals && document.body.hasAttribute('data-showtime') && theatrePlate ? theatrePlate : finals && arenaPlate ? arenaPlate : housePlates[document.body.dataset.venueMood]||pubPlate;
 }
-for(const [id,url] of [['sunday','./assets/matchroom/sunday.webp?v=120'],['league','./assets/matchroom/league.webp?v=120']]){
-  new THREE.TextureLoader().load(url,texture=>{
+for(const [id,url] of [['sunday','./assets/matchroom/sunday.webp?v=121'],['league','./assets/matchroom/league.webp?v=121']]){
+  loadVenueTexture(url,texture=>{
     texture.colorSpace=THREE.SRGBColorSpace;
     texture.anisotropy=safeMaxAniso;
     texture.wrapS=texture.wrapT=THREE.MirroredRepeatWrapping;
@@ -2156,7 +2188,7 @@ for(const [id,url] of [['sunday','./assets/matchroom/sunday.webp?v=120'],['leagu
     updateVenuePlate();
   });
 }
-new THREE.TextureLoader().load('./assets/matchroom/showtime.webp', texture=>{
+loadVenueTexture('./assets/matchroom/showtime.webp', texture=>{
   texture.colorSpace=THREE.SRGBColorSpace;
   texture.anisotropy=safeMaxAniso;
   texture.wrapS=texture.wrapT=THREE.MirroredRepeatWrapping;
@@ -2169,7 +2201,7 @@ function setExhibition(id) {
   state.showId = performer(id)?.id || null;
   document.body.toggleAttribute('data-showtime',Boolean(state.showId));
 }
-new THREE.TextureLoader().load('./assets/matchroom/arena.webp?v=120', texture=>{
+loadVenueTexture('./assets/matchroom/arena.webp?v=121', texture=>{
   texture.colorSpace=THREE.SRGBColorSpace;
   texture.anisotropy=safeMaxAniso;
   texture.wrapS=texture.wrapT=THREE.MirroredRepeatWrapping;
@@ -2178,7 +2210,7 @@ new THREE.TextureLoader().load('./assets/matchroom/arena.webp?v=120', texture=>{
   arenaPlate=texture;
   updateVenuePlate();
 });
-new THREE.TextureLoader().load('./assets/matchroom/snug.webp?v=120', texture => {
+loadVenueTexture('./assets/matchroom/snug.webp?v=121', texture => {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = safeMaxAniso;
   texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
@@ -3296,6 +3328,7 @@ bindMasteryHooks({
     cards.reset();
     if (typeof state !== 'undefined') {
       state.matchFinishThrow = !!mastery.data.matchFinishThrow;
+      cancelScoreCall();
       state.autoCall = mastery.data.autoCall !== false;
       state.dartSet = mastery.data.dartSet || 'pub_brass';
       state.aimMode = mastery.data.aimMode || 'oche';
@@ -3365,6 +3398,8 @@ const elTouchAim    = document.getElementById('touch-aim-pill');
 const elWelcome     = document.getElementById('welcome-banner');
 const elLandscapeTip = document.getElementById('landscape-tip-banner');
 const elLandscapeTipClose = document.getElementById('landscape-tip-close');
+document.querySelector('#foyer .club-feature')?.insertAdjacentHTML('afterbegin',phoneHint('home'));
+if(elLandscapeTip)elLandscapeTip.querySelector('.ltb-ico').innerHTML=phonePair;
 const elLevelUp     = document.getElementById('levelup-banner');
 const elLevelUpRivalImg = document.getElementById('levelup-rival-img');
 const elLevelUpTitle = document.getElementById('levelup-title');
@@ -3700,7 +3735,7 @@ function syncAimTacUI() {
     const clue=aimGauge.wireBias.tag;
     elAimBiasBtn.dataset.short=clue.startsWith('20/5')?'20/5 wire':
       clue.startsWith('BOTTOM')?'Low wire':clue.startsWith('INNER')?'Inside':
-      clue.startsWith('RESPECT')?'Aim high':'High marker';
+      clue.startsWith('RESPECT')?'Aim high':'Outer marker';
     elAimBiasBtn.setAttribute('aria-pressed', String(!!aimGauge.biasActive));
     elAimBiasBtn.textContent = aimGauge.biasActive
       ? `✓ ${aimGauge.wireBias.tag} ACTIVE${kbHint('B')}`
@@ -3800,9 +3835,16 @@ function callBevInMatch() {
   saveOwnTurn(state.challenge);
   setFeedback("Bev’s got this visit. Slower aim and a wider green zone.", 'ok');
   trev.unlockCast('bev');
-  trev.say("Right, move aside Trevor, I've got this! Quiet at the bar, everybody — drop your shoulders, steady arm, and stick this double straight in!", {
-    speaker: 'bev', mood: 'cheer', holdMs: 4200, forceOpen: true, speak: true, clipId: 'bev_voice_match_call',
-  });
+  // Apply the steady hand immediately. If an earlier line is audible,
+  // offer the reminder only while this same dart is still being aimed.
+  const visit=state.challenge, dart=visit?.darts?.length;
+  const remind=()=>trev.quickRead('bev_voice_match_call',{speaker:'bev',mood:'cheer',forceOpen:true});
+  if(!trev.bar?.deferWhileSpeaking(()=>{
+    if(visit===state.challenge&&visit?.darts?.length===dart&&state.bevMatchVisitActive&&
+      aimGauge.active&&(!aimGauge.isOche||aimGauge.oche.state==='armed')&&
+      !state.busy&&!document.hidden&&!elDrawerBg.classList.contains('open')&&
+      trev.voiceOn&&audio.enabled)remind();
+  }))remind();
   return true;
 }
 if (elAimBevBtn) elAimBevBtn.addEventListener('click', (e) => { e.stopPropagation(); elAimBevBtn.blur(); callBevInMatch(); });
@@ -4139,13 +4181,16 @@ const scoreShot=document.getElementById('score-shot');
 // last throw. Reserve the space between the two measured panels. Neither
 // observed panel depends on the coach, so this cannot form a resize loop.
 function fitMarkingCoach(){
-  const dock=document.getElementById('trev-dock');
+  const panels=['trev-dock','pub-call'].map(id=>document.getElementById(id));
   const plate=document.querySelector('.prompt-plate');
   const fit=()=>{
     if(!document.body.classList.contains('match-desk')||optic.hidden||!optic.classList.contains('optic-mark'))return;
     const bottom=optic.getBoundingClientRect().top-8;
-    dock.style.setProperty('--mark-base',Math.ceil(window.innerHeight-bottom)+'px');
-    dock.style.setProperty('--mark-space',Math.max(0,Math.floor(bottom-plate.getBoundingClientRect().bottom-8))+'px');
+    const space=Math.max(0,Math.floor(bottom-plate.getBoundingClientRect().bottom-8));
+    for(const panel of panels){
+      panel.style.setProperty('--mark-base',Math.ceil(window.innerHeight-bottom)+'px');
+      panel.style.setProperty('--mark-space',space+'px');
+    }
   };
   const observer=new ResizeObserver(fit);
   observer.observe(plate);observer.observe(optic);
@@ -4186,14 +4231,14 @@ const flickButton = document.getElementById('flick-mode');
 const drawCue = document.getElementById('draw-cue');
 const drawInfo = document.querySelector('.aim-actions');
 function usesStroke(){
-  return mastery.data.flick && !state.tutorialActive && !aimGauge.oche.viaSpace;
+  return !!(aimGauge.oche.viaStick || mastery.data.flick&&!controller?.active) && !state.tutorialActive && !aimGauge.oche.viaSpace;
 }
 flickButton.onclick=()=>{
   if(!aimGauge.active || !aimGauge.isOche || aimGauge.oche.state!=='armed')return;
   mastery.data.flick=!mastery.data.flick;
   mastery.save();
   syncDelivery();
-  setFeedback(usesStroke()?'Draw down, flick straight back up and lift at your starting height. Space still uses timing.':'Draw down to lock the line. Lift on green.','cue');
+  setFeedback(usesStroke()?'Draw down, flick straight back up and lift at your starting height. Space still uses timing.':'Press on green, pull past PAUSE and lift on green.','cue');
   if(lab?.active){lab.refresh();renderRangeIntro();}
   if(state.clinicActive){
     quietClinicCoach();
@@ -4210,7 +4255,7 @@ function syncDelivery() {
   flickButton.hidden=!!state.tutorialActive;
   elAimOchePad.setAttribute('aria-label',usesStroke()
     ? 'Flick. Draw down, flick up and lift where you started. Hold Space for a timed throw.'
-    : 'Timed throw. Draw down or hold Space. Release on green.');
+    : 'Timed throw. Press on green and pull past PAUSE, or hold Space on green. Release on either green pass.');
   flickButton.setAttribute('aria-pressed',String(!!mastery.data.flick));
   for (const button of flightButtons) {
     button.setAttribute('aria-pressed',String(button.dataset.flight === mastery.data.delivery));
@@ -4268,7 +4313,7 @@ function syncOcheRhythmUI(now = performance.now()) {
     elAimOcheRhythmPill.classList.add('in-rhythm');
   } else {
     elAimOcheRhythmPill.textContent = state.isTouch
-      ? 'Pull as the line turns green'
+      ? 'Press on green, then pull'
       : 'Drag down or hold Space';
   }
 }
@@ -4524,7 +4569,7 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
     ? evaluateBoardSwitchFriction(state.lastThrownBed, bed)
     : { level: 'same', settleSec: 0, swayBoost: 0, label: null };
   const followLine=routine&&carryLine(lineMemory,ch,bed.code,bedLie,now,mastery.data.delivery);
-  const seed=previousLine?.swaySeed ?? (lineRoll()<.5?-1:1)*(.78+lineRoll()*.45);
+  const seed=previousLine?.swaySeed ?? openingPhase(lineRoll(),lineRoll());
   if(routine&&!followLine)lineMemory=null;
   aimGauge.oche = {
     state: 'armed',
@@ -4545,7 +4590,7 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
     resetAt:returned?now:-Infinity,followLine,
     lastTickIdx: -1,
     swayElapsed: 0, swayEpoch: previousLine?.swayEpoch ?? now, baseHoriz: 0,
-    swaySeed:followLine?.seed??seed,
+    swaySeed:followLine?.seed??seed,swayBeat:previousLine?.swayBeat,
     arcT: 0,
     overheldSec: 0,
     pauseChimed: false,
@@ -4582,19 +4627,12 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
     const strugglingDoubles = (state.missedDoubleStreak || 0) >= 3;
     if (!state.ghostMode && onMatchDart && strugglingDoubles && !mastery.data.bevFinishingIntroDone) {
       state.lastNerveVoiceAt = now;
-      trev.triggerBevFinishingHandover();
+      if(!audio.voiceSrc&&!trev.bar?.active&&!trev.browserSpeaking)trev.triggerBevFinishingHandover();
     } else if (!state.ghostMode && !spentBreath && !on180Dart && !commentary.live(state.match501) && bed.ring==='D' && now - (state.lastNerveVoiceAt || 0) > 14000) {
       state.lastNerveVoiceAt = now;
       if (onMatchDart && strugglingDoubles) {
         trev.unlockCast('bev');
-        const hasBankedBev = bankedBevs > 0;
-        const bevTxt = hasBankedBev
-          ? "Right on the wire, darling — you've got Bev in the Bank! Hit Call Bev [V] and I'll steady your arm right now!"
-          : "Deep breath, darling! Ignore the noisy lot at the bar — steady hand, pin that double, and the next gin's on Trevor!";
-        trev.say(bevTxt, {
-          speaker: 'bev', mood: 'cheer', holdMs: 3200, speak: true,
-          clipId: hasBankedBev ? 'bev_voice_banked_nudge' : 'bev_voice_nerves',
-        });
+        trev.quickRead('bev_voice_nerves',{speaker:'bev',mood:'cheer'});
       } else if(stake==='match'||stake==='title') {
         trev.say("Shhh, whole boozer's gone quiet, mate — Match Dart! Hit Deep Breath [S] to steady those knees and pin that double!", {
           speaker: 'trev', mood: 'toast', holdMs: 2800, speak: true, clipId: 'nerve_breathe',
@@ -4771,6 +4809,19 @@ function cancelAimGauge(holdRelease=false) {
   elAimOcheHint.textContent=state.releaseFeedback.match?'In flight':
     state.releaseFeedback.inWindow?'On time':state.releaseFeedback.text.split(' · ').at(-1);
 }
+function syncReleasePad(chNow,throwLane){
+  if(releaseHeld && !chNow?.inFlight){
+    if(!state.ocheRelockTimerId || !throwLane)hideAimPanel();
+    else{
+      const result=state.lastOcheDiag?.readout;
+      if(result){
+        elAimOcheHint.textContent=result.adjust||result.short;
+        elAimLive.textContent=result.label;
+        elAimLive.className='aim-live-bed zone-'+(result.code===result.aim?'green':'amber');
+      }
+    }
+  }
+}
 function hideAimPanel(){
   releaseHeld=false;
   document.body.classList.remove('oche-pulling');
@@ -4781,14 +4832,68 @@ function hideAimPanel(){
   document.body.classList.remove('aim-open','match-sight');
 }
 
-const shortPullHeight=pull=>Math.min(.95,.42+(OCHE_DRAW_PAUSE_THRESHOLD-pull)*.85);
+// An observed pad height avoids a synchronous layout read on every frame.
+let padHeight=0;
+if(elAimOchePad)new ResizeObserver(()=>{
+  padHeight=elAimOchePad.clientHeight;
+}).observe(elAimOchePad);
+
+// Keyboard and controller face button share the same draw and input clock.
+function beginTimedDraw(stamp){
+  aimGauge.oche.lockedHorizU=pressLine(aimGauge.oche,stamp);
+  aimGauge.oche.trim = 0;
+  aimGauge.oche.trimAt = stamp;
+  document.body.classList.add('oche-pulling');
+  aimGauge.oche.state = 'pulling';
+  aimGauge.oche.viaSpace = true;
+  if(state.clinicActive&&mastery.data.flick)renderClinicLeftSlate(TREV_3BEAT_CLINIC_STEPS[state.clinicIdx]);
+  aimGauge.oche.lockTime = null;
+  aimGauge.oche.spaceDownAt = stamp;
+  aimGauge.oche.pullStartedAt = aimGauge.oche.spaceDownAt;
+  aimGauge.oche.pullMoveStartedAt = aimGauge.oche.spaceDownAt;
+  aimGauge.oche.drawTempoMult = 1.0;
+  aimGauge.oche.pullNorm = 0.14;
+  aimGauge.oche.maxPullNorm = 0.14;
+  aimGauge.oche.arcT = 0;
+  aimGauge.oche.overheldSec = 0;
+  aimGauge.oche.lastTickIdx = -1;
+  aimGauge.oche.pauseChimed = false;
+  updateAimGauge(0,stamp);
+}
+function finishTimedDraw(stamp){
+  // A delayed keyup can predate a frame that already showed the lock.
+  if (stamp < spaceLockAt(aimGauge.oche)) {
+    resetOchePullState(aimGauge.oche.pad?'Hold the bottom button until the lift bar starts.':'Hold [Space] down to reach the PAUSE line, then release on GREEN!');
+    return;
+  }
+  commitOcheRelease(stamp);
+}
+function setReturnStroke(oche,sample){
+  oche.stroke=sample;
+  oche.pullNorm=oche.maxPullNorm=sample.pull;
+  if(sample.ready && oche.state==='pulling'){
+    oche.state='paused';
+    audio.playOchePause(oche.rhythmPreview?.streak||0);
+    triggerHaptic(12);
+  }
+}
 const spaceLockAt=o=>o.spaceDownAt+(OCHE_DRAW_PAUSE_THRESHOLD-.14)*160;
 
 function throwTime(e) {
   return Math.max(aimGauge.startedAt||0,inputTime(e.timeStamp,performance.now(),performance.timeOrigin));
 }
 
-function updateAimGauge(dt, now = performance.now(), trace = null) {
+function pressLine(oche, stamp) {
+  const frame=lastGaugeFrame(oche.lineFrames,stamp);
+  // If no frame was presented yet, sample the press itself. Never
+  // substitute an arbitrary old reading during a long rendering stall.
+  if(!frame)updateAimGauge(0,stamp);
+  oche.lineFrames=null;
+  oche.pressBeat=frame?.beat??oche.rhythmPreview;
+  return frame?.u??aimGauge.horizU;
+}
+
+function updateAimGauge(dt, now = performance.now(), trace = null, lift = false) {
   if (!aimGauge.active) return;
   const cfg = aimGauge.cfg || multiAxisConfigForDifficulty(state.difficulty, 'match', mastery.getAdaptiveAim().skill);
   const allowMiss = aimModeAllowsOutsideMiss(aimGauge.mode);
@@ -4812,9 +4917,11 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
     const oche = aimGauge.oche;
     const style = delivery(mastery.data.delivery);
     const ocheCfg = oche.ocheCfg || ocheConfigForDifficulty(cfg);
-    const ryPrev = (state.visitRhythm && state.visitRhythm.lastThrowAt && (now - state.visitRhythm.lastThrowAt) <= 3600)
-      ? evaluateOcheRhythm(state.visitRhythm.lastThrowAt, now, state.visitRhythm.lastIntervalMs)
-      : { streak: 0, label: null, swayMult: 1.0, windowMult: 1.0, sigmaMult: 1.0 };
+    // Keep the line's speed fixed from arming. Reapplying the current
+    // rhythm to *all* elapsed time jumps the marker when a streak expires.
+    // A player who presses during the groove keeps that gate until reset.
+    oche.swayBeat ??= oche.rhythmPreview.swayMult;
+    const ryPrev = oche.pressBeat || evaluateOcheRhythm(state.visitRhythm.lastThrowAt,now,state.visitRhythm.lastIntervalMs);
     oche.rhythmPreview = ryPrev;
     // Evaluate from an absolute origin. A dropped frame cannot stretch the pull.
     const elapsedMs=Math.max(0,now-oche.swayEpoch);
@@ -4849,22 +4956,23 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
       if (!Number.isFinite(oche.lockTime)) {
         oche.lockTime=oche.viaSpace ? spaceLockAt(oche) : now;
         // Capture the cadence at lock, even if the first render after Space is the release.
-        const lockRhythm=evaluateOcheRhythm(state.visitRhythm.lastThrowAt,oche.lockTime,state.visitRhythm.lastIntervalMs);
-        oche.period=Math.max(.36,ocheCfg.releaseArcSec*lockRhythm.windowMult*oche.drawTempoMult*style.arc);
+        oche.period=Math.max(.36,ocheCfg.releaseArcSec*ryPrev.windowMult*oche.drawTempoMult*style.arc);
       }
-      oche.arcT=sweepAt(now,oche.lockTime,oche.period);
+      const arc=sweepAt(now,oche.lockTime,oche.period);
+      oche.arcT=lift?(releaseFrame(oche.liftFrames,now,oche.lockTime,arc)?.arc??arc):arc;
       oche.overheldSec=Math.max(0,oche.arcT-2.02)*oche.period;
     }
     const line=Number.isFinite(oche.lockedHorizU)
       ? oche.lockedHorizU + (oche.viaSpace?keyTrim(oche,now):0)
-      : (oche.pressU??sampleOcheSway(oche.swayElapsed,ocheCfg,ryPrev.swayMult*switchMult,oche.swaySeed))+oche.steerU;
-    // Lock the clean line. Apply the hand shake exactly once at the time of release.
-    oche.baseHoriz=Math.max(-1,Math.min(1,stroke?stroke.u:line));
-    const u=Math.max(-1,Math.min(1,oche.baseHoriz+tremor+heldLine(elapsedMs,oche.period,oche.arcT)));
+      : (oche.pressU??sampleOcheSway(oche.swayElapsed,ocheCfg,oche.swayBeat*switchMult,oche.swaySeed))+oche.steerU;
+    // Pressure is visible while lining up. Once pressed, the actual
+    // indicated position is locked. Only trim or an overhold can move it.
+    const free=oche.pressU==null && oche.lockedHorizU==null;
+    oche.baseHoriz=Math.max(-1,Math.min(1,stroke?stroke.u:line+(free?tremor:0)));
+    const u=Math.max(-1,Math.min(1,oche.baseHoriz+heldLine(elapsedMs,oche.period,oche.arcT)));
     aimGauge.horizU=u;
 
     // Height follows the marker. On the second pass it rises through green.
-    const shortDraw=oche.state==='pulling' && !stroke && !oche.viaSpace;
     let v = 0;
     if (stroke && stroke.ready) {
       v=stroke.v;
@@ -4879,10 +4987,8 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
       }
     } else if (oche.state === 'pulling') {
       const pull = trace ? trace.y / oche.span : oche.pullNorm;
-      // A lift in the reset area cancels. Above it, the board camera
-      // previews the high short throw we would actually commit on lift.
-      v = shortDraw ? shortPullHeight(pull)*Math.min(1,Math.max(0,pull/OCHE_DRAW_CANCEL_THRESHOLD))
-        : Math.min(0.92, (pull / OCHE_DRAW_PAUSE_THRESHOLD) * 0.92);
+      // Until the pause line is crossed there is no dart in flight.
+      v = Math.min(0.92, (pull / OCHE_DRAW_PAUSE_THRESHOLD) * 0.92);
     }
     aimGauge.vertV = v;
     if(aimGauge.mode==='lab' && oche.state!=='armed'){
@@ -4892,7 +4998,7 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
 
     const pausePreview = groupForDelivery(evaluateOchePause(
       OCHE_DRAW_PAUSE_THRESHOLD,
-      oche.state === 'paused' ? oche.arcT : shortDraw && oche.pullNorm>=OCHE_DRAW_CANCEL_THRESHOLD ? .04 : .5,
+      oche.state === 'paused' ? Math.max(.05,oche.arcT) : .5,
       ryPrev
     ), style);
     aimGauge.focusRes = pausePreview;
@@ -4905,10 +5011,13 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
     const bounds = getEffectiveCorridorBounds(cfg, pausePreview);
     const topSweetDrop = calcOche(effU, Math.min(1, bounds.vSweet));
     const botSweetDrop = calcOche(effU, Math.max(-1, -bounds.vSweet));
-    const disp = aimGauge.mode==='lab' && !lab.spread ? {rMax:0} : computeOcheDispersionRadius(aimGauge.aimedBed, pausePreview, cfg, effU, effV);
+    const disp = aimGauge.mode==='lab' && !lab.spread ? {rMax:0} : computeOcheDispersionRadius(aimGauge.aimedBed, pausePreview, cfg, effU, effV, drop);
     aimGauge.curDrop = drop;
 
-    const isSweeping = oche.state === 'paused';
+    // A right stick shows travel and direction until it crosses the forward
+    // mark. The height is unknown until then. Never promise a green lift.
+    const trackingStick=oche.viaStick&&!lift;
+    const isSweeping = oche.state === 'paused'&&!trackingStick;
     const isOverheld = isSweeping && oche.arcT > 2.02;
     const inSweetV = inReleaseWindow(isSweeping,oche.arcT,effV,bounds.vSweet);
     const activeZone = isOverheld ? 'red' : isSweeping ? drop.zone : drop.horizZone;
@@ -4943,7 +5052,8 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
       const radius=h*.5*R_BOARD_EDGE*camera.projectionMatrix.elements[5]/camera.position.z;
       sight(x,y,effU,effV,isSweeping,isOverheld,bounds,mastery.data.leftHanded,usesStroke(),
         (sightPoint.x+1)*w/2,(1-sightPoint.y)*h/2,radius,
-        focussed?{drawing:oche.state==='pulling',arc:oche.arcT}:null);
+        focussed?{drawing:oche.state==='pulling',arc:oche.arcT}:null,
+        trackingStick?(stroke?.ready?'PUSH':'DRAW'):oche.pad?(isOverheld?'HELD':isSweeping?inSweetV?'LET GO':'WAIT':'HOLD'):null);
     } else sightCanvas.hidden=true;
     if(!state.challenge?.noPeekFdi&&!replay.open){
       const prior=state.lastOcheDiag,card=prior?.visit===state.challenge?.darts&&state.challenge?.darts?.length?prior?.readout:null;
@@ -4951,16 +5061,17 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
     }
     if (optic.hidden !== !!state.challenge?.noPeekFdi) optic.hidden=!!state.challenge?.noPeekFdi;
     // Sync Oche Grip Pad + Vertical Release Rail
+    const pad=padGeometry(padHeight||elAimOchePad?.clientHeight||120,oche.pointerId!=null?oche.touch:state.isTouch,usesStroke());
     if (elAimOchePad) {
-      const turn=usesStroke()?'TURN':'PAUSE LINE';
+      const turn=usesStroke()?'TURN':'PAUSE';
       if(elAimOchePauseLine.firstElementChild.textContent!==turn){
         elAimOchePauseLine.firstElementChild.textContent=turn;
-        // The grip travels from 24% to 82%. Flick turns at 55% of the draw.
-        elAimOchePauseLine.style.top=usesStroke()?'56%':'';
-        elAimOchePauseLine.firstElementChild.style.transform=usesStroke()?'translateY(8px)':'';
       }
+      elAimOchePauseLine.style.top=pad.top+'%';
+      elAimOchePad.style.setProperty('--grip-h',pad.top+'%');
       elAimOchePad.style.setProperty('--gate-w',bounds.hSweet*80+'%');
       elAimOchePad.style.setProperty('--gate-h',bounds.vSweet*78+'%');
+      elAimOchePad.classList.toggle('on-line',!usesStroke()&&!isSweeping&&drop.horizZone==='green');
       elAimOchePad.classList.toggle('on-time',inSweetV);
       elAimOchePad.classList.toggle('pulling', oche.state === 'pulling');
       elAimOchePad.classList.toggle('paused', isSweeping && !isOverheld);
@@ -4968,12 +5079,13 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
     }
     if (elAimOchePuck) {
       const puckLeftPct = 50 + Math.max(-36, Math.min(36, effU * 40));
-      const puckTopPct = isSweeping ? 45-effV*39 : 24 + Math.max(0, Math.min(1, oche.pullNorm)) * 58;
+      const puckTopPct = trackingStick?Math.max(10,Math.min(85,45+oche.stickY*39)):isSweeping ? 45-effV*39 : 24 + Math.max(0, Math.min(1, oche.pullNorm)) * pad.travel * 100;
       elAimOchePuck.style.left = `${puckLeftPct}%`;
       elAimOchePuck.style.top = `${puckTopPct}%`;
       const gripEl = elAimOchePuck.querySelector('.puck-grip');
       if (gripEl) {
-        gripEl.textContent = isOverheld ? '!' : isSweeping ? (inSweetV ? '✓' : '↑') : oche.state === 'pulling' ? '↓' : '⬇';
+        const grip=trackingStick?(stroke?.ready?'↑':'↓'):isOverheld?'!':isSweeping?(inSweetV?'✓':'↑'):oche.state==='pulling'?'↓':'⬇';
+        if(gripEl.textContent!==grip)gripEl.textContent=grip;
       }
     }
     if (elAimOcheArcRail && elAimOcheArcMarker) {
@@ -4990,25 +5102,30 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
     if (elAimOcheHint) {
       const isLand = document.body.classList.contains('phone-landscape');
       const lineTag = drop.horizZone==='green' ? 'ON LINE' : effU<0 ? 'LEFT' : 'RIGHT';
-      elAimOcheHint.textContent = usesStroke()
+      elAimOcheHint.textContent = trackingStick ? stroke?.ready?'PUSH ↑ through centre':'Right stick ↓ to TURN'
+        : oche.pad ? isOverheld?'Held · B to reset':!isSweeping?'Hold A / ×':inSweetV?'LET GO!':lineTag+' · Hold'
+        : controller?.active?'Hold A / × on green · or RS ↓ ↑':usesStroke()
         ? oche.state==='armed'&&now<oche.retryUntil?'Same dart · ↓ then ↑'
         : !stroke?.ready ? 'FLICK · Pull down first'
         : !stroke.raised ? 'Now flick straight up ↑'
         : lineTag+' · '+(inSweetV?'LIFT!':effV>0?'HIGH':'LOW')
+        : oche.state==='armed'&&now<oche.retryUntil?'Same dart · Pull past PAUSE'
         : isOverheld ? (oche.viaSpace?'Esc to reset':'Slide up to reset')
         : isSweeping ? lineTag+' · '+(inSweetV ? 'LIFT!' : (effV>0?'HIGH':'LOW')+(oche.arcT>1?' ↑':' ↓'))
         : oche.state==='pulling' ? 'Pull past PAUSE'
-        : focussed ? state.isTouch?'Start on green · Pull down':'Start on green · Lift on green'
-        : isLand ? 'Pull ↓ · Lift on green'
+        : isLand?'Green · Pull down'
+        : focussed ? state.isTouch?'Press on green · Pull down':'Press on green · Lift on green'
         : !state.isTouch&&canTakeStep()?'Start on green · Lift on green'
         : 'Pull to pause · Lift on green';
     }
     if(oche.state!=='armed'){
-      const cue=usesStroke() ? !stroke?.ready ? 'Draw down' : !stroke.raised ? 'Return to start' : inSweetV ? 'Lift now' : effV>0?'Ease down':'Higher'
+      const cue=trackingStick?stroke?.ready?'Push through ↑':'Draw down ↓'
+        :oche.pad?isOverheld?'B resets':inSweetV?'Let go!':'Hold A / ×'
+        :usesStroke() ? !stroke?.ready ? 'Draw down' : !stroke.raised ? 'Return to start' : inSweetV ? 'Lift now' : effV>0?'Ease down':'Higher'
         : !isSweeping?'Pull to pause':isOverheld?(oche.viaSpace?'Held · Esc to reset':'Held · Slide up'):inSweetV?'Lift now':
           focussed?(oche.arcT>1?'Rising ↑':'Falling ↓'):'Pass '+(oche.arcT>1?'2 ↑':'1 ↓');
       if(drawCue.textContent!==cue) drawCue.textContent=cue;
-      const note=oche.viaSpace ? '← → Trim  ·  Esc to reset  ·  Release to throw'
+      const note=trackingStick?'Push through in one motion  ·  B resets':oche.pad?'D-pad ← → Trim  ·  B resets':oche.viaSpace ? '← → Trim  ·  Esc to reset  ·  Release to throw'
         :usesStroke()?'Lift at your starting height':'Slide back to the top to reset';
       if(drawInfo.dataset.note!==note)drawInfo.dataset.note=note;
       drawCue.classList.toggle('on-time',inSweetV);
@@ -5025,11 +5142,13 @@ function updateAimGauge(dt, now = performance.now(), trace = null) {
       const line=Math.abs(effU)<=bounds.hSweet?'Centre':effU<0?'Left':'Right';
       const previous=oche.state==='armed' && state.challenge?.darts?.length && state.lastOcheDiag?.readout;
       const locked=isSweeping && !usesStroke() && Number.isFinite(oche.lockedHorizU);
-      const pulse=locked && nerves?.active && !nerves.calmed;
-      elAimLive.textContent=pulse?'Pulse · '+line:focussed?(locked?'Set · ':'')+line:(locked?'Locked · ':previous?'Now · ':'Line · ')+line;
+      elAimLive.textContent=focussed?(locked?'Set · '+line:line==='Centre'?'On line':'Line '+line.toLowerCase()):(locked?'Locked · ':previous?'Now · ':'Line · ')+line;
       elAimLive.className='aim-live-bed zone-'+drop.horizZone;
     }
     syncOcheRhythmUI(now);
+    if(free && !stroke)rememberGaugeFrame(oche.lineFrames??=[],{u,beat:ryPrev});
+    if(!isSweeping)oche.liftFrames=null;
+    else if(dt>0 && !stroke && !lift)rememberGaugeFrame(oche.liftFrames??=[],{arc:oche.arcT,lock:oche.lockTime});
     return;
   }
 
@@ -5107,7 +5226,10 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
   const lieSnap = aimGauge.bedLie;
   const f = focusRes || aimGauge.focusRes || { zone: 'amber', label: '2-BEAT', speedMult: 1.0, zoneMult: 1.0, jitter: 0.056, sigmaMult: 1.0 };
   const stability = f.zone === 'green' ? 0.98 : f.zone === 'amber' ? 0.72 : 0.25;
-  const jitterXY = mode==='lab' && !lab.spread ? null : sampleDartGrouping(aimedBed, f, cfg, effU, effV, groupingRoll);
+  // Use the exact point selected by the player, including off-centre
+  // markers, high doubles and inner singles. Sector drills have their own map.
+  const forecast=mode==='sector_combo'?null:computeMultiAxisDrop(aimedBed,aimedXY,f,effU,effV,cfg,allowMiss);
+  const jitterXY = mode==='lab' && !lab.spread ? null : sampleDartGrouping(aimedBed, f, cfg, effU, effV, groupingRoll, forecast);
   const drop = mode === 'sector_combo'
     ? computeSectorComboThrowDrop(aimedBed, aimedXY, f, effU, effV, cfg, jitterXY)
     : computeMultiAxisDrop(aimedBed, aimedXY, f, effU, effV, cfg, allowMiss, jitterXY);
@@ -5141,17 +5263,17 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
     const feedback=drop.bed?.code===aimedBed.code?timing:timing.replace('Spot on','On time');
     state.releaseFeedback={text:feedback,at:now,inWindow};
     if(mode==='501' || mode==='301' || mode==='lab' || mode==='clinic') execution=executionReport({
-      u:effU,hSweet:limits.hSweet,arc,locked,report:timing,
-      centreBed:computeMultiAxisDrop(aimedBed,aimedXY,f,effU,effV,cfg,allowMiss).bed.code
+      u:effU,hSweet:limits.hSweet,arc,locked,report:timing,baseHoriz:aimGauge.oche.baseHoriz,
+      centreBed:forecast.bed.code
     });
-    if(execution&&aimGauge.nerves?.active&&!aimGauge.nerves.calmed&&!stroke){
-      const press=aimGauge.oche.baseHoriz+(aimGauge.oche.pressDelta||0);
-      execution.pressLine=Math.abs(press)<=limits.hSweet?'Centred':press<0?'Left':'Right';
-    }
     if (stroke) {
       if(execution){
         execution.stroke=true;
-        execution.cue=execution.release==='Level'?'Repeat that stroke.':effV>0?'Lift lower on the return stroke.':'Bring the stroke a little higher.';
+        if(aimGauge.oche.viaStick){
+          execution.stick=true;
+          execution.pushMs=aimGauge.oche.pushMs;
+        }
+        execution.cue=execution.stick?releaseCorrection(execution)||'Repeat that push.':execution.release==='Level'?'Repeat that stroke.':effV>0?'Lift lower on the return stroke.':'Bring the stroke a little higher.';
       }
       diag={tag:timing,kind:drop.zone==='green'?'ok':'warn'};
     }
@@ -5186,7 +5308,8 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
     const mark=computeMultiAxisDrop(aimedBed,aimedXY,f,0,0,cfg,allowMiss);
     const shot=rangeThrow({aimedBed,aimedXY,mark,drop,projected:computeMultiAxisDrop(aimedBed,aimedXY,f,effU,effV,cfg,allowMiss),
       style:mastery.data.delivery,hand:state.leftHanded?'left':'right',
-      input:o.viaSpace?'Space':o.stroke?'Flick':'Timed',path:o.path||[],execution,noSpread:!lab.spread});
+      input:o.viaStick?'Stick':o.pad?'Button':o.viaSpace?'Space':o.stroke?'Flick':'Timed',path:o.path||[],execution,noSpread:!lab.spread});
+    shot.spot=steps.side();
     cancelAimGauge();
     state.lastPlayerInputAt=now;
     finishRangeThrow(shot,drop,stability);
@@ -5198,17 +5321,10 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
     let controls=null;
     if(isOche&&execution&&drop.bed.code!==aimedBed.code){
       const neutral=(u,v)=>computeMultiAxisDrop(aimedBed,aimedXY,f,u,v,cfg,allowMiss).bed.code;
-      // Compare the shot as thrown with the visible line at press,
-      // keeping any trim added before release. A centred press can look
-      // off-centre when the heart beat has moved the hand to the right.
-      const o=aimGauge.oche;
       const pressure=aimGauge.nerves?.active && !aimGauge.nerves.calmed && ocheDiagCtx.arcT<=2.02;
-      const intentU=Math.max(-1,Math.min(1,o.baseHoriz+(o.stroke?0:o.pressDelta||0)));
-      const pulse=pressure && execution.centreBed!==aimedBed.code &&
-        (neutral(intentU,effV)===aimedBed.code||neutral(o.baseHoriz,effV)===aimedBed.code);
       controls={...getEffectiveCorridorBounds(cfg,f),u:effU,v:effV,arc:ocheDiagCtx.arcT,
-        pressure,intentU,pulse,canBreathe:!aimGauge.breathUsed&&!state.bevMatchVisitActive,
-        locked:aimGauge.oche.state==='paused',stroke:!!aimGauge.oche.stroke,centreBed:execution.centreBed,
+        pressure,intentU:effU,pulse:false,canBreathe:!aimGauge.breathUsed&&!state.bevMatchVisitActive,
+        locked:aimGauge.oche.state==='paused',stroke:!!aimGauge.oche.stroke,stick:!!aimGauge.oche.viaStick,centreBed:execution.centreBed,
         fixLine:neutral(0,effV),fixHeight:neutral(effU,0)};
     }
     // The neutral point can be slightly away from the original click on
@@ -5268,7 +5384,7 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
       onLand:()=>{
         if(state.challenge!==visit||!visit.inFlight)return;
         visit.inFlight=false;
-        finishCtx.onDone(res,usedBreath,{x:drop.x,y:drop.y});
+        finishCtx.onDone(res,usedBreath,{x:drop.x,y:drop.y,target:aimedBed.code});
       },
     });
   }
@@ -5280,10 +5396,17 @@ function resetOchePullState(feedbackMsg = null, { consumedReset = false } = {}) 
   oche.state = 'armed';
   oche.stroke=null;
   oche.path=null;
+  oche.lineFrames=null;
+  oche.liftFrames=null;
+  oche.pressBeat=null;
   oche.tracePoint=null;
   document.body.classList.remove('oche-pulling');
   oche.pointerId = null;
   oche.viaSpace = false;
+  oche.viaStick=false;
+  oche.pad=false;
+  oche.stickY=null;
+  oche.pushMs=null;
   oche.keySteerDir = 0;
   oche.pullNorm = 0;
   oche.maxPullNorm = 0;
@@ -5309,9 +5432,9 @@ function commitOcheRelease(now = performance.now()) {
   if (!aimGauge.active || !aimGauge.isOche) return;
   const oche = aimGauge.oche;
   if (oche.state === 'armed') return;
-  updateAimGauge(0,now);
+  updateAimGauge(0,now,null,true);
   // Lifting after lowering the dart never commits a throw, even on a repeated draw.
-  const hadLocked = Number.isFinite(oche.lockedHorizU) || oche.maxPullNorm >= OCHE_DRAW_PAUSE_THRESHOLD;
+  const hadLocked = oche.stroke ? oche.stroke.ready : Number.isFinite(oche.lockedHorizU) || oche.maxPullNorm >= OCHE_DRAW_PAUSE_THRESHOLD;
   if (oche.stroke && !oche.stroke.raised) {
     const retry=oche.stroke.ready?'Flick back up before lifting.':'Pull to TURN, then flick back up.';
     oche.retryUntil=now+2200;
@@ -5319,20 +5442,21 @@ function commitOcheRelease(now = performance.now()) {
     if(document.body.classList.contains('throw-lane'))throwRail.result('Same dart',retry,'warn');
     return;
   }
-  if (!oche.viaSpace && oche.pullNorm < OCHE_DRAW_CANCEL_THRESHOLD) {
-    if (!hadLocked) {
-      resetOchePullState('Pull down past the PAUSE line to lock your line, then lift on GREEN!');
-      return;
-    }
+  if(!hadLocked){
+    oche.retryUntil=now+2300;
+    resetOchePullState('Same dart. Pull past PAUSE, hold, then lift on green.');
+    if(document.body.classList.contains('throw-lane'))throwRail.result('Same dart','Pull past PAUSE first','warn');
+    return;
+  }
+  if (oche.state!=='paused'||(!oche.viaSpace && oche.pullNorm < OCHE_DRAW_CANCEL_THRESHOLD)) {
     resetOchePullState('Same dart · Set yourself and draw again.', { consumedReset: true });
     return;
   }
   lineMemory=rememberLine(state.challenge,aimGauge,now,mastery.data.delivery);
   const rRes = evaluateOcheRhythm(state.visitRhythm.lastThrowAt, now, state.visitRhythm.lastIntervalMs);
-  const reachedPause = oche.state === 'paused';
-  const pausePull = reachedPause ? Math.max(oche.pullNorm, OCHE_DRAW_PAUSE_THRESHOLD) : oche.pullNorm;
-  const pauseArcT = reachedPause ? oche.arcT : 0.04;
-  const pauseRes = groupForDelivery(evaluateOchePause(pausePull, pauseArcT, rRes),delivery(mastery.data.delivery));
+  const pausePull = Math.max(oche.pullNorm, OCHE_DRAW_PAUSE_THRESHOLD);
+  const pauseArcT = oche.arcT;
+  const pauseRes = groupForDelivery(evaluateOchePause(pausePull, pauseArcT, oche.pressBeat||rRes),delivery(mastery.data.delivery));
   // Update visit rhythm state for Darts 2 & 3!
   state.visitRhythm = {
     lastThrowAt: now,
@@ -5341,11 +5465,7 @@ function commitOcheRelease(now = performance.now()) {
     label: rRes.label,
   };
   const effU = Math.max(-1, Math.min(1, aimGauge.horizU));
-  // A short pull flies high. Once locked, height follows the bar on either pass.
-  const rawV = reachedPause
-    ? aimGauge.vertV
-    : shortPullHeight(oche.pullNorm);
-  const effV = Math.max(-1, Math.min(1, rawV));
+  const effV = Math.max(-1, Math.min(1, aimGauge.vertV));
   finalizeSkillThrowDrop({
     effU,
     effV,
@@ -5530,7 +5650,7 @@ function buildTheaterMobileDeck(lesson, hostSpec) {
           <h2 class="ts-title">${titleHtml}</h2>
         </div>
       </div>
-      ${lesson.isWelcomeTour ? `<div class="ts-landscape-tip" id="ts-landscape-tip" aria-label="Sideways widescreen tip"><span class="ts-rotate-ico" aria-hidden="true">📱</span><span>Turn sideways for a <strong>wider board.</strong></span></div>` : ''}
+      ${lesson.isWelcomeTour ? `<div class="ts-landscape-tip" id="ts-landscape-tip" aria-label="Sideways widescreen tip">${phonePair}<span>Turn sideways for controls <strong>beside the board.</strong></span></div>` : ''}
       <div class="ts-quote" data-mhero-quote>${quoteHtml}</div>
       ${purposeHtml ? `<div class="ts-purpose"><strong>Goal:</strong> ${purposeHtml}</div>` : ''}
       ${lesson.id === 'LEVEL_0' ? check : ''}
@@ -5727,7 +5847,21 @@ function openTrevTheater(lessonId, { onGo = null, onSkip = null, isReview = fals
   }
 
   const rehearsal=lesson.isOcheIntro?rehearseThrow(elTheater,boardTex.image,{
-    flick:mastery.data.flick,style:mastery.data.delivery,audio,quote:lesson.quote,host:hostSpec
+    flick:mastery.data.flick,style:mastery.data.delivery,audio,quote:lesson.quote,host:hostSpec,
+    setFeet:trigger=>{
+      const launch=state.clinicPendingThrow?.beginLeg;
+      setFeet(trigger,launch?()=>{
+        if(state.theaterOpen&&!state.theaterClosing){
+          state.theaterCtx.onVisit=()=>{
+            state.clinicPendingThrow=null;
+            mastery.data.seenOcheClinic=true;
+            mastery.save();
+            beginWarmVisit(launch);
+          };
+          closeTrevTheater('visit');
+        }
+      }:null);
+    }
   }):null;
   if(rehearsal)state.theaterCtx.rehearsal=rehearsal;
 
@@ -5774,6 +5908,9 @@ function closeTrevTheater(action = 'go') {
   const closeSeq = ++state.theaterCloseSeq;
   const ctx = state.theaterCtx;
   ctx?.rehearsal?.stop();
+  // Cancel the active recording as well as pending loads. Otherwise a
+  // four-dart introduction can run through a whole three-dart warm-up.
+  if(ctx?.rehearsal)audio.stopVoice();
   if(ctx?.example||ctx?.rehearsal)elTheater.inert=true;
   trevClips.cancelPending();
   if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
@@ -5812,6 +5949,7 @@ function closeTrevTheater(action = 'go') {
         if(!startKevBoardDemo(demoId,{onDone:ctx.onGo}))ctx.onGo?.();
         return;
       }
+      if(action==='visit'&&ctx.onVisit){ctx.onVisit();return;}
       if (action === 'skip' && typeof ctx.onSkip === 'function') ctx.onSkip();
       else if (action === 'go' && typeof ctx.onGo === 'function') ctx.onGo();
     }
@@ -6784,7 +6922,7 @@ function handleTutorialNumSubmit(rawStr) {
     audio.playBell('ok');
     showNumpad(false);
     spawnCallout(`✓ ${step.expected} (T20)!`, { x: 0, y: 0.35, style: 'gold' });
-    setFeedback(`Spot-on! T20 = ${step.expected} — Auto-Call snaps exact scores right in!`, 'ok');
+    setFeedback(`Spot-on! T20 = ${step.expected}.`, 'ok');
     state.tutorialTimer = setTimeout(() => renderTutorialStep(state.tutorialIdx + 1), 850);
   } else {
     audio.playWireTink(false);
@@ -7303,6 +7441,10 @@ function setMethodBadge(text, cls = 'fdi-70') {
   elBridgeTag.textContent = text;
 }
 
+function showScoringMethod() {
+  return !inAssessment() && state.hintMode !== 'blind';
+}
+
 function syncX01LeftSlate(mode = '501') {
   const ch = state.challenge;
   if (state.spectator && state.spectator.active) {
@@ -7319,16 +7461,21 @@ function syncX01LeftSlate(mode = '501') {
     });
     return;
   }
+  // The side slate is visible behind the keypad. In Blind and in tests
+  // show the question there, without an intermediate answer or shortcut.
+  if (!showScoringMethod() && (ch?.phase === 'chalk_visit' || ch?.phase === 'chalk_rem')) {
+    const adding = ch.phase === 'chalk_visit';
+    const ignored = ch.dartEntries?.some(d => d.ignoredNotIn);
+    renderLeftSlate({
+      header: adding ? 'STEP 1 OF 2' : 'STEP 2 OF 2',
+      big: adding ? 'CALL VISIT' : `${ch.startScore} − ${ch.visitTotal}`,
+      sub: adding ? (ignored ? 'Count from the opening double or bull.' : 'Enter the visit total.') : 'Enter what’s left.',
+    });
+    return;
+  }
   if (mode === '301') {
     const phase = ch ? ch.phase : 'throw';
-    if (inPipTrial() && (phase === 'chalk_visit' || phase === 'chalk_rem')) {
-      const adding = phase === 'chalk_visit';
-      renderLeftSlate({
-        header: adding ? 'STEP 1 OF 2' : 'STEP 2 OF 2',
-        big: adding ? 'CALL VISIT' : `${ch.startScore} − ${ch.visitTotal}`,
-        sub: adding ? 'Add all three darts.' : 'Call the score left.',
-      });
-    } else if (phase === 'chalk_visit') {
+    if (phase === 'chalk_visit') {
       renderLeftSlate({
         header: '301 · STEP 1: ADD',
         big: 'CALL VISIT',
@@ -7341,9 +7488,8 @@ function syncX01LeftSlate(mode = '501') {
       });
     } else if (phase === 'chalk_rem') {
       const c = ch ? buildSubtractionChunk(ch.startScore, ch.visitTotal) : null;
-      const blind = state.inTrial || state.hintMode === 'blind';
       // 3-Part Guided Chalkboard Subtraction (Level 4 Intro Demo + Act 1)!
-      if (ch && ch.bridgeSteps && ch.bridgeSteps.length === 3 && !blind) {
+      if (ch && ch.bridgeSteps && ch.bridgeSteps.length === 3) {
         const sp = ch.subPart || 0;
         const b = ch.bridgeSteps;
         const chalkSteps = [
@@ -7379,7 +7525,7 @@ function syncX01LeftSlate(mode = '501') {
         '3. Fast clean math builds ⚡ IN FLOW!',
       ];
       let chalkSteps = null;
-      if (c && c.canBridge100 && !blind) {
+      if (c && c.canBridge100) {
         subLine = `Carry-over (${c.carryOver}) → Drop 100 → Add Back!`;
         chalkSteps = [
           { badge: '①', text: `100 − ${ch.visitTotal}  =  ${c.carryOver}  (carry-over)`, state: 'done' },
@@ -7389,23 +7535,19 @@ function syncX01LeftSlate(mode = '501') {
         lines = [];
       } else if (c && c.canHop && c.adjustVal > 0) {
         subLine = `Take ${c.hopChunk} off first, then add ${c.adjustVal} back!`;
-        lines = blind
-          ? [`1. Hop off a clean ${c.hopChunk} first.`, `2. You over-subtracted — add the spare back on!`, '3. Fast chalk widens your next aim bars!']
-          : [
-              `1. Subtract ${c.hopChunk} first: ${ch.startScore} - ${c.hopChunk} = ${c.hopMid}`,
-              `2. You took ${c.adjustVal} too much (${c.hopChunk} - ${ch.visitTotal} = ${c.adjustVal}).`,
-              `3. Add ${c.adjustVal} back to ${c.hopMid} (or press [Tab] to hop!).`,
-            ];
+        lines = [
+          `1. Subtract ${c.hopChunk} first: ${ch.startScore} - ${c.hopChunk} = ${c.hopMid}`,
+          `2. You took ${c.adjustVal} too much (${c.hopChunk} - ${ch.visitTotal} = ${c.adjustVal}).`,
+          `3. Add ${c.adjustVal} back to ${c.hopMid} (or press [Tab] to hop!).`,
+        ];
       } else if (c && c.canHop && c.adjustVal < 0) {
         const extra = Math.abs(c.adjustVal);
         subLine = `Take ${c.hopChunk} off first, then take ${extra} more!`;
-        lines = blind
-          ? [`1. Hop off a clean ${c.hopChunk} first.`, `2. Take off the remaining ${extra}.`, '3. Fast chalk widens your next aim bars!']
-          : [
-              `1. Subtract ${c.hopChunk} first: ${ch.startScore} - ${c.hopChunk} = ${c.hopMid}`,
-              `2. Now take the extra ${extra} off ${c.hopMid}.`,
-              `3. Press [Tab] to hop the slate to ${c.hopMid}!`,
-            ];
+        lines = [
+          `1. Subtract ${c.hopChunk} first: ${ch.startScore} - ${c.hopChunk} = ${c.hopMid}`,
+          `2. Now take the extra ${extra} off ${c.hopMid}.`,
+          `3. Press [Tab] to hop the slate to ${c.hopMid}!`,
+        ];
       }
       renderLeftSlate({
         header: '301 · HOW TO SUBTRACT',
@@ -7526,7 +7668,6 @@ function syncX01LeftSlate(mode = '501') {
     });
   } else if (phase === 'chalk_rem') {
     const c = ch ? buildSubtractionChunk(ch.startScore, ch.visitTotal) : null;
-    const blind = state.inTrial || state.hintMode === 'blind';
     let subLine = 'Fast chalk widens your next aim bars!';
     let lines = [
       '1. Take off a clean round chunk ([Tab] to hop!).',
@@ -7535,23 +7676,19 @@ function syncX01LeftSlate(mode = '501') {
     ];
     if (c && c.canHop && c.adjustVal > 0) {
       subLine = `Take ${c.hopChunk} off first, then add ${c.adjustVal} back!`;
-      lines = blind
-        ? [`1. Hop off a clean ${c.hopChunk} first.`, `2. Add back the extra you over-subtracted!`, '3. Fast clean math puts you ⚡ IN FLOW!']
-        : [
-            `1. Subtract ${c.hopChunk} first: ${ch.startScore} - ${c.hopChunk} = ${c.hopMid}`,
-            `2. You took ${c.adjustVal} too much (${c.hopChunk} - ${ch.visitTotal} = ${c.adjustVal}).`,
-            `3. Add ${c.adjustVal} back to ${c.hopMid} (press [Tab] to hop!).`,
-          ];
+      lines = [
+        `1. Subtract ${c.hopChunk} first: ${ch.startScore} - ${c.hopChunk} = ${c.hopMid}`,
+        `2. You took ${c.adjustVal} too much (${c.hopChunk} - ${ch.visitTotal} = ${c.adjustVal}).`,
+        `3. Add ${c.adjustVal} back to ${c.hopMid} (press [Tab] to hop!).`,
+      ];
     } else if (c && c.canHop && c.adjustVal < 0) {
       const extra = Math.abs(c.adjustVal);
       subLine = `Take ${c.hopChunk} off first, then take ${extra} more!`;
-      lines = blind
-        ? [`1. Hop off a clean ${c.hopChunk} first.`, `2. Take off the remaining ${extra}.`, '3. Fast clean math puts you ⚡ IN FLOW!']
-        : [
-            `1. Subtract ${c.hopChunk} first: ${ch.startScore} - ${c.hopChunk} = ${c.hopMid}`,
-            `2. Now take the extra ${extra} off ${c.hopMid}.`,
-            `3. Press [Tab] to hop the slate to ${c.hopMid}!`,
-          ];
+      lines = [
+        `1. Subtract ${c.hopChunk} first: ${ch.startScore} - ${c.hopChunk} = ${c.hopMid}`,
+        `2. Now take the extra ${extra} off ${c.hopMid}.`,
+        `3. Press [Tab] to hop the slate to ${c.hopMid}!`,
+      ];
     }
     renderLeftSlate({
       header: matchGameMeta().label + ' · HOW TO SUBTRACT',
@@ -7727,7 +7864,8 @@ function setFeedback(text, cls = 'cue', { sticky = false, actionLabel = null, on
 let promptTaskObserver = null;
 function syncPromptTaskCopy(forceRaw = null) {
   if (!elPromptTask) return;
-  const raw = forceRaw !== null ? forceRaw : (elPromptTask.dataset.rawText || elPromptTask.textContent || '');
+  const cur = elPromptTask.textContent || '';
+  const raw = forceRaw ?? (cur === elPromptTask.dataset.lastAdapted ? elPromptTask.dataset.rawText : cur) ?? '';
   elPromptTask.dataset.rawText = raw;
   const adapted = adaptCopyForInput(raw);
   elPromptTask.dataset.lastAdapted = adapted;
@@ -7737,17 +7875,7 @@ function syncPromptTaskCopy(forceRaw = null) {
   }
 }
 if (elPromptTask && typeof MutationObserver !== 'undefined') {
-  promptTaskObserver = new MutationObserver(() => {
-    const cur = elPromptTask.textContent || '';
-    if (cur === elPromptTask.dataset.lastAdapted) return;
-    elPromptTask.dataset.rawText = cur;
-    const adapted = adaptCopyForInput(cur);
-    elPromptTask.dataset.lastAdapted = adapted;
-    if (adapted !== cur) {
-      elPromptTask.textContent = adapted;
-      promptTaskObserver.takeRecords();
-    }
-  });
+  promptTaskObserver = new MutationObserver(() => syncPromptTaskCopy());
   promptTaskObserver.observe(elPromptTask, { childList: true, characterData: true, subtree: true });
 }
 
@@ -7761,7 +7889,8 @@ function setInputMode(mode, { force = false } = {}) {
   document.body.classList.toggle('input-touch', nextTouch);
   document.body.classList.toggle('input-desktop', !nextTouch);
   syncSoundPillUI();
-  syncPromptTaskCopy();
+  syncAutoCallUI();
+  refreshCallCopy();
   if (elFeedback && elFeedback.dataset.rawText) {
     const action=elFeedback.querySelector('.fb-inline-cta');
     elFeedback.innerHTML = formatRichPubText(adaptCopyForInput(elFeedback.dataset.rawText), { playChime: false });
@@ -7774,6 +7903,9 @@ function setInputMode(mode, { force = false } = {}) {
   updateRelockPill();
   syncChalkAssistUI();
   renderNumpadDisplay();
+}
+function refreshCallCopy() {
+  syncPromptTaskCopy();
   if (lastLeftSlateDraw) renderLeftSlate(lastLeftSlateDraw);
   if (lastChalkDraw && lastChalkDraw.fn === 'match' && lastChalkDraw.args) {
     renderMatchChalkboard(lastChalkDraw.args);
@@ -7786,7 +7918,7 @@ window.addEventListener('pointerdown', (e) => {
   else if (e.pointerType === 'mouse' || e.pointerType === 'pen') setInputMode('desktop');
 }, { capture: true, passive: true });
 window.addEventListener('keydown', (e) => {
-  if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) setInputMode('desktop');
+  if (e.isTrusted&&!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) setInputMode('desktop');
 }, { capture: true, passive: true });
 
 function dismissWelcome() {
@@ -7810,10 +7942,13 @@ function changeFooting(side,delta){
   audio.playSideStep(delta);
   const g=aimGauge,o=g.oche,now=performance.now(),bed=g.aimedBed.code;
   o.movedAt=o.resetAt=o.swayEpoch=now;
+  o.lineFrames=o.liftFrames=null;
   throwRail.release();
   o.followLine=null;
+  o.swayBeat=1;
   o.rhythmPreview=evaluateOcheRhythm(0,now,0);
   refreshSight(side);
+  if(lab.active)lab.refresh();
   const gap=lineOfSight(activeDarts,g.aimXY,side);
   const sight=!state.challenge.darts?.length?'Settle on '+bed+'.':
     gap==='blocked'?'Flight in the way. Try another angle.':
@@ -7836,7 +7971,24 @@ function refreshSight(side){
   syncAimTacUI();
   updateAimGauge(0);
 }
-const steps=footing(state,aimGauge,canTakeStep,changeFooting,activeDarts,boardTex,R_BOARD_EDGE);
+const steps=footing(state,aimGauge,canTakeStep,changeFooting,activeDarts,boardTex,R_BOARD_EDGE,()=>mastery.data.ocheSide);
+function testAtBoard(trigger){
+  openHomeSpot({trigger,leftHanded:state.leftHanded});
+}
+document.getElementById('roc-feet').addEventListener('click',e=>testAtBoard(e.currentTarget));
+function setFeet(trigger,onPractice=null){
+  return openStance({
+    trigger,board:boardTex.image,homeSide:steps.home(),leftHanded:state.leftHanded,onPractice,
+    onSave(side){
+      // Move the real camera before changing the default. A choice in
+      // the in-match Move panel is still temporary.
+      if(lab.active&&canTakeStep())steps.set(side);
+      mastery.data.ocheSide=side;
+      mastery.save();
+      if(lab.active)lab.refresh();
+    }
+  });
+}
 const visitDesk=createVisitDesk(state,code=>{
   if(aimGauge.active||touchAim.active||state.busy||state.challenge?.onOche)return;
   claimPlayerControl();
@@ -8593,14 +8745,17 @@ function selectStage(stageId, startAsPlayer = true, forceBriefing = false, { kee
       state.challenge = null;
       showNumpad(false);
       clearDarts();
-      const offer=offerThrowingLesson()?state.aimMode:null;
+      const offer=state.aimMode==='oche'||offerThrowingLesson()?state.aimMode:null;
       club.intro({game:state.matchGame, format:state.matchFormat, rival:currentRival().id,
         event:booking,arena:resolveVenueMood()==='ally_pally',offer,
-        venue:VENUE_MOODS[lightingRig.getActiveMoodId()]?.name}, (guide,warmup) => {
+        venue:VENUE_MOODS[lightingRig.getActiveMoodId()]?.name}, (guide,warmup,practiceVisit) => {
         // Set up the leg only after a chosen lesson. No clock, saved visit
         // or opponent throw is allowed to run in the background.
         const beginLeg=()=>selectStage(stageId,true,guide,{forceUnlock,introduced:true,showId,booking,offeredClinic:offer});
-        if(warmup){
+        if(practiceVisit){
+          state.busy=false;
+          beginWarmVisit(beginLeg);
+        }else if(warmup){
           state.busy=false;
           open3BeatIntroTheater({beginLeg});
         }else beginLeg();
@@ -9335,8 +9490,32 @@ function getNumpadEquationPrefix(ch = state.challenge) {
   return '';
 }
 
+function cancelScoreCall() {
+  clearTimeout(state.autoCallTimer);
+  state.autoCallTimer = null;
+  elNumDisp?.classList.remove('snap-ok');
+}
+
+// A circle is an explicit Call + Finish, even with Auto-Call off. Every
+// delayed input belongs to one question, one phase and one exact entry.
+function queueScoreCall(delay, calledFinish = false) {
+  cancelScoreCall();
+  const ch = state.challenge, phase = ch?.phase, text = state.numInput;
+  const ready = () => !state.busy && elNumpad.classList.contains('visible') &&
+    state.challenge === ch && ch?.phase === phase && state.numInput === text &&
+    (calledFinish ? !state.ghostMode && finishChoice(state) : acceptsEntry(state,getExpectedNumericAnswer(ch)));
+  if (!text || !ready()) return;
+  elNumDisp.classList.add('snap-ok');
+  const timer = setTimeout(() => {
+    if (timer !== state.autoCallTimer) return;
+    cancelScoreCall();
+    if (ready()) submitNumericAnswer(text, { calledFinish });
+  }, delay);
+  state.autoCallTimer = timer;
+}
+
 function clearNumpadTimers() {
-  if (state.autoCallTimer) { clearTimeout(state.autoCallTimer); state.autoCallTimer = null; }
+  cancelScoreCall();
   if (state.numDeltaTimer) { clearTimeout(state.numDeltaTimer); state.numDeltaTimer = null; }
   state.numDeltaText = '';
   if (elNumDisp) elNumDisp.classList.remove('delta', 'snap-ok');
@@ -9345,17 +9524,19 @@ function clearNumpadTimers() {
 function syncAutoCallUI() {
   if (!elAutoCallBtn) return;
   elAutoCallBtn.classList.toggle('on', !!state.autoCall);
+  elAutoCallBtn.setAttribute('aria-pressed', String(!!state.autoCall));
+  elAutoCallBtn.title = callInstructions(state);
   elAutoCallBtn.textContent = state.chalkerMatch ? (state.autoCall ? 'Auto on' : 'Auto off') : state.autoCall ? 'Auto-Call ✓' : 'Manual Call';
 }
 
 function toggleAutoCall(forceVal = null) {
+  cancelScoreCall();
   state.autoCall = forceVal === null ? !state.autoCall : !!forceVal;
   mastery.data.autoCall = state.autoCall;
   mastery.save();
   syncAutoCallUI();
-  setFeedback(state.autoCall
-    ? 'Smart Auto-Call ON — right scores snap in automatically (typos still wait for CALL or ⌫)!'
-    : 'Manual Call ON — press CALL or Enter to submit every score.', 'cue');
+  refreshCallCopy();
+  setFeedback((state.autoCall ? 'Auto on. ' : 'Manual. ') + callInstructions(state), 'cue');
 }
 
 function flashNumpadMessage(text, hold = 1150) {
@@ -9391,40 +9572,17 @@ function scoreColumns(){
 function appendNumpadDigit(digit) {
   if (!elNumpad.classList.contains('visible') || state.busy) return;
   if (state.numDeltaTimer) { clearTimeout(state.numDeltaTimer); state.numDeltaTimer = null; state.numDeltaText = ''; }
-  if (state.autoCallTimer) { clearTimeout(state.autoCallTimer); state.autoCallTimer = null; }
+  if (state.numInput.length >= scoreColumns()) return;
   // If switching from slate handwriting to physical keyboard typing, clear stale canvas strokes
   // so Backspace trims state.numInput cleanly instead of restoring an older canvas cluster!
   if (chalkPad && chalkPad.hasStrokes()) chalkPad.clear({ silent: true });
-  if (state.numInput.length >= scoreColumns()) return;
   state.numInput += String(digit);
   renderNumpadDisplay();
-  // Smart Auto-Call: snap-accept exact right numeric answer in 135ms (wrong digits NEVER auto-fail!)
-  // In Chalker Mode, pause Auto-Call when rival busted OR when remaining score <= 179 so player deliberately chooses CALL vs CALL + FINISH / BUST!
-  const chNow = state.challenge;
-  const enforceChalkFinish = !state.chalkerMatch || state.chalkerMatch.enforceFinishCalls !== false;
-  const pauseAutoCallForChalker = Boolean(
-    chNow && chNow.kind === 'chalker' && (
-      (chNow.phase === 'chalk_visit' && chNow.busted) ||
-      (chNow.phase === 'chalk_rem' && enforceChalkFinish && chNow.expectedRem <= 179)
-    )
-  );
-  if (state.autoCall && !state.ghostMode && !pauseAutoCallForChalker) {
-    const exp = getExpectedNumericAnswer(state.challenge);
-    if (exp !== null && state.numInput === String(exp)) {
-      elNumDisp.classList.add('snap-ok');
-      const snapStr = state.numInput;
-      state.autoCallTimer = setTimeout(() => {
-        state.autoCallTimer = null;
-        if (elNumpad.classList.contains('visible') && !state.busy && state.numInput === snapStr) {
-          submitNumericAnswer(snapStr);
-        }
-      }, 135);
-    }
-  }
+  queueScoreCall(135);
 }
 
 function backspaceNumpad() {
-  if (state.autoCallTimer) { clearTimeout(state.autoCallTimer); state.autoCallTimer = null; }
+  cancelScoreCall();
   if (state.numDeltaTimer) { clearTimeout(state.numDeltaTimer); state.numDeltaTimer = null; state.numDeltaText = ''; }
   elNumDisp.classList.remove('delta', 'snap-ok');
   if (elNumpad && elNumpad.classList.contains('chalkpad-active') && chalkPad && chalkPad.hasStrokes()) {
@@ -9445,7 +9603,6 @@ function showNumpad(show) {
   document.body.classList.toggle('numpad-open', show);
   state.numInput = '';
   if (chalkPad) chalkPad.clear({ silent: true });
-  syncAutoCallUI();
   if (typeof syncChalkerNumpadButtons === 'function') syncChalkerNumpadButtons();
   renderNumpadDisplay();
   syncChalkAssistUI();
@@ -12009,6 +12166,7 @@ function syncChalkerHudStrip({ madSide = null } = {}) {
 
 function syncChalkerNumpadButtons() {
   if (!elNpChalkerRow) return;
+  syncAutoCallUI();
   const ch = state.challenge;
   const numVisible = Boolean(elNumpad && elNumpad.classList.contains('visible'));
   const isChalker = Boolean(ch && ch.kind === 'chalker' && numVisible);
@@ -12034,8 +12192,7 @@ function syncChalkerNumpadButtons() {
   }
 
   const showBust = ch.phase === 'chalk_visit' && canVisitBust(ch.startScore);
-  const enforceFinish = !state.chalkerMatch || state.chalkerMatch.enforceFinishCalls !== false;
-  const showFinish = ch.phase === 'chalk_rem' && enforceFinish;
+  const showFinish = finishChoice(state);
   elNpChalkerRow.classList.toggle('visible', showBust || showFinish);
   if (elNpBustBtn) elNpBustBtn.classList.toggle('show', showBust);
   if (elNpFinishBtn) elNpFinishBtn.classList.toggle('show', showFinish);
@@ -12929,9 +13086,9 @@ function restoreTurn(c){
       pending={scored:'?',rem:'…'};
     }else{
       ch.subMethod=subtractionMethodInfo(ch.startScore,ch.visitTotal);
-      if(!inAssessment()&&state.hintMode!=='blind')setMethodBadge(visitSubtraction(ch.subMethod.chunk).badge,'fdi-70');
+      if(showScoringMethod())setMethodBadge(visitSubtraction(ch.subMethod.chunk).badge,'fdi-70');
       elScoreBig.textContent=ch.startScore+' − '+ch.visitTotal;
-      elPromptTask.textContent='Subtract your visit. Call what’s left.';
+      elPromptTask.textContent='Enter what’s left and press Call.';
       pending={scored:ch.visitTotal,rem:'?'};
     }
     draw501Slate({pendingLeft:pending,footer:'VISIT '+m.visitNum+' · BACK AT THE OCHE',footer2:elPromptTask.textContent});
@@ -14324,7 +14481,7 @@ function completeChallenge(correct, customMsg = null, customCueLines = null) {
 
 // Honest Missed-Double / Bust Resolution for Match-Finish Throw (Levels 5–7):
 // Keeps the Maths Ledger accurate (Route ✓) while NEVER faking "GAME SHOT!" or gifting a Brass Pip on a miss!
-function completeMissedFinish(ch, res, routeLabel = 'Route') {
+function completeMissedFinish(ch, res, routeLabel = 'Route', close=false) {
   const id = challengeItemId(ch);
   const ms = performance.now() - state.challengeStartMs;
   if (!state.ghostMode) {
@@ -14342,7 +14499,7 @@ function completeMissedFinish(ch, res, routeLabel = 'Route') {
   }
   state.missedDoubleStreak = Math.min(6, (state.missedDoubleStreak || 0) + 1);
   const strugglingDoubles = state.missedDoubleStreak >= 3;
-  applyFlowEvent({ type: 'wire_miss', severity: res.outcome === 'bust' ? 'bust' : 'outside' }, { silent: true });
+  applyFlowEvent({ type: 'wire_miss', severity: res.outcome === 'bust' ? 'bust' : close?'close':'outside' }, { silent: true });
   if (res.outcome === 'bust') {
     audio.playPubGroan();
     spawnCallout('💥 BUST! (ROUTE ✓)', { x: 0, y: 0.30, style: 'warn' });
@@ -14351,9 +14508,7 @@ function completeMissedFinish(ch, res, routeLabel = 'Route') {
         trev.triggerBevFinishingHandover();
       } else {
         trev.unlockCast('bev');
-        trev.say("Oh, busted! Don't look at Trevor, love — he busted forty-two on our anniversary! Shake it off and smash the next visit!", {
-          speaker: 'bev', mood: 'cheer', holdMs: 3200, forceOpen: true, speak: true, clipId: 'bev_voice_bust',
-        });
+        trev.quickRead('bev_voice_inside_halve',{speaker:'bev',mood:'cheer'});
       }
     } else {
       trev.sayDeck('bust', { speaker: 'trev', mood: 'wince', holdMs: 2600, forceOpen: true, speak: true });
@@ -14366,11 +14521,9 @@ function completeMissedFinish(ch, res, routeLabel = 'Route') {
         trev.triggerBevFinishingHandover();
       } else {
         trev.unlockCast('bev');
-        trev.say("Unlucky, love — your maths route was spot-on, the wire just didn't play fair this visit. Shake it off, next one's yours!", {
-          speaker: 'bev', mood: 'cheer', holdMs: 3400, forceOpen: true, speak: true, clipId: 'bev_voice_miss_honest',
-        });
+        trev.quickRead('bev_voice_miss_honest',{speaker:'bev',mood:'cheer',forceOpen:true});
       }
-    } else {
+    } else if(close){
       trev.say("Ooh, kissed the wire! Knees knocking a bit, pal? Deep breath, next arrow's in!", {
         speaker: 'trev', mood: 'wince', holdMs: 2600, forceOpen: true, speak: true, clipId: 'nerve_wire_gasp',
       });
@@ -14412,35 +14565,35 @@ function processFinishThrowOutcome(ch, res, usedBreath, dropXY, { routeLabel, on
   }
 
   ch.recoveryDart=res.landedCode||'MISS';
+  const close=nearFinishWire(dropXY.target,dropXY);
   if (res.outcome === 'outside_retry') {
     state.missedDoubleStreak = Math.min(6, (state.missedDoubleStreak || 0) + 1);
     const strugglingDoubles = state.missedDoubleStreak >= 3;
-    applyFlowEvent({ type: 'wire_miss', severity: 'outside' }, { silent: true });
+    applyFlowEvent({ type: 'wire_miss', severity: close?'close':'outside' }, { silent: true });
     ch.recoveryMode = 'live_double';
     audio.playPubGasp();
-    spawnCallout(`😱 WIRED ${res.nextTarget} · DART 3 LEFT!`, { x: dropXY.x, y: dropXY.y + 0.22, style: 'warn' });
-    elPromptSub.textContent = 'Dart 3 · Wire Retry (1 Dart Left)';
-    elPromptTask.textContent = `Wired ${res.nextTarget} (${res.remLeft} left) — 1 dart in hand! Click ${res.nextTarget} to try again!`;
+    const miss=close?'Wired':'Outside';
+    spawnCallout(`${miss} ${res.nextTarget} · ONE LEFT`, { x: dropXY.x, y: dropXY.y + 0.22, style: 'warn' });
+    elPromptSub.textContent = 'Dart 3 · One left';
+    elPromptTask.textContent = `${miss} ${res.nextTarget}. Still on ${res.remLeft}. Aim for ${res.nextTarget} again.`;
     renderChalkboard({
-      header: 'DART 3 · WIRE RETRY',
+      header: 'DART 3 · TRY AGAIN',
       big: res.remLeft,
       sub: `Missed outside (${res.landedCode}) · 1 dart left!`,
       lines: [
         `Still on ${res.nextTarget} (${res.remLeft})!`,
-        'Practice Pace — calm release on Dart 3!',
+        'Settle back into your rhythm.',
       ],
     });
-    setFeedback(`Right on the wire! 1 dart still in hand — click ${res.nextTarget} to go again!`, 'warn');
+    setFeedback(`${close?'Right on the wire!':'No score.'} One more at ${res.nextTarget}.`, 'warn');
     if (strugglingDoubles) {
       if (!mastery.data.bevFinishingIntroDone) {
         trev.triggerBevFinishingHandover();
       } else {
         trev.unlockCast('bev');
-        trev.say("Right on the wire, love — don't snatch at it! You've still got a dart in your hand. Hit Deep Breath, straight glass, steady hand — go again!", {
-          speaker: 'bev', mood: 'cheer', holdMs: 3400, forceOpen: true, speak: true, clipId: 'bev_voice_wire_dart3',
-        });
+        trev.quickRead(close?'bev_voice_wire_dart3':'bev_voice_nerves',{speaker:'bev',mood:'cheer',forceOpen:true});
       }
-    } else {
+    } else if(close){
       trev.say("Ooh, kissed the wire! Knees knocking a bit, pal? Deep breath, next arrow's in!", {
         speaker: 'trev', mood: 'wince', holdMs: 2600, forceOpen: true, speak: true, clipId: 'nerve_wire_gasp',
       });
@@ -14482,7 +14635,7 @@ function processFinishThrowOutcome(ch, res, usedBreath, dropXY, { routeLabel, on
           speaker: 'bev', mood: 'cheer', holdMs: 3400, forceOpen: true, speak: true, clipId: 'bev_voice_inside_halve',
         });
       }
-    } else if (inside) {
+    } else if (inside&&close) {
       trev.say("Ooh, kissed the wire! Knees knocking a bit, pal? Deep breath, next arrow's in!", {
         speaker: 'trev', mood: 'wince', holdMs: 2600, forceOpen: true, speak: true, clipId: 'nerve_wire_gasp',
       });
@@ -14530,7 +14683,7 @@ function processFinishThrowOutcome(ch, res, usedBreath, dropXY, { routeLabel, on
           speaker: 'bev', mood: 'cheer', holdMs: 3600, forceOpen: true, speak: true, clipId: 'bev_voice_odd_leave',
         });
       }
-    } else if (inside) {
+    } else if (inside&&close) {
       trev.say("Ooh, kissed the wire! Knees knocking a bit, pal? Deep breath, next arrow's in!", {
         speaker: 'trev', mood: 'wince', holdMs: 2600, forceOpen: true, speak: true, clipId: 'nerve_wire_gasp',
       });
@@ -14540,7 +14693,7 @@ function processFinishThrowOutcome(ch, res, usedBreath, dropXY, { routeLabel, on
   }
 
   // Final dart missed OR Bust -> Honest outcome (NEVER fake "GAME SHOT!")
-  completeMissedFinish(ch, res, routeLabel);
+  completeMissedFinish(ch, res, routeLabel,close);
 }
 
 /* ---------- Player & Ghost Interaction Handlers ---------- */
@@ -14576,7 +14729,7 @@ function betweenDarts(ch,speak,delay=1640){
   const visit=ch.darts, n=visit.length, leg=state.match501;
   setTimeout(()=>{
     if(state.challenge!==ch||ch.darts!==visit||visit.length!==n||ch.phase!=='throw'||ch.inFlight||
-      state.match501!==leg||state.busy||state.ghostMode||audio.voiceSrc||trev.bar?.active||
+      state.match501!==leg||state.busy||state.ghostMode||audio.voiceSrc||trev.bar?.active||trev.browserSpeaking||
       document.hidden||elDrawerBg.classList.contains('open')||replay.open||state.theaterOpen||
       state.kevDemoActive||matchroom.open||club.open||tour?.visible||state.briefingOpen||
       (aimGauge.active&&(!aimGauge.isOche||aimGauge.oche.state!=='armed')))return;
@@ -14656,7 +14809,7 @@ function commit301Dart(aimedBed, landedBed, pt, zone = null) {
   const ringScale = sweetHit ? 3.5 : 2.3;
   ch.inFlight=!state.ghostMode;
   throwDartTo(dartPt.x, dartPt.y, {
-    kind: landed.ring, accent: 0x8f231e, wireTink: landed.code === 'MISS', ringHex, ringScale,
+    kind: landed.ring, accent: 0x8f231e, wireTink: landed.code==='MISS'&&Math.hypot(dartPt.x,dartPt.y)>R_BOARD_EDGE, ringHex, ringScale,
     onLand: !state.ghostMode ? () => {
       if(state.challenge!==ch||!ch.inFlight)return;
       ch.inFlight=false;
@@ -14681,7 +14834,7 @@ function commit301Dart(aimedBed, landedBed, pt, zone = null) {
 // Wire coaching is for the next arrow. Dart three already has a total
 // to announce, and a line about the pair may still be finishing.
 function reactToPulledDart(aim,landed,warn){
-  if(state.ghostMode||!state.dartsLeft||audio.voiceSrc||trev.bar?.active)return;
+  if(state.ghostMode||!state.dartsLeft||audio.voiceSrc||trev.bar?.active||trev.browserSpeaking)return;
   if(!checkWrongBedNeighbour(aim,landed)&&warn)
     trev.sayDeck(missedBedDeck(aim,landed),{mood:'wince',holdMs:2000,speak:true});
 }
@@ -14755,7 +14908,7 @@ function mark301Dart(ch,aimedBed,landed,dartPt,zone,pulled,sweetHit){
       state.hintShown = false;
       state.challengeStartMs = performance.now();
       state.bellChimed = false;
-      setMethodBadge(state.inTrial ? null : 'Method: Group 2 Known Darts + 3rd', 'fdi-60');
+      setMethodBadge(showScoringMethod() ? 'Method: Group 2 Known Darts + 3rd' : null, 'fdi-60');
       elPromptSub.textContent = `${state.inTrial ? 'Pub Trial' : 'Level 4'} · Step 1: Chalk Visit`;
       elPromptTask.textContent = `Darts: ${dartList} — add them & press CALL!`;
       setVisitDartReadout(ch.darts, ch.dartCoords, { labelPrefix: 'YOUR 3:' });
@@ -14930,24 +15083,22 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
     });
     responses.push(()=>{
       if(onAir&&state.missedDoubleStreak<3&&commentary.bust(m))return;
+      // The score and crowd are already live. A bust story can wait
+      // for another visit if it would cut off a player's coaching cue.
+      if(audio.voiceSrc||trev.bar?.active||trev.browserSpeaking)return;
       if (wasMatchDoubleAttempt && state.missedDoubleStreak >= 3) {
         if (!mastery.data.bevFinishingIntroDone) {
           trev.triggerBevFinishingHandover();
         } else {
           trev.unlockCast('bev');
-          trev.say("Oh, busted! Don't look at Trevor, love — he busted forty-two on our anniversary! Shake it off and smash the next visit!", {
-            speaker: 'bev', mood: 'cheer', holdMs: 3200, forceOpen: true, speak: true, clipId: 'bev_voice_bust',
-          });
+          trev.quickRead('bev_voice_inside_halve',{speaker:'bev',mood:'cheer'});
         }
       } else if (wasMatchDoubleAttempt) {
         trev.sayDeck('bust', { mood:'wince', holdMs:2400, speak:true });
       } else if (audit && audit.grade === 'bad' && !onAir) {
         reviewAim(m,audit);
       } else if (mastery.data.metBev && Math.random() < 0.35) {
-        trev.sayExchange([
-          { who: 'bev', mood: 'wince', holdMs: 3200, clipId: 'bev_voice_bust', txt: "Oh, busted! Don't look at Trevor, love — he busted 42 on our anniversary! Shake it off and smash the next visit!" },
-          { who: 'trev', mood: 'wince', holdMs: 2400, clipId: 'trev_reply_bev', txt: "Oi, watch it Bev! That 42 bust on our anniversary was a dodgy dart flight and you know it!" },
-        ]);
+        trev.quickRead('bev_voice_inside_halve',{speaker:'bev',mood:'cheer'});
       } else {
         trev.sayDeck('bust', { mood: 'wince', holdMs: 2400, speak: true });
       }
@@ -15044,7 +15195,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
   // Proportional Flow updates on non-winning 501 darts (sweet hits charge, wire clips / strays drain proportionally!)
   if (!state.ghostMode) {
     if (wasMatchDoubleAttempt || landed.code === 'MISS') {
-      applyFlowEvent({ type: 'wire_miss', severity: 'outside' }, { silent: true, publish:show });
+      applyFlowEvent({ type: 'wire_miss', severity: wasMatchDoubleAttempt&&nearFinishWire(aimedBed.code,dartPt)?'close':'outside' }, { silent: true, publish:show });
     } else if (sweetHit) {
       applyFlowEvent({ type: 'throw_hit', quality: 'clean' }, { silent: true, publish:show });
     } else if (zone === 'red' && pulled) {
@@ -15069,33 +15220,29 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
         if(state.dartsLeft)betweenDarts(ch,()=>{
           if(landed.code==='MISS'){
             trev.say("I'll put that one down to the draught.", { speaker:'trev', mood:'wince', speak:false });
-          }else{
+          }else if(landed.sector===aimedBed.sector){
+            trev.say(landed.code==='25'?'Just outside the bull.':'Right number. Inside the double.',{speaker:'trev',mood:'wince',speak:false});
+          }else if(adjacentWedges(aimedBed.sector,landed.sector)){
             trev.onWrongBedNeighbour();
           }
         },420);
         return;
       }
       const comfort=()=>{
-        const bankedBevs = (state.flowBank && state.flowBank.bevTokens) || 0;
         if (!mastery.data.bevFinishingIntroDone) {
           trev.triggerBevFinishingHandover();
         } else {
+          // A wide dart has missed the board. Don't tell the player it
+          // clipped a wire or that a double is still on after the visit.
           trev.unlockCast('bev');
-          const useBankedNudge = bankedBevs > 0 && !state.bevMatchVisitActive;
-          const hasDartLeft = state.dartsLeft > 0;
-          const bevTxt = useBankedNudge
-            ? "Right on the wire, darling — you've got Bev in the Bank! Hit Call Bev [V] and I'll steady your arm right now!"
-            : hasDartLeft
-              ? "Right on the wire, love — don't snatch at it! You've still got a dart in your hand. Hit Deep Breath, straight glass, steady hand — go again!"
-              : "Deep breath, darling! Ignore the noisy lot at the bar — steady hand, pin that double, and the next gin's on Trevor!";
-          const bevCid = useBankedNudge ? 'bev_voice_banked_nudge' : (hasDartLeft ? 'bev_voice_wire_dart3' : 'bev_voice_nerves');
-          trev.say(bevTxt, {
-            speaker: 'bev', mood: 'cheer', holdMs: 3600, forceOpen: true, speak: true, clipId: bevCid,
-          });
+          const left=state.dartsLeft>0;
+          const canPin=left&&newRem!==50&&isCheckoutable1Dart(newRem);
+          const id=canPin?'bev_reply_straw':left?'bev_voice_inside_halve':'bev_voice_miss_honest';
+          trev.quickRead(id,{speaker:'bev',mood:'cheer'});
         }
       };
       if(state.dartsLeft)betweenDarts(ch,comfort);
-      else if(automatic(m)&&!audio.voiceSrc&&!trev.bar?.active)comfort();
+      else if(automatic(m)&&!audio.voiceSrc&&!trev.bar?.active&&!trev.browserSpeaking)comfort();
     });
   }
 
@@ -15310,7 +15457,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
         state.hintShown = false;
         state.challengeStartMs = performance.now();
         state.bellChimed = false;
-        setMethodBadge(hasIgnoredNotIn ? 'Before double in = 0' : 'Pair two darts, then add the third', 'fdi-60');
+        setMethodBadge(hasIgnoredNotIn ? 'Before double in = 0' : showScoringMethod() ? 'Pair two darts, then add the third' : null, 'fdi-60');
         elScoreBig.textContent = 'Start '+ch.startScore;
         elPromptSub.textContent = `Level 9 · Chalk Visit #${m.visitNum}`;
         elPromptTask.textContent = callVisitTask(ch,diSum);
@@ -15773,18 +15920,17 @@ function handleBoardClick(bed, rawXY) {
           setBridgeBadge(fdi);
           // Mark the number just played. Its partner stays hidden until a cue.
           showBoardOverlays(buildFdiNumberOverlays(fdi, { showT: true, showD: guided, link: guided }));
-          const compTip = fdi.comp10 !== undefined ? ` (or 10-${it.score % 10}=${fdi.comp10})` : '';
           elPromptTask.textContent = guided
             ? `${bed.code} hits! Solve ${fdi.tNum} + ? = ${fdi.sum}`
             : `${bed.code} hits! Hit the double (Rule of ${fdi.sum} — no peek!)`;
           renderChalkboard({
             header: `RULE OF ${fdi.sum}`, big: it.score, sub: `${bed.code} embedded · No peek!`,
             lines: guided
-              ? [`${fdi.tNum} + ? = ${fdi.sum}${compTip}`, 'Tap the double without dividing!']
+              ? [`${fdi.tNum} + ? = ${fdi.sum}`, 'Tap the double without dividing!']
               : [`Use ${fdi.decade} Rule of ${fdi.sum} to snap the double!`],
           });
           setFeedback(guided
-            ? `${bed.code} hits! Solve ${fdi.tNum} + ? = ${fdi.sum}${compTip} (press Cue [H] if stuck)`
+            ? `${bed.code} hits! Solve ${fdi.tNum} + ? = ${fdi.sum} (press Cue [H] if stuck)`
             : `${bed.code} hits! Snap the double using Rule of ${fdi.sum} — no chalkboard peek!`, 'cue');
         } else {
           const nextOut = state.remainingScore === 50 ? 'BULL' : 'D' + (state.remainingScore / 2);
@@ -15804,7 +15950,8 @@ function handleBoardClick(bed, rawXY) {
         throwDartTo(x, y, { kind: bed.ring, wireTink: true });
         if (!state.inTrial) applyChallengeHint(false);
         const visLink = GOLDEN_44_VISUAL_LINKS[it.score];
-        completeChallenge(false, `${bed.code} leaves ${remAfter} (not a 1-dart finish). ${it.cue}${visLink ? ` (${visLink})` : ''}`);
+        const reason = explainRoute(it.score, bed.code, '')?.explanation || `${bed.code} leaves ${remAfter}. You can’t finish that with one dart.`;
+        completeChallenge(false, `${reason} ${it.cue}${visLink ? ` (${visLink})` : ''}`);
       }
     } else if (state.stepIndex === 1) {
       if (ch.recoveryMode === 'odd_setup') {
@@ -15866,7 +16013,8 @@ function handleBoardClick(bed, rawXY) {
       } else {
         throwDartTo(x, y, { kind: bed.ring, wireTink: true });
         const fdiTip = ch.usedFdi && fdi ? ` Solve ${fdi.tNum} + ? = ${fdi.sum}!` : ` Need ${targetOut} (${state.remainingScore})!`;
-        completeChallenge(false, `Not ${bed.code}!${fdiTip}`);
+        const reason = !ch.recoveryDart && explainRoute(it.score, ch.chosenFirst, bed.code)?.explanation;
+        completeChallenge(false, reason || `Not ${bed.code}!${fdiTip}`);
       }
     }
     return;
@@ -16281,7 +16429,6 @@ function handleBoardClick(bed, rawXY) {
         if (usedFdiTreble) {
           elScoreBig.textContent = String(ch.afterDart1Score);
           showBoardOverlays(buildFdiNumberOverlays(fdi, { showT: true, showD: guided, link: guided }));
-          const compTip = fdi.comp10 !== undefined ? ` (or 10-${ch.afterDart1Score % 10}=${fdi.comp10})` : '';
           elPromptTask.textContent = guided
             ? `${bed.code} hits! Solve ${fdi.tNum} + ? = ${fdi.sum}`
             : `${bed.code} hits! Finish ${it.score} (Rule of ${fdi.sum} — no peek!)`;
@@ -16289,11 +16436,11 @@ function handleBoardClick(bed, rawXY) {
             header: `RULE OF ${fdi.sum} FINISH`, big: ch.afterDart1Score,
             sub: `${ch.openedWith} -> ${bed.code} embedded`,
             lines: guided
-              ? [`${fdi.tNum} + ? = ${fdi.sum}${compTip}`, 'No division peek — hit the double!']
+              ? [`${fdi.tNum} + ? = ${fdi.sum}`, 'No division peek — hit the double!']
               : [`${it.score} on the wire!`, `Use Rule of ${fdi.sum} for Dart 3!`],
           });
           setFeedback(guided
-            ? `${bed.code} hits! Solve ${fdi.tNum} + ? = ${fdi.sum}${compTip}`
+            ? `${bed.code} hits! Solve ${fdi.tNum} + ? = ${fdi.sum}`
             : `${bed.code} hits! Hit Dart 3 using Rule of ${fdi.sum} (no peek!)`, 'cue');
         } else {
           elScoreBig.textContent = String(leaves);
@@ -16374,7 +16521,12 @@ function handleBoardClick(bed, rawXY) {
 function submitNumericAnswer(rawStr, opts = {}) {
   const ch=state.challenge;
   try { return markNumber(rawStr,opts); }
-  finally { if(ch===state.challenge)saveOwnTurn(ch); }
+  finally {
+    // An accepted visit may move straight from adding to subtracting
+    // without reopening the pad. Leave the next question a blank slate.
+    if (ch===state.challenge && rawStr && !state.numInput && chalkPad?.hasStrokes()) chalkPad.clear({silent:true});
+    if (ch===state.challenge) saveOwnTurn(ch);
+  }
 }
 function markNumber(rawStr, opts) {
   clearNumpadTimers();
@@ -16602,7 +16754,8 @@ function markNumber(rawStr, opts) {
         state.bellChimed = false;
         const method = subtractionMethodInfo(ch.startScore, ch.visitTotal);
         ch.subMethod = method;
-        const use3Part = Boolean(ch.guidedBridge3Part && !state.inTrial && state.hintMode !== 'blind' && method.chunk && method.chunk.canBridge100 && method.chunk.bridgeSteps);
+        const guide = showScoringMethod();
+        const use3Part = Boolean(ch.guidedBridge3Part && guide && method.chunk && method.chunk.canBridge100 && method.chunk.bridgeSteps);
         if (use3Part) {
           ch.bridgeSteps = method.chunk.bridgeSteps;
           ch.subPart = 0;
@@ -16622,13 +16775,13 @@ function markNumber(rawStr, opts) {
         } else {
           ch.bridgeSteps = null;
           ch.subPart = 0;
-          setMethodBadge(state.inTrial ? null : method.badge, 'fdi-70');
+          setMethodBadge(guide ? method.badge : null, 'fdi-70');
           elPromptSub.textContent = `${state.inTrial ? 'Pub Trial' : 'Level 4'} · Step 2: Subtract!`;
           elScoreBig.textContent = `${ch.startScore} - ${ch.visitTotal}`;
-          elPromptTask.textContent = `Take ${ch.visitTotal} off ${ch.startScore} & press CALL!`;
+          elPromptTask.textContent = 'Enter what’s left and press Call.';
           renderNumpadDisplay();
           syncChalkAssistUI();
-          const isUnder50Sub = !state.inTrial && !state.ghostMode && ch.visitTotal > 0 && ch.visitTotal < 50 && (ch.visitTotal % 10 !== 0);
+          const isUnder50Sub = guide && !state.ghostMode && ch.visitTotal > 0 && ch.visitTotal < 50 && (ch.visitTotal % 10 !== 0);
           const ceil10 = isUnder50Sub ? Math.ceil(ch.visitTotal / 10) * 10 : 0;
           const addBack10 = isUnder50Sub ? (ceil10 - ch.visitTotal) : 0;
           const subFooterHint = isUnder50Sub
@@ -16638,16 +16791,16 @@ function markNumber(rawStr, opts) {
             startOverride: ch.startScore,
             pending: { scored: ch.visitTotal, rem: '?' },
             footer: `${ch.startScore} - ${ch.visitTotal} = ?`,
-            footer2: state.inTrial ? 'Call the new score!' : subFooterHint,
+            footer2: guide ? subFooterHint : 'Enter what’s left.',
           });
-          setFeedback(`${fastSmallCalc ? 'Chalk Chain (+2.5s momentum)! ' : ''}Visit = ${ch.visitTotal} ✓! Now take ${ch.visitTotal} off ${ch.startScore}${state.inTrial ? '' : ' (' + subFooterHint + ')'}!`, 'ok');
+          setFeedback(`${fastSmallCalc ? 'Chalk Chain (+2.5s momentum)! ' : ''}Visit = ${ch.visitTotal} ✓! Now take ${ch.visitTotal} off ${ch.startScore}${guide ? ' (' + subFooterHint + ')' : ''}!`, 'ok');
           if (!trev.bar?.active && isUnder50Sub && !state.l4Under50TipShown) {
             state.l4Under50TipShown = true;
             trev.unlockCast('kev');
             trev.say(`Quick under-50 shortcut! Round ${ch.visitTotal} up to ${ceil10}: take ${ceil10} off ${ch.startScore}, then add ${addBack10} back!`, {
               speaker: 'kev', mood: 'cheer', holdMs: 4600, forceOpen: true, speak: false,
             });
-          } else if (!state.ghostMode && !state.inTrial && !trev.bar?.active && !mastery.data.subTrickExplained && method.chunk?.canBridge100) {
+          } else if (guide && !state.ghostMode && !trev.bar?.active && !mastery.data.subTrickExplained && method.chunk?.canBridge100) {
             mastery.data.subTrickExplained = true;
             mastery.save();
             trev.unlockCast('kev');
@@ -16941,11 +17094,11 @@ function markNumber(rawStr, opts) {
         state.bellChimed = false;
         const method = subtractionMethodInfo(ch.startScore, ch.visitTotal);
         ch.subMethod = method;
-        const guide=inAssessment()||state.hintMode==='blind'?null:visitSubtraction(method.chunk);
+        const guide=showScoringMethod()?visitSubtraction(method.chunk):null;
         setMethodBadge(guide?.badge,'fdi-70');
         elPromptSub.textContent = `Level 9 · Subtract from ${ch.startScore}`;
         elScoreBig.textContent = `${ch.startScore} - ${ch.visitTotal}`;
-        elPromptTask.textContent = `Take ${ch.visitTotal} off ${ch.startScore} & press CALL!`;
+        elPromptTask.textContent = 'Enter what’s left and press Call.';
         syncChalkAssistUI();
         draw501Slate({
           pendingLeft: { scored: ch.visitTotal, rem: '?' },
@@ -17123,6 +17276,7 @@ function claimPlayerControl() {
   dismissWelcome();
   if (state.ghostMode) {
     state.ghostMode = false;
+    refreshCallCopy();
     state.challengeStartMs = performance.now();
     state.bellChimed = false;
     updateHudStats();
@@ -17274,6 +17428,8 @@ canvas.addEventListener('pointermove', (e) => {
 });
 
 canvas.addEventListener('pointerdown', (e) => {
+  // A second finger must not take over the bed under the first.
+  if(e.pointerType==='touch' && !e.isPrimary){e.preventDefault();return;}
   if (matchroom?.open) {
     e.preventDefault();
     if (!matchroom.choosing || e.button !== 0) return;
@@ -17353,6 +17509,7 @@ canvas.addEventListener('pointerdown', (e) => {
     state.isTouch = true;
     e.preventDefault();
     if (!audio.ctx) { audio.unlock(); syncSoundPillUI(); }
+    if(state.challenge?.inFlight)return;
     const wasGhost = state.ghostMode;
     if (wasGhost && TREV_THEATER_LESSONS[state.stage] && !(mastery.data.seenLessons && mastery.data.seenLessons[state.stage])) {
       selectStage(state.stage, true);
@@ -17398,9 +17555,11 @@ canvas.addEventListener('touchend', e => {
   if (e.cancelable && elLevelUp.classList.contains('show')) e.preventDefault();
 }, { passive: false });
 
-canvas.addEventListener('pointercancel', () => {
-  if (touchAim.active) hideTouchAimPill();
-});
+for(const type of ['pointercancel','lostpointercapture']){
+  canvas.addEventListener(type,e=>{
+    if(touchAim.active && touchAim.pointerId===e.pointerId)hideTouchAimPill();
+  });
+}
 
 // Keyboard support (Digits, Enter, Backspace, H=Cue, N=Next, L=Ledger, S=Deep Breath)
 window.addEventListener('keydown', (e) => {
@@ -17412,7 +17571,12 @@ window.addEventListener('keydown', (e) => {
   if (lab?.active) {
     if(!e.target.closest?.('select')&&steps.keydown(e))return;
     if(e.target.closest?.('#throw-lab button,#throw-lab select,#lab-slip button') && e.key!=='Escape')return;
-    if(e.key==='Escape'){e.preventDefault();if(aimGauge.active){cancelAimGauge();lab.cancel();}else lab.close();return;}
+    if(e.key==='Escape'){
+      e.preventDefault();
+      if(e.repeat)return;
+      if(aimGauge.active){cancelAimGauge();lab.cancel();}else lab.back();
+      return;
+    }
     if(!aimGauge.active){
       if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();document.querySelector('[data-lab=again]').click();}
       return;
@@ -17519,30 +17683,7 @@ window.addEventListener('keydown', (e) => {
     if (aimGauge.isOche) {
       if (e.key === ' ' && !e.repeat && aimGauge.oche.state === 'armed') {
         if (!audio.ctx) { audio.unlock(); syncSoundPillUI(); }
-        // Spacebar Hold-on-Line -> Release-on-Height: immediately locks horizontal alignment where Space was pressed!
-        const stamp=throwTime(e);
-        const displayU=aimGauge.horizU;
-        updateAimGauge(0,stamp);
-        aimGauge.oche.pressDelta=displayU-aimGauge.oche.baseHoriz;
-        aimGauge.oche.lockedHorizU = aimGauge.oche.baseHoriz;
-        aimGauge.oche.trim = 0;
-        aimGauge.oche.trimAt = stamp;
-        document.body.classList.add('oche-pulling');
-        aimGauge.oche.state = 'pulling';
-        aimGauge.oche.viaSpace = true;
-        if(state.clinicActive&&mastery.data.flick)renderClinicLeftSlate(TREV_3BEAT_CLINIC_STEPS[state.clinicIdx]);
-        aimGauge.oche.lockTime = null;
-        aimGauge.oche.spaceDownAt = stamp;
-        aimGauge.oche.pullStartedAt = aimGauge.oche.spaceDownAt;
-        aimGauge.oche.pullMoveStartedAt = aimGauge.oche.spaceDownAt;
-        aimGauge.oche.drawTempoMult = 1.0;
-        aimGauge.oche.pullNorm = 0.14;
-        aimGauge.oche.maxPullNorm = 0.14;
-        aimGauge.oche.arcT = 0;
-        aimGauge.oche.overheldSec = 0;
-        aimGauge.oche.lastTickIdx = -1;
-        aimGauge.oche.pauseChimed = false;
-        updateAimGauge(0,stamp);
+        beginTimedDraw(throwTime(e));
       }
       return;
     }
@@ -17605,7 +17746,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     claimPlayerControl();
     submitNumericAnswer(state.numInput);
-  } else if (e.key.toLowerCase() === 'f' && elNumpad.classList.contains('visible') && state.challenge && state.challenge.kind === 'chalker' && state.challenge.phase === 'chalk_rem' && (!state.chalkerMatch || state.chalkerMatch.enforceFinishCalls !== false)) {
+  } else if (e.key.toLowerCase() === 'f' && elNumpad.classList.contains('visible') && finishChoice(state)) {
     e.preventDefault();
     claimPlayerControl();
     if (!state.numInput) {
@@ -17677,59 +17818,26 @@ if (elChalkPadCanvas) {
     chipsEl: elChalkPadChips,
     hintEl: elChalkPadHint,
     columns: scoreColumns,
-    canDetectCircle: () => Boolean(
-      state.challenge && state.challenge.kind === 'chalker' && state.challenge.phase === 'chalk_rem'
-      && (!state.chalkerMatch || state.chalkerMatch.enforceFinishCalls !== false)
-    ),
-    onFinishCircle: (text) => {
-      if (!elNumpad.classList.contains('visible') || state.busy || !text) return;
-      if (state.autoCallTimer) { clearTimeout(state.autoCallTimer); state.autoCallTimer = null; }
-      state.numInput = String(text).slice(0, scoreColumns());
-      renderNumpadDisplay();
-      elNumDisp.classList.add('snap-ok');
-      setFeedback(`⭕ Finish circled on slate (${state.numInput}) — calling finish!`, 'ok');
-      const snapStr = state.numInput;
-      state.autoCallTimer = setTimeout(() => {
-        state.autoCallTimer = null;
-        if (elNumpad.classList.contains('visible') && !state.busy && state.numInput === snapStr) {
-          submitNumericAnswer(snapStr, { calledFinish: true });
-        }
-      }, 260);
+    canDetectCircle: () => !state.ghostMode && finishChoice(state),
+    onFinishCircle: () => {
+      // The recogniser has already passed the digits to onChange.
+      if (!elNumpad.classList.contains('visible') || !state.numInput || !finishChoice(state) || state.ghostMode || state.busy) return;
+      setFeedback(`Finish circled · ${state.numInput}`, 'ok');
+      queueScoreCall(260, true);
     },
     onStrokeStart: () => {
       claimPlayerControl();
-      if (state.autoCallTimer) { clearTimeout(state.autoCallTimer); state.autoCallTimer = null; }
+      cancelScoreCall();
       if (state.numDeltaTimer) { clearTimeout(state.numDeltaTimer); state.numDeltaTimer = null; state.numDeltaText = ''; }
       if (!audio.ctx) { audio.unlock(); syncSoundPillUI(); }
       audio.playChalk();
     },
     onChange: (text, meta) => {
       if (!elNumpad.classList.contains('visible') || state.busy) return;
-      if (state.autoCallTimer) { clearTimeout(state.autoCallTimer); state.autoCallTimer = null; }
       state.numInput = String(text || '').slice(0, scoreColumns());
       renderNumpadDisplay();
-      const chNow = state.challenge;
-      const enforceChalkFinish = !state.chalkerMatch || state.chalkerMatch.enforceFinishCalls !== false;
-      const pauseAutoCallForChalker = Boolean(
-        chNow && chNow.kind === 'chalker' && (
-          (chNow.phase === 'chalk_visit' && chNow.busted) ||
-          (chNow.phase === 'chalk_rem' && enforceChalkFinish && chNow.expectedRem <= 179)
-        )
-      );
-      if (state.autoCall && !state.ghostMode && !pauseAutoCallForChalker && state.numInput) {
-        const exp = getExpectedNumericAnswer(chNow);
-        if (exp !== null && state.numInput === String(exp)) {
-          elNumDisp.classList.add('snap-ok');
-          const snapStr = state.numInput;
-          const waitMs = meta && meta.fromChipFix ? 320 : 720;
-          state.autoCallTimer = setTimeout(() => {
-            state.autoCallTimer = null;
-            if (elNumpad.classList.contains('visible') && !state.busy && state.numInput === snapStr) {
-              submitNumericAnswer(snapStr);
-            }
-          }, waitMs);
-        }
-      }
+      if (meta?.finishCircled) cancelScoreCall();
+      else queueScoreCall(meta?.fromChipFix ? 320 : 720);
     },
   });
 }
@@ -17741,14 +17849,15 @@ if (elNpChalkPadBtn) {
     if (isChalker) state.chalkPadMode = !state.chalkPadMode;
     else state.chalkPadDrillMode = !state.chalkPadDrillMode;
     const nowPad = isChalker ? state.chalkPadMode : state.chalkPadDrillMode;
+    clearNumpadTimers();
+    refreshCallCopy();
     state.numInput = '';
     if (chalkPad) chalkPad.clear({ silent: true });
     syncChalkerNumpadButtons();
     renderNumpadDisplay();
     if (isChalker) return;
-    setFeedback(nowPad
-      ? '✍️ Chalkboard Slate ON — draw digits with your finger or mouse!'
-      : '⌨️ Numeric Keypad ON — tap digits or type on your keyboard!', 'cue');
+    setFeedback(nowPad ? 'Write the digits on the slate.' :
+      state.isTouch ? 'Tap the digits on the keypad.' : 'Use the keypad or type the digits.', 'cue');
   });
 }
 if (elCpClearBtn) elCpClearBtn.addEventListener('click', () => {
@@ -18019,13 +18128,7 @@ function primeBoardDraw(e){
 if (elAimOchePad) {
   function readStroke(oche,e,stamp) {
     const sample=returnStroke(oche.stroke,e.clientX-oche.startX,e.clientY-oche.startY,stamp,oche.span);
-    oche.stroke=sample;
-    oche.pullNorm=oche.maxPullNorm=sample.pull;
-    if(sample.ready && oche.state==='pulling'){
-      oche.state='paused';
-      audio.playOchePause(oche.rhythmPreview?.streak||0);
-      triggerHaptic(12);
-    }
+    setReturnStroke(oche,sample);
   }
   const startDraw=(e,source,origin=e)=>{
     if (!e.isPrimary) return;
@@ -18053,7 +18156,9 @@ if (elAimOchePad) {
     oche.pressU = null;
     oche.lockedHorizU = null;
     oche.pullStartedAt = throwTime(origin);
-    oche.span = e.pointerType==='touch' ? 74 : 82;
+    oche.touch=e.pointerType==='touch';
+    oche.span=source===canvas ? drawSpan(oche.touch,usesStroke())
+      : padGeometry(elAimOchePad.clientHeight,oche.touch,usesStroke()).span;
     oche.lastDraw=origin.lastDraw||{x:0,y:0,t:oche.pullStartedAt};
     oche.pullMoveStartedAt = 0;
     oche.drawTempoMult = 1.0;
@@ -18066,10 +18171,9 @@ if (elAimOchePad) {
     // A press on the board selects the bed. Its first downward movement
     // starts a direct draw. On the pad the initial press itself starts it.
     if(source===canvas)return;
-    const displayU=aimGauge.horizU;
+    if(usesStroke())oche.pressBeat=oche.rhythmPreview;
+    else oche.pressU=pressLine(oche,oche.pullStartedAt);
     updateAimGauge(0,oche.pullStartedAt);
-    oche.pressDelta=displayU-oche.baseHoriz;
-    if(!usesStroke())oche.pressU=oche.baseHoriz;
   };
   elAimOchePad.addEventListener('pointerdown',e=>startDraw(e,elAimOchePad));
   for (const source of [canvas,elAimOchePad]) {
@@ -18091,15 +18195,11 @@ if (elAimOchePad) {
         // While returning through the reset zone the line is still free.
         if(oche.pressU==null && dy>=start && dy>prev.y){
           oche.steerU=0;
-          const displayU=aimGauge.horizU;
-          const mark=drawCrossing(prev,point,start);
-          updateAimGauge(0,mark.t,mark);
-          oche.pressDelta=displayU-oche.baseHoriz;
-          oche.pressU=oche.baseHoriz;
+          oche.pressU=pressLine(oche,stamp);
         }
         const lock=oche.pullNorm>=OCHE_DRAW_PAUSE_THRESHOLD
           ? drawCrossing(prev,point,pullSpanPx*OCHE_DRAW_PAUSE_THRESHOLD) : null;
-        oche.steerU=oche.pressU==null?0:computeOcheThumbSteer(lock?lock.x:dx,gain,oche.span===74?18:10);
+        oche.steerU=oche.pressU==null?0:computeOcheThumbSteer(lock?lock.x:dx,gain,oche.touch?18:10);
         if (oche.pressU!=null && !oche.pullMoveStartedAt && oche.pullNorm >= 0.12) {
           oche.pullMoveStartedAt = drawCrossing(prev,point,.12*pullSpanPx).t;
         } else if (oche.pullNorm < 0.08) {
@@ -18129,6 +18229,8 @@ if (elAimOchePad) {
         document.body.classList.remove('m-coach-peek');
         oche.lockedHorizU = null;
         oche.pressU=null;
+        oche.swayBeat=1;
+        oche.pressBeat=null;
         oche.steerU=0;
         oche.lockTime = null;
         oche.pullMoveStartedAt = 0;
@@ -18187,7 +18289,7 @@ if (elAimOchePad) {
 }
 
 window.addEventListener('keyup', (e) => {
-  if (!aimGauge.active || !aimGauge.isOche || !aimGauge.oche.viaSpace) return;
+  if (!aimGauge.active || !aimGauge.isOche || !aimGauge.oche.viaSpace || aimGauge.oche.pad) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'a' || e.key.toLowerCase() === 'd') {
     const now=throwTime(e),o=aimGauge.oche;
     const direction=(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')?-1:1;
@@ -18200,13 +18302,7 @@ window.addEventListener('keyup', (e) => {
   }
   if (e.key === ' ') {
     e.preventDefault();
-    const stamp=throwTime(e);
-    // A delayed keyup can predate a frame that already showed the lock.
-    if (stamp < spaceLockAt(aimGauge.oche)) {
-      resetOchePullState('Hold [Space] down to reach the PAUSE line, then release on GREEN!');
-      return;
-    }
-    commitOcheRelease(stamp);
+    finishTimedDraw(throwTime(e));
   }
 });
 
@@ -18386,24 +18482,45 @@ function countWeakSpotItems() {
   return all.filter(st => st && (st.miss > 0 || (st.ok > 0 && st.bestMs >= 2900))).length;
 }
 
-function openGolden44ChartUI({ afterExam = false } = {}) {
+function openGolden44ChartUI({afterExam=false,fromAcademy=false,onReturn,view='chart',score,firstBed}={}) {
   if (blockStudyTool()) return;
-  claimPlayerControl();
-  cancelAimGauge();
-  closeDrawer();
+  // Browsing a score and playing the five calls leave the current lesson intact.
+  // Only a deliberate board action leaves the Academy or its paused lesson.
+  if(!fromAcademy){
+    claimPlayerControl();
+    cancelAimGauge();
+    closeDrawer();
+  }
+  const atTheBoard=fn=>(...args)=>{
+    if(fromAcademy){
+      document.getElementById('club-screen')?.close();
+      matchroom.enterCareer();
+      closeDrawer(true);
+      mastery.data.seenMenuTour=mastery.data.welcomed=true;
+      mastery.save();
+    }
+    return fn(...args);
+  };
   const curSp = getCurrentL6Stamp();
   openGolden44WallChart({
-    mastery,
-    activeStampId: curSp ? curSp.id : 's1_greens',
-    onStartExam: (cfg) => startGolden44Exam(cfg),
-    onWatchGreensDemo: () => startKevBoardDemo('kev_tip_g44_greens'),
-    onSelectStamp: (sid) => selectLevel6Stamp(sid, { autoLaunchDiscovery: true }),
-    onOpenSlate: (sid) => selectLevel6Stamp(sid, { forceSlate: true }),
-    onOpenFlash: (sid) => selectLevel6Stamp(sid, { forceFlash: true }),
-    onClose: () => {
-      if (afterExam) loadChallenge(nextChallengeForStage('LEVEL_6'));
-      updateRelockPill();
+    mastery,board:boardTex.image,view,score,firstBed,
+    onStudy:n=>{
+      const ch=state.challenge;
+      if(!ch||state.busy||state.ghostMode||matchroom.open)return;
+      const target=ch.kind==='g44'?ch.item?.score:ch.kind==='fdi_pair'?ch.score:null;
+      if(target===n)ch.usedMethodAssist=true;
     },
+    activeStampId:curSp?.id||'s1_greens',
+    onStartExam:atTheBoard(startGolden44Exam),
+    onWatchDemo:atTheBoard(n=>startKevBoardDemo(getKevDemoForContext({kind:'g44',item:{score:n}}))),
+    onSelectStamp:atTheBoard(sid=>selectLevel6Stamp(sid,{autoLaunchDiscovery:true})),
+    onOpenSlate:atTheBoard(sid=>selectLevel6Stamp(sid,{forceSlate:true})),
+    onOpenFlash:atTheBoard(sid=>selectLevel6Stamp(sid,{forceFlash:true})),
+    onClose:()=>{
+      if(afterExam)loadChallenge(nextChallengeForStage('LEVEL_6'));
+      if(!fromAcademy)updateRelockPill();
+      onReturn?.();
+    }
   });
 }
 
@@ -18468,7 +18585,8 @@ function finishGolden44Exam() {
     examState: ex,
     mastery,
     onStartExam: (cfg) => startGolden44Exam(cfg),
-    onOpenChart: () => openGolden44ChartUI({ afterExam: true }),
+    passedTestOut,
+    onOpenChart: route => openGolden44ChartUI({afterExam:true,...route}),
     onClose: () => {
       loadChallenge(nextChallengeForStage('LEVEL_6'));
     },
@@ -19493,10 +19611,10 @@ function renderDrawer() {
         </div>
         <p class="hint-advice">Guided shows the cue straight away. You still earn XP. In Levels 1–8, answer first time without a cue to earn pips or build stamps.</p>
         <div class="setting-row">
-          <span>Pub Till Smart Auto-Call</span>
+          <span>Auto-Call</span>
           <div class="seg-group">
-            <button class="seg-btn ${state.autoCall ? 'active' : ''}" data-autocall="1">Auto-Snap ✓</button>
-            <button class="seg-btn ${!state.autoCall ? 'active' : ''}" data-autocall="0">Manual CALL</button>
+            <button class="seg-btn ${state.autoCall ? 'active' : ''}" data-autocall="1">Auto-Call ✓</button>
+            <button class="seg-btn ${!state.autoCall ? 'active' : ''}" data-autocall="0">Manual</button>
           </div>
         </div>
         <div class="setting-row" style="flex-wrap:wrap">
@@ -19804,7 +19922,7 @@ function renderDrawer() {
       if(btn.dataset.downloaded){window.location.reload();return;}
       btn.textContent='Checking…';
       btn.disabled=true;
-      let channel,timer;
+      let timer;
       try {
         // Never uninstall a working build to check for a new one. During
         // a match this also lets the player decide when to reload.
@@ -19826,21 +19944,13 @@ function renderDrawer() {
           });
           clearTimeout(timer);
         }
-        channel=new window.MessageChannel();
-        const tag=await new Promise((resolve,reject)=>{
-          channel.port1.onmessage=event=>resolve(event.data);
-          timer=setTimeout(reject,6000);
-          reg.active.postMessage('version',[channel.port2]);
-        });
-        const current=document.querySelector('script[src*="src/main.mjs"]')?.src;
-        if(!tag||!current)throw Error();
-        if(current.endsWith('?'+tag))btn.textContent='Up to date ✓';
+        const tag=await workerTag(reg.active);
+        if(tag===releaseTag)btn.textContent='Up to date ✓';
         else {btn.dataset.downloaded='1';btn.textContent='Update ready · Reload';}
       }catch{
         btn.textContent='Check connection · Retry';
       }finally{
         clearTimeout(timer);
-        channel?.port1.close();
         btn.disabled=false;
       }
     }));
@@ -19990,7 +20100,7 @@ function renderDrawer() {
       const lv = btn.dataset.amblevel;
       audio.setAmbienceLevel(lv);
       if (lv !== 'off' && (!audio.ctx || !audio.enabled)) {
-        audio.unlock();
+        audio.unlock({ unmute: true });
         syncSoundPillUI();
       }
       renderDrawer();
@@ -19999,7 +20109,7 @@ function renderDrawer() {
       const lv = btn.dataset.jukelevel;
       audio.setJukeboxLevel(lv);
       if (lv !== 'off' && (!audio.ctx || !audio.enabled)) {
-        audio.unlock();
+        audio.unlock({ unmute: true });
         syncSoundPillUI();
       }
       renderDrawer();
@@ -20205,7 +20315,8 @@ function renderDrawer() {
     })+`
       ${isTouchInputMode()||isMobilePortraitViewport()||document.body.classList.contains('phone-landscape')?`
         <aside class="pause-orientation"><b>Portrait &amp; Sideways Widescreen</b>
-          <p>Turn your phone sideways for a larger board with the keypad beside it. Turn back for one-handed play.</p></aside>`:''}
+          <div>${phonePair}<p>In portrait, the controls sit below the board. Turn sideways to put them beside it. Both views use the same throw.</p></div>
+          <p>Turn between darts. If you rotate during a draw, you keep your dart. If the screen stays put, check your phone’s rotation lock.</p></aside>`:''}
       <div class="pause-lessons">
         <button id="ht-tutorial" class="seg-btn">Trev’s tutorial</button>
         <button id="ht-clinic3beat" class="seg-btn">${state.aimMode==='oche'?'Oche throw clinic':'3-beat clinic'}</button>
@@ -20213,6 +20324,7 @@ function renderDrawer() {
         <button id="ht-calib" class="seg-btn">60s skill check</button>
       </div>`;
     document.getElementById('pause-example')?.addEventListener('click',()=>guide.show(example,lessonContext()));
+    document.getElementById('ht-controls').addEventListener('click',()=>inputDesk.open());
     document.getElementById('ht-tutorial').addEventListener('click', () => { closeDrawer(); startTrevTutorial(0); });
     document.getElementById('ht-clinic3beat').addEventListener('click', () => { closeDrawer(); open3BeatIntroTheater(null); });
     document.getElementById('ht-start-0a').addEventListener('click', () => { closeDrawer(); selectStage('LEVEL_0', true); });
@@ -20308,9 +20420,15 @@ function hideLandscapeTip() {
 function showLandscapeTipOnce() {
   if (!elLandscapeTip || mastery.data.seenLandscapeTip || locateBed(state.challenge)) return false;
   if (!isMobilePortraitViewport() || state.theaterOpen || state.tutorialActive || state.briefingOpen || (elBriefBg && elBriefBg.classList.contains('open'))) return false;
+  if(matchroom.open||state.busy||state.clinicActive||aimGauge.active||state.challenge?.phase==='throw'||
+    document.querySelector('dialog[open],#drawer-backdrop.open,.numpad-open'))return false;
+  elLandscapeTip.classList.add('show');
+  if(!elLandscapeTip.getClientRects().length){
+    hideLandscapeTip();
+    return false;
+  }
   mastery.data.seenLandscapeTip = true;
   mastery.save();
-  elLandscapeTip.classList.add('show');
   if (state.landscapeTipTimer) clearTimeout(state.landscapeTipTimer);
   state.landscapeTipTimer = setTimeout(() => { hideLandscapeTip(); }, 7500);
   return true;
@@ -20318,9 +20436,21 @@ function showLandscapeTipOnce() {
 if (elLandscapeTipClose) elLandscapeTipClose.addEventListener('click', (e) => { e.stopPropagation(); hideLandscapeTip(); });
 if (elLandscapeTip) elLandscapeTip.addEventListener('click', () => hideLandscapeTip());
 
+// A touch preview and a draw use client coordinates. If the frame
+// changes underneath them, keep the selected bed and lower the dart.
+// Repeated layout notifications alone must not cancel a new draw.
+let drawViewport;
+function checkDrawViewport(){
+  const key=[window.innerWidth,window.innerHeight,window.visualViewport?.scale??1,
+    window.screen?.orientation?.angle??window.orientation??0].join('/');
+  if(drawViewport && key!==drawViewport)interruptDraw();
+  drawViewport=key;
+}
 let wideBoard=null, pocketBoard=null;
 function onResize() {
+  checkDrawViewport();
   const w = window.innerWidth, h = window.innerHeight;
+  if(!w||!h)return;
   camera.aspect = w / h;
   const phoneLand = isPhoneLandscapeViewport(w, h);
   document.body.classList.toggle('phone-landscape', phoneLand);
@@ -20392,6 +20522,8 @@ function updateRenderBudget(w,h){
   }
 }
 window.addEventListener('resize', onResize);
+window.visualViewport?.addEventListener('resize',checkDrawViewport);
+window.screen?.orientation?.addEventListener?.('change',checkDrawViewport);
 document.addEventListener('fullscreenchange', () => setTimeout(onResize, 60));
 onResize();
 
@@ -20471,6 +20603,7 @@ canvas.addEventListener('webglcontextrestored', () => {
 }, false);
 
 function interruptDraw() {
+  controller?.interrupt();
   directDraw=null;
   if(touchAim.active) hideTouchAimPill();
   if(aimGauge.active && aimGauge.isOche && aimGauge.oche.state!=='armed'){
@@ -20582,7 +20715,8 @@ function analysisTools(){
     }};
 }
 const locker=createLocker({
-  form:(origin,trigger)=>openForm({...analysisTools(),origin,trigger,page:'form'}),
+  controls:()=>inputDesk.open(),
+  setFeet,form:(origin,trigger)=>openForm({...analysisTools(),origin,trigger,page:'form'}),
   darts:()=>collection.open(),commentary:origin=>commentary.open(null,null,null,origin),
   tryBoard(ground){
     if(!audio.ctx)audio.unlock();
@@ -20631,7 +20765,14 @@ matchroom = createMatchroom({
 });
 syncVenueMood();
 lab=createRange({
-  replay,aim:aimRange,again:newRangeVisit,touch:()=>state.isTouch,flick:()=>!!mastery.data.flick,venue:syncVenueMood,
+  controls:()=>inputDesk.open(),
+  replay,aim:aimRange,again:newRangeVisit,stance:setFeet,testAtBoard,texture:boardTex.image,
+  sight:()=>{
+    const position=steps.side();
+    const sight=aimGauge.active&&aimGauge.mode==='lab'?lineOfSight(activeDarts,aimGauge.aimXY,position):'open';
+    return {position,sight,pad:!!controller?.active};
+  },
+  touch:()=>state.isTouch,flick:()=>!!mastery.data.flick,venue:syncVenueMood,
   slates(shots,summary){
     visitSlates([leftChalkCtx,chalkCtx],beginSlateTransform,drawSlateBackdrop,shots,summary);
     leftChalkTex.needsUpdate=chalkTex.needsUpdate=true;
@@ -20646,13 +20787,14 @@ lab=createRange({
     mastery.save();syncDelivery();renderRangeIntro();
     if(aimGauge.active)updateAimGauge(0);
   },
-  exit(visiting,back,room){
+  exit(visiting,back,room,launch){
     cancelAimGauge();clearDarts();hideTouchAimPill();clearGroup(overlayGroup);
     state.challenge=null;state.busy=false;
     state.aimMode=mastery.data.aimMode;state.useAimGauge=state.aimMode!=='scatter';
     state.lastAimBed=state.lastAimXY=state.lastThrownBed=null;
     state.pendingLaunchPos=null;state.releaseFeedback=null;state.lastOcheDiag=null;
     state.dartsLeft=3;renderHandDarts();resetVisitRhythm();
+    if(launch){syncVenueMood();launch();return;}
     matchroom.home(room||(back?'career':visiting?'locker':'lab'));syncVenueMood();
     back?.();
     if(visiting)locker.open('room');
@@ -20676,6 +20818,10 @@ function renderRangeIntro(){
   }
   leftChalkTex.needsUpdate=chalkTex.needsUpdate=true;
 }
+function beginWarmVisit(beginLeg=null){
+  if(matchroom.open)matchroom.enterCareer();
+  openRange(null,false,{warm:true,route:['S20'],beginLeg});
+}
 function openRange(ground,visiting=!!ground,visit){
   state.ghostMode=false;
   state.aimMode='oche';state.useAimGauge=true;
@@ -20685,10 +20831,12 @@ function openRange(ground,visiting=!!ground,visit){
 function aimRange(code,xy){
   if(!lab.active||!lab.aiming||state.busy)return;
   if(lab.series&&code!=='T20'){code='T20';xy=null;}
-  const bed=parseBedCode(code);
+  const chosen=xy&&xyToBed(xy.x,xy.y);
+  const bed=chosen?.code===code?chosen:parseBedCode(code);
   if(!bed||!bed.value)return;
   cancelAimGauge();lab.select(code);
   startAimGauge('lab',bed,xy||bedToXY(code,{angle:0}));
+  if(lab.warm)lab.refresh();
 }
 function finishRangeThrow(shot,drop,stability){
   const ch=state.challenge;
@@ -20708,7 +20856,8 @@ function finishRangeThrow(shot,drop,stability){
 }
 function openSeason(){commentary.prepare();tour.open();}
 function openPlayers(id,form,options){players.open(id,{...options,form});}
-players=createLounge({mastery,audio,voiceOn:()=>trev.voiceOn,texture:boardTex.image,portrait:stageCam.portrait,reduce:reducedMotion,film:stageCam.film,launch(booking){
+const showDarts=(id,trigger)=>openGear({id,trigger,renderer,reducedMotion});
+players=createLounge({mastery,audio,showDarts,voiceOn:()=>trev.voiceOn,texture:boardTex.image,portrait:stageCam.portrait,reduce:reducedMotion,film:stageCam.film,launch(booking){
   document.getElementById('tour-calendar').close();
   document.getElementById('club-screen').close();
   matchroom.enterCareer();closeDrawer(true);
@@ -20777,6 +20926,7 @@ const miniRooms={
   '301':['LEVEL_4','Check the 301'],
   chalk:['CHALKER_301','Call the bust'],
   wedge:['LEVEL_5','The good miss'],
+  '44':['LEVEL_6','Golden 44'],
   miss:['LEVEL_7','Play the miss'],
   '103':['LEVEL_8','Both sides'],
   bogey:['CHALKER_501','Spot the bogey'],
@@ -20802,6 +20952,7 @@ const miniGame={
       markRound(book,stage,correct,total);
       mastery.save();
     }
+    if(stage==='LEVEL_6')return openGolden44ChartUI({fromAcademy:true,onReturn:onClose,...opts});
     if(stage==='LEVEL_0')return openWireCall({...studio,onFinish,onClose});
     if(stage==='LEVEL_2')return openTrebleTable({
       ...nextTreble(book),...opts,reduced,onClose,studio,
@@ -20860,6 +21011,113 @@ club = createClub({
     else selectStage(stage, true);
   }
 });
+// Controller events feed the same selection, draw, release and landing
+// handlers used by the board. The active dart owns a draw until release.
+let padBearing=0,padChoice=null,padVisit=null;
+function controllerTurn(){
+  const ch=state.challenge;
+  if(!ch||state.busy||state.ghostMode||ch.inFlight||ch.onOche||ch.isIntroDemo||
+     state.tutorialActive||state.spectator.active||state.kevDemoActive||state.theaterOpen||
+     state.briefingOpen||touchAim.active||releaseHeld||matchroom.open||replay.open||
+     tour.visible||academy.open||guide.open||checks.open||club.open)return false;
+  if(state.clinicActive)return aimGauge.active&&aimGauge.isOche;
+  if(lab.active)return lab.aiming&&!lab.inspecting;
+  return state.useAimGauge&&state.aimMode==='oche'&&ch.phase==='throw'&&
+    ['match501','countdown301','sector_combo'].includes(ch.kind);
+}
+function controllerAim(action){
+  if(state.clinicActive)return;
+  const ch=state.challenge;
+  if(ch!==padVisit){padVisit=ch;padChoice=null;padBearing=0;}
+  const festival=ch.festival;
+  const current=aimGauge.active?padTarget(aimGauge.aimedBed,aimGauge.baseAimXY||aimGauge.aimXY,padBearing,festival)
+    :padChoice||{slot:0,band:state.match501?.doubleIn&&!state.match501?.playerIsIn&&ch.kind==='match501'?'D':'T'};
+  const target=selectPadTarget(current,action,festival);
+  padBearing=target.slot;padChoice={slot:target.slot,band:target.band};
+  if(aimGauge.active&&current.slot===target.slot&&current.band===target.band)return;
+  if(ch.kind==='lab'&&lab.series&&target.bed.code!=='T20')return;
+  handleBoardClick(target.bed,target.point);
+}
+function pushController(sample){
+  const o=aimGauge.oche;
+  if(o.state==='armed'){
+    o.viaStick=o.pad=true;
+    o.viaSpace=false;
+    o.state='pulling';
+    o.span=drawSpan(false,true);
+    o.pressBeat=o.rhythmPreview;
+    o.pullMoveStartedAt=o.pullStartedAt=sample.time;
+    document.body.classList.add('oche-pulling');
+  }
+  o.stickY=sample.y;
+  o.tracePoint={x:sample.dx,y:sample.dy};
+  setReturnStroke(o,sample.stroke);
+  if(sample.release){
+    o.pushMs=Math.round(sample.ms);
+    commitOcheRelease(sample.time);
+  }
+  return o;
+}
+function controllerBack(){
+  if(lab.active){
+    if(aimGauge.active){cancelAimGauge();lab.cancel();}
+    else lab.back();
+  }else if(aimGauge.active)stepOff();
+  else if(!state.busy&&elBtnMenu.getClientRects().length)elBtnMenu.click();
+}
+inputDesk=createInputDesk({
+  touch:()=>state.isTouch,
+  active:()=>controller?.active,
+  canWarm:()=>matchroom.open&&!matchroom.playing&&!document.querySelector('dialog[open]'),
+  warm:()=>beginWarmVisit()
+});
+controller=createPadControls({
+  available:()=>!touchAim.active&&(!aimGauge.active||aimGauge.oche.state==='armed'||!aimGauge.isOche),
+  change(active){
+    document.body.classList.toggle('using-pad',active);
+    if(!active)padChoice=null;
+    if(lab.active)lab.refresh();
+    if(aimGauge.active&&aimGauge.isOche)syncDelivery();
+  },
+  ready:()=>controllerTurn()&&(!aimGauge.active||aimGauge.isOche&&aimGauge.oche.state==='armed'),
+  claim:claimPlayerControl,aim:controllerAim,armed:()=>aimGauge.active&&aimGauge.isOche,
+  owns:o=>o===aimGauge.oche&&o.pad&&aimGauge.active&&controllerTurn(),
+  hold(now){
+    const o=aimGauge.oche;
+    o.pad=true;
+    beginTimedDraw(now);
+    return o;
+  },
+  trim(dir,now){
+    const o=aimGauge.oche;
+    if(o.keySteerDir===dir)return;
+    o.trim=keyTrim(o,now);o.trimAt=now;o.keySteerDir=dir;
+  },
+  lift:finishTimedDraw,stroke:pushController,
+  lower(){
+    if(aimGauge.active&&aimGauge.oche.pad){
+      resetOchePullState('Same dart. Centre the stick and try again.',{consumedReset:true});
+    }
+  },
+  move(delta){
+    if(!canTakeStep())return;
+    steps.set(Math.max(-1,Math.min(1,steps.side()+delta)));
+    if(lab.active)lab.refresh();
+  },
+  style(delta){
+    if(!aimGauge.active||state.clinicActive)return;
+    const i=Array.from(flightButtons).findIndex(b=>b.dataset.flight===mastery.data.delivery);
+    flightButtons[(i+delta+flightButtons.length)%flightButtons.length]?.click();
+  },
+  breathe(){if(aimGauge.active&&canTakeStep())takeDeepBreath();},
+  guide:()=>inputDesk.open('pad'),meter:sample=>inputDesk.meter(sample),
+  back:controllerBack,
+  pause(){
+    if(lab.active){document.querySelector('#throw-lab [data-lab=settings]')?.click();return;}
+    if(!state.clinicActive&&elBtnMenu.getClientRects().length)elBtnMenu.click();
+  }
+});
+
 // Consume direct links once. A reload should return home. A linked
 // practice room is a single visit and never replaces a saved preference.
 {
@@ -20873,10 +21131,15 @@ club = createClub({
     requestAnimationFrame(()=>{
       if(!matchroom.open||matchroom.playing||document.querySelector('dialog[open]'))return;
       if(filmId)club.watch(filmId);
-      else if(ground==='162'||Object.hasOwn(miniRooms,ground)){
-        const stage=ground==='162'?'LEVEL_2':miniRooms[ground][0];
+      else if(ground==='controls')inputDesk.open();
+      else if(ground==='line')testAtBoard(document.querySelector('#foyer [data-room="board"]'));
+      else if(ground==='stance')setFeet(document.querySelector('#foyer [data-room="lab"]'),()=>beginWarmVisit());
+      else if(ground==='throw'||ground==='warmup')beginWarmVisit();
+      else if(ground==='darts')showDarts('big_dave',document.querySelector('#foyer [data-room="show"]'));
+      else if(ground==='162'||ground==='golden'||Object.hasOwn(miniRooms,ground)){
+        const stage=ground==='162'?'LEVEL_2':ground==='golden'?'LEVEL_6':miniRooms[ground][0];
         miniGame.open(stage,()=>document.querySelector('#foyer [data-room="career"]')?.focus({preventScroll:true}),
-          ground==='162'?{target:18,cold:false}:{});
+          ground==='162'?{target:18,cold:false}:ground==='golden'?{view:'play'}:{});
       }
       else if(ground==='finish')academy.show('finish',null,{pick:true});
       else if(ground==='56')academy.show('finish',[56,2]);
@@ -21023,6 +21286,7 @@ const drawCachedCabinet=quality.software&&renderer.capabilities.isWebGL2?createC
 
 function animate(now) {
   requestAnimationFrame(animate);
+  controller?.frame(now);
   if(finishCut){
     const end=finishCut.match!==state.match501||!elLevelUp.classList.contains('show')||
       now-finishCut.at>=1040||reducedMotion.matches;
@@ -21090,9 +21354,9 @@ function animate(now) {
     document.body.dataset.cast==='match' && document.body.dataset.tvThrow!=='rival' && !state.match501.finished)));
   document.body.classList.toggle('match-desk',useLane);
   const tourVisible=tour?.visible;
-  const pausedByOverlay = tourVisible || lab.active || checks.open || guide.open || academy.open || replay.open || matchroom.open || club.open || state.theaterOpen || state.tutorialActive || state.clinicActive || state.kevDemoActive || state.briefingOpen || elDrawerBg.classList.contains('open') || elLevelUp.classList.contains('show') || isRealOcheOpen() || isDailyScorecardOpen() || isChalkerModalOpen() || isGolden44ModalOpen() || isPubModeModalOpen();
+  const pausedByOverlay = inputDesk?.opened || tourVisible || lab.active || checks.open || guide.open || academy.open || replay.open || matchroom.open || club.open || state.theaterOpen || state.tutorialActive || state.clinicActive || state.kevDemoActive || state.briefingOpen || elDrawerBg.classList.contains('open') || elLevelUp.classList.contains('show') || isRealOcheOpen() || isDailyScorecardOpen() || isChalkerModalOpen() || isGolden44ModalOpen() || isPubModeModalOpen();
   visitDesk.frame(!pausedByOverlay&&!aimGauge.active&&!touchAim.active&&!releaseHeld&&!state.challenge?.inFlight);
-  const takingAim=!pausedByOverlay||(lab.active&&!lab.inspecting&&!replay.open);
+  const takingAim=!pausedByOverlay||(lab.active&&!lab.inspecting&&!replay.open&&!inputDesk?.opened);
   steps.frame(takingAim&&!touchAim.active&&!releaseHeld,lab.active?lab.moveSlot:null);
   commentary.frame(state.match501,state.challenge,
     state.ghostMode||state.spectator.active||lab.active||tourVisible||club.open||matchroom.open||replay.open||academy.open||
@@ -21311,10 +21575,10 @@ function animate(now) {
   const isPortraitWindow = !document.body.classList.contains('phone-landscape') && (window.innerWidth < 1080 || camera.aspect < 0.95);
   const throwLane=isPortraitWindow && !matchroom.open && !lab.active && !state.tutorialActive &&
     !state.kevDemoActive && !state.spectator.active && !state.ghostMode &&
-    (state.clinicActive || (chNow?.phase==='throw' && !chNow.onOche && (
+    (state.clinicActive || (releaseHeld && chNow?.inFlight) || (chNow?.phase==='throw' && !chNow.onOche && (
       (chNow.kind==='match501' && !state.match501.finished) ||
       chNow.kind==='countdown301' || chNow.kind==='sector_combo')));
-  if(releaseHeld && !chNow?.inFlight && (!state.ocheRelockTimerId || !throwLane))hideAimPanel();
+  syncReleasePad(chNow,throwLane);
   const canReview=!pausedByOverlay&&!aimGauge.active&&!releaseHeld;
   const marking=canReview&&useLane&&elNumpad.classList.contains('visible')&&markingImpact();
   const passing=canReview&&!elNumpad.classList.contains('visible')&&handoverImpact();
@@ -21326,10 +21590,21 @@ function animate(now) {
     drawOptic(now,showingMark.mark,showingMark.aim,showingMark.impact,0,'green',activeDarts,
       mastery.data.delivery,'',true,showingMark);
   }
-  if(!chNow?.inFlight){
+  if(chNow?.inFlight){
+    // Refit the rail before measuring the board, without revealing the
+    // landing. A hidden portrait rail cannot own the next re-aim.
+    if(throwLane!==document.body.classList.contains('throw-lane')){
+      document.body.classList.toggle('throw-lane',throwLane);
+      throwRail.release();
+      const shot=state.lastOcheDiag;
+      if(throwLane && releaseHeld && shot?.readout && shot.visit===chNow.darts)
+        throwRail.launch(chNow,shot.readout);
+      else if(throwLane)throwRail.result('Dart','In flight');
+    }
+  }else{
     const opening=throwLane&&chNow?.kind==='match501'&&!state.match501.dartsThrown&&state.match501.legNum===1&&
       state.match501.playerIsIn&&!state.match501.festival&&chNow.liveRem>189&&!state.clinicActive;
-    throwRail.frame(throwLane,now,aimGauge,state.isTouch,aimGauge.active&&usesStroke(),state.clinicActive,state.bevMatchVisitActive,chNow,opening);
+    throwRail.frame(throwLane,now,aimGauge,state.isTouch,aimGauge.active&&usesStroke(),state.clinicActive,state.bevMatchVisitActive,chNow,opening,controller?.active);
   }
   if (matchroom.playing && matchroom.window?.h) {
     // Use the real scorebug and control deck bounds, including dynamic text,
@@ -21394,6 +21669,7 @@ function animate(now) {
         bottomPx = h - 56;
       }
       if (deckH > 0) {
+        document.documentElement.style.setProperty('--m-coach-h',Math.max(56,Math.floor(h-deckH-topPx))+'px');
         document.documentElement.style.setProperty('--m-deck-h', `${Math.round(deckH)}px`);
       }
       const availH = Math.max(96, bottomPx - topPx);
@@ -21561,7 +21837,9 @@ function animate(now) {
       aimGroup.visible=true;
       updateAimGauge(dt);
     }
+    const wasFlying=releaseHeld&&chNow?.inFlight;
     updateDarts(dt);
+    if(wasFlying&&!chNow.inFlight)syncReleasePad(chNow,throwLane);
     gripView.tick(activeDarts.at(-1),(useLane&&wideBoard.grip||!!myTurn&&!!(pocket||state._pWin))&&!replay.open&&!reducedMotion.matches,
       !lab.active||elAimPanel.classList.contains('visible'));
     document.body.classList.toggle('grip-camera',gripView.visible);
@@ -21670,12 +21948,41 @@ window.addEventListener('appinstalled', () => {
   setFeedback('📲 Chalk & Glory Darts installed to Home Screen — offline pub play ready!', 'ok');
   if (elDrawerBg && elDrawerBg.classList.contains('open')) renderDrawer();
 });
+function workerTag(worker){
+  return new Promise((resolve,reject)=>{
+    const channel=new MessageChannel();
+    const timer=setTimeout(()=>{channel.port1.close();reject();},6000);
+    channel.port1.onmessage=({data})=>{
+      clearTimeout(timer);channel.port1.close();
+      if(/^v=\d+$/.test(data))resolve(data);else reject();
+    };
+    worker.postMessage('version',[channel.port2]);
+  });
+}
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  // First control is an install, not an update. A later controller can
+  // offer a reload at home but must never navigate or take focus itself.
+  let controlled=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',async()=>{
+    const worker=navigator.serviceWorker.controller;
+    if(!worker)return;
+    if(!controlled){controlled=true;return;}
+    const tag=await workerTag(worker).catch(()=>null);
+    if(!tag||Number(tag.slice(2))<=Number(releaseTag.slice(2))||document.getElementById('club-update'))return;
+    const button=document.createElement('button');
+    button.id='club-update';button.type='button';
+    button.textContent='Update ready ↻';button.setAttribute('aria-label','Update ready. Reload game');
+    button.onclick=()=>{
+      if(document.body.classList.contains('in-lobby')&&!document.querySelector('dialog[open]'))location.reload();
+    };
+    document.getElementById('foyer-call').append(button);
+  });
   const registerOcheSw = () => {
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
       .then(()=>navigator.serviceWorker.ready)
       .then((reg) => {
         state.pwaSwReady = reg.scope===new URL('./',location.href).href;
+        if(state.pwaSwReady)reg.active?.postMessage('running:'+releaseTag);
         if (elDrawerBg && elDrawerBg.classList.contains('open')) renderDrawer();
       })
       .catch(() => {});

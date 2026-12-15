@@ -1,8 +1,8 @@
-import {voices,replyHold,createCallSheet} from '../game/calls.mjs?v=120';
-import {atOche,finishCall,visitCall,bustCall,introduction,onAir,studioExamples,studioVisit,targets,whatIf,reviewMoments} from '../game/commentary.mjs?v=120';
-import {createCommentarySound,articulation,readTime,recordedCalls} from '../audio/broadcast.mjs?v=120';
-import {resultFrame} from './cabinet.mjs?v=120';
-import {createBooth} from '../render/booth.mjs?v=120';
+import {voices,replyHold,createCallSheet} from '../game/calls.mjs?v=121';
+import {atOche,finishCall,visitCall,bustCall,introduction,onAir,studioExamples,studioVisit,targets,whatIf,reviewMoments} from '../game/commentary.mjs?v=121';
+import {createCommentarySound,articulation,readTime,recordedCalls} from '../audio/broadcast.mjs?v=121';
+import {resultFrame} from './cabinet.mjs?v=121';
+import {createBooth} from '../render/booth.mjs?v=121';
 
 const modeNames={stadium:'Tour & club',all:'All matches',captions:'Captions',off:'Off'};
 const modeText={
@@ -351,8 +351,7 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
     }
     if(key==='sound'){
       if(!audio.enabled||!coach.voiceOn){
-        if(!audio.ctx)audio.unlock();
-        else if(!audio.enabled)audio.toggle();
+        if(!audio.enabled)audio.toggle();
         if(!coach.voiceOn)coach.toggleVoice(false);
       }else coach.toggleVoice(false);
       updateSound();choose(index);

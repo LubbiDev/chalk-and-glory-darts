@@ -1,5 +1,5 @@
-import { releaseCorrection } from './delivery.mjs?v=120';
-import { BOARD_MM, R_DOUBLE_OUT, bedValue } from '../engine.mjs?v=120';
+import { releaseCorrection } from './delivery.mjs?v=121';
+import { BOARD_MM, R_DOUBLE_OUT, bedValue } from '../engine.mjs?v=121';
 
 // A temporary buffer for the current pull. Never store absolute time, device
 // identifiers or page coordinates. Long holds retain the first and last point.
@@ -24,6 +24,8 @@ export function rangeThrow({aimedBed,aimedXY,mark=aimedXY,drop,projected,style,h
   const note=spreadMoved?(improve?'Spread took it across the wire. '+improve:
     'Good line. Spread took the dart across the wire.'):pickup?'Spread brought it back. Tighten the release.':
     actual===aim?'On target. See if you can group three.':
+    execution?.release==='Held'?improve:
+    execution?.stroke?improve||execution.cue||'Keep the return straight.':
     execution?.line==='Left'?'Lock a little further right.':
     execution?.line==='Right'?'Lock a little further left.':
     execution?.cue||'Bring the marker closer to the centre.';
@@ -96,8 +98,15 @@ function drill(shots,stats) {
   // Coach the thrower's inputs. A random jump over the wire is never
   // evidence of bad timing or horizontal steer.
   const repeated=[
-    [e=>e.line==='Left','left','Lock the line a little further right.'],
-    [e=>e.line==='Right','right','Lock the line a little further left.'],
+    [e=>e.release==='Held','held','Lift on the first or second green pass.'],
+    [e=>e.stick&&e.line==='Left','left','Push a little further right.'],
+    [e=>e.stick&&e.line==='Right','right','Push a little further left.'],
+    [e=>e.stick&&e.release==='Low','low','Push through a little quicker.'],
+    [e=>e.stick&&e.release==='High','high','Ease the forward push a little.'],
+    [e=>e.stroke&&e.line==='Left','left','Finish the flick a little further right.'],
+    [e=>e.stroke&&e.line==='Right','right','Finish the flick a little further left.'],
+    [e=>!e.stroke&&e.line==='Left','left','Lock the line a little further right.'],
+    [e=>!e.stroke&&e.line==='Right','right','Lock the line a little further left.'],
     [e=>e.release?.endsWith('early'),'early','Let the bar travel a little longer.'],
     [e=>e.release?.endsWith('late'),'late','Lift a little sooner on the green pass.'],
     [e=>e.stroke&&e.release==='Low','low','Flick back up to the height where you started.'],
@@ -111,7 +120,9 @@ function drill(shots,stats) {
   }
   const shot=misses[0];
   return challenge('Repeat the bed',repeat,'Dart '+(shots.indexOf(shot)+1)+' was heading for '+(shot.centre==='MISS'?'the outside':shot.centre)+'. '+
-    (shot.execution?.line==='Left'?'Bring the line a little right.':shot.execution?.line==='Right'?'Bring the line a little left.':
+    (shot.execution?.release==='Held'?releaseCorrection(shot.execution):
+     shot.execution?.stroke?releaseCorrection(shot.execution)||'Keep the return straight.':
+     shot.execution?.line==='Left'?'Bring the line a little right.':shot.execution?.line==='Right'?'Bring the line a little left.':
      shot.execution?.cue||'Settle on one spot and aim for it three times.'));
 }
 

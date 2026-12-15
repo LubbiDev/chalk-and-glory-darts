@@ -1,24 +1,26 @@
-import { playBackRows, atLine, boardRoom, boardReturn, playVisitCrowd, playFilmCrowd, filmFoley, sisal, impactBuffer, playContact, play, foley, walkScore, playTheme } from './room.mjs?v=120';
+import { playBackRows, atLine, boardRoom, boardReturn, playVisitCrowd, playFilmCrowd, filmFoley, sisal, impactBuffer, playContact, play, foley, walkScore, playTheme } from './room.mjs?v=121';
 /* ============================================================================
    3. MULTI-BUS WEB AUDIO: 4-VENUE DIFFUSED PUB AMBIENCE, WORLDIZED JUKEBOX & FOLEY
    ============================================================================ */
-import { playerKey } from '../game/config.mjs?v=120';
+import { playerKey } from '../game/config.mjs?v=121';
 export const AUDIO_MIX_KEY = playerKey('oche_light_audio_v1');
+// Keep the master switch independent of volume, jukebox and cast choices.
+const MUTE_KEY = playerKey('oche_light_muted_v1');
 
 export const JUKEBOX_TRACKS = Object.freeze([
-  { id: 'a1_east_end_rhodes',   code: 'A1', title: 'East End Rhodes',     bpm: 84,  vibe: 'Lo-Fi Rhodes & Bass',     venues: ['boozer', 'sunday'],               file: './assets/music/a1_east_end_rhodes.mp3?v=120' },
-  { id: 'a2_velvet_b3_soul',    code: 'A2', title: 'Velvet B3 Soul',      bpm: 92,  vibe: 'Hammond Soul Pocket',     venues: ['boozer', 'league'],               file: './assets/music/a2_velvet_b3_soul.mp3?v=120' },
-  { id: 'b1_sunday_acoustic',   code: 'B1', title: 'Sunday Acoustic',     bpm: 78,  vibe: 'Acoustic Guitar & Cello', venues: ['sunday'],                         file: './assets/music/b1_sunday_acoustic.mp3?v=120' },
-  { id: 'b2_mile_end_twotone',  code: 'B2', title: 'Mile End Two-Tone',   bpm: 104, vibe: 'East End Ska Organ',      venues: ['boozer', 'league'],               file: './assets/music/b2_mile_end_twotone.mp3?v=120' },
-  { id: 'c1_velvet_80s_juke',   code: 'C1', title: 'Velvet 80s Juke',     bpm: 104, vibe: 'Retro 80s Juno Keys',     venues: ['boozer', 'league', 'ally_pally'], file: './assets/music/c1_velvet_80s_juke.mp3?v=120' },
-  { id: 'c2_ally_pally_walkon', code: 'C2', title: 'Finals Night Groove', bpm: 116, vibe: 'Finals Brass & Claps',    venues: ['league', 'ally_pally'],           file: './assets/music/c2_ally_pally_walkon.mp3?v=120' },
+  { id: 'a1_east_end_rhodes',   code: 'A1', title: 'East End Rhodes',     bpm: 84,  vibe: 'Lo-Fi Rhodes & Bass',     venues: ['boozer', 'sunday'],               file: './assets/music/a1_east_end_rhodes.mp3?v=121' },
+  { id: 'a2_velvet_b3_soul',    code: 'A2', title: 'Velvet B3 Soul',      bpm: 92,  vibe: 'Hammond Soul Pocket',     venues: ['boozer', 'league'],               file: './assets/music/a2_velvet_b3_soul.mp3?v=121' },
+  { id: 'b1_sunday_acoustic',   code: 'B1', title: 'Sunday Acoustic',     bpm: 78,  vibe: 'Acoustic Guitar & Cello', venues: ['sunday'],                         file: './assets/music/b1_sunday_acoustic.mp3?v=121' },
+  { id: 'b2_mile_end_twotone',  code: 'B2', title: 'Mile End Two-Tone',   bpm: 104, vibe: 'East End Ska Organ',      venues: ['boozer', 'league'],               file: './assets/music/b2_mile_end_twotone.mp3?v=121' },
+  { id: 'c1_velvet_80s_juke',   code: 'C1', title: 'Velvet 80s Juke',     bpm: 104, vibe: 'Retro 80s Juno Keys',     venues: ['boozer', 'league', 'ally_pally'], file: './assets/music/c1_velvet_80s_juke.mp3?v=121' },
+  { id: 'c2_ally_pally_walkon', code: 'C2', title: 'Finals Night Groove', bpm: 116, vibe: 'Finals Brass & Claps',    venues: ['league', 'ally_pally'],           file: './assets/music/c2_ally_pally_walkon.mp3?v=121' },
 ]);
 
 export const VENUE_AMBIENCE_LOOPS = Object.freeze({
-  boozer:     './assets/music/ambience/pub_boozer.mp3?v=120',
-  sunday:     './assets/music/ambience/pub_sunday.mp3?v=120',
-  league:     './assets/music/ambience/pub_league.mp3?v=120',
-  ally_pally: './assets/music/ambience/pub_ally_pally.mp3?v=120',
+  boozer:     './assets/music/ambience/pub_boozer.mp3?v=121',
+  sunday:     './assets/music/ambience/pub_sunday.mp3?v=121',
+  league:     './assets/music/ambience/pub_league.mp3?v=121',
+  ally_pally: './assets/music/ambience/pub_ally_pally.mp3?v=121',
 });
 
 export const AMBIENCE_LEVELS = Object.freeze({ off: 0, quiet: 0.24, cozy: 0.52, lively: 0.82 });
@@ -55,6 +57,8 @@ export class PubAudio {
   constructor() {
     this.ctx = null;
     this.enabled = false;
+    this.muted = false;
+    try { this.muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (_) {}
     this.ambientMaster = null;
     this.ambienceBus = null;
     this.jukeboxBus = null;
@@ -111,7 +115,16 @@ export class PubAudio {
       track,
     };
   }
-  unlock() {
+  // The home speaker represents the player's next visit before a browser
+  // gesture unlocks Web Audio. Muting here must never start a sound.
+  get soundQueued() { return !this.ctx && !this.muted; }
+  _rememberMute(muted) {
+    if (this.muted === muted) return;
+    this.muted = muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) {}
+  }
+  unlock({ unmute = false } = {}) {
+    if (this.muted && !unmute) return false;
     if (!this.ctx) {
       const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
       if (!AC) return false;
@@ -120,6 +133,7 @@ export class PubAudio {
       this.loadCrowd();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (unmute) this._rememberMute(false);
     this.enabled = true;
     this.updateAmbientLevel();
     this._syncAmbienceTrack();
@@ -131,21 +145,13 @@ export class PubAudio {
       try { this.ctx.resume(); } catch (_) {}
     }
   }
-  toggle() {
-    if (!this.ctx) return this.unlock();
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
-      this.enabled = true;
+  toggle({ beforePlay = false } = {}) {
+    if (this.enabled || (beforePlay && this.soundQueued)) {
+      this._rememberMute(true);
+      this.enabled = false;
       this.updateAmbientLevel();
-      this._syncAmbienceTrack();
-      this._ensureJukeboxRunning();
-      return true;
-    }
-    this.enabled = !this.enabled;
-    this.updateAmbientLevel();
-    if (this.enabled) {
-      this._syncAmbienceTrack();
-      this._ensureJukeboxRunning();
+    } else {
+      this.unlock({ unmute: true });
     }
     this._emitJukeboxChange();
     return this.enabled;
@@ -218,7 +224,7 @@ export class PubAudio {
       if (this.mix.focusMode) this.mix.focusMode = false;
       if (this.mix.jukeboxLevel === 'off') this.mix.jukeboxLevel = 'cozy';
       this.saveMix();
-      this.unlock();
+      this.unlock({ unmute: true });
       if (this.enabled) this.playJukeboxCoinClack();
       this._emitJukeboxChange();
       return true;
@@ -263,12 +269,13 @@ export class PubAudio {
     }
     this.saveMix();
     if (!this.ctx) {
-      this.unlock();
+      this.unlock({ unmute: forcePlay });
       if (playCoin && this.enabled) this.playJukeboxCoinClack();
       this._emitJukeboxChange();
       return;
     }
     if (forcePlay && !this.enabled) {
+      this._rememberMute(false);
       this.enabled = true;
       if (this.ctx.state === 'suspended') this.ctx.resume();
       this._syncAmbienceTrack();
@@ -889,8 +896,8 @@ export class PubAudio {
       }catch{/* Cached procedural cues work independently of both recordings. */}
     };
     await Promise.all([
-      load('crowd','./assets/music/ambience/crowd.mp3?v=120'),
-      load('terrace','./assets/matchroom/terrace.mp3?v=120')
+      load('crowd','./assets/music/ambience/crowd.mp3?v=121'),
+      load('terrace','./assets/matchroom/terrace.mp3?v=121')
     ]);
     this.loadingCrowd=false;
   }

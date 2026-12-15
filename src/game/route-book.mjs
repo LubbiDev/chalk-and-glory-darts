@@ -1,5 +1,5 @@
-import { GOLDEN_44_FAMILIES, G44_BY_SCORE, bedValue, isCheckoutable1Dart, getFdiRule } from '../engine.mjs?v=120';
-import { dueFirst, markFact, markRound, practiceStatus } from './practice-book.mjs?v=120';
+import { GOLDEN_44_FAMILIES, G44_BY_SCORE, bedValue, isCheckoutable1Dart, getFdiRule, getRealOcheAdvice } from '../engine.mjs?v=121';
+import { dueFirst, markFact, markRound, practiceStatus } from './practice-book.mjs?v=121';
 
 export const chapters={
   green:['Quick wins','Start with 60. Then see which scores let you take 60 away.'],
@@ -59,7 +59,10 @@ export function spill(score,route){
   const bed=singleOf(route[0]);
   if(!bed)return null;
   const left=score-bedValue(bed),end=doubleFor(left);
-  return {bed,left,end};
+  if(end)return {bed,left,end,advice:'One dart left. Go for '+(end==='BULL'?'the bull':end)+'.'};
+  const [aim]=getRealOcheAdvice(left,1).route;
+  const next=doubleFor(left-bedValue(aim));
+  return {bed,left,end,aim,next,advice:`One dart now. ${bedLabel(aim)} leaves ${bedLabel(next)} for next visit.`};
 }
 
 export function explainRoute(score,first,second){
@@ -71,8 +74,13 @@ export function explainRoute(score,first,second){
   let explanation='';
   if(ok)explanation=pictureThis(score,pair);
   else if(left===0)explanation=`${first} takes the lot, but the last dart must be a double. That’s a bust.`;
+  else if(left===1)explanation=first+' leaves one. You can’t double out on one. That’s a bust.';
   else if(!double)explanation=`${bedLabel(first)} leaves ${left}. ${left>50?'One dart can only finish as high as 50.':'You can’t finish that with one dart.'}`;
-  else explanation=`${bedLabel(first)} leaves ${left}. ${bedLabel(second)} scores ${bedValue(second)}. You needed ${bedLabel(double)}.`;
+  else{
+    const remain=left-bedValue(second);
+    const result=remain<2?'That’s a bust.':`${remain} still to go.`;
+    explanation=`${bedLabel(first)} leaves ${left}. ${bedLabel(second)} scores ${bedValue(second)}. ${result} You needed ${double==='BULL'?'the bull':double}.`;
+  }
   return {ok,alt,left,pair,explanation};
 }
 
@@ -112,7 +120,7 @@ export function settleRound(round,answer,book,now=Date.now()){
   const route=G44_BY_SCORE[score].route;
   const slip=spill(score,route);
   const result=kind==='leave'&&slip?
-    {ok:answer.leave===slip.left,pair:route,slip,explanation:`${score} − ${bedValue(slip.bed)} = ${slip.left}. ${slip.end?'One dart left. Go for the bull.':'One dart left. Set up the next visit.'}`}:
+    {ok:answer.leave===slip.left,pair:route,slip,explanation:`${score} − ${bedValue(slip.bed)} = ${slip.left}. ${slip.advice}`}:
     explainRoute(score,answer.first,answer.second);
   if(!result)return null;
   const clean=result.ok&&!assisted;

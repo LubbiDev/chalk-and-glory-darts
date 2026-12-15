@@ -1,16 +1,16 @@
-import {headshot} from './portraits.mjs?v=120';
-import {FORM,BOT_PROFILES} from '../bots.mjs?v=120';
-import {CAST} from '../game/exhibition.mjs?v=120';
-import {circuits} from '../game/visitors.mjs?v=120';
-import {scoutStats,scoutSamples} from '../game/scouts.mjs?v=120';
-import {rivalNotes} from '../game/rivalry.mjs?v=120';
-import {callback} from '../game/circuit.mjs?v=120';
-import {decidingLeg} from '../game/perfect.mjs?v=120';
-import {sameDouble} from '../game/same-double.mjs?v=120';
-import {reviewVisit} from '../game/film.mjs?v=120';
-import {openReview} from './film.mjs?v=120';
-import {tempo} from './stage.mjs?v=120';
-import {scoreOptions} from './events.mjs?v=120';
+import {headshot} from './portraits.mjs?v=121';
+import {FORM,BOT_PROFILES} from '../bots.mjs?v=121';
+import {CAST} from '../game/exhibition.mjs?v=121';
+import {circuits} from '../game/visitors.mjs?v=121';
+import {scoutStats,scoutSamples} from '../game/scouts.mjs?v=121';
+import {rivalNotes} from '../game/rivalry.mjs?v=121';
+import {callback} from '../game/circuit.mjs?v=121';
+import {decidingLeg} from '../game/perfect.mjs?v=121';
+import {sameDouble} from '../game/same-double.mjs?v=121';
+import {reviewVisit} from '../game/film.mjs?v=121';
+import {openReview} from './film.mjs?v=121';
+import {tempo} from './stage.mjs?v=121';
+import {scoreOptions} from './events.mjs?v=121';
 
 const names=[...circuits,'Pub locals'];
 const people=[...CAST,...Object.values(BOT_PROFILES).sort((a,b)=>a.ladderOrder-b.ladderOrder)];
@@ -21,6 +21,11 @@ const btn=(act,text,cls='',on,aria='')=>`<button type="button" data-pro="${act}"
   ${aria?'aria-label="'+aria.replaceAll('"','&quot;')+'"':''} ${on==null?'':'aria-pressed="'+on+'"'}>${text}</button>`;
 const item=(value,label,on)=>`<option value="${value}" ${on?'selected':''}>${label}</option>`;
 const games={'170':'170 Sprint','301':'301','301di':'301 Double In','501':'501'};
+const dartIcon=`<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+  <g transform="rotate(-45 12 12)">
+    <path d="M-2 12 3 11.4 4.4 10.3H11L12 11.3H24V12.7H12L11 13.7H4.4L3 12.6Z"/>
+    <path d="M15 11.4 19 8.3H24.8L23.6 11.4ZM15 12.6 19 15.7H24.8L23.6 12.6Z"/>
+  </g></svg>`;
 const clipboard=`<svg viewBox="0 0 22 24" width="18" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
   <path d="M6 4H3v18h16V4h-3M7 2h8v5H7zM7 12h8M7 16h6"/></svg>`;
 const shortName=r=>r.short[0]+r.short.slice(1).toLowerCase();
@@ -201,7 +206,7 @@ function spotlight(el,portrait,reduce){
   return {stop,prepare};
 }
 
-export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,texture}){
+export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,texture,showDarts}){
   const el=document.getElementById('players-lounge');
   const camera=spotlight(el,portrait,reduce);
   let review,i=0,form='league',game='301',scoring='self',back,scouting=false,pressureBoard=false,hint=false;
@@ -247,7 +252,8 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
         <b>${rival.favDouble} &nbsp; · &nbsp; ${pace<.35?'Quick':pace>.5?'Measured':'Steady'} throw${rival.outfit?.details?.includes('left')?' &nbsp; · &nbsp; Left-handed':''}</b>
         <q>${comment}</q></div>
       <div class="pl-portrait"><i aria-hidden="true">${count(i+1)}</i><img alt="" src="${rival.portrait}"><div class="pl-camera" data-actor="${rival.id}" aria-hidden="true"></div>
-        ${mastery.data.stillCamera||!portrait?'':btn('preview',spotIcon,'pl-spot',null,'Watch '+rival.name+' on stage')}</div>
+        ${mastery.data.stillCamera||!portrait?'':btn('preview',spotIcon,'pl-spot',null,'Watch '+rival.name+' on stage')}
+        ${btn('gear',dartIcon+'<span>Darts</span>','pl-gear',null,'Inspect '+rival.name+'’s darts')}</div>
       <div class="pl-advice"><p>${advice}</p>
         <div class="pl-stats">${[[avg,'3-dart avg'],[open,'First visit'],[checkout+'%','Checkouts']].map(([value,label])=>`<div><strong>${value}</strong><span>${label}</span></div>`).join('')}</div>
         <small>Form guide · ${scoutSamples} simulated legs of 501</small></div>
@@ -256,7 +262,7 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
       <label>Scoring<select data-pro="scoring">${scoreOptions(scoring)}</select></label>
       ${btn('play','Play friendly <i>›</i>','pl-go')}</div>
       <div class="pl-extras">
-        ${btn('film','<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M1 1L13 8L1 15Z"/></svg> Watch film · '+reviewVisit(rival.id).from,'pl-film')}
+        ${btn('film','<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M1 1L13 8L1 15Z"/></svg> <span><span class="pl-film-verb">Watch </span>film · '+reviewVisit(rival.id).from+'</span>','pl-film')}
         ${notes?btn('scout',clipboard+' Scout &amp; play','pl-scout'):''}
       </div>
       <div class="pl-record"><span>Head to head</span> <b>${tally(record,'First meeting')}</b>${record?.checkout?'<span>Best out &nbsp; '+record.checkout+'</span>':''}</div>
@@ -326,6 +332,10 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
     const a=e.target.closest('button')?.dataset.pro;
     if(!a||a==='preview'||a===people[i].id)return;
     if(a==='back')return leave();
+    if(a==='gear'){
+      camera.stop();
+      return showDarts(people[i].id,e.target.closest('button'));
+    }
     if(pressureBoard){
       if(a==='read'){hint=!hint;return render('read');}
       if(a.startsWith('leg-'))return selectPressure(reports.find(r=>r.id===a.slice(4)));

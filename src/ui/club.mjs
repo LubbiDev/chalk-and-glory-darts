@@ -1,24 +1,26 @@
-import {headshot} from './portraits.mjs?v=120';
-import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=120';
-import { academyScout, scoutStats } from '../game/scouts.mjs?v=120';
-import { shortName, sideName, nextPartner } from './bulletin.mjs?v=120';
-import { scoringVisit } from './scorer.mjs?v=120';
-import { cricketPanel } from './festival.mjs?v=120';
-import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=120';
-import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=120';
-import { reviewVisit } from '../game/film.mjs?v=120';
-import { openForm } from './form-book.mjs?v=120';
-import { average,percent } from '../game/scorecard.mjs?v=120';
-import { legReport } from '../game/review.mjs?v=120';
-import { BILL, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=120';
+import {headshot} from './portraits.mjs?v=121';
+import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=121';
+import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=121';
+import { academyScout, scoutStats } from '../game/scouts.mjs?v=121';
+import { shortName, sideName, nextPartner } from './bulletin.mjs?v=121';
+import { scoringVisit } from './scorer.mjs?v=121';
+import { cricketPanel } from './festival.mjs?v=121';
+import {phoneHint} from './view-tip.mjs?v=121';
+import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=121';
+import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=121';
+import { reviewVisit } from '../game/film.mjs?v=121';
+import { openForm } from './form-book.mjs?v=121';
+import { average,percent } from '../game/scorecard.mjs?v=121';
+import { legReport } from '../game/review.mjs?v=121';
+import { BILL, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=121';
 // A single route through the same ladder, trial and rival selections used by
 // the pause menu. Stage locks and progress always come from the save engine.
-import { BOT_PROFILES, FORM } from '../bots.mjs?v=120';
+import { BOT_PROFILES, FORM } from '../bots.mjs?v=121';
 import {
   MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, SECTORS, SECTOR_INDEX,
   matchTask, resolveMatchDart, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart, getRealOcheAdvice, isBogeyWatchScore, getBogeyCoverInfo,
   R_INNER_BULL, getNeighborSectors, xyToSectorNumber, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT
-} from '../engine.mjs?v=120';
+} from '../engine.mjs?v=121';
 
 export const stations = [
   ['LEVEL_0','Meet the board','Find the numbers, read the rings and finish on a double.'],
@@ -34,6 +36,54 @@ export const stations = [
   ['CHALKER_501','League shift','Mark the Guv’nor against Razor Rita. Call the finish and spot the seven bogey numbers.'],
   ['LEVEL_9','Match Night','Play a friendly at any level. Win Academy matches against the five regulars to earn stars.'],
 ];
+// Keep the invitation with its station. A clean visit can be a checkout or
+// a good set-up after a miss. The book has a lifetime count, not a streak.
+const practiceCues={
+  LEVEL_0:'Check where the point enters the board.',
+  LEVEL_1:'Miss inside D16. Now try it on D5.',
+  LEVEL_2:'Build up to three trebles in one bed.',
+  LEVEL_3:'Call the first pair, then add dart three.',
+  LEVEL_4:'Near a ton? Take off 100, then adjust.',
+  CHALKER_301:'Mark 301. Spot the busts as you go.',
+  LEVEL_5:'On 48, find two safe singles next door.',
+  LEVEL_6:'Choose a double. What would leave it?',
+  LEVEL_7:'Can 121 still go if you hit the single?',
+  LEVEL_8:'On 103, try missing either side.',
+  CHALKER_501:'Mark 501. Which scores can’t go in three?',
+  LEVEL_9:'Which darts count on a double start?'
+};
+export function stationPractice(book,id,locked,now=Date.now()){
+  const round=book?.rounds?.[id];
+  const ready=practiceQueue(book,id,now);
+  if(!locked&&!round?.total&&!ready.length)return null;
+  let result='Open for practice', cue=practiceCues[id];
+  if(round?.total){
+    const {n,total,correct,perfect}=round;
+    if(['LEVEL_1','LEVEL_5','LEVEL_7','LEVEL_8'].includes(id)){
+      if(!perfect)result=n+(n===1?' visit played':' visits played');
+      else result=n===1?'Clean visit, no hints':perfect+'/'+n+' clean visits';
+    }else{
+      const first=['LEVEL_2','LEVEL_3','LEVEL_6'].includes(id);
+      result=correct+'/'+total+(first?' unaided first calls':' correct last round');
+      if(correct===total&&perfect>1)result=correct+'/'+total+' · '+perfect+' clean rounds';
+    }
+  }
+  if(id==='LEVEL_2'){
+    if(ready.length)cue=ready.length===1?'Three T'+ready[0]+'s again. What’s the total?':
+      ready.length+' to revisit. Start with three T'+ready[0]+'s.';
+    else if(round?.total){
+      const {target,cold}=nextTreble(book,now);
+      cue=cold?'Try calling a whole visit from memory.':'Next, build a visit from T'+target+'.';
+    }
+  }
+  if(id==='LEVEL_6'&&ready.length){
+    cue=ready.length===1?ready[0]+' again. Can you finish it in two?':
+      ready.length>5?ready.length+' to revisit. Play five with Kev.':
+      ready.length+' finishes to revisit in Kev’s round.';
+  }
+  return {result,cue};
+}
+
 const groups = ['Board basics','On the chalk','Finishing','League nights'];
 const games = {'301':'301','301di':'301 Double In','501':'501'};
 const btn = (id, text, cls='', active=null) => '<button type="button" data-club="'+id+'" class="'+cls+'"'+(active===null?'':' aria-pressed="'+active+'"')+'>'+text+'</button>';
@@ -81,11 +131,25 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       head(page,mastery) + (page==='career'?career():page==='show'?showtime():page==='events'?eventPage(mastery.data,category,night):match());
     if (!screen.open) screen.showModal();
     if(page==='walk'){
+      screen.querySelector('.walk-poster .cl-act').insertAdjacentHTML('afterend',phoneHint('walk'));
       if(details.offer){
         const row=screen.querySelector('.walk-poster .cl-act');
         row.classList.add('walk-lesson');
         row.querySelector('[data-club=cancelEvent]').insertAdjacentHTML('beforebegin',
-          '<button type="button" data-club="warmup" class="cl-outline">How to throw</button>');
+          btn('warmup','How to throw','cl-outline'));
+        if(details.offer==='oche'){
+          const back=row.querySelector('[data-club=cancelEvent]');
+          const visit=btn('visit','Warm up · 3 darts','cl-outline');
+          row.classList.add('walk-ready');
+          row.querySelector('[data-club=throw]').insertAdjacentHTML('afterend',visit);
+          if(row.querySelector('[data-club=rules]')){
+            // Match Night has a separate match guide. Keep navigation
+            // outside the play controls so all four choices stay visible.
+            back.className='walk-back';
+            back.textContent='Back ×';
+            screen.append(back);
+          }
+        }
       }
       const rv=performer(rival)||BOT_PROFILES[rival];
       screen.insertAdjacentHTML('afterbegin','<figure class="walk-on" aria-hidden="true"><img alt="" src="'+rv.portrait+'"><figcaption><b></b><span></span></figcaption></figure>');
@@ -105,14 +169,18 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       stamps ? mastery.getStageStampProgress(id).stampsEarned+' / '+stamps.length+' stamps' : pips===8?'Trial ready':pips+' / 8 pips';
     const matchIntro=locked&&id==='LEVEL_9';
     const gameLabel=miniGame?.label(id);
+    const practice=gameLabel&&stationPractice(mastery.data.practiceBook,id,locked);
     const hasPro=chapter===3&&mastery.isChallengeUnlocked('pro_ev');
     const other=hasPro?['masterclass','Pro EV drill']:['test','Skill check'];
     const helper=gameLabel?btn(other[0],other[1]+' ›','cl-guide cl-secondary'):'';
-    const warm=gameLabel?btn('mini',gameLabel,'cl-outline cl-mini'):btn(...other,'cl-outline');
+    const warm=gameLabel?'<button type="button" data-club="mini" class="cl-outline cl-mini"'+
+      (practice?' aria-describedby="cl-result cl-cue"':'')+'>'+gameLabel+'</button>':btn(...other,'cl-outline');
     const label = matchIntro ? 'Play friendly' : locked ? 'View '+level(task.prereqStageId) : id==='LEVEL_9' ? 'Choose rival' :
       id.startsWith('CHALKER')?'Start shift':(stars?'Play again':pips?'Continue':'Play '+level(id));
     return '<section class="cl-hero"><div class="cl-caption">Chapter 0'+(chapter+1)+' &nbsp; / &nbsp; '+groups[chapter]+'</div>'+
-      '<h1>'+name+'</h1><p>'+desc+'</p>'+
+      '<h1>'+name+'</h1>'+(practice?
+        '<p class="cl-practice"><strong>'+gameLabel+' · <span id="cl-result">'+practice.result+'</span></strong> '+
+        '<span id="cl-cue">'+practice.cue+'</span></p>':'<p>'+desc+'</p>')+
       '<div class="cl-detail'+(gameLabel?' has-mini':'')+'">'+(matchIntro ? btn('prerequisite','★ Stars from Level 4 ›','cl-requirement'):locked ? lock+' '+task.reason:mark(stars)+' <span>'+progress+'</span>')+'<span class="cl-helps">'+btn('guide','How to play ›','cl-guide')+helper+'</span></div>'+
       '<div class="cl-act">'+btn('start',label+' <b>›</b>','cl-go')+warm+btn('practice','My practice','cl-outline')+'</div></section>'+
       '<section class="cl-ladder"><div class="cl-rail">'+groups.map((name,i)=>btn('chapter'+i,'<em>0'+(i+1)+'</em> '+name,'',chapter===i)).join('')+'</div>'+
@@ -181,7 +249,7 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
         launch(null,{back:details.event||{kind:performer(rival)?'show':'match',rival,game,format}});
         return;
       }
-      if (id!=='throw' && id!=='rules' && !(id==='warmup'&&details.offer)) return;
+      if (id!=='throw' && id!=='rules' && !(id==='warmup'&&details.offer) && !(id==='visit'&&details.offer==='oche')) return;
       startNew(details.event,performer(rival)?.id,()=>{
         if(!begin||page!=='walk')return;
         // Back leaves the last completed selection alone.
@@ -193,7 +261,7 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
         screen.close();
         const fn = begin;
         begin = null;
-        fn(id==='rules',id==='warmup');
+        fn(id==='rules',id==='warmup',id==='visit');
       });
       return;
     }
@@ -256,10 +324,12 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
     }
     if (id==='mini') {
       const stage=stations[index][0];
+      // Go straight to the question before the chart can give it away.
+      const due=stage==='LEVEL_6'&&practiceQueue(mastery.data.practiceBook,stage).length;
       return miniGame?.open(stage,()=>{
         if(!screen.open||page!=='career'||stations[index][0]!==stage)return;
         render();screen.querySelector('[data-club="mini"]')?.focus({preventScroll:true});
-      });
+      },due?{view:'play'}:{});
     }
     if (id==='practice') {
       const focus=Object.values(mastery.data.notebook).some(row=>row.missed || row.due?.at<=Date.now());

@@ -1,4 +1,4 @@
-import {average,percent} from '../game/scorecard.mjs?v=120';
+import {average,percent} from '../game/scorecard.mjs?v=121';
 
 // A hold is a leg won on your own throw. A break is one won
 // when your opponent threw first. Do not present 0 / 0 as a failure.

@@ -1,9 +1,9 @@
 // A signature gesture has a set-up, a single accent and a resting pose.
 // Adjust the eye line and the palm in the same space as the prop.
-import * as T from '../../vendor/three/three.module.min.mjs?v=120';
-import { seat,pitch } from './hand.mjs?v=120';
-import { cupSeat } from './mounts.mjs?v=120';
-import { palmAt } from './keepsakes.mjs?v=120';
+import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import { seat,pitch } from './hand.mjs?v=121';
+import { cupSeat } from './mounts.mjs?v=121';
+import { palmAt } from './keepsakes.mjs?v=121';
 
 const {PI,sin,cos}=Math;
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};

@@ -1,21 +1,21 @@
 // Orthographic paint registration for the head. All movement is on the
 // connected mesh. Lashes, iris and the inside of the mouth stay independent.
-import * as T from '../../vendor/three/three.module.min.mjs?v=120';
+import * as T from '../../vendor/three/three.module.min.mjs?v=121';
 
 const lineup=[
-  ['joy','lex','remy','zap','./assets/players/lineup-11.webp?v=120'],
-  ['vito','flo','tess','alf','./assets/players/lineup-10.webp?v=120'],
-  ['raf','pat','stan','ivy','./assets/players/lineup-09.webp?v=120'],
-  ['rhea','frank','gus','ada','./assets/players/lineup-08.webp?v=120'],
-  ['ezra','dino','eli','pearl','./assets/players/lineup-07.webp?v=120'],
-  ['ida','reg','vera','basil','./assets/players/lineup-06.webp?v=120'],
-  ['mo','marge','pip','brock','./assets/players/lineup-05.webp?v=120'],
-  ['treble_hunter','pub_shark','rory','nell','./assets/players/lineup-04.webp?v=120'],
-  ['chip','big_dave','steady_eddie','nervy_nigel','./assets/players/lineup-03.webp?v=120'],
-  ['silk','flash','ice','gauge','./assets/players/lineup-02.webp?v=120'],
-  ['len','nora','kit','sal','./assets/players/lineup-01.webp?v=120'],
+  ['joy','lex','remy','zap','./assets/players/lineup-11.webp?v=121'],
+  ['vito','flo','tess','alf','./assets/players/lineup-10.webp?v=121'],
+  ['raf','pat','stan','ivy','./assets/players/lineup-09.webp?v=121'],
+  ['rhea','frank','gus','ada','./assets/players/lineup-08.webp?v=121'],
+  ['ezra','dino','eli','pearl','./assets/players/lineup-07.webp?v=121'],
+  ['ida','reg','vera','basil','./assets/players/lineup-06.webp?v=121'],
+  ['mo','marge','pip','brock','./assets/players/lineup-05.webp?v=121'],
+  ['treble_hunter','pub_shark','rory','nell','./assets/players/lineup-04.webp?v=121'],
+  ['chip','big_dave','steady_eddie','nervy_nigel','./assets/players/lineup-03.webp?v=121'],
+  ['silk','flash','ice','gauge','./assets/players/lineup-02.webp?v=121'],
+  ['len','nora','kit','sal','./assets/players/lineup-01.webp?v=121'],
 ];
-const plates=new Map([['dot',['./assets/players/dot.webp?v=120',0,0,1]]]);
+const plates=new Map([['dot',['./assets/players/dot.webp?v=121',0,0,1]]]);
 for(const row of lineup){
   for(let i=0;i<4;i++)plates.set(row[i],[row[4],.5*(i%2),i<2?.5:0,.5]);
 }

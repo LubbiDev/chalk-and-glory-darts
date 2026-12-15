@@ -1,13 +1,13 @@
 // The tour is a sequence of actual legs. A season seed and the player's
 // results reconstruct the draw. Reopening a save cannot reroll a table.
-import { withNumbers } from './scorecard.mjs?v=120';
-import { atForm, BOT_IDS, FORM, simulateBotMatchVisit } from '../bots.mjs?v=120';
-import { CAST, dressVisit } from './exhibition.mjs?v=120';
-import { rivalById } from './circuit.mjs?v=120';
+import { withNumbers } from './scorecard.mjs?v=121';
+import { atForm, BOT_IDS, FORM, simulateBotMatchVisit } from '../bots.mjs?v=121';
+import { CAST, dressVisit } from './exhibition.mjs?v=121';
+import { rivalById } from './circuit.mjs?v=121';
 
-import {programme} from './programme.mjs?v=120';
-import {pointsList,movement} from './race.mjs?v=120';
-import {campaignState,readCampaign,recordCampaignLeg,selectSide,nextCampaign} from './campaign.mjs?v=120';
+import {programme} from './programme.mjs?v=121';
+import {pointsList,movement} from './race.mjs?v=121';
+import {campaignState,readCampaign,recordCampaignLeg,selectSide,nextCampaign} from './campaign.mjs?v=121';
 
 // End-of-visit calls are always part of Tour x01. The two optional
 // drills are deliberately independent of Academy and Match Night.

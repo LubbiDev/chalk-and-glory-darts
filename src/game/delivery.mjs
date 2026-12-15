@@ -1,3 +1,25 @@
+import { OCHE_DRAW_PAUSE_THRESHOLD } from '../engine.mjs?v=121';
+
+// A finger starting in the middle of the puck reaches the line at the
+// exact point that the draw changes phase. Cap travel on a tall monitor.
+// Fractional CSS pixels cross a physical input grid, so keep the edge
+// of the dashed line within a single CSS pixel of the trigger.
+export const FLICK_TURN=.55;
+// The pad changes shape when a phone turns. Keep the learned thumb
+// travel constant, in CSS pixels, across the lesson and the live board.
+// Mouse retains its longer travel where the panel has room.
+export function drawSpan(touch=false,flick=false){
+  if(!touch)return 82;
+  return flick?28/FLICK_TURN:32/OCHE_DRAW_PAUSE_THRESHOLD;
+}
+export function padGeometry(height,touch=false,flick=false) {
+  const h=Math.max(1,height);
+  const start=h*.24;
+  const span=Math.min(drawSpan(touch,flick),h*(touch?.55:.40)/OCHE_DRAW_PAUSE_THRESHOLD);
+  const mark=start+span*(flick?FLICK_TURN:OCHE_DRAW_PAUSE_THRESHOLD);
+  return {span,mark,start,travel:span/h,top:mark/h*100};
+}
+
 // Relative to the standard Oche calibration. Pace changes time to contact,
 // never the score. Group width is shared by the forecast and the throw.
 const choices = {
@@ -10,6 +32,14 @@ export function delivery(id) {
 }
 export function groupForDelivery(focus,style) {
   return {...focus, sigmaMult:focus.sigmaMult * style.spread};
+}
+
+// Begin on the shoulder of the wave. Mirroring around pi preserves
+// the time to first green for either direction. A fresh target used to
+// start either 120 or 500 ms from the window depending on its side.
+export function openingPhase(direction=0,travel=.5){
+  const distance=1.86+.36*travel;
+  return direction<.5?-distance:Math.PI-distance;
 }
 
 // Hold the cadence fixed once the line is locked. Evaluate against the
@@ -42,6 +72,8 @@ export function releaseCorrection(e){
   const release=e.release||'';
   if(release==='Short pull')return 'Pull past the pause line.';
   if(release==='Held')return 'Lift on an earlier pass.';
+  if(e.stick&&release==='High')return 'Ease the forward push a little.';
+  if(e.stick&&release==='Low')return 'Push through a little quicker.';
   if(release==='High')return 'End the flick a little lower.';
   if(release==='Low')return 'Flick back up to your starting height.';
   if(release.endsWith('early'))return 'Wait a little longer before lifting.';
@@ -63,12 +95,14 @@ export function returnStroke(previous,dx,dy,stamp,span) {
   const bottom = peak ? stamp : previous.bottom;
   const grip = peak ? dx : previous.grip;
   const reach = Math.max(0,depth-dy);
-  const ready = depth>=span*.55;
+  const ready = depth>=span*FLICK_TURN;
   const raised = ready && reach>=depth*.45;
   const speed = reach/Math.max(36,stamp-bottom);
   const pace = signed((speed-.55)/.7)*.085;
-  const u = signed((dx-.65*grip)/(Math.max(depth,span*.6)*.42));
-  const v = ready ? signed(-dy/depth*1.36+pace) : 0;
+  // A short phone pad should not turn one pixel of thumb noise into a
+  // different segment. The starting height and lateral intent still matter.
+  const u = signed((dx-.65*grip)/(Math.max(82,depth,span*.6)*.48));
+  const v = ready ? signed(-dy/Math.max(64,depth)*1.30+pace) : 0;
   return {depth,bottom,grip,ready,raised,u,v,speed,pull:Math.min(1,depth/span)};
 }
 
@@ -83,6 +117,34 @@ export function strokeReport(u,v,limits){
 export function inputTime(stamp, now, origin=0) {
   const relative = stamp > 1e11 ? stamp-origin : stamp;
   return Number.isFinite(relative) && relative>0 && relative<=now+1 ? Math.min(now,relative) : now;
+}
+
+// A touch can arrive several frames after contact. Save the sent line,
+// including pressure and cadence, at the end of the synchronous paint work.
+// Record either colour. Never pick a better frame or wait for another one.
+export function rememberGaugeFrame(frames, frame) {
+  queueMicrotask(()=>{
+    frame.at=performance.now();
+    if(frames.length===16)frames.shift();
+    frames.push(frame);
+  });
+}
+export function lastGaugeFrame(frames, stamp, maxAge=150) {
+  if(!frames || performance.now()-stamp>150)return null;
+  for(let i=frames.length-1;i>=0;i--){
+    const f=frames[i];
+    if(f.at<=stamp)return stamp-f.at<=maxAge?f:null;
+  }
+  return null;
+}
+
+// Use the most recent complete timed sweep visible at lift. Both the
+// outward and return pass count. Stale frames, resets, overholds and
+// freehand flicks never gain a second chance at a previous crossing.
+export function releaseFrame(frames,stamp,lock,arc){
+  if(!Number.isFinite(lock)||stamp<lock||arc>2.02)return null;
+  const f=lastGaugeFrame(frames,stamp,35);
+  return f&&f.lock===lock&&f.arc<=arc+1e-6&&f.arc>=0?f:null;
 }
 
 // Locate the threshold between consecutive samples, including the steering
@@ -110,5 +172,8 @@ export function heldLine(now,period,arcT) {
 
 export function aimWaveAt(now, start, amp=0) {
   if (!amp) return 0;
-  return amp*(Math.sin((now-start)*.0213)+.42*Math.sin((now-start)*.0337));
+  // One slow pulse and a faint harmonic. Rapid beats can cross a
+  // whole double between two phone frames before the player can press.
+  const phase=(now-start)*.012;
+  return amp*(Math.sin(phase)+.18*Math.sin(2*phase));
 }

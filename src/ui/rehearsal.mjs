@@ -4,8 +4,8 @@ import {
   R_BOARD_EDGE,R_DOUBLE_OUT,parseBedCode,bedToXY,xyToBed,multiAxisConfigForDifficulty,applyMathFlowToConfig,applyBedAimProfile,
   ocheConfigForDifficulty,sampleOcheSway,sampleOcheReleaseV,evaluateOchePause,getEffectiveCorridorBounds,
   computeMultiAxisDrop,computeOcheThumbSteer,computeOcheDrawTempoMult
-} from '../engine.mjs?v=120';
-import {delivery,drawCrossing,returnStroke,strokeReport,sweepAt,inReleaseWindow,throwReport,heldLine,inputTime,keyTrim} from '../game/delivery.mjs?v=120';
+} from '../engine.mjs?v=121';
+import {drawSpan,openingPhase,rememberGaugeFrame,lastGaugeFrame,releaseFrame,FLICK_TURN,delivery,drawCrossing,returnStroke,strokeReport,sweepAt,inReleaseWindow,throwReport,heldLine,inputTime,keyTrim} from '../game/delivery.mjs?v=121';
 
 const bed=parseBedCode('T20'),target=bedToXY(bed.code,{rng:()=>.5});
 const cfg=applyBedAimProfile(applyMathFlowToConfig(multiAxisConfigForDifficulty('relaxed','practice')),bed,target);
@@ -15,10 +15,14 @@ const stamp=e=>inputTime(e.timeStamp,performance.now(),performance.timeOrigin);
 
 // All inputs are in CSS pixels and milliseconds, just like the live pad.
 export function practice(style,flick,audio){
-  let arm,hand,last;
-  const line=now=>sampleOcheSway((now-arm)*.001*style.sway,pace,1,-1.07);
+  let arm,hand,last,frames;
+  function painted(s){
+    if(!hand&&!last)rememberGaugeFrame(frames,{u:s.u});
+    if(hand&&s.locked&&!hand.flick)rememberGaugeFrame(hand.sweep??=[],{arc:s.arc,lock:hand.lock});
+  }
+  const line=now=>sampleOcheSway((now-arm)*.001*style.sway,pace,1,openingPhase());
   function reset(now=performance.now()){
-    arm=now;hand=last=null;
+    arm=now;hand=last=null;frames=[];
   }
   function lock(t,mult){
     hand.lock=t;
@@ -28,8 +32,11 @@ export function practice(style,flick,audio){
   function press(e,key,now=stamp(e)){
     if(hand)return;
     if(last){reset(now);return;}
-    hand={id:key?'key':e.pointerId,key,at:now,x:e.clientX,y:e.clientY,span:e.pointerType==='touch'?74:82,
-      prev:{x:0,y:0,t:now},u:line(now),press:line(now),trim:0,trimAt:now,keySteerDir:0,pull:0,tick:-1,stroke:null,flick:flick&&!key};
+    const u=lastGaugeFrame(frames,now)?.u??line(now);
+    frames=[];
+    const touch=e.pointerType==='touch';
+    hand={id:key?'key':e.pointerId,key,at:now,x:e.clientX,y:e.clientY,touch,span:drawSpan(touch,flick&&!key),
+      prev:{x:0,y:0,t:now},u,press:u,trim:0,trimAt:now,keySteerDir:0,pull:0,tick:-1,stroke:null,flick:flick&&!key};
   }
   function move(e,t=stamp(e)){
     const h=hand,dy=e.clientY-h.y,dx=e.clientX-h.x;
@@ -45,16 +52,16 @@ export function practice(style,flick,audio){
     if(h.lock==null){
       if(h.press==null&&h.pull>=.08&&dy>prev.y)h.press=line(drawCrossing(prev,point,h.span*.08).t);
       const stop=h.pull>=pace.pauseThreshold?drawCrossing(prev,point,h.span*pace.pauseThreshold):null;
-      h.u=h.press==null?line(t):signed(h.press+computeOcheThumbSteer(stop?stop.x:dx,pace.steerGain,h.span===74?18:10));
+      h.u=h.press==null?line(t):signed(h.press+computeOcheThumbSteer(stop?stop.x:dx,pace.steerGain,h.touch?18:10));
       if(h.press!=null&&h.move==null&&h.pull>=.12)h.move=drawCrossing(prev,point,h.span*.12).t;
       if(h.pull<.08)h.move=null;
       if(stop)lock(stop.t,computeOcheDrawTempoMult(stop.t-(h.move??h.at)));
     }else if(h.pull<pace.cancelThreshold){
       arm=drawCrossing(prev,point,h.span*pace.cancelThreshold).t;
-      h.lock=h.move=h.press=null;h.tick=-1;h.u=line(t);h.restarted=true;
+      h.sweep=null;h.lock=h.move=h.press=null;h.tick=-1;h.u=line(t);h.restarted=true;
     }
   }
-  function sample(now){
+  function sample(now,lift=false){
     if(last)return last;
     const h=hand;
     if(h?.key&&h.lock==null){
@@ -63,7 +70,8 @@ export function practice(style,flick,audio){
       if(now>=at)lock(at,1);
     }
     const locked=h?.lock!=null,stroke=h?.stroke;
-    const arc=locked?(stroke ? .5 : sweepAt(now,h.lock,h.period)):0;
+    const elapsed=locked?(stroke ? .5 : sweepAt(now,h.lock,h.period)):0;
+    const arc=lift&&locked&&!stroke?(releaseFrame(h.sweep,now,h.lock,elapsed)?.arc??elapsed):elapsed;
     const u=signed(h ? h.u+(h.key?keyTrim(h,now):0)+heldLine(now-arm,h.period,arc) : line(now));
     const v=locked?(stroke?.v??sampleOcheReleaseV(arc)):h?Math.min(.92,h.pull/pace.pauseThreshold*.92):0;
     const focus=evaluateOchePause(pace.pauseThreshold,locked?arc:.5);
@@ -77,14 +85,10 @@ export function practice(style,flick,audio){
     return {u,v,arc,locked,limits,drop,green};
   }
   function lift(t){
-    const s=sample(t),h=hand;
-    if(h.flick&&!h.stroke?.raised||!h.key&&h.pull<pace.cancelThreshold||h.key&&(!s.locked||t<h.lock)){
+    const s=sample(t,true),h=hand;
+    if(!s.locked||t<h.lock||h.flick&&!h.stroke?.raised||!h.key&&h.pull<pace.cancelThreshold){
       reset(t);
-      return h.restarted?'Reset. Start again on green.':h.flick?'Flick back up before lifting.':'Pull past the pause line.';
-    }
-    if(!s.locked){
-      s.v=Math.min(.95,.42+(pace.pauseThreshold-h.pull)*.85);
-      s.drop=computeMultiAxisDrop(bed,target,evaluateOchePause(h.pull,.04),s.u,s.v,cfg,true);
+      return h.restarted?'Reset. Start again on green.':h.flick?'Draw to TURN, then flick back up.':h.key?'Hold Space until the marker drops.':'Same dart. Pull past PAUSE first.';
     }
     const hit=xyToBed(s.drop.x,s.drop.y)||{code:'Miss',value:0};
     const report=h.flick?strokeReport(s.u,s.v,s.limits):throwReport(s.u,s.arc,h.period,s.locked,s.limits.hSweet,s.green);
@@ -97,7 +101,7 @@ export function practice(style,flick,audio){
     hand.trimAt=t;hand.keySteerDir=dir;
   }
   reset();
-  return {press,move,sample,lift,reset,steer,get hand(){return hand;},get finished(){return !!last;}};
+  return {press,move,sample,lift,reset,steer,painted,get hand(){return hand;},get finished(){return !!last;}};
 }
 
 const panel=`
@@ -168,8 +172,8 @@ export function trevPhrases(quote,flick){
 // the same practice engine, including the measured pause and flick return.
 // Frame drops cannot change the crossings or the release time.
 export function showThrow(game,style,flick,touch,start){
-  const span=touch?74:82,depth=span*.78;
-  const press=start+(Math.PI+1.07)*1000/(pace.swayFreq*style.sway);
+  const span=drawSpan(touch,flick),depth=span*.78;
+  const press=start+(Math.PI-openingPhase())*1000/(pace.swayFreq*style.sway);
   const bottom=press+520,turn=bottom+depth/.55;
   const point=clientY=>({pointerType:touch?'touch':'mouse',pointerId:'example',clientX:0,clientY});
   game.reset(start);
@@ -191,7 +195,7 @@ export function showThrow(game,style,flick,touch,start){
   };
 }
 
-export function rehearseThrow(theater,texture,{flick,style,audio,quote,host}){
+export function rehearseThrow(theater,texture,{flick,style,audio,quote,host,setFeet}){
   const paceStyle=delivery(style),game=practice(paceStyle,flick,audio);
   const controller=new AbortController();
   const on=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{capture,signal:controller.signal});
@@ -212,6 +216,18 @@ export function rehearseThrow(theater,texture,{flick,style,audio,quote,host}){
   const root=q('.rh-run'),pad=q('.rh-pad'),face=q('.rh-face'),pin=q('.rh-pin'),steps=root.querySelectorAll('.rh-head span');
   const title=q('.rh-cue strong'),copy=q('.rh-cue span'),foot=q('.rh-foot span'),resetButton=q('.rh-reset');
   const transcript=q('#rh-transcript'),caption=q('.rh-caption'),show=q('.rh-show');
+  let stanceButton,demo;
+  if(setFeet){
+    stanceButton=document.createElement('button');
+    stanceButton.type='button';
+    stanceButton.className='rh-stance';
+    stanceButton.textContent='Set your feet';
+    stanceButton.setAttribute('aria-haspopup','dialog');
+    foot.after(stanceButton);
+    on(stanceButton,'click',()=>{
+      if(!game.hand&&!demo)setFeet(stanceButton);
+    });
+  }
   const phrases=trevPhrases(quote,flick);
   const words=q('#rh-transcript blockquote');
   const lines=phrases.map(([,phrase],i)=>{
@@ -221,7 +237,7 @@ export function rehearseThrow(theater,texture,{flick,style,audio,quote,host}){
     words.append(line);
     return line;
   });
-  let frame,scale=1,note='',labels,demo,offset=0,clock,spoken=-1;
+  let frame,scale=1,note='',labels,offset=0,clock,spoken=-1;
   function text(node,s){if(node.textContent!==s)node.textContent=s;}
   function speak(studio=false){
     const start=studio?audio.ctx.currentTime+.018:performance.now()/1000;
@@ -267,10 +283,15 @@ export function rehearseThrow(theater,texture,{flick,style,audio,quote,host}){
       stroke?'Lift where you started.':held?key?'Press Esc to reset.':'Slide up to reset.':
         s.green?key?'Let go of Space.':'Release for a level dart.':where+' · '+(s.arc>1?'Rising on the return.':'Falling on the first pass.'):
       h?key?'Keep holding Space.':stroke?'Draw to the turn line.':'Pull past the pause line.':
-      note||(stroke?'Flick up and lift where you started.':fine.matches?'Drag down here or hold Space.':'Drag down past PAUSE on the pad.');
+      note||(stroke?'Flick up and lift where you started.':fine.matches?'Press and pull, or hold Space.':'Press on green. Pull past PAUSE.');
     text(title,cue);text(copy,why);
     text(foot,demo?s.locked&&s.green&&!result?'Watch the green':'Slow motion':result?'No score kept':key?'Esc to reset':stroke?
       fine.matches?'Space uses timing':'Flick mode':h?'Slide up to reset':'No score kept');
+    if(stanceButton){
+      const showSpot=!demo&&!h;
+      if(foot.hidden!==showSpot)foot.hidden=showSpot;
+      if(stanceButton.hidden===showSpot)stanceButton.hidden=!showSpot;
+    }
     text(show,demo?'My turn':'Show me');text(resetButton,result?'Again':'Reset');
     const set=(key,value)=>{if(root.dataset[key]!==value)root.dataset[key]=value;};
     set('stage',result?'result':s.locked?'lift':h?'pull':'line');
@@ -281,7 +302,10 @@ export function rehearseThrow(theater,texture,{flick,style,audio,quote,host}){
     root.style.setProperty('--v',(50-42*s.v)+'%');
     root.style.setProperty('--window',42*s.limits.vSweet+'%');
     root.style.setProperty('--sweet',42*s.limits.hSweet+'%');
-    root.style.setProperty('--pull',(h?Math.min(1,h.pull)*(h.span||82):0)+'px');
+    const span=h?.span??drawSpan(!fine.matches,stroke);
+    pad.style.setProperty('--draw',span*(stroke?FLICK_TURN:pace.pauseThreshold)+'px');
+    root.style.setProperty('--pull',(h?Math.min(1,h.pull)*span:0)+'px');
+    if(!demo&&!result)game.painted(s);
     pin.style.transform='translate('+s.drop.x*scale+'px,'+(target.y-s.drop.y)*scale+'px)';
     if(result){
       root.style.setProperty('--side',s.drop.x<.06?1:-1);
@@ -348,7 +372,7 @@ export function rehearseThrow(theater,texture,{flick,style,audio,quote,host}){
     on(pad,type,e=>{if(game.hand?.id===e.pointerId)reset();});
   }
   function key(e){
-    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('dialog[open]'))return;
     const down=e.type==='keydown';
     if(e.key==='Tab'&&down){
       const buttons=[...theater.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled&&!b.closest('[inert]'));

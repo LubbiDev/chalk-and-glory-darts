@@ -4,10 +4,13 @@ const speaker = on => '<svg viewBox="0 0 24 24" width="22" height="22" stroke="c
 export function refreshSpeakers(audio, touch=window.matchMedia('(pointer:coarse)').matches) {
   const on=Boolean(audio?.ctx && audio.enabled);
   for (const b of document.querySelectorAll('.mr-sound,[data-cut=sound]')) {
-    if(b.getAttribute('aria-pressed')===String(on)) continue;
-    b.innerHTML=speaker(on);
-    b.setAttribute('aria-label',on?'Mute sound':'Enable sound');
-    b.setAttribute('aria-pressed',String(on));
+    const queued = audio?.soundQueued && b.closest('#foyer');
+    const active = Boolean(on || queued);
+    const label = queued ? 'Mute sound before play' : on ? 'Mute sound' : 'Enable sound';
+    if (b.getAttribute('aria-pressed') !== String(active)) b.innerHTML = speaker(active);
+    b.setAttribute('aria-label', label);
+    b.setAttribute('aria-pressed', String(active));
+    b.title = queued ? 'Sound starts when you play. Mute now' : label;
   }
   const elSoundPill=document.getElementById('sound-pill');
   const elMSoundBtn=document.getElementById('m-sound-btn');

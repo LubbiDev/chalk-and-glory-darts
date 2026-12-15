@@ -1,6 +1,6 @@
 // Short practice games never confer level stars or guess at a player's
 // match ability. Only first decisions go in this personal practice record.
-import { GOLDEN_44 } from '../engine.mjs?v=120';
+import { GOLDEN_44 } from '../engine.mjs?v=121';
 
 const limit = (n, max=99999) => Number.isSafeInteger(n) && n>0 ? Math.min(max,n) : 0;
 const stages = new Set([...Array.from({length:10},(_,i)=>'LEVEL_'+i),'CHALKER_301','CHALKER_501']);
@@ -92,4 +92,16 @@ export function dueFirst(book,prefix,scores,now=Date.now()){
 export function nextTreble(book,now=Date.now()){
   const target=dueFirst(book,'visit',trebleOrder,now)[0];
   return {target,cold:practiceStatus(book,'visit'+target,now)!=='new'};
+}
+
+// Return just the scores that will be revisited in this room. Start the
+// treble table on the same number as nextTreble. Ties in Kev’s round are
+// shuffled, so only promise a particular score when it is the only one due.
+export function practiceQueue(book,level,now=Date.now()){
+  const treble=level==='LEVEL_2';
+  if(!treble&&level!=='LEVEL_6')return [];
+  const prefix=treble?'visit':'out';
+  const scores=treble?trebleOrder:GOLDEN_44.map(g=>g.score);
+  const ready=scores.filter(n=>['miss','due'].includes(practiceStatus(book,prefix+n,now)));
+  return treble?dueFirst(book,prefix,ready,now):ready;
 }

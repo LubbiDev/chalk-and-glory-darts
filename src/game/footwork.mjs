@@ -1,5 +1,5 @@
-import {bedToXY,soundCover} from '../engine.mjs?v=120';
-import {vaneProfile} from './grouping.mjs?v=120';
+import {bedToXY,soundCover} from '../engine.mjs?v=121';
+import {vaneProfile} from './grouping.mjs?v=121';
 
 // Eye displacement in board units per unit of distance. A small step along
 // the oche changes the sight of a flight without moving the bed beneath it.
@@ -21,7 +21,7 @@ export function projectedLane({width,height,fov,z,x=0,y=0},side=0){
 // Transform the sight line into the settled dart's local frame. The
 // metal is round, but the flight is folded into four flat vanes. A clear
 // gap between two folds stays playable. Ignore the brief tail whip.
-export const bodyProfile=[[.095,.008],[.18,.008],[.226,.02],[.265,.032],[.32,.034],[.39,.034],
+export const bodyProfile=[[0,.00245],[.013,.00325],[.057,.0075],[.095,.008],[.18,.008],[.226,.02],[.265,.032],[.32,.034],[.39,.034],
   [.46,.034],[.53,.034],[.615,.031],[.675,.018],[.72,.017],[.84,.016],[.98,.015],[1.03,.017]];
 export function sightGap(dart,point,side,eye=eyeAtOche){
   const sy=Math.sin(dart.entryYaw),cy=Math.cos(dart.entryYaw);
@@ -83,13 +83,17 @@ export function lineOfSight(darts,point,side,eye=eyeAtOche){
   return !Number.isFinite(gap)?'open':gap<-.006?'blocked':gap<.004?'tight':'open';
 }
 export function readLie(lie,darts,point,side,bed){
+  // Two-dimensional fallbacks only know the tip, so they can mistake a
+  // clear approach for a block. Use the same verdict as the Move lenses
+  // when we have a settled dart with a physical pose.
   if(!darts?.length||!point)return lie;
+  if(!darts.some(fixedInBoard))return darts.some(d=>d.wireTink||d.bounce)?null:lie;
   const gap=lineOfSight(darts,point,side);
-  if(gap==='tight')return lie;
-  if(gap==='open'&&side&&lie?.lie==='blocked'&&lineOfSight(darts,point,0)==='blocked')return null;
+  if(gap==='tight')return null;
+  if(gap==='open'&&lie?.lie==='blocked')return null;
   if(gap==='blocked'&&lie?.lie!=='blocked')
     return {lie:'blocked',targetBed:bed,focusMult:.94,horizMult:.95,vertMult:.9,
-      tag:'Flight in the way',cue:'Flight across the line. Try another position or aim round it.'};
+      tag:'Flight in the way',cue:'A flight hides the mark. Use Move to compare views.'};
   return lie;
 }
 

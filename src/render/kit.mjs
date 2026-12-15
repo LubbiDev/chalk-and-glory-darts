@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=120';
-import {rivalKit} from '../game/rival-kit.mjs?v=120';
-import {rivalDartGeometry} from './rival-dart.mjs?v=120';
+import * as T from '../../vendor/three/three.module.min.mjs?v=121';
+import {rivalKit} from '../game/rival-kit.mjs?v=121';
+import {rivalDartGeometry} from './rival-dart.mjs?v=121';
 
 // All three darts, the in-flight model and the darts in the replay
 // share one geometry. Switch the complete set only at a visit boundary.
