@@ -1,12 +1,12 @@
-import {castPortraitUrl} from './trev-portrait.mjs?v=152';
+import {castPortraitUrl} from './trev-portrait.mjs?v=160';
 import {bedValue,SECTORS,SECTOR_INDEX,R_BOARD_EDGE,R_DOUBLE_IN,R_DOUBLE_OUT,
-  R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL,xyToBed,xyToSectorNumber} from '../engine.mjs?v=152';
-import {beginMiss,missCases,missPin,missForks,throwMiss,flipMiss,missResult,missLine,missTip} from '../game/play-miss.mjs?v=152';
+  R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL,xyToBed,xyToSectorNumber} from '../engine.mjs?v=160';
+import {beginMiss,missCases,missPin,missForks,throwMiss,flipMiss,missResult,missLine,missTip} from '../game/play-miss.mjs?v=160';
 
-import {studyArrows,studyBoard} from '../render/mini-studio.mjs?v=152';
-import {selectPadTarget,padTarget} from '../game/pad-input.mjs?v=152';
-import {bindPadBoard} from './pad-nav.mjs?v=152';
-import {lastCall,lastClue,callWords,callLabel} from '../game/last-dart.mjs?v=152';
+import {studyArrows,studyBoard} from '../render/mini-studio.mjs?v=160';
+import {selectPadTarget,padTarget} from '../game/pad-input.mjs?v=160';
+import {bindPadBoard} from './pad-nav.mjs?v=160';
+import {lastCall,lastClue,callWords,callLabel} from '../game/last-dart.mjs?v=160';
 
 const step=Math.PI/10,edge=2.06,ringNames={S:'Single',T:'Treble',D:'Double','25':'Outer bull',BULL:'Bull',MISS:'Outside'};
 const name=code=>ringNames[code]||ringNames[code[0]]+' '+code.slice(1);
@@ -241,8 +241,9 @@ const numbered=code=>/^[SDT]/.test(code);
 const show=code=>code==='MISS'?'Miss':code==='BULL'?'Bull':code;
 const number=code=>numbered(code)?+code.slice(1):0;
 function markup(stage,cards){
-  const cases=cards.length>1?'<select aria-label="Choose a double">'+cards.map(c=>
-    '<option value="'+c.id+'">Double '+c.start/2+'</option>').join('')+'</select>':
+  const scores=stage==='LEVEL_7';
+  const cases=cards.length>1?'<select aria-label="'+(scores?'Choose a starting score':'Choose a double')+'">'+cards.map(c=>
+    '<option value="'+c.id+'">'+(scores?'From '+c.start:'Double '+c.start/2)+'</option>').join('')+'</select>':
     '<span class="pm-topic">'+cards[0].title+'</span>';
   return '<div class="pm-shell">'+
     '<header class="pm-head"><h2 id="pm-heading">Play the miss</h2><b>Level '+stage.slice(-1)+'</b>'+cases+
@@ -311,7 +312,11 @@ export function openPlayMiss({stage,board,studio,onResult,onClose,last}){
   }
   const compare19=()=>v.stage==='LEVEL_8'&&v.excellent&&v.outcome==='setup'&&v.hits[0]==='S1';
   function current(){
-    const branches=missForks(v),other=branches.filter(b=>b!==v.hits[0]);
+    const branches=missForks(v);
+    // F and the controller's switch button must reach both wedges, even
+    // when the player is comparing singles before completing a visit.
+    if(v.id==='cover')return branches[(branches.indexOf(v.hits[0])+1)%branches.length];
+    const other=branches.filter(b=>b!==v.hits[0]);
     if(v.stage==='LEVEL_8'&&v.aim==='T20')other.sort((a,b)=>(b==='S1')-(a==='S1'));
     if(v.stage==='LEVEL_8'&&v.aim==='T19')other.sort((a,b)=>(a==='S19')-(b==='S19'));
     return other.find(b=>!done.has(b))||other[0];
@@ -468,10 +473,10 @@ export function openPlayMiss({stage,board,studio,onResult,onClose,last}){
     }
     help.textContent=over?'New aim':'Tip';
     reset.innerHTML=over?(select?'Next':'Done'):icon('reset');
-    const action=over?(select?'Next double':'Done'):'New aim';
+    const action=over?(select?(stage==='LEVEL_7'?'Next starting score':'Next double'):'Done'):'New aim';
     reset.setAttribute('aria-label',action);reset.title=action;
     call();display(animate);
-    spoken.textContent=(v.aim?name(hits.at(-1))+'. ':'')+rem+' left. '+status+'. '+$('.pm-coach p').textContent;
+    spoken.textContent=(v.aim?name(hits.at(-1))+'. ':'')+rem+' left. '+status+'. '+$('.pm-status small').textContent+'. '+$('.pm-coach p span').textContent;
   }
   function change(next,animate=false){
     if(next===v||closed)return;
@@ -598,10 +603,10 @@ export function openPlayMiss({stage,board,studio,onResult,onClose,last}){
     }
     if(v.outcome)return;
     if(reading)return steerCall(step);
-    const current=choice?(selection?.bed.code===choice?selection:
+    const position=choice?(selection?.bed.code===choice?selection:
       padTarget({ring:ringOf(choice),sector:number(choice)},null,bearing)):
       {slot:bearing,band:stage==='LEVEL_1'?'D':stage==='LEVEL_5'?'OS':'T'};
-    selection=selectPadTarget(current,step);
+    selection=selectPadTarget(position,step);
     bearing=selection.slot;
     digits=lock='';
     choose(selection.bed.code);

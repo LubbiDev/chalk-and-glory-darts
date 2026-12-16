@@ -1,7 +1,7 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=152';
-import {poseStudyDart} from '../render/geometry.mjs?v=152';
-import {visitAt} from '../game/lie.mjs?v=152';
-import { explainThrow, wireReview, retainedDart } from '../game/review.mjs?v=152';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=160';
+import {poseStudyDart} from '../render/geometry.mjs?v=160';
+import {visitAt} from '../game/lie.mjs?v=160';
+import { explainThrow, wireReview, retainedDart } from '../game/review.mjs?v=160';
 
 // An isolated, silent presentation of a completed throw. The live leg,
 // score, camera targets, dart pool and player settings stay untouched.
@@ -47,7 +47,7 @@ export function createReview({angles,analyse,slates,scene,camera,pool,buildDartM
   ghost.visible=false;
   scene.add(ghost);
   const look=new THREE.Vector3();
-  let previousPool=true;
+  let previousPool=true,hiddenLamp=null;
   const text=(selector,value)=>{find(selector).textContent=value;};
   function run(value) {
     running=value;
@@ -76,9 +76,9 @@ export function createReview({angles,analyse,slates,scene,camera,pool,buildDartM
     boxButton.hidden=!!(shot.lab||shot.special||!analyse);
     const resume=shot.lab&&shot.resumed;
     const number=resume?shot.resumed+shot.ordinal:shot.ordinal;
-    text('[data-count]','Dart '+number+' of '+(resume?3:log.length));
+    text('[data-count]',shot.controls?'Throw '+(i+1)+' of '+log.length:'Dart '+number+' of '+(resume?3:log.length));
     slates?.(shot,number);
-    text('h2',shot.lab ? (shot.model?'No spread':shot.noSpread?'Spread off':'Lab')+' · '+shot.aim+' › '+shot.hit : shot.from+'  ›  '+info.result);
+    text('h2',shot.lab ? (shot.controls?'Coach':shot.model?'No spread':shot.noSpread?'Spread off':'Lab')+' · '+shot.aim+' › '+shot.hit : shot.from+'  ›  '+info.result);
     text('[data-aim]',shot.aim);
     text('[data-hit]',shot.hit);
     text('[data-style]',shot.delivery);
@@ -107,11 +107,16 @@ export function createReview({angles,analyse,slates,scene,camera,pool,buildDartM
     run(u===0);
     setLens(closeup);
   }
-  function show(shots,selected=shots?.length-1) {
+  function show(shots,selected=shots?.length-1,onReturn) {
     if (!shots?.length || root.open) return;
+    if(onReturn)root.addEventListener('close',()=>onReturn(i),{once:true});
     log=shots;
     previousPool=pool.visible;
     pool.visible=false;
+    // The home light's housing crosses the macro lens near the doubles.
+    // Keep the surround and illumination, remove only the rig for this replay.
+    const lamp=shots[selected]?.lab&&scene.getObjectByName('Practice luminaire');
+    if(lamp?.visible){hiddenLamp=lamp;lamp.visible=false;}
     ghost.visible=true;
     root.showModal();
     select(selected);
@@ -125,6 +130,7 @@ export function createReview({angles,analyse,slates,scene,camera,pool,buildDartM
     group.clear();
     mesh=null;
     pool.visible=previousPool;
+    if(hiddenLamp){hiddenLamp.visible=true;hiddenLamp=null;}
     log=[];
     camera.clearViewOffset();
   }

@@ -1,10 +1,10 @@
 // The same connected mesh runs from the wrist to all five fingertips.
 // Four jointed fingers and an opposed thumb have independent axes.
-import * as T from '../../vendor/three/three.module.min.mjs?v=152';
-import {actionFor} from '../game/actions.mjs?v=152';
-import {palm} from './anatomy.mjs?v=152';
-import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=152';
-import {rays,digits,bones} from './digits.mjs?v=152';
+import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import {actionFor} from '../game/actions.mjs?v=160';
+import {palm} from './anatomy.mjs?v=160';
+import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=160';
+import {rays,digits,bones} from './digits.mjs?v=160';
 const V=(...xyz)=>new T.Vector3(...xyz);
 const ease=x=>{const t=sat(x);return t*t*(3-2*t);};
 export const seat=[27.82,5.27,-6.19];
@@ -218,7 +218,9 @@ function digitSkin(i,base,marks,near){
     const [,,,a,b,c]=rays[i];
     const d=a+b;
     const pad=sat((u-d)/(.4*c));
-    const weight=thumb?[.15,.6,.93][j]??1:j===0?.71:1;
+    // Bring the broad, opposed thumb up under the first knuckle.
+    // The last control rings and the pressure pads retain their fit.
+    const weight=thumb?(near?[.72,.93]:[.15,.6,.93])[j]??1:j===0?.71:1;
     row.control=ids.map(k=>{
       // Keep each vertex in the same place around the cross section.
       // The thumb's nail faces out as the pad turns across the palm.
@@ -234,7 +236,8 @@ function digitSkin(i,base,marks,near){
         // The broad joints carry the tendon. Draw in each shaft,
         // leaving the inner contact faces of the opposed pads alone.
         const roll=sat((back+.34)*2)*(near?1:.46*sat((2-phase)*2.84));
-        const first=Math.exp(-((phase-1)**2)*29);
+        const saddle=near&&thumb&&phase<1.6;
+        const first=(saddle?-.06:1)*Math.exp(-((phase-1)**2)*29);
         const second=Math.exp(-((phase-2)**2)*35);
         const waist=Math.exp(-((phase-1.49)**2)*14);
         const root=Math.exp(-((phase-.63)**2)*24);
@@ -245,7 +248,8 @@ function digitSkin(i,base,marks,near){
         const taper=sat((phase-2.54)*2.84)*outside;
         const breadth=1+roll*(knuckle-narrow-.095*tip-.225*taper);
         const plane=1+roll*(.184*first+.037*second-.83*narrow);
-        return {k,across:across*breadth,out:out*plane,weight};
+        const round=saddle?.97*sat((back+.56)*.78)*Math.exp(-((phase-.973)**2)*8.1):0;
+        return {k,across:across*breadth,out:out*plane-round,weight};
       }
       return {k,across,out,weight};
     });
@@ -266,11 +270,22 @@ function digitSkin(i,base,marks,near){
   return deform;
 }
 
+// The moving corners never change. Skip open boundaries and the
+// untouched palm when applying the thumb's finer subdivision.
+function stencil({touch,quads,edges}){
+  const corners=[];
+  for(let j=0;j<touch.length;j++){
+    const ring=touch[j];
+    if(ring.length&&ring.every(k=>edges[k].length===4))corners.push(j);
+  }
+  return {touch,quads,edges,corners};
+}
+
 // Apply one subdivision step using the same topology as the face. The
 // control vertices occupy the first part of the buffer. The face and
 // edge averages follow. Both hands reuse the immutable stencils.
 function refine(cage,xyz){
-  const {touch,quads,edges}=cage;
+  const {touch,quads,edges,corners}=cage;
   const nq=touch.length,nk=nq+quads.length;
   for(let j=0;j<quads.length;j++){
     const q=quads[j],k=3*(nq+j);
@@ -283,9 +298,8 @@ function refine(cage,xyz){
       xyz[k+d]=e.length===3?t*.5:(t+xyz[(nq+e[2])*3+d]+xyz[(nq+e[3])*3+d])*.25;
     }
   }
-  for(let j=0;j<nq;j++){
-    const links=touch[j],n=links.length;
-    if(n===0||links.some(k=>edges[k].length<4))continue;
+  for(let v=0;v<corners.length;v++){
+    const j=corners[v],links=touch[j],n=links.length;
     for(let d=0;d<3;d++){
       let sum=0;
       for(let l=0;l<n;l++)sum+=xyz[(nk+links[l])*3+d];
@@ -300,7 +314,7 @@ function refine(cage,xyz){
 // the last bone. Only the half-moon follows skin stretching at the joint.
 function nails(start,faces,near){
   const loops=[0,.34,.64,.83,.94,.984,1.007,1.031,1.044];
-  const steps=32,points=[],surfaces=[];
+  const steps=32,points=[],surfaces=[],cuticle=[];
   for(let i=0;i<digits.length;i++){
     const [,,,a,b,c]=rays[i],thumb=i===4;
     const scale=[1,.99,.947,.807,1.25][i];
@@ -322,6 +336,12 @@ function nails(start,faces,near){
       const edge=r<.94?0:r<.99?-.012:r<1.02?-.039:r<1.04?-.123:-.356;
       const root=(thumb?.095:.117)*sat((.438-u)*4.3);
       const index=start+points.length;
+      if(near&&r>.84&&y<.75){
+        // Lift the normal fractionally towards the nail bed as
+        // the rolled edge disappears into the surrounding skin.
+        const target=centre+1+2*steps+k;
+        cuticle.push(3*index,3*target,.39*ease((r-.9)*8)*(1-ease((y-.18)/.57)));
+      }
       points.push([x,y,r]);
       // The short plate sinks into the side walls. Keep the pale
       // return fractionally proud at the free edge.
@@ -352,7 +372,52 @@ function nails(start,faces,near){
       }
     }
   }
-  return {points,pose};
+  return {points,pose,cuticle:Float64Array.from(cuticle)};
+}
+
+// Add just one local subdivision around the close thumb joint.
+// Split both faces touching each new edge so the outline stays
+// watertight as the thumb swings. Reuse the same deformation stencil.
+function roundThumb(ctrl,faces){
+  const nq=ctrl.length,quads=[],edges=[],lookup=new Map();
+  const touch=Array(nq).fill([]),thumb=[];
+  for(let i=0;i<nq;i++){
+    const [x,y,z,,,,phase,,,hem]=ctrl[i];
+    // Phase minus hem is 1.23 on the thumb, .595 on the palm.
+    const joint=phase-hem>.87&&phase<1.28;
+    const web=x>12&&x<16&&y>8&&y<11.9&&z< -2;
+    if(joint||web){thumb[i]=true;touch[i]=[];}
+  }
+  // The first subdivision emits each quad as ABC and CDA.
+  const copy=faces.slice();
+  faces.length=0;
+  for(let k=0;k<copy.length;k+=6){
+    const q=[copy[k],copy[k+1],copy[k+2],copy[k+4]];
+    if(q.some(i=>thumb[i]))quads.push(q);
+    else faces.push(q[0],q[1],q[2],q[2],q[3],q[0]);
+  }
+  const mid=(a,b,c,d)=>ctrl[a].map((v,i)=>(v+ctrl[b][i]+ctrl[c][i]+ctrl[d][i])*.25);
+  for(const q of quads)ctrl.push(mid(...q));
+  for(let j=0;j<quads.length;j++){
+    const q=quads[j],centre=nq+j;
+    for(let n=0;n<4;n++){
+      const a=q[n],b=q[(n+1)%4];
+      if(!thumb[a]&&!thumb[b]){faces.push(a,b,centre);continue;}
+      const key=Math.min(a,b)*nq+Math.max(a,b);
+      if(!lookup.has(key)){
+        const k=edges.length;
+        lookup.set(key,k);
+        if(thumb[a])touch[a].push(k);
+        if(thumb[b])touch[b].push(k);
+        edges.push([a,b]);
+      }
+      const k=lookup.get(key),index=nq+quads.length+k;
+      edges[k].push(j);
+      faces.push(a,index,centre,index,b,centre);
+    }
+  }
+  for(const [a,b,c,d] of edges)ctrl.push(mid(a,b,nq+c,nq+d));
+  return stencil({touch,quads,edges});
 }
 
 const cached=new Map();
@@ -389,6 +454,7 @@ function targetPoses(near){
   // independent of the shape of a particular grip.
   const ctrl=base.map((v,i)=>[v.x,v.y,v.z,...(marks[i]||[0,0,0,0,0,0,-.595])]);
   const faces=subdivide(cage,ctrl);
+  const skin=stencil(cage),round=near?roundThumb(ctrl,faces):null;
   const plates=nails(ctrl.length,faces,near);
   const count=ctrl.length+plates.points.length;
   const data=new Float32Array(3*count);
@@ -401,25 +467,38 @@ function targetPoses(near){
     const w=Math.exp(-(((x-14.1)/4.94)**2+((y-9.1)/5.02)**2+((z+4)/3.44)**2));
     // Fade into the first thumb loop. Pushing the web further
     // than the moving thumb turns the inner saddle inside out.
-    if(w>.022)web.push([3*i,w*sat((10.2-y)*.34)]);
+    if(w>.022)web.push([3*i,w*sat(near?(12.18-y)*.224:(10.2-y)*.34)]);
   }
   // The knuckles fan out like the four tendons on the back of the hand.
-  if(!near)for(const [i,p] of base.entries()){
+  for(const [i,p] of base.entries()){
     if(marks[i]||p.x<5||p.z<.42)continue;
     for(let j=0;j<4;j++){
       const [x,y]=rays[j],reach=p.x-x,side=p.y-y*(1+.018*reach);
       const line=Math.exp(-((side/1.56)**2));
       const dome=Math.exp(-((reach/2.54)**2));
-      p.z+=sat((p.z-.42)*.42)*(line-.32)*(.49*sat((p.x-5)*.114)+.95*dome);
+      p.z+=sat((p.z-.42)*.42)*(line-.32)*(.49*sat((p.x-5)*.114)+.95*dome)*(near?.71:1);
     }
+  }
+  // The transverse arch rests on linked pads at the heads of the
+  // metacarpals. Fill out the outer edge of the hand towards the heel.
+  if(near)for(const [i,p] of base.entries()){
+    const {x,y,z}=p;
+    if(marks[i]||x<2||z>.4)continue;
+    const pad=Math.exp(-(((x-20.58+.017*(y-2)**2)/2.29)**2));
+    const edge=Math.exp(-(((x-12.5)/6.64)**2+((y+5.89)/4.41)**2));
+    const drop=Math.exp(-(((x-9.72)/5.24)**2+((y-.53)/1.84)**2));
+    let rise=0;
+    for(let j=0;j<4;j++)rise+=Math.exp(-(((y-rays[j][1]+.29)/1.82)**2));
+    p.z-=sat((.5-z)/2)*(.29*edge+.84*pad*rise-.28*drop);
   }
   const thenar=[],soften=[];
   // The saddle joint has a wider radius than the finger joints.
   // Follow the local surface so the thumb flows into the heel as
   // it turns. Keep the wrist ring and the distal pads out of it.
-  if(!near)for(const [i,{x,y,z}] of base.entries()){
-    if(x<2||x>21||y<.4||marks[i]&&marks[i][3]>.74)continue;
-    const w=Math.exp(-(((x-10.1)/7.63)**2+((y-8.5)/6.53)**2+((z+5.38)/5.17)**2));
+  for(const [i,{x,y,z}] of base.entries()){
+    if(x<2||x>21||y<.4||marks[i]&&marks[i][3]>(near?1.48:.74))continue;
+    const w=near?Math.exp(-(((x-11.8)/9.54)**2+((y-10.4)/8.94)**2+((z+5.91)/7.34)**2))
+      :Math.exp(-(((x-10.1)/7.63)**2+((y-8.5)/6.53)**2+((z+5.38)/5.17)**2));
     if(w<.076)continue;
     const ring=cage.touch[i].map(k=>{
       const [a,b]=cage.edges[k];
@@ -428,18 +507,39 @@ function targetPoses(near){
     if(ring.length)soften.push([3*i,ring,w]);
   }
   const rest=new Float32Array(3*soften.length);
+  // Round the web in an opposed grip. The inside of the first
+  // loop moves away from the palm, leaving room for the arch when
+  // the thumb folds over the spare darts in the other hand.
+  if(near)for(const [i,p] of base.entries()){
+    if(p.x<3||p.x>21||p.y<.21)continue;
+    const {x,y,z}=p;
+    const [,,back,phase]=marks[i]||[];
+    if(phase>1.08)continue;
+    const webbing=phase?(1-ease((phase-.5)*1.61))*sat((-back-.06)*1.56)
+      :Math.exp(-(((x-13.14)/4.12)**2+((y-8.33)/2.7)**2+((z+5.17)/3.84)**2));
+    const mound=Math.exp(-(((x-9.44)/4.69)**2+((y-9.41)/5.97)**2+((z+6.76)/3.47)**2));
+    const arch=Math.exp(-(((x-14.3)/2.31)**2+((y-10.68)/2.48)**2+((z+4.09)/2.8)**2));
+    const inside=phase?ease((.89-phase)*3.71)*sat((.42-back)*1.14):0;
+    // Spread the heel out towards the first joint. Move the long
+    // outer curve into the palm instead of pointing at the knuckle.
+    const ball=Math.exp(-(((x-8.06)/4.66)**2+((y-11.68)/5.32)**2+((z+4.47)/5.1)**2));
+    const root=phase?ease((phase-.56)*2.32)*sat((back+.25)*1.18):0;
+    thenar.push([3*i,1.35*webbing+1.82*arch-.19*ball+.63*root,
+      -.32*webbing-.19*mound-.36*arch+2.56*inside+1.52*ball-.61*root,
+      .09*webbing-1.23*mound-1.07*inside-1.15*ball+.42*root]);
+  }
   // Carry the ball of the thumb into the heel. The open cage has
   // the thumb stretched out to the side. The saddle of a turned
   // thumb sits closer to the palm and a little further from the wrist.
-  if(!near)for(const [i,p] of base.entries()){
+  for(const [i,p] of base.entries()){
     if(p.x<=.1||p.x>=22||marks[i]&&marks[i][3]>.83)continue;
     const {x,y,z}=p;
     const mound=Math.exp(-(((x-9.1)/4.8)**2+((z+4.9)/5.3)**2));
     const saddle=mound*sat((y-5.2)/6.6);
     const heel=Math.exp(-(((x-5.36)/3.81)**2))*sat((y-1.27)/5.1)*sat((1.44-z)/5.74);
     const pad=Math.exp(-(((x-13.1)/6.4)**2))*sat((5.8-y)/8.3);
-    thenar.push([3*i,1.1*saddle,.24*heel-1.58*saddle-.52*pad*sat((-y-1.19)/4.3),
-      .23*saddle-.54*heel+pad*(.74*sat(z*.25)-.67*sat(-z*.23))]);
+    thenar.push([3*i,1.1*saddle,.24*heel-1.58*saddle-(near?.09:.52)*pad*sat((-y-1.19)/4.3),
+      .23*saddle-.54*heel+pad*(.74*sat(z*.25)-(near?.26:.67)*sat(-z*.23))]);
   }
   // The webbing between fingers follows part of the turn at the
   // base knuckles. A rigid web turns inside out in a closed fist.
@@ -451,6 +551,7 @@ function targetPoses(near){
     const w=sat((x-21)/4.2);
     knuckles[j].push([3*i,x-cx,z-cz,w*w*(3-2*w)]);
   }
+  const shift=Float64Array.from(thenar.flat());
   const blank=new Float32Array(3*base.length);
   for(const [i,p] of base.entries())p.toArray(blank,3*i);
   function pose(pos,targets,sign,rigs){
@@ -466,10 +567,11 @@ function targetPoses(near){
       pos[j+2]-=sign*1.83*f;
     }
     const tuck=sat((43-targets[4][0])/12),turn=tuck*tuck*(3-2*tuck);
-    if(!near&&turn)for(const [j,x,y,z] of thenar){
-      pos[j]+=turn*x;
-      pos[j+1]+=turn*y;
-      pos[j+2]+=turn*sign*z;
+    if(turn)for(let k=0;k<shift.length;k+=4){
+      const j=shift[k];
+      pos[j]+=turn*shift[k+1];
+      pos[j+1]+=turn*shift[k+2];
+      pos[j+2]+=turn*sign*shift[k+3];
     }
     if(!near)for(let digit=0;digit<4;digit++){
       const bend=sat((targets[digit][2]-8)/41)*(targets[digit][1]-31);
@@ -480,20 +582,27 @@ function targetPoses(near){
         pos[k+2]+=sign*w*(co*z-si*x);
       }
     }
-    if(!near&&turn){
+    if(turn)for(let pass=0;pass<(near?2:1);pass++){
       let n=0;
-      for(const [i,ring,w] of soften){
-        const f=turn*w*.73;
-        for(let j=0;j<3;j++){
-          let sum=0;
-          for(const k of ring)sum+=pos[k+j];
-          rest[n++]=pos[i+j]*(1-f)+sum*f/ring.length;
+      for(let v=0;v<soften.length;v++){
+        const row=soften[v],i=row[0],ring=row[1],f=turn*row[2]*(near?.88:.73);
+        let x=0,y=0,z=0;
+        for(let j=0;j<ring.length;j++){
+          const k=ring[j];
+          x+=pos[k];y+=pos[k+1];z+=pos[k+2];
         }
+        rest[n++]=pos[i]*(1-f)+x*f/ring.length;
+        rest[n++]=pos[i+1]*(1-f)+y*f/ring.length;
+        rest[n++]=pos[i+2]*(1-f)+z*f/ring.length;
       }
       n=0;
-      for(const [i] of soften)for(let j=0;j<3;j++)pos[i+j]=rest[n++];
+      for(let v=0;v<soften.length;v++){
+        const i=soften[v][0];
+        pos[i]=rest[n++];pos[i+1]=rest[n++];pos[i+2]=rest[n++];
+      }
     }
-    refine(cage,pos);
+    refine(skin,pos);
+    if(round)refine(round,pos);
   }
   pose(data,actions.open,1,rigs);
   const result={count,pose,plates,data,ctrl,faces};
@@ -672,6 +781,52 @@ const stageFinish=`
       #endif
 `;
 
+// In the close hand the third paint coordinate measures which side
+// of the open palm is showing. Zero the map at the first finger loop.
+// A fold has a warm valley and a short, rolled lip. Blend the two at
+// play size so a line cannot sparkle as the hand leaves the lens.
+const palmFinish=`
+      #ifdef FIRST_GRIP
+      if(stroke.z> -2.22){
+        float u=stroke.x,v=stroke.y;
+        float front=smoothstep(-2.047,-1.932,stroke.z);
+        float back=1.-smoothstep(-2.16,-2.053,stroke.z);
+        float aa=clamp(.48*pitchSize,.013,.31);
+        if(front>0.){
+          float root=u-6.4;
+          float arc=v-.41-root*(.054+root*(.029+.0013*root))+.09*sin(root*.94+.22);
+          float crossPalm=u-15.33-v*(.567-.023*v)+.12*sin(.76*v-.2);
+          float shelf=u-18.13-.132*(v+5.62)-.026*(v+3.08)*(v+3.08)-.13*sin(1.11*v);
+          float heel=smoothstep(4.2,10.3,u)*(1.-smoothstep(14.8,19.36,u));
+          float fold=smoothstep(-4.66,.03,v)*(1.-smoothstep(4.32,8.8,v));
+          float pads=smoothstep(-8.42,-5.33,v)*(1.-smoothstep(-.03,5.3,v));
+          vec3 creases=heel*palmFold(arc,aa)+fold*palmFold(crossPalm,aa)+pads*palmFold(shelf,aa);
+          float hollowPad=1.-smoothstep(.15,2.87,abs(v+2.63));
+          float pocket=1.-smoothstep(.11,2.63,abs(u-11.7));
+          creases+=.37*hollowPad*palmFold(shelf+.92+.21*v,aa);
+          creases+=.46*pocket*palmFold(arc+.74-.23*root,aa);
+          float valley=1.-smoothstep(.26,4.14,abs(crossPalm+1.2));
+          float inner=1.-smoothstep(.8,5.4,abs(arc-3.8));
+          float hollow=1.-smoothstep(.13,3.8,abs(arc+.6));
+          outgoingLight*=1.+front*(creases+heel*(.083*inner-.198*hollow)-.11*valley);
+          outgoingLight+=front*.092*diffuseColor.rgb*(1.-smoothstep(.13,.84,outgoingLight.r));
+        }
+        if(back>0.){
+          float lift=smoothstep(4.,17.,u)*(1.-smoothstep(20.,24.,u));
+          float span=.62+.017*min(u,22.);
+          float gap=abs((v-1.81)/max(.4,span));
+          float ray=min(abs(gap-2.49),abs(gap-7.26));
+          float bone=1.-smoothstep(.14,1.58,ray);
+          float cap=1.-smoothstep(.66,3.7,abs(u-22.63+.025*(v-1.)*(v-1.)));
+          outgoingLight*=1.+back*(lift*(.126*bone-.066)-cap*vec3(.034,.116,.113));
+        }
+        float wrist=1.-smoothstep(.29,3.73,abs(u-1.21-.172*v));
+        outgoingLight*=1.-vec3(.044,.112,.119)*wrist;
+        nearSkin*=1.-.58*(front+back);
+      }
+      #endif
+`;
+
 // Estimate the small shadows between fingers in local space. The
 // key light's shadow map is sized for a whole performer, much too
 // coarse to resolve a few millimetres across the side of a finger.
@@ -735,6 +890,15 @@ function contactLight(material,finish,rigs,sign,leather,holding){
       varying vec4 nailOrSkin;
       varying float coverAmount;
       uniform vec3 leather;
+      #ifdef FIRST_GRIP
+      vec3 palmFold(float d,float aa){
+        float groove=1.-smoothstep(.025,.19+aa,abs(d));
+        float roll=1.-smoothstep(.02,.49+aa,abs(d-.38));
+        float soft=1.-smoothstep(.01,1.26,abs(d+.12));
+        return (1.-1.64*aa)*(vec3(.13,.118,.08)*roll-vec3(.119,.171,.158)*groove)
+          -vec3(.099,.133,.112)*soft;
+      }
+      #endif
     `+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec4 h=nailOrSkin;
@@ -766,7 +930,13 @@ function contactLight(material,finish,rigs,sign,leather,holding){
         vec3 glow=vec3(1.,.94,.82)*(.16+outgoingLight.r*.84);
         outgoingLight*=1.-vec3(.062,.152,.127)*smoothstep(.20,.99,r);
         outgoingLight=mix(outgoingLight,glow,.228*moon+.55*white);
-        outgoingLight*=1.+root*nearSkin*(.116*fold-vec3(.176,.248,.23)*wall);
+        #ifdef FIRST_GRIP
+          // Skin reflects into the tucked edge around a plain nail.
+          float channel=smoothstep(.844,.996,r)*(1.-white);
+          outgoingLight+=channel*(vec3(.049,.022,.014)+diffuseColor.rgb*vec3(.237,.192,.164));
+        #else
+          outgoingLight*=1.+root*nearSkin*(.116*fold-vec3(.176,.248,.23)*wall);
+        #endif
         float groove=sin(62.*uv.x+2.6*uv.y+1.5*sin(27.*uv.x))*.014;
         outgoingLight*=1.+groove*plate*(1.-smoothstep(.02,.067,aa));
         vec3 ray=reflect(-normalize(vViewPosition),normalize(normal));
@@ -800,6 +970,15 @@ function contactLight(material,finish,rigs,sign,leather,holding){
         float flick=1.-smoothstep(.12,.71,abs(across+.29*tilt));
         valley+=.72*flick*(1.-smoothstep(.0,.011+aa,abs(fold+.051-.039*across*across)));
         valley+=.37*(1.-smoothstep(.0,.009+aa,abs(fold-.057+.02*tilt+.03*across)));
+        #ifdef FIRST_GRIP
+          // Leave a short soft fold over the round first thumb joint.
+          float ball=smoothstep(11.,14.,stroke.y)*(1.-smoothstep(1.25,1.88,q));
+          zone*=1.-.86*ball;
+          outgoingLight*=1.+ball*vec3(.13,.19,.14)*(1.-smoothstep(.03,.32,abs(joint)));
+          // The centre of a pad carries broad, warm reflected light.
+          float pulp=smoothstep(2.13,2.79,q)*(1.-smoothstep(.22,.86,back));
+          outgoingLight+=pulp*diffuseColor.rgb*vec3(.036,.019,.009);
+        #endif
         float glow=smoothstep(2.04,2.65,q);
         float warmth=glow+.82*(1.-smoothstep(.019,.29,abs(joint)));
         outgoingLight*=1.+vec3(.006,-.135,-.087)*warmth;
@@ -822,6 +1001,7 @@ function contactLight(material,finish,rigs,sign,leather,holding){
       }
       ${gloveFinish}
       ${stageFinish}
+      ${palmFinish}
       outgoingLight*=1.-vec3(.48,.63,.65)*coverAmount;
       #include <opaque_fragment>
     `);
@@ -898,7 +1078,11 @@ export function fingers(parent,p,sign,finish){
       c.lerp(pale,sat(.53-.22*w)*.114*sat(u/12));
       c.lerp(rose,.207*hinge+.145*ridge+.119*tip);
       c.multiplyScalar(1+ridge*(.21*fold-.142)+.078*bridge*fold-.069*hinge*sat(.63-back));
-      if(digit>.99)paint.push(glove?-u:u,v,-2.05);
+      // Encode palm and back on either side of neutral finger skin.
+      // This stays inside the plain skin band in the board lamp
+      // shader, separate from its broad wrist paint and the nails.
+      if(p.id==='oche')paint.push(u,v,-2.05-.114*(1-digit)*(2*ease((w+1.6)/3.6)-1));
+      else if(digit>.99)paint.push(glove?-u:u,v,-2.05);
       else paint.push(u,v,-1.83-.083*sat(w*.29+.41));
     }
     if(i<ctrl.length){
@@ -958,6 +1142,15 @@ export function fingers(parent,p,sign,finish){
     if(glove)for(const [j,dz] of padding)position.array[j]+=sign*dz;
     poseNormals(geo);
     const normals=geo.attributes.normal;
+    if(plates.cuticle.length){
+      const n=normals.array,c=plates.cuticle;
+      for(let k=0;k<c.length;k+=3){
+        const i=c[k],j=c[k+1],w=c[k+2];
+        const x=n[i]+w*(n[j]-n[i]),y=n[i+1]+w*(n[j+1]-n[i+1]),z=n[i+2]+w*(n[j+2]-n[i+2]);
+        const u=1/(Math.sqrt(x*x+y*y+z*z)||1);
+        n[i]=x*u;n[i+1]=y*u;n[i+2]=z*u;
+      }
+    }
     for(const i of wrist){
       const n=V(-.052,position.getY(i)/7.33,position.getZ(i)/4.73).normalize();
       normals.setXYZ(i,n.x,n.y,n.z);

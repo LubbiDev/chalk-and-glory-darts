@@ -1,27 +1,27 @@
-import {headshot} from './portraits.mjs?v=152';
-import {publicThrowScore,visitTurn} from '../game/routine.mjs?v=152';
-import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=152';
-import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=152';
-import { academyScout, scoutStats } from '../game/scouts.mjs?v=152';
-import { shortName, sideName, nextPartner } from './bulletin.mjs?v=152';
-import { scoringVisit } from './scorer.mjs?v=152';
-import { cricketPanel } from './festival.mjs?v=152';
-import {phoneHint} from './view-tip.mjs?v=152';
-import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=152';
-import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=152';
-import { reviewVisit } from '../game/film.mjs?v=152';
-import { openForm } from './form-book.mjs?v=152';
-import { average,percent } from '../game/scorecard.mjs?v=152';
-import { legReport } from '../game/review.mjs?v=152';
-import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=152';
+import {headshot} from './portraits.mjs?v=160';
+import {publicThrowScore,visitTurn} from '../game/routine.mjs?v=160';
+import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=160';
+import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=160';
+import { academyScout, scoutStats } from '../game/scouts.mjs?v=160';
+import { shortName, sideName, nextPartner } from './bulletin.mjs?v=160';
+import { scoringVisit } from './scorer.mjs?v=160';
+import { cricketPanel } from './festival.mjs?v=160';
+import {phoneHint} from './view-tip.mjs?v=160';
+import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=160';
+import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=160';
+import { reviewVisit } from '../game/film.mjs?v=160';
+import { openForm } from './form-book.mjs?v=160';
+import { average,percent } from '../game/scorecard.mjs?v=160';
+import { legReport } from '../game/review.mjs?v=160';
+import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=160';
 // A single route through the same ladder, trial and rival selections used by
 // the pause menu. Stage locks and progress always come from the save engine.
-import { BOT_PROFILES, FORM } from '../bots.mjs?v=152';
+import { BOT_PROFILES, FORM } from '../bots.mjs?v=160';
 import {
   MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, R_BOARD_EDGE, SECTORS, SECTOR_INDEX,
   matchTask, resolveMatchDart, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart, getRealOcheAdvice, isBogeyWatchScore, getBogeyCoverInfo,
   R_INNER_BULL, getNeighborSectors, xyToSectorNumber, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT
-} from '../engine.mjs?v=152';
+} from '../engine.mjs?v=160';
 
 export const stations = [
   ['LEVEL_0','Meet the board','Find the numbers, read the rings and finish on a double.'],
@@ -48,7 +48,7 @@ const practiceCues={
   CHALKER_301:'Mark 301. Spot the busts as you go.',
   LEVEL_5:'On 48, find two safe singles next door.',
   LEVEL_6:'Choose a double. What would leave it?',
-  LEVEL_7:'Can 121 still go if you hit the single?',
+  LEVEL_7:'Can 121 or 128 still go if you hit the single?',
   LEVEL_8:'On 103, try missing either side.',
   CHALKER_501:'Mark 501. Which scores can’t go in three?',
   LEVEL_9:'Which darts count on a double start?'
@@ -189,7 +189,7 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       '<h1>'+name+'</h1>'+(practice?
         '<p class="cl-practice"><strong>'+gameLabel+' · <span id="cl-result">'+practice.result+'</span></strong> '+
         '<span id="cl-cue">'+practice.cue+'</span></p>':'<p>'+desc+'</p>')+
-      '<div class="cl-detail'+(gameLabel?' has-mini':'')+'">'+(matchIntro ? btn('prerequisite','★ Stars from Level 4 ›','cl-requirement'):locked ? lock+' '+task.reason:mark(stars)+' <span>'+progress+'</span>')+'<span class="cl-helps">'+btn('guide','How to play ›','cl-guide')+helper+'</span></div>'+
+      '<div class="cl-detail'+(gameLabel?' has-mini':'')+'">'+(matchIntro ? btn('prerequisite','★ Stars from Level 4 ›','cl-requirement'):locked ? lock+' '+task.reason:mark(stars)+' <span>'+progress+'</span>')+'<span class="cl-helps">'+btn('guide','How to play ›','cl-guide')+((id==='LEVEL_6'||id==='LEVEL_7')&&miniGame?btn('learn44','Learn the 44 ›','cl-guide cl-44'):'')+helper+'</span></div>'+
       '<div class="cl-act">'+actions+btn('practice','My practice','cl-outline')+'</div></section>'+
       '<section class="cl-ladder"><div class="cl-rail">'+groups.map((name,i)=>{
         const due=drills.slice(i*3,i*3+3).reduce((n,d)=>n+d.due,0);
@@ -345,17 +345,17 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       launch(null,{masterclass:true});
       return;
     }
-    if (id==='mini'||id.startsWith('drill')) {
-      const shortcut=id!=='mini';
+    if (id==='learn44'||id==='mini'||id.startsWith('drill')) {
+      const shortcut=id.startsWith('drill');
       if(shortcut)choose(Number(id.slice(5)));
       const stage=stations[index][0];
       // The row starts a round. Keep the chart available on the full
       // station, but never show a due answer before asking for it.
       const play=stage==='LEVEL_6'&&(shortcut||practiceQueue(mastery.data.practiceBook,stage).length);
-      return miniGame?.open(stage,()=>{
+      return miniGame?.open(id==='learn44'?'LEVEL_6':stage,()=>{
         if(!screen.open||page!=='career'||stations[index][0]!==stage)return;
         render();screen.querySelector('[data-club="'+id+'"]')?.focus({preventScroll:true});
-      },play?{view:'play'}:{});
+      },id==='learn44'?{view:'learn'}:play?{view:'play'}:{});
     }
     if (id==='practice') {
       const focus=Object.values(mastery.data.notebook).some(row=>row.missed || row.due?.at<=Date.now());

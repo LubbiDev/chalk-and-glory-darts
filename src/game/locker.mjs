@@ -1,7 +1,7 @@
 // Keep the original key and raw JSON readable by older copies of the pub.
 // A rolling copy protects normal play. A separate restore point survives
 // subsequent saves after a deliberate import or reset.
-import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=152';
+import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=160';
 
 export const backupKey = STORAGE_KEY + '.previous';
 export const undoKey = STORAGE_KEY + '.before-restore';

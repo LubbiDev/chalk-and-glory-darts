@@ -106,7 +106,7 @@ export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v,hal
         :onLine?'Pull ↓ or hold Space now':'Pull ↓ or hold Space on green';
       return {hint,status:side,sight:onLine?'HERE':'LINE'};
     }
-    const hint=controller?'Hold A / × at centre':touch||compact?'Press at centre. Pull ↓':'Press at centre or hold Space';
+    const hint=controller?'Hold A / × when centred':touch||compact?'Press when centred ↓':'When centred press or hold Space';
     return {hint,status:side,sight:onLine?'HERE':'LINE'};
   }
   const key=o.pad?'A / ×':o.viaSpace?'Space':'';
@@ -114,7 +114,7 @@ export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v,hal
   if(pulling){
     // While sliding back up, the same finger can start another draw.
     const reset=!key&&o.pressU==null;
-    return {hint:key?'Hold '+key:reset?'Drag down at centre':'Pull past PAUSE',status:side,
+    return {hint:key?'Hold '+key:reset?'Pull when centred':'Pull past PAUSE',status:side,
       sight:reset?'LINE':'DOWN',phase:reset?'Same dart':'Draw',note:reset?'New line':note};
   }
   // Keep the locked line beside the height instruction. A good lift
@@ -122,12 +122,12 @@ export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v,hal
   const status=side;
   if(onTime){
     const lift=key?'Release '+key:'Lift now';
-    return {hint:onLine?'✓ '+lift:lift,status,sight:onLine?'NOW':sideCue,phase:side,note};
+    return {hint:onLine?'✓ '+lift:side+' · '+(key?key+' up':lift),status,sight:onLine?'NOW':sideCue,phase:side,note};
   }
   // The gate can still be open just after the second centre crossing.
   // Once it closes there is no third pass, even before fatigue starts.
-  if(o.arcT>1.5)return {hint:o.pad?'B / ○ to reset':o.viaSpace?'Esc to step back':'Slide up to reset',
-    late:true,status:'Too late',sight:'LATE',phase:o.pad?'B / ○ · reset':'Window closed',note:'Same dart after reset'};
+  if(o.arcT>1.5)return {hint:o.pad?'Lift throws. B / ○ reset':o.viaSpace?'Lift throws. Esc resets':'Lift throws. Slide up ↺',
+    late:true,status:'Too late',sight:'LATE',phase:o.pad?'B / ○ · reset':'Window closed',note:'Reset to keep this dart'};
   const second=o.arcT>.5;
   const hint=second&&o.arcT<1?'Wait for the return':half?(key?'Release on green':'Lift on green'):key?'Release at centre':'Lift in the centre band';
   return {hint,status,sight:o.arcT<1?'FALL':'RISE',phase:side,note};
@@ -277,7 +277,7 @@ export function createThrowRail(){
     }else if(!draw&&gauge.isOche&&now-gauge.oche.resetAt<2200){
       show('Same dart','No throw taken.');
     }else if(draw&&gauge.oche.windowClosed){
-      show('Held','The second pass has ended.','warn');
+      show('Held','The second pass has ended. Releasing still throws.','warn');
     }else if(pressure&&!draw){
       const n=gauge.nerves, p=gauge.nerveParams;
       const status=bev?'Bev’s hand':n.calmed?'Steady':p.is180Dart?'For 180':p.dartLabel;

@@ -8,7 +8,7 @@ import {
   isProEvOptimalOpener,
   getProEvMasterclassDeck,
   SHORTCUT_EFFICIENCY_PCT,
-} from './pro-routes.mjs?v=152';
+} from './pro-routes.mjs?v=160';
 
 export const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export const SECTOR_INDEX = Object.fromEntries(SECTORS.map((s, i) => [s, i]));
@@ -397,7 +397,7 @@ export const GOLDEN_44_FAMILIES = [
     badge: '🟡 RULE OF 30',
     title: '70s FDIs (Rim sum 30 · 20−d · Miss = 60)',
     color: '#f6d57a',
-    rule: 'On 72, 74, 75, 76, 78 and 79 put 1 before the last digit. Pair to 30. On 70 use the Rule of 25.',
+    rule: 'The chart pairs to 30 on 72, 74, 75, 76, 78 and 79. On 73, T13 D17 works too.',
     scores: [72, 74, 75, 76, 78, 79],
   },
   {
@@ -679,6 +679,7 @@ export function buildCoasterFlashDeck(stampId, rng = Math.random) {
       if (pair) explain = `On the rim, ${pair.tNum} + ${pair.dNum} = ${pair.sum}. S${pair.tNum} leaves ${miss}.`;
       if (bucket === 'twin') explain = `An inside miss on ${dbl} still leaves D${bedValue(dbl) / 4}.`;
       if (score === 73) explain = 'The chart favours D8. T13 and D17 work too.';
+      if (score === 86) explain = 'The chart favours D16. T16 and D19 work too.';
       return { score, bucket, route: route.join(' → '), explain };
     });
     return {
@@ -794,7 +795,7 @@ export const LEVEL_7_STAMPS = [
     short: 'First dart',
     title: 'Stamp 4 · T19 or T18',
     color: '#f28b82',
-    mantra: 'Two T19s = 114! Just subtract 14 from the last two digits for your double (146→32 D16, 154→40 D20), plus T18 openers 122/128/108!',
+    mantra: 'Two T19s score 114. On 146, 46 − 14 leaves 32 points for D16. After one T18, add 46 to the last two digits.',
     targetReps: 4,
     hasFlash: true,
   },
@@ -1147,12 +1148,12 @@ export function buildExtendedFillSlatePuzzle(stampId) {
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 7 STAMP 4/4',
       title: 'Two T19s or a switch?',
       mantra: 'Two T19s score 114. Take 14 off the last two digits to find the points left for your double.',
-      stripLabel: 'Doubles after two T19s and other first darts',
+      stripLabel: 'Points after two T19s or a switch on dart one',
       strip: [
-        { score: 142, tag: '42−14=D14', cls: 'rule' },
-        { score: 146, tag: '46−14=D16', cls: 'rule' },
-        { score: 150, tag: '50−14=D18', cls: 'rule' },
-        { score: 154, tag: '54−14=D20', cls: 'rule' },
+        { score: 142, tag: '28 → D14', cls: 'rule' },
+        { score: 146, tag: '32 → D16', cls: 'rule' },
+        { score: 150, tag: '36 → D18', cls: 'rule' },
+        { score: 154, tag: '40 → D20', cls: 'rule' },
         { score: 108, tag: '54 left', cls: 'bull' },
         { score: 122, tag: '68 left', cls: 'bull' },
         { score: 128, tag: '74 left', cls: 'bull' },
@@ -1312,7 +1313,7 @@ export function buildExtendedCoasterFlashDeck(stampId, rng = Math.random) {
       return {
         score, bucket: first.toLowerCase(), goal: `Which treble leaves ${leave}?`,
         route: [first, ...next].join(' → '),
-        explain: `${score} − ${points} = ${leave}. ${single} leaves ${score - bedValue(single)}.`,
+        explain: `${score} − ${points} = ${leave}. ${single} leaves ${score - bedValue(single)} with two darts left.`,
       };
     });
     return { stampId, title: 'First dart', buckets, cards };
@@ -1609,7 +1610,7 @@ export const TON_PLUS_ITEMS = [
   { id: 'TP_136', score: 136, fdiBridge: true, open: ['T20'], next: ['T16','D14'], cue: 'Rule of 40 -> 76 · 70s FDI (Rule of 30): T16 + D14 = 76 pts (rim 16+14=30) (or T20 T20 D8)' },
   { id: 'TP_135', score: 135, fdiBridge: true, open: ['T20','BULL'], next: ['T15','D15'], cue: 'Rule of 40 -> 75 · 70s FDI (Rule of 30): T15 + D15 = 75 pts (rim 15+15=30) ("All the 15s")!' },
   { id: 'TP_132', score: 132, fdiBridge: true, open: ['T20','BULL'], next: ['T12','D18'], cue: 'Rule of 40 -> 72 · 70s FDI (Rule of 30): T12 + D18 = 72 pts (rim 12+18=30)!' },
-  { id: 'TP_131', score: 131, open: ['T20'], next: ['T13','D16'], cue: 'Rule of 40: 31 + 40 = 71 (NOT an FDI -> T13 D16 or T17 D10)' },
+  { id: 'TP_131', score: 131, open: ['T20'], next: ['T13','D16'], cue: 'After T20, 31 + 40 = 71. Try T13 D16 or T17 D10.' },
   { id: 'TP_130', score: 130, fdiBridge: true, open: ['T20','T19'], next: ['T20','D5'], twoT19: 'D8', cue: 'Rule of 40 -> 70 (Rule of 25: T20 + D5 = 70 pts (rim 20+5=25)!) or Two-T19 (-14 -> D8)' },
   { id: 'TP_127', score: 127, fdiBridge: true, open: ['T20'], next: ['T17','D8'], cue: 'Rule of 40 -> 67 · 60s FDI (Rule of 25): T17 + D8 = 67 pts (rim 17+8=25)!' },
   { id: 'TP_125', score: 125, fdiBridge: true, open: ['T20','25','BULL'], next: ['T15','D10'], cue: 'Rule of 40 -> 65 · 60s FDI (Rule of 25): T15 + D10 = 65 pts (rim 15+10=25)! (or 25 -> 100)' },
@@ -1630,7 +1631,7 @@ export const TON_PLUS_ITEMS = [
       T20: { drift: 'S20', why: 'Trap! S20 leaves 108 (no 2-dart out!). Open T18 -> S18 leaves 110!' },
       T19: { drift: 'S19', why: 'Trap! S19 leaves 109 (no 2-dart out!). Open T18 -> leaves 74 (Rule of 30: T14 D16 or stay T18 D10)!' }
     },
-    cue: 'Mandatory T18 -> 74 · 70s FDI (Rule of 30): T14 + D16 = 74 pts (rim 14+16=30) (or stay T18 D10)!' },
+    cue: 'Try T18 for 74, then T14 D16. S18 leaves 110 for T20 and bull with two darts.' },
   { id: 'TP_126', score: 126, fdiBridge: true, open: ['T19'], next: ['T19','D6'],
     traps: { T20: { drift: 'S20', why: 'Trap! S20 leaves 106 (no 2-dart out!). Open T19 -> +43 = 69 (Rule of 25: T19 + D6 = 69 pts (rim 19+6=25))!' } },
     cue: 'Rule of 43 (T19) -> 69 · 60s FDI (Rule of 25): T19 + D6 = 69 pts (rim 19+6=25)! (S19 -> 107)' },
@@ -1642,7 +1643,7 @@ export const TON_PLUS_ITEMS = [
       T20: { drift: 'S20', why: 'Trap! S20 leaves 102 (no 2-dart out!). Open T18 -> 68 (Rule of 25: T18 + D7 = 68 pts (rim 18+7=25))!' },
       T19: { drift: 'S19', why: 'Trap! S19 leaves 103 (no 2-dart out!). Open T18 -> 68 (Rule of 25: T18 + D7 = 68 pts (rim 18+7=25))!' }
     },
-    cue: 'Mandatory T18 -> 68 · 60s FDI (Rule of 25): T18 + D7 = 68 pts (rim 18+7=25)! (S18 -> 104)' },
+    cue: 'Try T18 for 68, then T18 D7. S18 leaves 104 for T18 and bull with two darts.' },
   { id: 'TP_119', score: 119, fdiBridge: true, open: ['T19'], next: ['T12','D13'],
     traps: { T20: { drift: 'S20', why: 'Trap! S20 leaves 99 (the ONLY 2-digit 3-dart score!). Open T19 -> 62 (Rule of 25: T12 + D13 = 62 pts (rim 12+13=25))!' } },
     cue: 'Rule of 43 (T19) -> 62 · 60s FDI (Rule of 25): T12 + D13 = 62 pts (rim 12+13=25)! (S19 -> 100)' },
@@ -1653,14 +1654,14 @@ export const TON_PLUS_ITEMS = [
     },
     cue: '108 with 3 darts: T18 (54 -> S18 D18; S1->107, S4->104) or T16 (S8->100, S7->101) — zero traps!' },
   { id: 'TP_107', score: 107, open: ['T19'], next: ['T10','D10'],
-    traps: { T20: { drift: 'S1', why: 'Splash Trap! Next to 20, S1 leaves 106 and S5 leaves 102! T19 is sole winner!' } },
-    cue: 'Sole Winner T19 (both 2 & 3 darts): S7->100, S3->104 · T20 risks S1->106 / S5->102!' },
+    traps: { T20: { drift: 'S1', why: 'S1 leaves 106 and S5 leaves 102. Both need three more darts. Try T19.' } },
+    cue: 'T19 leaves 50 for the bull. Even S7 and S3 leave finishes in two darts.' },
   { id: 'TP_104_3D', score: 104, open: ['T19','T16'], next: ['S15','D16'],
     traps: {
-      T18: { drift: 'S1', why: 'Revised Rule! With 3 darts, T18 risks S1 -> 103 (no 2-dart out!). T19 & T16 win!' },
+      T18: { drift: 'S1', why: 'T18 leaves bull, but S1 leaves 103. Try T19 or T16 for safer neighbours.' },
       T20: { drift: 'S5', why: 'Double Danger! T20 risks S1->103 AND S5->99! Open T19 (zero dangers) or T16!' }
     },
-    cue: '104 with 3 darts: T19 (S3->101, S7->97) or T16 (stays on 16s) — T18 is 2-dart ONLY!' },
+    cue: 'T18 and bull can win in two. T19 or T16 has safer neighbours with three darts in hand.' },
   { id: 'TP_103', score: 103, open: ['T19','T17','T16'], next: ['S10','D18'],
     traps: {
       T20: { drift: 'S1', why: 'Splash Trap! Stray S1 leaves 102! T19 leaves 46 (10/6 pizza wedge) + S3->100!' },
@@ -1668,10 +1669,28 @@ export const TON_PLUS_ITEMS = [
     },
     cue: '103 with 3 darts: T19 leaves 46 (10/6 safe wedge!) + S3->100, S7->96!' },
   { id: 'TP_101_3D', score: 101, open: ['T20'], next: ['S9','D16'],
-    traps: { T17: { drift: 'S2', why: '3-Dart Trap! Stray S2 next to 17 leaves 99! Use T20 with 3 darts (T17 Bull is 2-dart only)!' } },
+    traps: { T17: { drift: 'S2', why: 'T17 leaves bull, but S2 leaves 99. Try T20 for safer neighbours.' } },
     cue: '101 with 3 darts: Open T20 (S1->100, S5->96) — avoid T17\'s S2->99 trap!' },
 ];
 export const TON_PLUS_BY_SCORE = Object.fromEntries(TON_PLUS_ITEMS.map(x => [x.score, x]));
+
+// A stamp can teach a different opener from the match chart. Keep that
+// worked route separate, and follow it only while the player's darts match.
+export function tonPlusLesson(item, stampId, favDouble) {
+  const twin = !!item.twoT19;
+  const first = twin || (stampId === 'l7_s3_r43' && item.open.includes('T19')) ? 'T19' : item.open[0];
+  const tail = item.score - 100, add = 100 - bedValue(first), left = tail + add;
+  const setup = preferredDoubleSetup(left, favDouble);
+  const next = twin ? ['T19', item.twoT19] : left === 50 ? ['BULL']
+    : setup ? [setup.single, setup.targetD] : G44_BY_SCORE[left].route;
+  const badge = twin ? 'TWO T19s (−14)' : first === 'T18' ? 'T18 · ADD 46' : `RULE OF ${add}`;
+  const method = twin ? 'Two T19s score 114. Take 14 off the last two digits to find the points left.'
+    : `After ${first}, add ${add} to the last two digits.`;
+  const cover = first === 'T18' ? ` S18 leaves ${item.score - 18} with two darts left.` : '';
+  const cue = twin ? `Two T19s score 114. ${tail} − 14 = ${item.score - 114} points for ${item.twoT19}.`
+    : `${first} · ${tail} + ${add} = ${left}. ${next.join(' → ')}.${cover}`;
+  return { first, next, badge, method, cue, twin };
+}
 
 // Stage 5: Bogey Dodger (220s, 260s, 300s Teen Cover Shot + 228/268/308 center trap!)
 export const BOGEY_ITEMS = [
@@ -2057,7 +2076,7 @@ export function slipRecoveryInfo(remBefore, aimedBed, landedBed, dartsLeftAfter 
       kind = 'fdi_single';
       headline = `${fdiBefore.decade} FDI MISS · ${landedBed.code} (${landedBed.value})`;
       badge = `${fdiBefore.decade} FDI Miss Rule: Constant 10s!`;
-      cue = `${fdiBefore.decade} FDI single miss ALWAYS leaves ${fdiBefore.miss}! (${remBefore} - ${landedBed.value} = ${newRem})`;
+      cue = `${landedBed.code} leaves ${newRem}. ${dartsLeftAfter} dart${dartsLeftAfter === 1 ? '' : 's'} left. (${remBefore} − ${landedBed.value} = ${newRem})`;
     } else {
       kind = 'big_single';
       headline = `BIG SINGLE SLIP · ${landedBed.code} (${landedBed.value})`;
@@ -4641,7 +4660,7 @@ export const BOARD_AUDIT_101_109 = [
     id: 'BA_104', score: 104, winners: ['T19', 'T16'], best: 'T19',
     traps: {
       T20: { drift: 'S5', why: 'Double Danger! S1 leaves 103 AND S5 leaves 99! Co-winners are T19 (S3->101) & T16!' },
-      T18: { drift: 'S1', why: 'Revised Rule! T18 is 2-dart only — with 3 darts, S1 leaves dead 103! Play T19 or T16!' },
+      T18: { drift: 'S1', why: 'T18 leaves bull, but S1 leaves 103 with two darts left. Try T19 or T16.' },
       T17: { drift: 'S2', why: 'Trap! Stray S2 leaves 102! Play T19 or T16!' },
     },
     cue: '5-Treble Audit (104 · 3 darts): Only TWO trebles are danger-free (T19 & T16) — dodge T20/T18/T17!',
@@ -5341,13 +5360,21 @@ export function getRealOcheAdvice(rawScore, rawDartsLeft = 3, favDouble = 'D20')
     };
   }
 
+  // A cover switch must preserve the earliest visit that can win.
+  // From 220 with one dart, T19 leaves a dead 163. With two darts
+  // the same switch can be repaired before handing the board back.
+  const setupDarts=Math.max(1,Math.ceil((score-170)/60));
+  const required=3+setupDarts+Number(BOGEY_NUMBERS.has(score-60*setupDarts));
+  const budget=dartsLeft+3*Math.ceil((required-dartsLeft)/3);
+  const afterCover=score-57-60*(budget-4);
+  const switchOK=afterCover<=170&&!BOGEY_NUMBERS.has(afterCover);
   return {
     score, dartsLeft, favDouble: fav,
     category: 'scoring',
     badge: 'SCORING PHASE',
-    route: ['T20'], alts: [['T19']],
-    headline: 'T20 Heavy Scoring (switch T19 if blocked)',
-    cue: score <= 240 ? `Approaching finish zone (${score} left) — watch the 179–189 Bogey Watch band!` : 'Build rhythm on T20 — drop to T19 cover if Dart 1 blocks the top wire.',
+    route: ['T20'], alts: switchOK?[['T19']]:[],
+    headline: switchOK?'T20 Heavy Scoring (switch T19 if blocked)':'T20 keeps the finish alive',
+    cue: !switchOK?`T20 leaves ${score-60}. Switch to T19 and you need another visit.`:score <= 240 ? `Approaching finish zone (${score} left) — watch the 179–189 Bogey Watch band!` : 'Build rhythm on T20 — drop to T19 cover if Dart 1 blocks the top wire.',
     fdiRule: null,
     missRecovery: 'T20+S20 = 80 · T19+S19 = 76 · T18+S18 = 72',
     trapWarning: null,
@@ -6021,7 +6048,7 @@ export const TREV_THEATER_LESSONS = {
     quote: "Level 6 is the Golden 44: forty-four two-dart finishes from 60 to 110!",
     purpose: 'Use the slate and Flash to learn chart routes. Earn five stamps on the board, where every legal checkout counts.',
     cards: [
-      { icon: '01', title: 'Start with the tens', body: 'On 60, single 20 leaves tops. A treble would bust. On 80 and 100, treble 20 leaves D10 and D20 respectively.' },
+      { icon: '01', title: 'Start with the tens', body: 'On 60, single 20 leaves tops. T20 would bust. On 80 and 100, treble 20 leaves D10 and D20 respectively.' },
       { icon: '02', title: 'Pair the numbers', body: 'On 68, the numbers in T18 and D7 add to 25. On 78, T18 and D12 add to 30. On 89, T19 and D16 add to 35.' },
       { icon: '03', title: 'Five to remember', body: 'Learn these tricky finishes cold. 73 → T19 D8, 81 → T19 D12, 83 → T17 D16, 86 → T18 D16 and 93 → T19 D18.' },
     ],
@@ -6039,14 +6066,14 @@ export const TREV_THEATER_LESSONS = {
     speaker: 'kev',
     boardDemoId: 'kev_rule40_43',
     tag: 'LEVEL 7 · KEV EXPLAINS 101–170 BRIDGES & MISS −20 (4 STAMPS)',
-    title: 'Ton-Plus Bridges (+40 / +43 / −14) & Single-Miss (−20)',
+    title: 'Ton-Plus Bridges (+40 / +43 / +46 / −14) & Single-Miss (−20)',
     clipId: 'kev_demo_r4043_0',
     quote: "Rule of 40 for Treble 20: drop the leading 1 and add 40! On 147: 47 plus 40 is 87 — straight to T17, D18!",
     purpose: 'Master all 4 Ton-Plus & Miss-Rule shortcuts one Stamp at a time with Fill-the-Slate worked discovery before cold board recall.',
     cards: [
-      { icon: '01', title: 'After T20', body: 'Drop the leading 1, then add 40. On 147 that leaves 87. Hit single 20 instead and you have 127.' },
-      { icon: '02', title: 'After T19', body: 'Add 43 to the last two digits. On 126, that leaves 69. A single 19? Take off 20 and add 1 back.' },
-      { icon: '03', title: 'Two T19s', body: 'Two treble 19s score 114. Take 14 off the last two digits. From 146 you have 32 for D16.' },
+      { icon: '01', title: 'After T20', body: 'Add 40 to the last two digits. On 147 that leaves 87. S20 leaves 127, too much for two darts.' },
+      { icon: '02', title: 'After T19', body: 'Add 43 to the last two digits. On 129, that leaves 72. A single 19 leaves 110 with two darts left.' },
+      { icon: '03', title: 'Two T19s', body: 'Two treble 19s score 114. On 146, 46 − 14 leaves 32 points for D16.' },
     ],
     banter: {
       who: 'bev',
@@ -6195,7 +6222,7 @@ export const KEV_BOARD_DEMOS = {
           lines: [
             '1. 61–69: stick a 1 in front of last digit -> T11–T19',
             '2. Partner to 25 -> your Double!',
-            '3. Zero-Ending Rule (70): ALWAYS starts T20!',
+            '3. On 70, try T20 for D5.',
           ],
           footer: 'Watch the 3D board!',
         },
@@ -6281,7 +6308,7 @@ export const KEV_BOARD_DEMOS = {
       {
         at: 0.83, clear: true,
         stepLabel: '5/5 · If you hit single',
-        headline: 'Still a finish. The red bull counts as a double.',
+        headline: 'One dart left on 50. The red bull wins.',
         darts: [{ bed: 'S18', ringHex: 0xf3cc7d }],
         overlays: {
           numberRings: [{ sector: 18, color: 0xf3cc7d, opacity: 0.85 }],
@@ -6294,11 +6321,11 @@ export const KEV_BOARD_DEMOS = {
         callout: { text: '68 − 18 = 50', bed: 'BULL', style: 'ok' },
         slate: {
           header: 'RULE OF 25 · SAFETY NET',
-          big: 'MISS → 50',
+          big: 'S18 → 50',
           sub: '68 − 18 = 50 · 70 − 20 = 50',
           lines: [
-            '• Every single slip on 61–70 leaves exact 50 (Bull)!',
-            '• Never pause to subtract mid-visit!',
+            '• One dart left? The red bull wins.',
+            '• With two darts, S10 D20 works too.',
           ],
           footer: 'Now try one yourself!',
         },
@@ -6326,10 +6353,10 @@ export const KEV_BOARD_DEMOS = {
         slate: {
           header: 'KEV SHOWS · RULE OF 30',
           big: 'Rim sum 30',
-          sub: '72, 74, 75, 76, 78, 79 ONLY!',
+          sub: 'Chart picks · 72, 74, 75, 76, 78, 79',
           lines: [
-            '• NOT FDIs: 71, 73, 77 (avoid odd D19/D17/D13!)',
-            '• Shortcut: "Complement to 10" + stick a 1 in front!',
+            '• On 73 the chart favours T19 D8.',
+            '• T13 D17 works too. 13 + 17 = 30.',
           ],
         },
       },
@@ -6407,7 +6434,7 @@ export const KEV_BOARD_DEMOS = {
       {
         at: 0.84, clear: true,
         stepLabel: '5/5 · If you hit single',
-        headline: 'With two darts left, go high in the single 20 to leave tops.',
+        headline: 'A single 20 sets up tops. You need two darts to win now.',
         darts: [{ bed: 'S14', ringHex: 0xf3cc7d }],
         overlays: {
           aimHigh: 'S20',
@@ -6419,10 +6446,11 @@ export const KEV_BOARD_DEMOS = {
         callout: { text: '74 − 14 = 60', bed: 'D20', style: 'ok' },
         slate: {
           header: 'RULE OF 30 · SAFETY NET',
-          big: 'MISS → 60',
+          big: 'S14 → 60',
           sub: '74−14=60 · 75−15=60 · 78−18=60',
           lines: [
-            '• Aim high above T20 on 60 -> S20 leaves Tops!',
+            '• One dart left? S20 saves D20 for next visit.',
+            '• With two darts, S20 D20 wins now.',
           ],
           footer: 'Now try one yourself!',
         },
@@ -6528,7 +6556,7 @@ export const KEV_BOARD_DEMOS = {
           big: '90 → T20 D15',
           sub: '60 + 30 = 90 · 20 + 15 = 35 ✓',
           lines: [
-            '• 90 ends in 0 -> ALWAYS starts on T20!',
+            '• On 90, try T20 for D15.',
             '• 20 + 15 = 35 -> D15 (or alt T18 D18)!',
           ],
         },
@@ -6536,7 +6564,7 @@ export const KEV_BOARD_DEMOS = {
       {
         at: 0.83, clear: true,
         stepLabel: '5/5 · If you hit single',
-        headline: 'With two darts left you can still go treble 20, double 5.',
+        headline: 'With one dart left, set up. With two, try treble 20 and double 5.',
         darts: [{ bed: 'S17', ringHex: 0xf3cc7d }],
         overlays: {
           numberRings: [
@@ -6548,10 +6576,11 @@ export const KEV_BOARD_DEMOS = {
         callout: { text: '87 − 17 = 70', bed: 'S17', style: 'ok' },
         slate: {
           header: 'RULE OF 35 · SAFETY NET',
-          big: 'MISS → 70',
+          big: 'S17 → 70',
           sub: '85−15=70 · 87−17=70 · 89−19=70 · 90−20=70',
           lines: [
-            '• Every single slip leaves exact 70 (live 2-dart out)!',
+            '• One dart left? T10 saves D20 for next visit.',
+            '• With two darts, T20 D5 wins now.',
           ],
           footer: 'Now try one yourself!',
         },
@@ -6577,7 +6606,7 @@ export const KEV_BOARD_DEMOS = {
         slate: {
           header: 'THE 5 RED OUTLAWS',
           big: '73·81·83·86·93',
-          sub: 'No formula — learn these 5 parrot fashion!',
+          sub: 'Three start on T19. Two leave D16.',
           lines: ['73=T19 D8 · 81=T19 D12 · 83=T17 D16', '86=T18 D16 · 93=T19 D18'],
         },
       },
@@ -7067,7 +7096,7 @@ export const KEV_BOARD_DEMOS = {
       {
         at: 0.56, clear: false,
         stepLabel: '2/2 · Winning dart',
-        headline: 'Drop the hundreds on both sides. 46 less 14 leaves double 16.',
+        headline: 'On 146, take 14 off 46. That leaves 32 points for double 16.',
         darts: [{ bed: 'D16', ringHex: 0x7ae09f }],
         overlays: {
           numberRings: [{ sector: 19, color: 0xffd76a }, { sector: 16, color: 0x7ae09f, pulse: true }],
@@ -7138,7 +7167,7 @@ export const KEV_BOARD_DEMOS = {
           header: '104 SAFE CORRIDOR · T19',
           big: 'T19 SAFE ✓',
           sub: 'S3 → 101 · S7 → 97 · S19 → 85!',
-          lines: ['• T16 also stays safe on 16s (56/88/72)!', '• T18 Bull is ONLY for 2 darts in hand!'],
+          lines: ['• T16 also stays safe on 16s (56/88/72)!', '• T18 leaves bull, but S1 leaves 103.'],
         },
       },
     ],

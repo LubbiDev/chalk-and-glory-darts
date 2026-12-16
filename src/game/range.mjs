@@ -1,5 +1,5 @@
-import { releaseCorrection } from './delivery.mjs?v=152';
-import { BOARD_MM, R_DOUBLE_OUT, bedValue } from '../engine.mjs?v=152';
+import { releaseCorrection } from './delivery.mjs?v=160';
+import { BOARD_MM, R_DOUBLE_OUT, bedValue } from '../engine.mjs?v=160';
 
 // A temporary buffer for the current pull. Never store absolute time, device
 // identifiers or page coordinates. Long holds retain the first and last point.
@@ -16,14 +16,66 @@ export function samplePath(gauge,now,x=0,y=0) {
 
 const position=p=>({x:p.x,y:p.y});
 const mm=(a,b)=>Math.round(Math.hypot(a.x-b.x,a.y-b.y)*10/BOARD_MM)/10;
+
+// Compare the player's release with two throws from the same mark, each
+// changing just one control. None of the three samples includes grouping.
+// Store the words for this dart, never the live gauge or its frame history.
+export function practiceFeedback(shot,controls,wire=null) {
+  const {aim,hit,centre,input,flight}=shot;
+  const {u,v,hSweet,vSweet,fixLine,fixHeight,arc,press,direct,blocked,bounced}=controls;
+  if(hit===aim)return {};
+  const stick=input==='Stick',flick=input==='Flick',pull=input==='Timed';
+  const across=centre===aim;
+  const x=Math.abs(u)/hSweet,y=Math.abs(v)/vSweet;
+  // If both changes work, or neither does, start with the larger error
+  // relative to its own window. A movement inside green is never "late".
+  const line=(fixLine===aim)!==(fixHeight===aim)?fixLine===aim:x>y;
+  let axis,tip;
+  if(!stick&&!flick&&arc>2.02){
+    // Fatigue can move a perfectly centred press after the second pass.
+    axis='hold';tip='Release on the first green pass.';
+  }else if(x<=1&&y<=1){
+    axis='repeat';tip=blocked?'Use Move to check your view.':'Keep that release.';
+  }else if(across&&fixLine!==aim&&fixHeight!==aim){
+    // The two errors cancel in the projection. Either change on its
+    // own would take the point out of this bed before any spread.
+    axis='both';
+    tip=stick?'Push straight at a steady pace.':flick?'Flick back to your start.':'Centre both markers.';
+  }else if(line){
+    axis='line';
+    const side=u<0?'right':'left';
+    const start=pull&&direct?'Start pulling':input==='Space'?'Press Space':input==='Button'?'Press A / ×':'Press';
+    tip=stick?'Push a little '+side+'.':flick?'Finish the flick a little '+side+'.':
+      press==='trim'?(pull?'Pull straight down.':'Hold without steering.'):
+      press==='early'?start+' a bit later.':press==='late'?start+' a bit sooner.':
+      start+(x<=1?' in the middle of green.':' on green.');
+  }else{
+    axis='height';
+    const lift=pull?'Lift':'Release';
+    if(stick)tip=v>0?'Ease the forward push.':'Push forward a bit quicker.';
+    else if(flick)tip=v>0?'Finish the flick lower.':'Finish the flick higher.';
+    else if(y<=1)tip=lift+' in the centre of green.';
+    else if(arc>=.8&&arc<=1.2)tip=lift+' on green as it rises.';
+    else{
+      const back=arc>1;
+      tip=lift+(arc<(back?1.5:.5)?' later':' sooner')+(back?' as the bar rises.':' as the bar falls.');
+    }
+  }
+  // Contact can alter the lie, never the scored point. Only call a wire
+  // close if the intended bed is actually on its other side.
+  const fact=bounced?'Bounced out':across?'Spread moved it':wire?.other===aim&&wire.mm<=1?'Near the wire':
+    blocked?'Hidden mark':flight?.contact==='flight'?'Clipped a flight':flight?.contact==='barrel'?'Touched a dart':'';
+  return {coach:{axis,tip},note:fact?fact+' · '+tip:tip};
+}
+
 export function rangeThrow({aimedBed,aimedXY,mark=aimedXY,drop,projected,style,hand,input,path,execution,noSpread}) {
   const centre=projected.bed.code,actual=drop.bed.code,aim=aimedBed.code;
   const spreadMoved=aim===centre && actual!==aim;
   const pickup=aim!==centre && actual===aim;
   const improve=releaseCorrection(execution);
   const note=spreadMoved?(improve?'Spread took it across the wire. '+improve:
-    'Good line. Spread took the dart across the wire.'):pickup?'Spread brought it back. Tighten the release.':
-    actual===aim?'On target. See if you can group three.':
+    'Good line. Spread took the dart across the wire.'):pickup?'Spread helped it in.':
+    actual===aim?'On target.':
     execution?.release==='Held'?improve:
     execution?.stroke?improve||execution.cue||'Keep the return straight.':
     execution?.line==='Left'?'Lock a little further right.':
@@ -36,11 +88,19 @@ export function rangeThrow({aimedBed,aimedXY,mark=aimedXY,drop,projected,style,h
   };
 }
 
+// Only solo practice has a free third dart. Games can switch targets even
+// after a perfect hit, so their saved shot and replay stay target-neutral.
+export function soloNote(shot,visit){
+  return visit.length===2&&shot.centre===shot.aim&&visit.every(code=>code===shot.aim)
+    ?'On target. See if you can group three.':shot.note;
+}
+
 export function withoutSpread(shot) {
   if(!shot?.lab || !shot.flight) return shot;
-  return {...shot,hit:shot.centre,points:bedValue(shot.centre),noSpread:true,model:true,
+  const {coach,...original}=shot;
+  return {...original,hit:shot.centre,points:bedValue(shot.centre),noSpread:true,model:true,
     impact:position(shot.predicted),spread:0,deviation:mm(shot.predicted,shot.mark||shot.aimedXY),
-    note:'Release alone. The original hit was '+shot.hit+'.',
+    note:'Release alone. The original hit was '+shot.hit+'.'+(coach&&shot.centre!==shot.aim?' '+coach.tip:''),
     flight:{...shot.flight,end:{...shot.predicted,z:shot.flight.end.z}}};
 }
 
@@ -85,6 +145,14 @@ function drill(shots,stats) {
     const first=target[0]==='S'?'S':'T';
     const side=first+(target.endsWith('19')?20:19);
     return challenge('Switch and return',[target,side,target],'Pick a fresh spot when you switch. Come back to the first bed for dart three.');
+  }
+  const missed=shots.filter(s=>s.hit!==s.aim&&s.coach);
+  const coached=missed.filter(s=>s.input===shots.at(-1).input);
+  if(missed.length&&!coached.length)return challenge('Keep the same controls',repeat,
+    'Try three throws with the same controls to compare your release.');
+  if(coached.length){
+    const work=coached.find((s,i)=>coached.some((t,j)=>j!==i&&t.coach.tip===s.coach.tip))||coached.at(-1);
+    return challenge('Repeat the bed',Array(3).fill(work.aim),work.coach.tip);
   }
   if(!misses.length){
     const work=caught.find(s=>releaseCorrection(s.execution));

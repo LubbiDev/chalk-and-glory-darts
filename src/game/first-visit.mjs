@@ -1,7 +1,7 @@
 // Three shots in Throw Lab. No XP, checkout rules, saved scores or motor
 // diagnosis. A miss describes the recorded press, lift and actual tip.
-import { bedValue } from '../engine.mjs?v=152';
-import { positionName } from './footwork.mjs?v=152';
+import { bedValue } from '../engine.mjs?v=160';
+import { positionName } from './footwork.mjs?v=160';
 
 export const warmTargets=Object.freeze(['S20','T20','D16']);
 const onTime=release=>['Spot on','On time','Level'].includes(release);
@@ -15,7 +15,10 @@ export function lessonDart(shot){
     e.release==='Held'?'Held':e.release?.endsWith('early')?'Early':
     e.release?.endsWith('late')?'Late':e.release||'–';
   let tip;
-  if(lift==='Held')tip='Release before the second green pass ends.';
+  // Keep both observations, but coach the change that would have put
+  // this dart in its bed. The first off-line marker can be incidental.
+  if(hit!==aim&&shot.coach)tip=centre===aim&&shot.note?shot.note:shot.coach.tip;
+  else if(lift==='Held')tip='Release before the second green pass ends.';
   else if(!e.stroke&&!pressed&&shot.press==='trim')tip=shot.input==='Timed'?
     'You pressed on line. Pull straight down.':'You pressed on line. Keep the trim still.';
   else if(!e.stroke&&!pressed&&shot.press==='late')tip='Press a touch sooner, as the marker enters green.';
@@ -38,7 +41,7 @@ export function lessonDart(shot){
   // dragged an initially centred press out of the strip.
   const start=pressed||e.stroke||lift==='Held'?line:shot.press==='late'?'Late press':
     shot.press==='early'?'Early press':shot.press==='trim'?'Drift '+line.toLowerCase():line;
-  const end=lift==='Early'||lift==='Late'?lift+' lift':lift;
+  const end=lift==='Early'||lift==='Late'?lift+(e.release.startsWith('Return ')?' return':' lift'):lift;
   return {aim,hit,pressed,lifted,line,lift,start,end,points:bedValue(hit),tip,side:positionName(shot.spot||0),
     clean:pressed&&lifted,matched:aim===hit};
 }
@@ -47,10 +50,11 @@ export function firstVisitReview(shots){
   const clean=rows.filter(r=>r.clean).length,hits=rows.filter(r=>r.matched).length;
   const total=rows.reduce((n,r)=>n+r.points,0);
   // Lead with a repeated error. Don't recommend opposing corrections.
-  const incorrect=rows.filter(r=>!r.clean);
+  const coached=rows.filter((r,i)=>!r.matched&&shots[i].coach);
+  const incorrect=coached.length?coached:rows.filter(r=>!r.clean);
   const repeated=incorrect.find(a=>incorrect.some(b=>a!==b&&a.tip===b.tip));
   const focus=repeated||incorrect.find(r=>!r.matched)||incorrect[0]||rows.find(r=>!r.matched);
-  const advice=focus?focus.tip:shots.some(s=>s.input==='Flick')?
+  const advice=focus?(coached.length?focus.aim+' · ':'')+focus.tip:shots.some(s=>s.input==='Flick')?
     'Keep the return straight when you switch targets.':'Keep the same rhythm when you switch targets.';
   return {rows,clean,hits,total,advice};
 }
@@ -65,9 +69,10 @@ export function warmCue({shots,aim,sight,position=0,landed=true,flick=false,touc
   const target=aim==='S20'?'Single 20':aim==='T20'?'Treble 20':aim==='D16'?'Double 16':aim;
   const tag=!i?'Warm-up  /  1 of 3  ·  '+target+'  ·  '+where:
     'Dart '+(i+1)+'  ·  '+target+'  /  Last '+shots[i-1].hit;
+  const last=shots.at(-1);
   if(pad){
     if(sight==='blocked'||sight==='tight')return {tag,text:'Use LB or RB to see past the flight.'};
-    if(i&&!lessonDart(shots.at(-1)).clean)return {tag,text:lessonDart(shots.at(-1)).tip};
+    if(['Stick','Button'].includes(last?.input)&&!lessonDart(last).clean)return {tag,text:lessonDart(last).tip};
     return {tag,text:i===2&&aim==='D16'?'Double 16 finishes 32.':
       'A / × for timing. Right stick for a full stroke.'};
   }
@@ -75,8 +80,11 @@ export function warmCue({shots,aim,sight,position=0,landed=true,flick=false,touc
   if(sight==='tight')return {tag,text:'Tight gap. Use Move to compare views.'};
   if(!i)return {tag,text:flick?'Pull to TURN. Flick up. Lift at the start.':
     touch?'Press on green. Pull past PAUSE. Lift on green.':'Press on green. Pull past PAUSE. Or hold Space on green. Lift on green.'};
+  if(last.coach&&(flick?last.input==='Flick':last.input==='Timed'||!touch&&last.input==='Space')){
+    return {tag,text:(aim==='D16'?'D16 is 32. ':'')+last.coach.tip};
+  }
   const prev=lessonDart(shots[i-1]);
-  if(!flick&&!shots[i-1].execution?.stroke&&!prev.pressed&&prev.lift!=='Held'&&shots[i-1].press){
+  if(!last.coach&&!flick&&!last.execution?.stroke&&!prev.pressed&&prev.lift!=='Held'&&last.press){
     const text=shots[i-1].press==='early'?'Wait a beat before pressing.':
       shots[i-1].press==='late'?'Press sooner, as it enters green.':
       shots[i-1].input==='Timed'?'On line at first. Pull straight.':'On line at first. Ease off trim.';

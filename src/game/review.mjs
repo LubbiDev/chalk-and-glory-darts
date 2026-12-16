@@ -1,7 +1,7 @@
-import { releaseCorrection } from './delivery.mjs?v=152';
+import { releaseCorrection } from './delivery.mjs?v=160';
 import {BOARD_MM,R_INNER_BULL,R_OUTER_BULL,R_TREBLE_IN,R_TREBLE_OUT,
-  R_DOUBLE_IN,R_DOUBLE_OUT,R_BOARD_EDGE,xyToBed,resolveMatchDart} from '../engine.mjs?v=152';
-import { getProEvComparison } from '../pro-routes.mjs?v=152';
+  R_DOUBLE_IN,R_DOUBLE_OUT,R_BOARD_EDGE,xyToBed,resolveMatchDart} from '../engine.mjs?v=160';
+import { getProEvComparison } from '../pro-routes.mjs?v=160';
 
 // Scoring zero and staying in the board are independent. Older normal
 // visits could leave a marker outside the double. Festival misses bounced.
@@ -108,6 +108,13 @@ export function clinicAdvice(results, useOche) {
     return misses.some(r => r.grade === 'drift')
       ? 'Centre the second bar to hold your line.'
       : 'Centre the third bar to set your height.';
+  }
+  // Keep each correction with the bed and control that produced it.
+  // Never combine a stick push with the height of a pointer flick.
+  const coached=misses.filter(r=>r.tip);
+  if(coached.length){
+    const focus=coached.find(a=>coached.some(b=>a!==b&&a.tip===b.tip))||coached.at(-1);
+    return (results.length>1?focus.target+' · ':'')+focus.tip;
   }
   const off = misses.filter(r => r.execution && r.execution.centreBed !== r.target).map(r => r.execution);
   if (!off.length && misses.every(r => r.execution)) {

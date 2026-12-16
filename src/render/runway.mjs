@@ -1,9 +1,9 @@
 // World-space walk-on floor. Foot contacts are projected from the live
 // skeleton, including the heel lift and toe pivot. This lives exclusively
 // in the player camera and never writes to the dartboard scene.
-import * as T from '../../vendor/three/three.module.min.mjs?v=152';
-import {boardFace,oche} from './lane-flight.mjs?v=152';
-import {markerOffset,markerDepth} from './marker.mjs?v=152';
+import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import {boardFace,oche} from './lane-flight.mjs?v=160';
+import {markerOffset,markerDepth} from './marker.mjs?v=160';
 
 // Satin ebony toe board with a pale sight strip and rolled brass ends.
 // The bevel stays dimensional when the analysis camera orbits the shoe.

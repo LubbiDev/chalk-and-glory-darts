@@ -1,6 +1,6 @@
-import {BOARD_MM,R_BOARD_EDGE} from '../engine.mjs?v=152';
-import {poseStudyDart} from './geometry.mjs?v=152';
-import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {BOARD_MM,R_BOARD_EDGE} from '../engine.mjs?v=160';
+import {poseStudyDart} from './geometry.mjs?v=160';
+import * as T from '../../vendor/three/three.module.min.mjs?v=160';
 const vec=(...a)=>new T.Vector3(...a);
 
 // Share only the actual game's geometry, materials and environment.

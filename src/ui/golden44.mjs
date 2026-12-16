@@ -1,14 +1,15 @@
 // One board, two darts. The chart is a memory aid, not a restricted
 // checkout table. Practice, spaced recall and actual tests stay separate.
-import {castPortraitUrl} from './trev-portrait.mjs?v=152';
+import {showCourse} from './finish-class.mjs?v=160';
+import {castPortraitUrl} from './trev-portrait.mjs?v=160';
 import { GOLDEN_44,G44_BY_SCORE,GOLDEN_44_FAMILIES,gradeGolden44Exam,
-  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=152';
-import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=152';
+  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=160';
+import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=160';
 import { chapters,doubleFor,legalPairs,pictureThis,routeNudge,spill,newRound,settleRound,currentCard,
-  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=152';
+  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=160';
 
-import {lastDartDeck,markLastDart,returnsDue,playLeave} from '../game/last-dart.mjs?v=152';
-import {openPlayMiss,lessonPins} from './play-miss.mjs?v=152';
+import {lastDartDeck,markLastDart,returnsDue,playLeave} from '../game/last-dart.mjs?v=160';
+import {openPlayMiss,lessonPins} from './play-miss.mjs?v=160';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,attr='')=>`<button type="button" data-rb="${action}" ${attr}>${label}</button>`;
@@ -477,11 +478,17 @@ export function openGolden44WallChart(context={}){
   let view=context.view||'chart',selected=G44_BY_SCORE[context.score]?context.score:60;
   let hidden=false,missed=false,selection={},shown,shownLeave;
   let index=Math.max(0,legalPairs(selected).findIndex(pair=>pair[0]===context.firstBed));
-  let session;
+  let session,returnToLesson;
   function open(){
     session=mount('Golden 44',onClose);
     if(!session)return;
     const {accept,body,signal,listen}=session;
+    if(view==='learn'){
+      const course=returnToLesson;
+      returnToLesson=undefined;
+      return showCourse(session,{...context,course},{mark,chart:()=>{view='chart';open();},
+        resume:state=>{returnToLesson=state;open();}});
+    }
     const sum=getGolden44Summary(mastery);
     const prog=mastery?.getLevel6StampProgress?.();
     const group=activeStampId||prog?.nextStampId;
@@ -503,7 +510,8 @@ export function openGolden44WallChart(context={}){
       const route=routePane(selected,index,hidden,missed);
       const content=view==='stamps'?stamps(prog,group):view==='tests'?exams(sum,stats,prog):
         `<div class="rb-study">${route.html}${wall(selected,sum,book,mastery,hidden)}</div>`;
-      session.replace(`<nav class="rb-nav" aria-label="Golden 44">
+      session.replace(`<nav class="rb-nav rb-course" aria-label="Golden 44">
+        ${button('learn','Learn')}
         ${tabs.map(k=>button(k,k==='chart'?'Chart':k==='stamps'?'Stamps':'Tests',`aria-pressed="${k===view}"`)).join('')}
         ${button('play','Play Kev’s round ›',primary)}
       </nav>
@@ -535,6 +543,7 @@ export function openGolden44WallChart(context={}){
       return;
     }
     listen((id,b)=>{
+      if(id==='learn'){view='learn';open();return;}
       const recent=shown?[shown]:[];
       if(id==='last')return extra(shownLeave?{avoid:shown,avoidLeave:shownLeave}:{recent});
       if(id==='play'||id==='focus'){

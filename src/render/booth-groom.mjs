@@ -1,8 +1,8 @@
 // The ear cups press the hair close at the temples. Both cuts grow
 // from the radial slices of the fitted skull, including the nape.
-import * as T from '../../vendor/three/three.module.min.mjs?v=152';
-import {mix,sat} from './form.mjs?v=152';
-import {sweep,plume} from './groom.mjs?v=152';
+import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import {mix,sat} from './form.mjs?v=160';
+import {sweep,plume} from './groom.mjs?v=160';
 
 const {cos,sin,PI}=Math;
 const steps=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n,i));

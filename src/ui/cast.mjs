@@ -1,12 +1,12 @@
-import { markerMethod } from './chalker.mjs?v=152';
-import { onTour, scoringVisit } from './scorer.mjs?v=152';
-import { visitSaying } from '../game/lingo.mjs?v=152';
-import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=152';
-import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=152';
-import { mastery } from '../game/mastery.mjs?v=152';
-import { audio, formatRichPubText } from '../audio/mix.mjs?v=152';
-import { trevClips, clipEdits, bevRecording } from '../audio/voices.mjs?v=152';
-import { TREV_IMG_URI, castPortraitUrl } from './trev-portrait.mjs?v=152';
+import { markerMethod } from './chalker.mjs?v=160';
+import { onTour, scoringVisit } from './scorer.mjs?v=160';
+import { visitSaying } from '../game/lingo.mjs?v=160';
+import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=160';
+import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=160';
+import { mastery } from '../game/mastery.mjs?v=160';
+import { audio, formatRichPubText } from '../audio/mix.mjs?v=160';
+import { trevClips, clipEdits, bevRecording } from '../audio/voices.mjs?v=160';
+import { TREV_IMG_URI, castPortraitUrl } from './trev-portrait.mjs?v=160';
 
 const _castDeps = {
   getState: () => ({}),
@@ -769,7 +769,7 @@ export class CoachTrev {
     const start = fdi.tNum === 20 ? 'For a zero ending, use treble 20.' : 'Put 1 before the last digit to find the treble.';
     return {
       who: 'kev', demoId: `kev_rule_${fdi.sum}`,
-      txt: `${start} The two rim numbers must add to ${fdi.sum}.`,
+      txt: `${start} For this route, pair the rim numbers to ${fdi.sum}.`,
     };
   }
   getKevMethodTipForChallenge(ch) {
@@ -782,6 +782,8 @@ export class CoachTrev {
       const txt = ch.missPrompt ? `Take the single off ${ch.missPromptFrom ?? ch.item.score}.`
         : ch.recoveryMode === 'odd_setup' ? `${left} left. Use a single to leave an even score from 2 to 40.`
         : ch.kind === 'sods' ? `${left} left. Use a single or treble to leave an even score from 2 to 40.`
+        : ch.tonLesson?.twin && ch.openedWith === 'T19' && s.stepIndex === 1 && !ch.recoveryMode
+          ? `${left} left. Another T19 makes 114 in all. Take 14 off the last two digits of ${ch.item.score}.`
         : ch.kind === 'tonplus' && s.stepIndex === 1 && !ch.recoveryMode
           ? `${left} left. Finish now if you can, or leave 50 or an even score from 2 to 40.`
         : left === 50 ? '50 left. The red bull counts as a double.'
@@ -952,12 +954,12 @@ export class CoachTrev {
       if (ch.item && ch.item.twoT19) {
         return {
           who: 'kev', demoId: 'kev_tip_two_t19',
-          txt: `On ${sc}: two T19s = 114, then subtract 14 from ${sc % 100} for your double!`,
+          txt: `Two T19s score 114. On ${sc}, take 14 off ${sc % 100} to find the points left.`,
         };
       }
       return {
         who: 'kev', demoId: 'kev_rule40_43',
-        txt: sc ? `On ${sc}, test the leave. Use the last two digits plus 40 for T20, 43 for T19 or 46 for T18.` : 'Subtract the treble and check for a two-dart finish.',
+        txt: ch.tonLesson?.method ?? (sc ? `On ${sc}, test the leave. Use the last two digits plus 40 for T20, 43 for T19 or 46 for T18.` : 'Subtract the treble and check for a two-dart finish.'),
       };
     }
     if (ch.kind === 'double_find' || ch.kind === 'double_val' || ch.kind === 'halving') {

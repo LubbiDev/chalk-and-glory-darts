@@ -1,20 +1,21 @@
 // The phone is also the marker. The in-play strip has the same two scores,
 // colour and target as the large screen opened with the Scores button.
-import { BOT_PROFILES } from '../bots.mjs?v=152';
-import { HOME_FORMS } from '../game/home-bot.mjs?v=152';
-import { CAST } from '../game/exhibition.mjs?v=152';
-import { pairRoutes } from '../game/black-white.mjs?v=152';
-import { bedValue } from '../engine.mjs?v=152';
+import { BOT_PROFILES } from '../bots.mjs?v=160';
+import { HOME_FORMS } from '../game/home-bot.mjs?v=160';
+import { CAST } from '../game/exhibition.mjs?v=160';
+import { pairRoutes } from '../game/black-white.mjs?v=160';
+import { bedValue } from '../engine.mjs?v=160';
 
 const games={
   free:['Free Throw','Pick a bed and throw as long as you like.'],
+  chase:['Chase your three','Beat your first three darts on the same bed.'],
   clock:['Doubles Clock','Hit D1 through D20 in order.'],
   finish:['Pick a finish','Keep trying the same three-dart finish.'],
   ladder:['Checkout ladder','Win to move up a point. Miss to drop one.'],
   pairs:['Blacks & Whites','Hit ten single and double pairs. Steal a turn.'],
   '301':['Practice 301','One leg. Straight in, double out.']
 };
-export const gameName = id => games[id][0];
+export const gameName = id => id==='coach'?'Kev’s practice':games[id][0];
 export const opponents = [...Object.values(BOT_PROFILES),...CAST];
 const bench={starter:'Starter',local:'Local',league:'League',county:'County',masters:'Masters',world:'World'};
 export const phoneButton=(id,label,attr='')=>`<button type="button" data-home="${id}" ${attr}>${label}</button>`;
@@ -30,16 +31,16 @@ export function shell(title,content,close='Close',back=''){
     ${phoneButton('close',close,'class="hp-close"')}</header>
     ${content}<i class="hp-bar" aria-hidden="true"></i></div>`;
 }
-export function library(mode,active){
-  const row=id=>phoneButton('pick-'+(id==='pairs'?'colours':id),`<i aria-hidden="true">${({free:'∞',clock:'D1',ladder:'+1',finish:'40',pairs:'◐','301':'301'})[id]}</i>
+export function library(mode,active,more=''){
+  const row=id=>phoneButton('pick-'+(id==='pairs'?'colours':id),`<i aria-hidden="true">${({free:'∞',chase:'3+3',clock:'D1',ladder:'+1',finish:'40',pairs:'◐','301':'301'})[id]}</i>
     <span><strong>${gameName(id)}</strong><small>${games[id][1]}</small></span><b aria-hidden="true">›</b>`,'class="hp-game"'+(mode===id?' aria-current="true"':''));
   const group=ids=>'<div class="hp-games">'+ids.map(row).join('')+'</div>';
   return shell('Practice games',
-    (active?phoneButton('close','Continue '+gameName(mode)+' ›','class="hp-go"'):'')+
+    (active?phoneButton('close','Continue '+gameName(mode)+' ›','class="hp-go"'):'')+more+
     band('Against a bot or a friend')+group(['pairs','301'])+
-    band('Solo practice')+group(['free','clock','finish','ladder']));
+    band('Solo practice')+group(['free','chase','clock','finish','ladder']));
 }
-function opponentsPanel(config){
+export function opponentsPanel(config){
   const bots=!config.two;
   return band('Opponent')+`<div class="hp-switch">${chip('bot','Dart bot',bots)}${chip('two','Two players',!bots)}</div>`+
     (bots?`<div class="hp-config">

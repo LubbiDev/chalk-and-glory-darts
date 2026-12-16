@@ -1,4 +1,4 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import * as T from '../../vendor/three/three.module.min.mjs?v=160';
 
 // 100 mm per unit. The sisal face is z=0, the mounting wall z=-.40.
 // All relief is modelled. Two static opaque batches share the same grain map.
@@ -178,6 +178,7 @@ function material(texture,foam) {
       }`,
     fragmentShader:`
       uniform sampler2D grain;
+      uniform bool mounted;
       varying vec3 p, n, eye;
       varying vec2 coat;
       void main() {
@@ -200,8 +201,10 @@ function material(texture,foam) {
           vec2 d=vec2(abs(p.x)+abs(p.y),abs(abs(p.x)-abs(p.y)))*.707107;
           float foot=length((d-vec2(2.41,0.))*vec2(4.7,5.1));
           float ao=mix(.31,1.,smoothstep(2.28,2.392,r));
-          ao*=mix(.27,1.,smoothstep(.39,1.43,foot));
-          ao*=1.-.25*exp(-d.y*d.y*9.)*(1.-smoothstep(2.48,3.31,r));
+          if(mounted){
+            ao*=mix(.27,1.,smoothstep(.39,1.43,foot));
+            ao*=1.-.25*exp(-d.y*d.y*9.)*(1.-smoothstep(2.48,3.31,r));
+          }else veil=0.;
           float beam=coat.x*max(.0,N.z)*1.55;
           float room=.021+.024*key+.013*side;
           float roll=1.-smoothstep(3.20,3.46,r);
@@ -242,7 +245,10 @@ export function homeRing() {
   surround(foam);
   lamp(light);
   for(let i=0;i<4;i++) bracket(light,(i+.5)*tau/4,i===1);
-  g.add(foam.mesh('Graphite surround',material(texture,true)),
-        light.mesh('Practice luminaire',material(texture,false)));
+  const rim=foam.mesh('Graphite surround',material(texture,true));
+  const rig=light.mesh('Practice luminaire',material(texture,false));
+  // Only the contact shadows and lens glare travel with the camera cutaway.
+  rim.material.uniforms.mounted={get value(){return rig.visible;}};
+  g.add(rim,rig);
   return g;
 }

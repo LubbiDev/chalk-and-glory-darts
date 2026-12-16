@@ -1,8 +1,8 @@
 // One dart left. In every position the player opened the visit with
 // T20 and just missed a two-dart route. Keep the visit start for busts.
-import {GOLDEN_44,bedValue} from '../engine.mjs?v=152';
-import {legalPairs,spill,bedLabel,doubleFor} from './route-book.mjs?v=152';
-import {markFact,dueFirst,practiceStatus} from './practice-book.mjs?v=152';
+import {GOLDEN_44,bedValue} from '../engine.mjs?v=160';
+import {legalPairs,spill,bedLabel,doubleFor} from './route-book.mjs?v=160';
+import {markFact,dueFirst,practiceStatus} from './practice-book.mjs?v=160';
 
 const scores=GOLDEN_44.map(q=>q.score);
 const opening=[67,74,87];

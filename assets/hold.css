@@ -1,0 +1,167 @@
+/* A lit cabinet with the actual match dart in the player's own grip. */
+body:is(.in-lobby,.in-orders)>dialog#my-grip[open]{visibility:visible!important;pointer-events:auto!important}
+#my-grip{
+  --ivory:#fff5df;--gold:#ffda91;--edge:#c1d7c444;--mint:#9aefd0;
+  --gap:clamp(12px,2dvh,21px);--inset:clamp(16px,2.7vw,35px);
+  position:fixed;inset:0;isolation:isolate;margin:auto;padding:0;overflow:auto;
+  width:min(1056px,96vw);max-width:100%;max-height:96dvh;overscroll-behavior:contain;
+  color-scheme:dark;color:var(--ivory);border:1px solid #d3b477;border-radius:14px;
+  background:radial-gradient(ellipse at 18% 29%,#1c453d,#0b2824 51%,#061a19);
+  box-shadow:0 26px 120px #000b;font:600 15px/1.3 var(--club-text);user-select:none;
+}
+#my-grip::backdrop{background:#000c0bd1;backdrop-filter:blur(9px)}
+#my-grip,#my-grip *{box-sizing:border-box}
+#my-grip [hidden]{display:none!important}
+#my-grip :is(h2,p,b,small,button){margin:0}
+#my-grip button{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:1;
+  min-width:0;min-height:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation;
+  color:var(--ivory);border:1px solid var(--edge);border-radius:6px;
+  background:linear-gradient(170deg,#24473e,#11312b);box-shadow:inset 0 -2px #0003;
+  font:700 clamp(17px,1.55vw,21px)/1 var(--club-face);letter-spacing:.04em;text-transform:uppercase;
+}
+#my-grip :is(button,input):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#my-grip button[aria-pressed=true]{background:var(--mint);color:#112b26;border-color:#b8f9dd;box-shadow:inset 0 -3px #57ae8a}
+#my-grip button:active{transform:translateY(1px)}
+@media(hover:hover){#my-grip button:hover{filter:brightness(1.11);border-color:var(--gold)}}
+#my-grip :is(header,footer){display:flex;gap:18px;align-items:center;background:#03141374;padding:var(--gap) var(--inset)}
+#my-grip header{border-bottom:1px solid var(--edge)}
+#my-grip small,#my-grip h2,#my-grip .fit-kit b{font:700 15px/1 var(--club-face);letter-spacing:.1em;text-transform:uppercase;display:block}
+#my-grip small{color:var(--gold)}
+#my-grip h2{font-size:clamp(34px,4vw,54px);letter-spacing:.015em;margin-top:3px}
+#my-grip .fit-kit{text-align:right;margin-left:auto;min-width:0}
+#my-grip .fit-kit b{font-size:clamp(20px,2.2vw,28px);letter-spacing:.02em;margin-top:4px}
+#my-grip [data-do=cancel]{flex:0 0 44px;aspect-ratio:1;font:400 27px/1 var(--club-text);border-radius:50%;padding:0}
+#my-grip article{display:grid;grid-template-areas:"view details" "refs details";grid-template-columns:minmax(0,1.43fr) minmax(310px,1fr);gap:9px var(--inset);padding:var(--gap) var(--inset)}
+#my-grip section{min-width:0;padding:0;border:none;display:flex;flex-direction:column}
+#my-grip .fit-model{grid-area:view;gap:9px}
+#my-grip .fit-refs{grid-area:refs;gap:8px}
+#my-grip .fit-set{grid-area:details}
+#my-grip .fit-pages{grid-area:pages;display:none}
+#my-grip .fit-stage{
+  position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+  aspect-ratio:1.6;width:100%;max-height:42dvh;min-height:205px;
+  border-radius:9px;cursor:grab;touch-action:none;
+  background:radial-gradient(ellipse at 46% 50%,#305950,#122f2e 57%,#061716);
+  box-shadow:inset 0 0 0 1px #f4deb936,inset 0 12px 30px #02151366;
+}
+#my-grip .fit-stage::before{
+  content:'';position:absolute;left:50%;top:51%;width:65%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;background:repeating-conic-gradient(from -1deg,#edd6a63d 0deg 1deg,transparent 1deg 6deg);
+  mask:radial-gradient(closest-side,transparent 0 92%,black 93% 95%,transparent 96% 98%,black 99%);pointer-events:none;
+}
+#my-grip .fit-stage:active{cursor:grabbing}
+#my-grip .fit-stage :is(canvas,svg,.fit-still){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#my-grip .fit-three{transform:scaleY(-1)}
+#my-grip .fit-pins path{stroke:#ffdda0;stroke-width:1.25px;fill:none;filter:drop-shadow(0 1px 1px #091814)}
+#my-grip .fit-pins circle{stroke:#031d17;stroke-width:1;fill:#ffda91}
+#my-grip .fit-pins rect{fill:#061916f2;stroke:#e5c383a6}
+#my-grip .fit-pins text{fill:#ffdfaa;font-family:var(--club-text);font-weight:800;text-anchor:middle}
+#my-grip .fit-still{background:#021513}
+#my-grip .fit-image{object-fit:contain}
+#my-grip .fit-error{position:relative;text-align:center;padding:20px}
+#my-grip :is(.fit-tools,.fit-photo,.fit-blend){display:flex;align-items:center;gap:7px}
+#my-grip :is(.fit-tools,.fit-photo,.fit-blend) button{font-size:clamp(16px,1.34vw,18px);letter-spacing:.035em}
+#my-grip :is(.fit-photo,.fit-blend) button{flex:none;background:#09241fd1;color:var(--gold)}
+#my-grip .fit-blend label{display:flex;gap:7px;flex:1;align-items:center;min-width:0}
+#my-grip input{min-width:0;width:100%;margin:0;accent-color:var(--mint);cursor:pointer}
+#my-grip .fit-note{font-size:13px;color:#bdd2c9}
+#my-grip .fit-set{gap:var(--gap);justify-content:space-between;padding-block:2px}
+#my-grip .fit-row{display:flex;gap:7px;flex-wrap:wrap}
+#my-grip .fit-key{width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;font-weight:800}
+#my-grip .fit-key span{margin-left:auto;color:var(--mint);font-size:14px}
+#my-grip [data-fit=tone] button{position:relative;padding:3px;overflow:hidden}
+#my-grip [data-fit=tone] button span{display:block;width:100%;height:100%;min-height:34px;
+  border-radius:4px;background:linear-gradient(140deg,#fff2,transparent 70%,#0002),var(--skin)}
+#my-grip [data-fit=tone] [aria-pressed=true]::before{
+  content:'';position:absolute;top:50%;left:50%;width:13px;height:7px;
+  border:solid white;border-width:0 0 3px 3px;transform:translate(-50%,-65%) rotate(-45deg);
+  filter:drop-shadow(0 1px 2px #000b);
+}
+#my-grip [data-fit=fingers] button{font-size:24px}
+#my-grip .fit-tip{font-size:15px;min-height:3.8em;line-height:1.28;padding:3px 0 0 11px;border-left:2px solid var(--gold)}
+#my-grip footer{border-top:1px solid var(--edge);justify-content:space-between}
+#my-grip [data-do=save]{flex:0 0 auto;background:linear-gradient(#ffe4ad,#ebbc6d);color:#122721;
+  border-color:#ffe0a0;box-shadow:inset 0 -3px #bc863f;padding:11px 27px;font-size:22px}
+#my-grip .fit-foot{color:#d3dfd8;max-width:52ch}
+@media(max-height:720px) and (min-width:745px){
+  #my-grip{--gap:10px;--inset:21px;font-size:14px;max-height:98dvh;width:min(1000px,97vw)}
+  #my-grip h2{font-size:36px}
+  #my-grip .fit-set{gap:9px}
+  #my-grip .fit-stage{max-height:40dvh}
+  #my-grip .fit-tip{min-height:2.55em;font-size:14px}
+}
+@media(orientation:portrait) and (max-width:744px),(max-width:555px),(max-height:540px){
+  #my-grip{--inset:clamp(9px,2.9vw,15px);--gap:clamp(8px,1.7dvh,16px);width:min(98vw,540px);max-height:98dvh;font-size:14px}
+  #my-grip header{gap:10px}
+  #my-grip h2{font-size:33px}
+  #my-grip small{font-size:13px}
+  #my-grip .fit-kit b{font-size:18px;max-width:12ch}
+  #my-grip article{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "pages" "details";gap:var(--gap)}
+  #my-grip .fit-stage{max-height:32dvh;min-height:152px;aspect-ratio:1.5}
+  #my-grip :is(.fit-model,.fit-set,.fit-refs){gap:9px}
+  #my-grip .fit-pages{display:flex;gap:0;border-bottom:1px solid #c1d7c444}
+  #my-grip .fit-pages button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none}
+  #my-grip .fit-pages button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold);background:linear-gradient(transparent,#ffd98314)}
+  #my-grip .fit-row{gap:5px}
+  #my-grip .fit-key span{font-size:13px}
+  #my-grip [data-fit=tone] button span{min-height:32px}
+  #my-grip :is(.fit-tools,.fit-photo,.fit-blend) button{padding:4px}
+  #my-grip .fit-refs{grid-area:details}
+  #my-grip .fit-blend{flex-wrap:wrap}
+  #my-grip .fit-blend label{min-width:138px}
+  #my-grip .fit-tip{font-size:14px;min-height:0}
+  #my-grip:not([data-page=photo]) .fit-refs,
+  #my-grip[data-page=photo] .fit-set,
+  #my-grip[data-page=hand] :is([data-fit=position],[data-fit=fingers],.fit-tip),
+  #my-grip[data-page=grip] :is([data-fit=side],[data-fit=tone]){display:none}
+  #my-grip footer{gap:9px;font-size:13px}
+  #my-grip [data-do=save]{font-size:18px;padding-inline:11px}
+}
+@media(max-width:555px) and (max-height:700px){
+  #my-grip{--gap:6px}
+  #my-grip .fit-kit b{max-width:13ch;font-size:16px}
+  #my-grip .fit-kit small{display:none}
+  #my-grip header small{font-size:12px}
+  #my-grip h2{font-size:29px;margin-top:0}
+  #my-grip .fit-stage{max-height:27dvh}
+  #my-grip .fit-model,#my-grip .fit-set{gap:5px}
+  #my-grip .fit-row{gap:3px}
+  #my-grip .fit-pages button{min-height:40px}
+  #my-grip .fit-tip{font-size:13px;padding-top:0}
+  #my-grip .fit-foot{font-size:12px}
+}
+@media(max-width:330px){
+  #my-grip :is(.fit-tools,.fit-blend) button{font-size:15px;letter-spacing:.02em}
+  #my-grip .fit-row button{padding:4px}
+}
+@media(max-height:540px) and (min-width:556px){
+  #my-grip{width:min(98vw,1050px);--inset:12px;--gap:8px}
+  #my-grip header{padding:5px var(--inset)}
+  #my-grip h2{font-size:28px}
+  #my-grip small{font-size:12px}
+  #my-grip article{grid-template-columns:minmax(0,1fr) minmax(244px,.86fr);
+    grid-template-areas:"view pages" "view details";grid-template-rows:auto 1fr;gap:7px var(--inset)}
+  #my-grip .fit-pages button{min-height:42px}
+  #my-grip .fit-model{gap:6px}
+  #my-grip .fit-stage{min-height:124px;max-height:min(290px,calc(95dvh - 194px))}
+  #my-grip .fit-set{justify-content:flex-start;gap:6px}
+  #my-grip .fit-row{gap:4px}
+  #my-grip button{padding:4px}
+  #my-grip .fit-tip{font-size:14px}
+  #my-grip .fit-kit b{max-width:none}
+}
+@media(max-height:375px) and (min-width:556px){
+  #my-grip{--gap:5px;--inset:8px;font-size:13px}
+  #my-grip header{padding-block:4px}
+  #my-grip header small{display:none}
+  #my-grip [data-do=cancel]{flex-basis:40px;min-height:40px;font-size:23px;line-height:1}
+  #my-grip .fit-row,#my-grip article{row-gap:2px}
+  #my-grip .fit-kit b,#my-grip h2{margin:0}
+  #my-grip .fit-tip{display:none}
+  #my-grip .fit-stage{max-height:calc(95dvh - 173px)}
+}
+@media(forced-colors:active){
+  #my-grip [aria-pressed=true]{outline:3px solid Highlight}
+  #my-grip [data-fit=tone] button span{forced-color-adjust:none}
+}

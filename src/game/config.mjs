@@ -242,7 +242,7 @@ export const STAGE_BRIEFS = {
   LEVEL_4: 'Pair two darts first, then add the third.',
   LEVEL_5: 'Subtract the points you want left for the double.',
   LEVEL_6: 'Work back from a double or the centre bull.',
-  LEVEL_7: 'Drop the first 1. Add 40 for T20 or 43 for T19.',
+  LEVEL_7: 'Drop the first 1. Add 40 for T20, 43 for T19 or 46 for T18.',
   LEVEL_8: 'Check what a miss into the single would leave.',
   LEVEL_9: 'Level 9 (Championship 501): Full Double-Out leg vs. Big Dave! Chalk & subtract every visit while Kev grades every board-management choice!',
 };
@@ -322,11 +322,11 @@ export const STAGE_BRIEFING_CARDS = {
       </div>`,
   },
   LEVEL_7: {
-    tag: 'LEVEL 7 · 101–170 BRIDGES & MISS RULE (−20)', title: '3-Digit Bridges (+40 / +43 / −14) & Live Single-Miss Add-Back',
+    tag: 'LEVEL 7 · 101–170 BRIDGES & MISS RULE (−20)', title: '3-Digit Bridges (+40 / +43 / +46 / −14) & Live Single-Miss Add-Back',
     goal: 'Choose an opener that leaves a two-dart finish. If you hit the single, subtract what landed and check again.',
-    html: `<strong>Act 1 (Rule of 40 + Single-Miss −20 + 90–95):</strong> Drop the 1 &amp; add <code>+40</code> for T20 (<code>147&rarr;87</code>, <code>124&rarr;64</code>), <code>−20 + add-back</code> when T19–T15 slips into the single, and on <code>90–95</code> the bull leaves 40–45 while outer 25 leaves 65–70.<br/>
-      <strong>Act 2 (Rule of 43 &amp; Two-T19):</strong> T19 start? Drop the 1 &amp; add <code>+40, +3</code> (<code>126&rarr;69</code>, <code>129&rarr;72</code>)! Two T19s = <code>114</code> &rarr; subtract <code>14</code> from last two digits for your double!<br/>
-      <strong>Act 3 (Full 101–170 Cold Mix):</strong> T18 starts (<code>122, 128, 108</code>) + mixed 101–170 bridges &amp; live miss-rule curveballs!`,
+    html: `<strong>Act 1 · Start on T20</strong> Add 40 to the last two digits. On <code>147</code> that leaves <code>87</code>. For singles 15–19 take off 20 and add back the difference. From 90–95, bull leaves 40–45 and outer 25 leaves 65–70.<br/>
+      <strong>Act 2 · Start on T19</strong> Add 43. On <code>129</code> that leaves <code>72</code>. Two T19s score 114. On <code>146</code>, take 14 off 46 to leave 32 points for D16.<br/>
+      <strong>Act 3 · Try T18</strong> Add 46. On <code>128</code> that leaves <code>74</code>. Even S18 leaves a finish with two darts left. Try T20 then bull from 110.`,
   },
   LEVEL_8: {
     tag: 'LEVEL 8 · BOARD MANAGEMENT & BOGEYS', title: 'Darts-in-Hand, 5-Treble Splash Audits & Bogey Warfare',

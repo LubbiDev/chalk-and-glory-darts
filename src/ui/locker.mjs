@@ -1,7 +1,7 @@
-import {boardCard,cycleBoard} from './venues.mjs?v=152';
-import {houseFor} from '../game/houses.mjs?v=152';
-import {maximumFileBytes} from '../game/locker.mjs?v=152';
-import {delivery} from '../game/delivery.mjs?v=152';
+import {boardCard,cycleBoard} from './venues.mjs?v=160';
+import {houseFor} from '../game/houses.mjs?v=160';
+import {maximumFileBytes} from '../game/locker.mjs?v=160';
+import {delivery} from '../game/delivery.mjs?v=160';
 
 const copy={
   local:'Saved here. To move your player, choose Export save here, then Import save in the new app or browser.',
@@ -37,7 +37,7 @@ const settings = {
   room:['venueMood','Venue',[['auto','Auto'],['boozer','Pub'],['sunday','Sunday'],['league','County'],['ally_pally','Arena']]]
 };
 
-export function createLocker({mastery, change, board, afterRestore, darts, commentary, form, tryBoard, setFeet, controls, angles, addBetaDetails}) {
+export function createLocker({mastery, change, board, afterRestore, darts, commentary, form, tryBoard, setFeet, setGrip, controls, angles, addBetaDetails}) {
   const el=document.createElement('dialog');
   el.id='recovery-dialog';
   el.setAttribute('aria-labelledby','locker-name');
@@ -131,6 +131,7 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       ${field('hand')}${field('mode')}
       <p>${phrase[d.aimMode]||phrase.oche}</p>
       ${d.aimMode==='oche'?field('release')+field('line')+'<p>'+delivery(d.delivery).help+'</p>':''}
+      ${action('hold','My grip &nbsp; ›')}
       ${action('devices','Touch, keys &amp; controller &nbsp; ›')}
       ${d.aimMode==='oche'?action('stance','Set your feet &nbsp; ›'):''}
       ${action('angles','Dart angles &amp; markers &nbsp; ›')}
@@ -143,7 +144,8 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
         '<p>Auto follows your Academy level or fixture. Preview the boards below without changing your matches.</p>'+boardCard(preview,true):
         boardCard(houseFor(d.venueMood,false),false)}
       ${field('camera')}${field('guide')}${field('grip')}
-      <p>The grip appears in wide matches and Throw Lab with Oche controls and the Broadcast camera. Still steadies the board and shortens walk-ons.</p>
+      ${action('hold','My grip &nbsp; ›')}
+      <p>With Oche controls your hands appear when there’s room below the board. Still keeps the view steady and shortens walk-ons.</p>
       ${field('bar')}${field('calls')}
       ${action('box','Visit the commentary box &nbsp; ›')}
       <aside class="locker-board"><b>At a real board?</b><p>Keep score and practise the subtraction on your own throws.</p>
@@ -240,6 +242,16 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
     if(safe==='angles'){angles(target,()=>{el.close();tryBoard();});return;}
     if(safe==='devices'){controls();return;}
     if(safe==='stance'){setFeet(target);return;}
+    if(safe==='hold'){
+      const top=el.querySelector('article').scrollTop;
+      setGrip(target,()=>{
+        if(!el.open)return;
+        render();
+        el.querySelector('article').scrollTop=top;
+        el.querySelector('[data-safe=hold]')?.focus({preventScroll:true});
+      });
+      return;
+    }
     if(safe==='form'){form(el,target);return;}
     if(safe==='voices'){offline(true);return;}
     if(safe==='darts'){darts();return;}

@@ -1,5 +1,5 @@
-import {CAST} from './exhibition.mjs?v=152';
-import {BOT_PROFILES} from '../bots.mjs?v=152';
+import {CAST} from './exhibition.mjs?v=160';
+import {BOT_PROFILES} from '../bots.mjs?v=160';
 
 // Original performances. The spoken line and caption always use the
 // same string. The scoreboard carries the precise beds and arithmetic.

@@ -1,9 +1,9 @@
 // Each row is the rival winning, the rival conceding, and their timing.
 // The call comes after a dart has counted. No predicted results reach here.
-import * as T from '../../vendor/three/three.module.min.mjs?v=152';
-import {exchange} from './stroke.mjs?v=152';
-import {entranceGrip,turnDown} from './entrances.mjs?v=152';
-import {palmAt} from './keepsakes.mjs?v=152';
+import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import {exchange} from './stroke.mjs?v=160';
+import {entranceGrip,turnDown} from './entrances.mjs?v=160';
+import {palmAt} from './keepsakes.mjs?v=160';
 
 const book={
   riff:['levelDown','fadeOut',1.08],

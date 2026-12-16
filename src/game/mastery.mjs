@@ -1,16 +1,18 @@
-import { entryChoice } from './entry.mjs?v=152';
-import { readTour,tourCalls } from './season.mjs?v=152';
-import { cabinet } from './trophies.mjs?v=152';
-import { readSayings } from './lingo.mjs?v=152';
-import { readLedger } from './circuit.mjs?v=152';
-import { physicalStats } from './physical.mjs?v=152';
-import { readChecks } from './transfer.mjs?v=152';
-import { readPracticeBook } from './practice-book.mjs?v=152';
-import { notebook } from './academy.mjs?v=152';
-import { FORM } from '../bots.mjs?v=152';
-import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=152';
-import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=152';
-import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=152';
+import { sanitiseProgress } from './finish-progress.mjs?v=160';
+import { entryChoice } from './entry.mjs?v=160';
+import { readTour,tourCalls } from './season.mjs?v=160';
+import { cabinet } from './trophies.mjs?v=160';
+import { readSayings } from './lingo.mjs?v=160';
+import { readLedger } from './circuit.mjs?v=160';
+import { physicalStats } from './physical.mjs?v=160';
+import { readHold } from './hold.mjs?v=160';
+import { readChecks } from './transfer.mjs?v=160';
+import { readPracticeBook } from './practice-book.mjs?v=160';
+import { notebook } from './academy.mjs?v=160';
+import { FORM } from '../bots.mjs?v=160';
+import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=160';
+import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=160';
+import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=160';
 
 const _masteryHooks = { onReset: null };
 export function bindMasteryHooks(hooks = {}) {
@@ -82,13 +84,13 @@ export class MasteryEngine {
       levelPips: {}, levelStars: {}, level6Stamps: {}, stageStamps: {}, seenL2TrebleSlate: false, seenL1HalvingIntro: false, seenIntros: {}, seenLessons: {}, seenMenuTour: false, adaptive: {},
       adaptiveAim: { ...DEFAULT_ADAPTIVE_AIM }, aimMode: 'oche', migratedOcheAim: true,
       autoCall: true, dartSet: 'pub_brass', matchFinishThrow: false, venueMood: 'auto',
-      leftHanded: false, grip:'two', ocheSide:0,
+      leftHanded: false, grip:'two', hold:readHold(), ocheSide:0,
       metKev: false, metBev: false, bevFinishingIntroDone: false,
       careerMode: 'progressive', placementDone: false, placedStage: null, placedLevels: {}, unlockedMaxIdx: 0,
       routingMode: 'shortcuts', proSkillTier: 'county',
       seen3BeatClinic: false, seenOcheClinic: false, seenDesirableDiffTip: false, seenLandscapeTip: false,
       firstPintLastDate: null, firstPintCompletedCount: 0,
-      exhibition:{}, ledger:readLedger(), tour:null, secondTour:null, cabinet:cabinet(), sayings:readSayings(), readExtras:false, quietBar:false, tourCalls:tourCalls(), commentary:'stadium', delivery:'classic', entryStyle:'natural', flick:false, notebook:notebook(), practiceBook:readPracticeBook(), checks:readChecks(), physical:physicalStats(), rivalForm:'league', sight:true, stillCamera:false,
+      exhibition:{}, ledger:readLedger(), tour:null, secondTour:null, cabinet:cabinet(), sayings:readSayings(), readExtras:false, quietBar:false, tourCalls:tourCalls(), commentary:'stadium', delivery:'classic', entryStyle:'natural', flick:false, notebook:notebook(), practiceBook:readPracticeBook(), finishProgress:sanitiseProgress(), checks:readChecks(), physical:physicalStats(), rivalForm:'league', sight:true, stillCamera:false,
       lastOrders: { played: 0, wins: 0 },
       records: createDefaultRecords(),
       daily: createDefaultDaily(),
@@ -114,6 +116,7 @@ export class MasteryEngine {
           items: { ...parsed.items },
           notebook:notebook(parsed.notebook),
           practiceBook:readPracticeBook(parsed.practiceBook),
+          finishProgress:sanitiseProgress(parsed.finishProgress),
           checks:readChecks(parsed.checks),
           physical:physicalStats(parsed.physical),
           ledger:readLedger(parsed.ledger), tour:readTour(parsed.tour), secondTour:readTour(parsed.secondTour), cabinet:cabinet(parsed.cabinet,parsed), sayings:readSayings(parsed.sayings), readExtras:parsed.readExtras===true, quietBar:parsed.quietBar===true,
@@ -132,7 +135,7 @@ export class MasteryEngine {
           careerMode: parsed.careerMode === 'free_roam' ? 'free_roam' : 'progressive',
           routingMode: parsed.routingMode === 'pro_ev' ? 'pro_ev' : 'shortcuts',
           proSkillTier: ['pub', 'county', 'pro'].includes(parsed.proSkillTier) ? parsed.proSkillTier : 'county',
-          leftHanded: !!parsed.leftHanded,
+          leftHanded: !!parsed.leftHanded, hold:readHold(parsed.hold),
           ocheSide: parsed.ocheSide===1||parsed.ocheSide===-1?parsed.ocheSide:0,
           grip:['off','one','two','three','four','five'].includes(parsed.grip)?parsed.grip:'two',
           seen3BeatClinic: !!parsed.seen3BeatClinic,
@@ -254,13 +257,13 @@ export class MasteryEngine {
       xp: 0, difficulty: diff, welcomed: false, promotedStages: {}, migratedL10: true,
       levelPips: {}, levelStars: {}, level6Stamps: {}, stageStamps: {}, seenL2TrebleSlate: false, seenL1HalvingIntro: false, seenIntros: {}, seenLessons: {}, seenMenuTour: false, adaptive: {},
       adaptiveAim: { ...DEFAULT_ADAPTIVE_AIM }, aimMode: this.data.aimMode || '2beat',
-      leftHanded: !!this.data.leftHanded, grip:this.data.grip||'two', ocheSide:this.data.ocheSide||0,
+      leftHanded: !!this.data.leftHanded, grip:this.data.grip||'two', hold:readHold(this.data.hold), ocheSide:this.data.ocheSide||0,
       autoCall: this.data.autoCall !== false, dartSet: 'pub_brass', matchFinishThrow: false,
       metKev: false, metBev: false, bevFinishingIntroDone: false,
       careerMode: 'progressive', placementDone: false, placedStage: null, placedLevels: {}, unlockedMaxIdx: 0, migratedProgressiveV1: true,
       seen3BeatClinic: false, seenDesirableDiffTip: false,
       firstPintLastDate: null, firstPintCompletedCount: 0,
-      exhibition:{}, ledger:readLedger(), tour:null, secondTour:null, cabinet:cabinet(), sayings:readSayings(), readExtras:false, quietBar:false, tourCalls:tourCalls(), commentary:'stadium', delivery:'classic', entryStyle:'natural', flick:false, notebook:notebook(), practiceBook:readPracticeBook(), checks:readChecks(), physical:physicalStats(), rivalForm:'league', sight:true, stillCamera:false,
+      exhibition:{}, ledger:readLedger(), tour:null, secondTour:null, cabinet:cabinet(), sayings:readSayings(), readExtras:false, quietBar:false, tourCalls:tourCalls(), commentary:'stadium', delivery:'classic', entryStyle:'natural', flick:false, notebook:notebook(), practiceBook:readPracticeBook(), finishProgress:sanitiseProgress(), checks:readChecks(), physical:physicalStats(), rivalForm:'league', sight:true, stillCamera:false,
       lastOrders: { played: 0, wins: 0 },
       records: createDefaultRecords(),
       daily: createDefaultDaily(),

@@ -1,9 +1,9 @@
 // Side-camera kinematics in the plane of the oche. Angles are absolute
 // inclinations from horizontal, in degrees. Time zero is separation. The
 // tangents on either side of that frame are deliberately identical.
-import * as T from '../../vendor/three/three.module.min.mjs?v=152';
-import {seat,pitch,steel,gripRest} from './hand.mjs?v=152';
-import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=152';
+import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import {seat,pitch,steel,gripRest} from './hand.mjs?v=160';
+import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=160';
 
 const rad=Math.PI/180;
 const sat=x=>Math.min(1,Math.max(0,x));

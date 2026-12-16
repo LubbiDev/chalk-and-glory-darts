@@ -208,3 +208,46 @@ body.phone-landscape #throw-lab.home-board .lab-live span{font-size:10px;letter-
  clip-path:polygon(0 12%,14% 0,32% 42%,47% 42%,50% 31%,71% 31%,78% 43%,100% 50%,78% 57%,71% 69%,50% 69%,47% 58%,32% 58%,14% 100%,0 88%,5% 60%,25% 50%,5% 40%)}
 .hp-rival b[data-next]{background:#25574e;box-shadow:inset 0 -2px #d8b97d}
 .hp-rival b[data-next]:before{color:#fff2c2}
+
+/* Two visits on the practice phone. Identical hit counts show the
+   measured gap beside each group, including at the smallest sizes. */
+#lab-detail .chase-invite{
+ display:flex;align-items:center;gap:14px;border-block:1px solid #e4c07b45;
+ background:linear-gradient(105deg,#52391450,transparent);padding:10px;
+ line-height:1.4;color:#ffe9c0;font-weight:740;font-size:15px;
+}
+#lab-detail .chase-invite b{
+ color:#ffdc92;font:400 clamp(32px,6.4vw,41px)/1 var(--club-face);
+ letter-spacing:.025em;white-space:nowrap;
+}
+.chase-pick{display:block;font:600 13px/1.3 var(--club-text);color:#c9ded6;margin-block:12px}
+.chase-board{display:grid;grid-template-columns:minmax(80px,1fr) minmax(166px,1.53fr);gap:10px;margin-top:12px;align-items:center}
+.chase-board>div{display:grid;gap:10px}
+.chase-board canvas{width:100%;aspect-ratio:1;border-radius:9px;border:1px solid var(--edge)}
+.chase-visit:first-child{--visit:#ffda85}
+.chase-visit:last-child{--visit:#85ffd9}
+.chase-visit b::before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border:1.5px solid var(--visit);border-radius:50%;vertical-align:2px}
+.chase-visit:last-child b::before{transform:rotate(45deg);border-radius:0}
+#lab-detail .chase-key{font-size:12px;color:#c4dbd3;margin-top:7px}
+.chase-visit div span.closest{border-radius:25px;border:2px solid var(--visit);line-height:30px;color:var(--visit)}
+.chase-visit{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:5px 8px}
+.chase-visit b{font-size:14px;color:#f3eee1}
+.chase-visit strong{color:var(--visit);font-size:15px;text-align:right;grid-column:3;white-space:nowrap}
+#lab-detail .chase-visit small{
+ grid-area:1/2;color:#cadad6;letter-spacing:0;text-transform:none;font:570 12px/1.3 var(--club-text);
+}
+.chase-visit div{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:4px}
+.chase-visit div span{
+ background:#0a201e;border:1px solid var(--edge);border-radius:6px;text-align:center;
+ line-height:32px;font-size:14px;color:#edf0ec;font-weight:700;
+}
+.chase-visit span.on{background:#144c3c;border-color:#7decc6aa;color:var(--key)}
+#lab-detail .hp-face:has([data-chase-aim]) .hp-switch button{padding-inline:3px}
+#lab-detail .hp-face button[data-home=at-BULL]{flex:1.5}
+@media(max-width:355px){
+ #lab-detail .chase-visit small{font-size:11px}
+ .chase-visit div span{font-size:13px}
+ .chase-visit{gap:4px}
+ .chase-board{gap:7px;grid-template-columns:minmax(0,1fr) 153px}
+ .chase-visit b{font-size:13px}
+}

@@ -1,4 +1,4 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import * as T from '../../vendor/three/three.module.min.mjs?v=160';
 
 // One diffuse bounce from the lit strip of baize. At each probe integrate
 // the five receiving directions that can see the floor. We can factor

@@ -1,9 +1,9 @@
 // The poster and the result share one field, with a stable order on ties.
 // This never changes match difficulty or the rated head-to-head record.
-import { CAST } from './exhibition.mjs?v=152';
-import { rivalNotes } from './rivalry.mjs?v=152';
-import { pressureReply } from './pressure-lines.mjs?v=152';
-import { bedValue } from '../engine.mjs?v=152';
+import { CAST } from './exhibition.mjs?v=160';
+import { rivalNotes } from './rivalry.mjs?v=160';
+import { pressureReply } from './pressure-lines.mjs?v=160';
+import { bedValue } from '../engine.mjs?v=160';
 
 export const pressureField=Object.freeze(CAST.filter(r=>rivalNotes(r.id))
   .sort((a,b)=>rivalNotes(a.id).score-rivalNotes(b.id).score));

@@ -21,9 +21,9 @@ import {
   resolve501Dart,
   resolveMatchDart,
   audit501Decision,
-} from './engine.mjs?v=152';
-import { guestAim, guestSpread } from './game/tactics.mjs?v=152';
-import { getProEvUpgradeCard } from './pro-routes.mjs?v=152';
+} from './engine.mjs?v=160';
+import { guestAim, guestSpread } from './game/tactics.mjs?v=160';
+import { getProEvUpgradeCard } from './pro-routes.mjs?v=160';
 
 const CLEAN_DOUBLES = [32, 40, 36, 16, 20, 24, 28, 8, 12];
 const AWKWARD_SPLIT_MAP = {
@@ -55,7 +55,7 @@ export const BOT_PROFILES = {
     name: 'Steady Eddie',
     archetype: 'Steady Scorer',
     short: 'EDDIE',
-    portrait: './assets/rivals/steady_eddie.webp?v=152',
+    portrait: './assets/rivals/steady_eddie.webp?v=160',
     ladderOrder: 2,
     tagline: 'Methodical T20/S20 rhythm & crisp D16/D20 setups',
     flowLabel: 'Cap 78% · Metronomic',
@@ -89,7 +89,7 @@ export const BOT_PROFILES = {
     name: 'Big Dave',
     archetype: 'Pub Veteran',
     short: 'DAVE',
-    portrait: './assets/rivals/big_dave.webp?v=152',
+    portrait: './assets/rivals/big_dave.webp?v=160',
     ladderOrder: 1,
     tagline: 'Streaky pub veteran — big tons mixed with 26s, gritty on doubles',
     flowLabel: 'Cap 65% · Easy to Rattle',
@@ -123,7 +123,7 @@ export const BOT_PROFILES = {
     name: '"Razor" Rita',
     archetype: 'Pub Shark',
     short: 'RITA',
-    portrait: './assets/rivals/pub_shark.webp?v=152',
+    portrait: './assets/rivals/pub_shark.webp?v=160',
     ladderOrder: 5,
     tagline: 'Tactical pub shark — sharp FDIs, bogey covers & ice-cold outs',
     flowLabel: 'Cap 100% · Ice-Cold Zone',
@@ -157,7 +157,7 @@ export const BOT_PROFILES = {
     name: 'Nervy Nigel',
     archetype: 'Power Scorer',
     short: 'NIGEL',
-    portrait: './assets/rivals/nervy_nigel.webp?v=152',
+    portrait: './assets/rivals/nervy_nigel.webp?v=160',
     ladderOrder: 3,
     tagline: 'Heavy T20 scorer whose arm twitches on match-winning doubles',
     flowLabel: 'Cap 96% · Volatile Doubles',
@@ -191,7 +191,7 @@ export const BOT_PROFILES = {
     name: "The Guv'nor",
     archetype: 'Treble Hunter',
     short: 'GUV',
-    portrait: './assets/rivals/treble_hunter.webp?v=152',
+    portrait: './assets/rivals/treble_hunter.webp?v=160',
     ladderOrder: 4,
     tagline: 'High-variance aggressor chasing T19/T18 switches & Bull finishes',
     flowLabel: 'Cap 92% · Sticky Covers',

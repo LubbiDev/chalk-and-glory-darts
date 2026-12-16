@@ -8,9 +8,21 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 
 [See the controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls). On a phone, turn sideways to put the controls beside the board. Turn upright to put them below. In Oche mode you can also try a standard controller. Use the left stick to aim and the D-pad to change rings. Pull the right stick back and push it through, or hold the bottom button on green and release on green.
 
+## Practise with Kev
+
+[Watch a sample visit](https://lubbidev.github.io/chalk-and-glory-darts/?practice=sample). Line up two throws, compare the draw and release, then check the rhythm of all three.
+
+[Ask Kev about your game](https://lubbidev.github.io/chalk-and-glory-darts/?practice=coach). Pick a bed, throw three darts at it and tap **Coach**. Try one change and see how your next visit compares. After repeated misses on a winning double, look for **Kev’s pick** on your match result.
+
+[Practise at your own board](https://lubbidev.github.io/chalk-and-glory-darts/?practice=film). Mark the release in two clips or compare two throws from the same video. You choose the marks. The videos stay on this device and closing the room clears them. Choose **Just practise** for a routine without a recording.
+
 ## Start on your home board
 
 Open [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free) to practise without a clock. Use **Games** on the score phone for Doubles Clock, Pick a finish, Checkout ladder, Blacks & Whites and Practice 301. After a free visit, **Scores** shows where your darts landed and suggests a drill. The phone can keep score for you. Choose **I’ll mark** to count your own visits. In a checkout drill or 301, mark zero for a bust.
+
+[Browse 78 games](https://lubbidev.github.io/chalk-and-glory-darts/?practice=drills). Search for a bed or pick a goal. Star a favourite, play the suggested first visit or try [Tic-Tac-Toe Finishes](https://lubbidev.github.io/chalk-and-glory-darts/?practice=drills&game=checkout-grid). You can resume an unfinished library game in the same tab.
+
+[Chase your three](https://lubbidev.github.io/chalk-and-glory-darts/?practice=tempo). Pick one bed and try to beat your first three darts with the next three. In [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip), change your throwing hand and where your fingers meet the barrel. The visuals change and the scoring stays the same.
 
 Playing a dart bot? **Starter** is the gentlest of six levels. Choose a rival and **Bot level** before you start. Try **Local** when you want a closer game on the doubles.
 
@@ -26,6 +38,24 @@ Hit the pair in two darts and throw your third at that same double. A second hit
 - **Play** a leg in Match Night, or use Real Board to record throws from your own board.
 - **Compete** in a one-night club event or a World Tour season.
 - **Challenges** includes the films and Exhibition Cup in Showtime, plus Last Orders for quick finishes.
+
+[Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front.
+
+## Use a controller
+
+Pair a standard controller with your device. Open [Throw controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls) and select **Controller**. Press a button and look for **Controller ready**. You can practise a throw here without spending a dart. Press **Y / △** at the club to bring the guide back.
+
+| Control | At the oche |
+| --- | --- |
+| Left stick | Aim at a number |
+| D-pad | Left and right change the number. Up moves out a ring, down moves in. |
+| Right stick | Pull down to PUSH and push straight up. A faster push sends the dart higher. |
+| A / × | Press on green to set the line and release on green for height |
+| B / ○ | Reset |
+| LB / RB | Move along the oche |
+| LT / RT | Change the flight |
+| X / □ | Steady a pressure dart |
+| Menu / Options | Open the phone in Free Throw |
 
 ## Try precision aiming on a phone
 
@@ -64,7 +94,7 @@ Progress lives in this browser on this device. **Player locker → Saves** lets 
 
 ## Credits
 
-These are the files served to players for beta 240. The players and events are fictional.
+These are the files served to players for beta 248. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

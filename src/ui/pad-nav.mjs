@@ -57,6 +57,30 @@ function exposed(point){
 // Reveal that row before giving it focus. Never uncover a covered button by
 // scrolling another layer or activate a control on the strength of old bounds.
 function reveal(point,root){
+  const course=point.el.closest('.fc');
+  if(course){
+    // In portrait the lesson actions stick over the last lines of the
+    // calculation. Moving onto that row must also reveal the last step.
+    const sheet=course.parentElement,foot=course.querySelector('.fc-foot');
+    if(foot?.contains(point.el)||point.el.closest('.fc-bar')){
+      sheet.scrollTop=foot?.contains(point.el)?sheet.scrollHeight:0;
+      return exposed(geometry(point.el));
+    }
+    const y=sheet.getBoundingClientRect();
+    if(point.y-point.h/2<y.top||point.y+point.h/2>(foot?.getBoundingClientRect().top??y.bottom)){
+      point.el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      return exposed(geometry(point.el));
+    }
+  }
+  // The library header sticks over the list. Keep the whole game card
+  // readable, including when travelling back up through a tall shelf.
+  if(point.el.matches('.db-choice,.db-filters button')){
+    const top=root.querySelector('.hp-face>header').getBoundingClientRect().bottom;
+    if(point.y-point.h/2<top||point.y+point.h/2>root.getBoundingClientRect().bottom-root.clientTop){
+      point.el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      return exposed(geometry(point.el));
+    }
+  }
   if(exposed(point))return true;
   for(let p=point.el.parentElement;p&&root.contains(p);p=p.parentElement){
     const box=p.getBoundingClientRect(),style=getComputedStyle(p);
@@ -94,7 +118,8 @@ function adjust(el,step){
     el.selectedIndex=next.index;
   }else if(el.matches('input[type=range]')){
     const before=el.value;
-    if(el.step==='any'){
+    if(el.step==='any'||el.matches('[data-scrub],.kc-seek')){
+      // A millisecond per press makes a film effectively unseekable.
       const min=Number(el.min||0),max=Number(el.max||100);
       el.valueAsNumber+=step*(max-min)/100;
     }else if(step<0)el.stepDown();else el.stepUp();
@@ -106,7 +131,7 @@ function adjust(el,step){
 }
 function back(root){
   // The practice phone has several pages inside the same native dialog.
-  const previous=root.querySelector('.hp-face header [data-home][aria-label="Back"]');
+  const previous=root.querySelector('.hp-face header [data-home][aria-label="Back"],.fc .fc-bar button');
   if(previous){
     const point=geometry(previous);
     if(point&&reveal(point,root))previous.click();
@@ -140,6 +165,27 @@ export function createPadNav(){
     if(document.activeElement!==point.el||!root.contains(point.el)||!exposed(geometry(point.el)))return;
     owner=root;marked=point.el;marked.classList.add('pad-focus');
   }
+  // A game sheet can contain a long run of text, rules or scorecard rows
+  // between controls. Keep moving through the fields as usual, but page
+  // across those gaps before wrapping or landing on the sticky Play button.
+  function readSheet(points,current,root,down){
+    const top=root.scrollTop,end=root.scrollHeight-root.clientHeight;
+    if(down?top>=end-1:top<1)return false;
+    const foot=root.querySelector('.db-foot');
+    const flow=points.filter(p=>!foot?.contains(p.el));
+    const next=current&&ordered(flow,current,down?'down':'up')
+      .find(p=>(down?p.y-current.y:current.y-p.y)>1);
+    if(next&&exposed(next))return false;
+    const page=root.clientHeight-(foot?.offsetHeight||0);
+    const hidden=flow.filter(p=>!exposed(p));
+    root.scrollBy({top:(down?1:-1)*Math.floor(page*.65),behavior:'instant'});
+    const shown=hidden.filter(p=>exposed(geometry(p.el)));
+    const target=shown.includes(next)?next:down?shown[0]:shown.at(-1);
+    if(target)focus(target,root);
+    else if(down&&root.scrollTop>=end-1&&foot)focus({el:foot.querySelector('button')},root);
+    else{clear();root.focus({preventScroll:true});}
+    return true;
+  }
   function act(action){
     if(!['up','down','left','right','accept','back'].includes(action))return false;
     const root=foreground();
@@ -168,6 +214,9 @@ export function createPadNav(){
     const points=[...root.querySelectorAll(control)].map(geometry).filter(Boolean);
     const current=points.find(p=>p.el===document.activeElement&&exposed(p));
     if(!current)clear();
+    if((down||action==='up')&&root.matches('.practice-phone')&&
+       root.querySelector('.db-rules,.db-stripe,.db-golf,.db-marks')&&readSheet(points,current,root,down))return true;
+    const sequence=root.hasAttribute('data-pad-sequence')||!!root.querySelector('[data-pad-sequence]');
     const pick=current?.el.matches('select[data-pad-pick]');
     if(pick&&(action==='left'||action==='right'||action==='accept'&&marked)){
       // Browsing a destination must not open it on the first D-pad step.
@@ -191,7 +240,9 @@ export function createPadNav(){
       }
     }else if(action==='accept'||!current){
       // Never blindly accept the first control on a freshly opened surface.
-      const seed=points.find(p=>p.el.matches(safe)&&exposed(p))||current||
+      const entry=sequence&&points.find(p=>p.el.matches(
+        '.fc-main .rb-go,.fc-picks button[aria-pressed=true],.fc-options button,.fc-rounds button,.fc-keys button')&&exposed(p));
+      const seed=points.find(p=>p.el.matches(safe)&&exposed(p))||current||entry||
         points.find(p=>p.el.matches(preferred)&&exposed(p))||points.find(exposed);
       if(seed)focus(seed,root);
     }else{
@@ -200,9 +251,28 @@ export function createPadNav(){
       if(sideways&&adjust(current.el,action==='left'?-1:1)){
         if(current.el===document.activeElement&&foreground()===root)focus(current,root);
       }else{
-        const next=ordered(points,current,action).find(p=>reveal(p,root));
+        // A split lesson can have a short row of routes with no control
+        // above or beside it. Continue across row ends like Tab so none
+        // get stranded. Up and down retain the usual spatial shortcuts.
+        let candidates;
+        // Side by side on the card, both selectors already use left and
+        // right to change values. Down must reach Target without editing.
+        if(sequence&&(sideways||current.el.matches('[data-card-choice]'))){
+          const i=points.indexOf(current);
+          candidates=points.slice(i+1).concat(points.slice(0,i));
+          if(action==='left'||action==='up')candidates.reverse();
+        }else candidates=ordered(points,current,action);
+        const next=candidates.find(p=>reveal(p,root));
         focus(next||current,root);
       }
+    }
+    // A lesson can redraw on a click or a selector change. Keep the ring
+    // on its explicit next choice, never an unrelated newly opened dialog.
+    const next=document.activeElement;
+    if(sequence&&current&&next!==current.el&&next!==marked&&root.contains(next)&&
+      next.matches('button[data-fc],button[data-kev],button[data-film],button[data-card],select[data-card-choice]')&&foreground()===root){
+      const point=geometry(next);
+      if(point&&reveal(point,root))focus(point,root);
     }
     if(marked&&(document.activeElement!==marked||foreground()!==owner||!marked.isConnected))clear();
     return true;

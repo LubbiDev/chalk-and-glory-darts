@@ -1,8 +1,8 @@
 // One visit at a time. Changing the first dart always plays back from
 // the original score, including after a bust or a one-dart checkout.
-import {bedValue,bedToXY,SECTOR_INDEX,parseBedCode,getNeighborSectors,resolve501Dart,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_OUT} from '../engine.mjs?v=152';
-import {canFinish,exampleOut} from './academy.mjs?v=152';
-import {leaveCall,answerFor} from './treble-table.mjs?v=152';
+import {bedValue,bedToXY,SECTOR_INDEX,parseBedCode,getNeighborSectors,resolve501Dart,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_OUT} from '../engine.mjs?v=160';
+import {canFinish,exampleOut} from './academy.mjs?v=160';
+import {leaveCall,answerFor} from './treble-table.mjs?v=160';
 
 // The optional end of Call the Trebles starts a fresh visit, with three darts.
 const leg=leaveCall();
@@ -26,7 +26,10 @@ const cases={
     tip:'Try the 8 and 16 wire. See which double you fancy.'}],
   LEVEL_7:[{id:'second',start:121,title:'Second chance',who:'kev',
     ask:'Pick a treble. Can you still finish if you only hit the single?',
-    tip:'Try treble 20. Hit or miss into single 20, you’re still in it.'}],
+    tip:'Try treble 20. Hit or miss into single 20, you’re still in it.'},
+    {id:'cover',start:128,title:'Which single saves it?',who:'kev',
+    ask:'Try treble 18 or 20. Flip it to the single. Can you still get out?',
+    tip:'S18 leaves 110 for two darts. Compare that with S20.'}],
   LEVEL_8:[{id:'sides',start:103,title:'Both sides of the wire',who:'kev',
     ask:'Which treble keeps a finish on if you stray into either single next door?',
     tip:'Compare the 19s with the 20s. Try the singles either side.'}]
@@ -40,7 +43,7 @@ export function beginMiss(stage,id){
     outcome:'',excellent:false,canGo:true};
 }
 
-export function missForks({aim,stage}){
+export function missForks({aim,stage,id}){
   if(!aim)return [];
   if(aim==='BULL'||aim==='25')return [aim,aim==='25'?'BULL':'25'];
   const {ring,sector}=parseBedCode(aim);
@@ -48,6 +51,8 @@ export function missForks({aim,stage}){
   if(ring==='D'||(ring==='S'&&stage==='LEVEL_1'))return ['D'+sector,'S'+sector,'MISS'];
   if(ring==='S'&&stage==='LEVEL_5')return sector===8||sector===16?['S8','S16']:[aim,...sides];
   const core=['T'+sector,'S'+sector];
+  if(id==='cover'&&(sector===18||sector===20))
+    return [...core,...(sector===18?['T20','S20']:['T18','S18'])];
   return stage==='LEVEL_8'?[...core,...sides]:core;
 }
 
@@ -157,7 +162,9 @@ export function missLine(v){
       return ['trev','That odd single did the trick. '+bedValue(b)+' left you '+bedValue(c)+' for '+double(bedValue(c))+'.'];
     if(stage==='LEVEL_5'&&(a==='S8'||a==='S16'))
       return ['bev','Eight leaves tops. Sixteen leaves double 16. I’ll take either!'];
-    if(stage==='LEVEL_7'&&a==='S20')
+    if(v.id==='cover'&&a==='S18')return ['kev','Single 18 kept it alive. Treble 20 and bull finished it!'];
+    if(v.id==='cover'&&a==='T18')return ['kev','Good finish. Now flip that first dart to single 18.'];
+    if(v.id==='second'&&a==='S20')
       return ['bev','Single 20, treble 17 and bull. So much for a bad start!'];
     if(stage==='LEVEL_8'&&(a==='S3'||a==='S7'))
       return ['kev','Either side of 19 works. A 3 leaves 100 and a 7 leaves 96.'];
@@ -176,6 +183,7 @@ export function missLine(v){
     'Still handy. You’ve left '+double(rem)+' for next visit.'];
   if(outcome==='spent')return ['kev',rem+' left. You’ll need at least '+(canFinish(rem,2)?'two':'three')+' darts next visit.'];
   if(!v.canGo){
+    if(v.id==='cover'&&left===2&&a==='S20')return ['kev','108 won’t go in two darts. Flip dart 1 to S18 or set up a double.'];
     if(rem===102&&left===2)return ['kev','102 won’t go in two. There’s no 52 to leave bull. Set up a double.'];
     if(left===2)return ['kev',rem+' won’t go in two. Use both darts to leave a double.'];
     const {target}=setup(rem,left);
@@ -197,7 +205,12 @@ export function missLine(v){
     if(canFinish(rem,1))return ['bev','You’ve got your double. What would the singles next door leave?'];
     return ['bev','Still time. Take an '+(rem%2?'odd':'even')+' single to leave a double.'];
   }
-  if(stage==='LEVEL_7'&&!b&&a==='S20')return ['kev','101 still goes. Only the bull scores enough for dart three.'];
+  if(v.id==='cover'&&!b){
+    if(a==='S18')return ['kev','110 still goes in two darts. Which treble leaves bull?'];
+    if(a==='T20')return ['kev','68 goes in two darts. What if the first one lands single?'];
+    if(a==='T18')return ['kev','74 with two darts left. Try a pair that adds to 30 on the rim.'];
+  }
+  if(v.id==='second'&&!b&&a==='S20')return ['kev','Two darts for 101. Only the bull scores enough for dart three.'];
   if(stage==='LEVEL_7'&&!b&&a==='T20')return ['trev','Fancy a particular double? See what gets you there.'];
   if(stage==='LEVEL_8'&&!b&&aim==='T19'&&(a==='S3'||a==='S7'))
     return ['kev','Still on! The single on the other side of 19 works too.'];

@@ -581,6 +581,9 @@
   }
   .trev-theater.open { opacity: 1; pointer-events: auto; }
   .trev-theater.leaving { opacity: 0; pointer-events: none; }
+  /* Opacity alone leaves hidden Replay and Close buttons in Tab order.
+     Keep the panels measurable, and leave native dialogs to the browser. */
+  :is(#trev-theater, div.real-oche-backdrop):not(.open) { visibility: hidden; }
   body:has(.trev-theater.open) #trev-dock,
   body:has(.trev-theater.open) #hand-darts { opacity: 0 !important; pointer-events: none !important; }
   .theater-card {
@@ -4029,3 +4032,31 @@
     .roc-alts, .roc-fdi-strip, .roc-miss-strip, .roc-trap-strip { font-size: 13px; line-height: 1.4; }
     .cp-circle-badge { height: 28px; font-size: 11px; padding: 0 8px; }
   }
+
+/* The step label keeps progress visible when the title and dots would
+   push Back/Skip under Trev. Leave the right wing free for the till. */
+@media (max-width: 700px), (max-height: 540px) {
+  body.tut-active .tut-badge, body.tut-active .tut-dots { display: none; }
+  body.tut-active .tut-top { flex-wrap: nowrap; }
+  body.tut-active .tut-tag { text-align: left; }
+}
+body.tut-active.phone-landscape:not(.tut-step-board) #trev-dock {
+  left: auto; right: max(8px, env(safe-area-inset-right)); bottom: max(106px, env(safe-area-inset-bottom));
+}
+
+@media (max-height: 350px) {
+  body.phone-landscape.tut-active .tut-banner { padding-block: 3px; gap: 2px; }
+  body.phone-landscape.tut-active .tut-foot { gap: 4px; }
+  body.phone-landscape.tut-active .tut-headline { line-height: 1.18; }
+}
+body.tut-active:not(.phone-landscape):is(.aim-open,.numpad-open) #trev-text {
+  max-height: clamp(36px, calc(var(--m-coach-h, 300px) * .5 - 56px), 76px);
+}
+@media (max-height: 620px) {
+  body.tut-active:not(.phone-landscape):is(.aim-open,.numpad-open) #trev-bubble {
+    padding-block: 3px; max-height: calc(var(--m-coach-h, 300px) - 4px); overflow-y: auto;
+  }
+  body.tut-active:not(.phone-landscape):is(.aim-open,.numpad-open) .trev-bubble-head {
+    margin-bottom: 2px; padding-bottom: 0;
+  }
+}

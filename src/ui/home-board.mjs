@@ -1,18 +1,30 @@
-import { canFinish } from '../game/academy.mjs?v=152';
-import { headshot } from './portraits.mjs?v=152';
-import { plotVisit } from './group.mjs?v=152';
-import { bedValue, getRealOcheAdvice } from '../engine.mjs?v=152';
-import { startFreeThrow, landFreeThrow, freeThrowHint, normaliseFinish, nextFinish } from '../game/free-throw.mjs?v=152';
-import { startPairs, landPairs, pairRoutes } from '../game/black-white.mjs?v=152';
-import { startHomeMatch, landHomeMatch, markPractice } from '../game/home-mark.mjs?v=152';
-import { homeBotDart } from '../game/home-bot.mjs?v=152';
-import { readHomeGame, writeHomeGame, clearHomeGame } from '../game/home-save.mjs?v=152';
-import { shell, library, instructions, rules, gameName, phoneButton as button, opponents, bedName, marking, keyScreen } from './practice-phone.mjs?v=152';
+import { canFinish } from '../game/academy.mjs?v=160';
+import { headshot } from './portraits.mjs?v=160';
+import { plotVisit } from './group.mjs?v=160';
+import { bedValue, getRealOcheAdvice } from '../engine.mjs?v=160';
+import { startFreeThrow, landFreeThrow, freeThrowHint, normaliseFinish, nextFinish } from '../game/free-throw.mjs?v=160';
+import { goalLabel,methodLabel } from '../game/coach-tape.mjs?v=160';
+import { addTempo } from '../game/tempo.mjs?v=160';
+import { startChase, landChase, chaseResult, chaseAim, chaseBeds } from '../game/chase.mjs?v=160';
+import { chaseSetup, chaseScores, tempoCard, illustrateChase, targetName } from './chase-phone.mjs?v=160';
+import { soloNote } from '../game/range.mjs?v=160';
+import { startPairs, landPairs, pairRoutes } from '../game/black-white.mjs?v=160';
+import { startHomeMatch, landHomeMatch, markPractice } from '../game/home-mark.mjs?v=160';
+import { homeBotDart } from '../game/home-bot.mjs?v=160';
+import { readHomeGame, writeHomeGame, clearHomeGame } from '../game/home-save.mjs?v=160';
+import { shell, library, instructions, rules, gameName, phoneButton as button, opponents, bedName, marking, keyScreen } from './practice-phone.mjs?v=160';
+
+import { createDrillDesk } from './drill-desk.mjs?v=160';
+import { rivalCaption, verdict } from './drill-phone.mjs?v=160';
 
 const race = id => id==='pairs';
 const duel = id => race(id)||id==='301';
 const checkout = id => id==='finish'||id==='ladder';
+const sameControls=(shot,pad,flick)=>pad?
+  ['Stick','Button'].includes(shot.input):flick?shot.input==='Flick':
+  ['Space','Timed'].includes(shot.input);
 function initial(mode,config){
+  if(mode==='chase'||mode==='coach')return startFreeThrow('free');
   if(mode==='pairs')return startPairs(config.colour);
   if(mode==='301')return startHomeMatch();
   return startFreeThrow(mode,config);
@@ -23,7 +35,7 @@ function result(mode,s){
   if(mode==='301')return 'Double out · '+s.attempts[p]+' darts';
   return 'All ten pairs · '+s.attempts[p]+' darts';
 }
-const modeLabel = (mode,s) => mode==='finish'?'Finish '+s.score:mode==='ladder'?'Ladder '+s.score:gameName(mode);
+const modeLabel = (mode,s) => mode==='library'?s.card.title:mode==='finish'?'Finish '+s.score:mode==='ladder'?'Ladder '+s.score:gameName(mode);
 function pairAim(s){
   if(s.spare)return s.target+' again to steal the throw';
   if(s.target[0]==='D')return 'Hit '+s.target+' to bank this pair';
@@ -49,11 +61,20 @@ function recap(mode,last){
 
 // Neither the phone nor a delayed bot owns the game's main loop. Only an
 // actual board arrival advances the session. A reply is cancelled on exit.
-export function createHomeBoard({root,panel,guard,launch,prepare,render,controls}){
+export function createHomeBoard({root,panel,guard,launch,prepare,render,controls,currentAim,texture,onCoach,clearCoach,hasCoach}){
   let mode='free',s=null,phase='off',timer=0,epoch=0,screen='',chosen='',entry='',hint='',review=null;
   let config={id:'steady_eddie',form:'starter',two:false,colour:'black',score:40,mark:false};
   let draft,prior=[],hits=[],d1Attempts=0,lastShot=null,turnLimit=3,marks=0,correct=0,errors=0,checkpoint=null;
   let ledger='',savedOK=true;
+  let rhythm=[],chase=null,chaseBed='S20',guided=null,freeTarget='';
+  const canCoach=()=>['free','chase','coach'].includes(mode)&&!!s&&!['bot','entry','confirmed'].includes(phase);
+  const seen=()=>canCoach()&&hasCoach();
+  function watch(){
+    if(!canCoach())return;
+    hide();
+    onCoach(guided,chase&&phase!=='result'?'Starting a new practice ends this chase.':'');
+  }
+  const canChase=()=>!!s&&!['entry','bot','confirmed'].includes(phase);
   const find=q=>root.querySelector(q);
   const move=find('.lab-acts');
   find('[data-lab=settings]').insertAdjacentHTML('beforebegin',button('games','Games','class="games-open" hidden aria-haspopup="dialog"'));
@@ -68,10 +89,12 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
   card.setAttribute('aria-hidden','true');
   card.hidden=true;
   document.body.append(card);
+  const course=()=>mode==='library'&&s?s:null;
+  const against=()=>duel(mode)||!!course()?.card.partner;
   function showRival(){
     const live=phase==='bot',last=s.last;
     const recap=(phase==='pause'||phase==='result')&&last?.player===1;
-    card.hidden=!duel(mode)||config.two||!(live||recap);
+    card.hidden=!against()||config.two||!(live||recap);
     if(card.hidden)return;
     if(card.dataset.id!==config.id){
       const rv=opponents.find(p=>p.id===config.id);
@@ -82,7 +105,8 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     // Only a board arrival can fill a slot. Keep dart three on the handover.
     const visit=live?s.visit:last.visit;
     card.toggleAttribute('data-live',live);
-    card.querySelector('small').textContent=live?'Throwing':last.bust?'Bust':last.won?'Won':last.stolen?'Stolen':
+    card.querySelector('small').textContent=live?'Throwing':course()?rivalCaption(s):
+      last.bust?'Bust':last.won?'Won':last.stolen?'Stolen':
       race(mode)?last.pair||last.spare?'Pair':'Visit':'Visit '+last.total;
     card.querySelectorAll('b').forEach((slot,i)=>{
       slot.textContent=visit[i]||(live?'':'–');
@@ -90,7 +114,17 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     });
   }
   const playerName = id => config.two?'Player '+(id+1):id===0?'You':opponents.find(rv=>rv.id===config.id)?.short||'Rival';
-  const opponent = () => duel(mode)&&!config.two&&s.player===1&&s.winner==null;
+  const opponent = () => against()&&!config.two&&s.player===1&&s.winner==null&&!s.view?.outcome;
+  const desk=createDrillDesk({
+    root,panel,show:screenOf,screen:()=>screen,current:course,setup:()=>config,playerName,
+    start:(session,cfg)=>start('library',cfg,{session}),
+    square:next=>{++epoch;clearTimeout(timer);s=next;hide();resetTurn()},
+    expired:next=>{
+      // Clear an unfinished pull. No dart should land after the buzzer.
+      ++epoch;clearTimeout(timer);s=next;phase='result';turnLimit=0;
+      prepare('T20',null,false);render();later(350,stats);
+    }
+  });
   const fresh = () => {
     if(s.winner!=null)return 'Game over';
     if(mode==='pairs')return pairAim(s);
@@ -115,26 +149,75 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       b.disabled=busy;
       if(text)b.textContent=text;
     };
-    const who=duel(mode)?playerName(throwing):'';
+    const who=against()?playerName(throwing):'';
     for(const btn of move.querySelectorAll('[data-lab]'))btn.hidden=true;
     const againButton=find('[data-lab=again]');
     againButton.hidden=!cancelled||!ready;
     againButton.disabled=busy;
     againButton.textContent='Re-aim';
     const aim=find('[data-lab=aim]');
-    aim.value=current;aim.disabled=!ready;
+    aim.value=current;aim.disabled=!ready||!!chase||!!guided;
     find('.lab-menu label').hidden=false;
     find('.lab-menu strong').textContent=label;
-    find('.lab-menu small').textContent=phase==='result'?'Game shot':race(mode)?
+    find('.lab-menu small').textContent=course()?phase==='result'?'Result':
+      against()?who+(handover?' · visit':' to throw'):'Visit '+s.ctx.turn:
+      phase==='result'?'Game shot':race(mode)?
       'Round '+(handover?last.round:s.round)+' · '+s.colours[throwing]:
       duel(mode)?who+(handover?' · visit':' to throw'):'Home board';
     find('[data-lab=settings]').disabled=busy||pending;
     find('[data-lab=spread]').hidden=true;
     find('[data-lab=help]').hidden=true;
-    set('games',false,!duel(mode)&&checkpoint?'Resume…':'Games');
+    set('games',false,!course()&&!duel(mode)&&checkpoint?'Resume…':'Games');
+    root.classList.toggle('with-drill',!!course());
+    root.classList.toggle('with-coach',!!guided);
+    if(guided){
+      const {score,review:r,wrong}=guided;
+      const done=score.complete;
+      find('.lab-menu small').textContent=done?'Review ready':methodLabel(r)+' · '+r.target;
+      const digits='<span>'+goalLabel(r)+' <b>'+score.achieved+'/'+r.goal.need+'</b></span><span>Thrown <b>'+score.count+'/'+r.darts+'</b></span>';
+      if(ledger!==digits){ledger=digits;header.innerHTML=ledger;}
+      lead.textContent=done?(score.met?'Goal reached':'Practice complete')+' · '+r.target:
+        wrong?'Dart set aside · '+r.target:r.target+' · '+goalLabel(r)+' '+score.achieved+'/'+r.goal.need+' · Thrown '+score.count+'/'+r.darts;
+      note.textContent=!landed?'In flight…':cancelled?'Dart kept. Re-aim when ready.':
+        done?'Open Review to compare.':wrong?guided.reason:
+        isTurn?'Collect your darts · '+score.remaining+' to go':
+        r.tip;
+      set('scores',false,'Review');
+      set('assist-line',!ready||cancelled,'How to');
+      root.dataset.phonePhase=phase;
+      root.classList.remove('with-rival','chalk-own');
+      card.hidden=true;
+      return;
+    }
+    if(chase){
+      const q=chaseResult(chase),first=q.count<3;
+      const title=first?'Visit 1 of 2':isTurn?'Collect your darts':'Visit 2 of 2';
+      find('.lab-menu small').textContent=q.result?'Result':title;
+      const digits='<span>First <b>'+q.first.hits+'/3</b></span><span>Chase <b>'+(first?'Next':q.second.hits+'/3')+'</b></span>';
+      if(ledger!==digits){ledger=digits;header.innerHTML=ledger;}
+      const hitText=n=>n+(n===1?' hit':' hits');
+      lead.textContent=q.result?targetName(q.target)+' · '+q.total+'/6 hits':
+        first?'First visit · '+hitText(q.first.hits):
+        isTurn?'First visit · '+hitText(q.first.hits):'Chase '+q.second.hits+' · First '+q.first.hits;
+      const tip=lastShot?.coach&&sameControls(lastShot,pad,flick)?lastShot.coach.tip:'';
+      note.textContent=!landed?'In flight…':cancelled?(pad?'Dart kept. Press A / × to re-aim.':'Dart kept. Re-aim to continue.'):
+        !q.count?'Hit '+targetName(q.target).toLowerCase()+' as often as you can.':
+        isTurn&&q.first.nearest!==null?'Closest miss · '+q.first.nearest.toFixed(1)+' mm':
+        ready&&tip&&q.count%3!==0?bedName(lastShot.hit)+' · '+tip:chaseAim(q);
+      set('scores',false,q.result?'Result':'Scores');
+      set('assist-line',!ready||cancelled,seen()?'Coach':'How to');
+      root.dataset.phonePhase=phase;
+      root.classList.remove('with-rival','chalk-own');
+      card.hidden=true;
+      return;
+    }
+    if(course()){
+      readout({ready,isTurn,busy,landed,set,lead,note,cancelled,who});
+      return;
+    }
     set('scores',false,pending?'Enter score':phase==='result'?'Result':'Scores');
     set('assist-line',!ready||cancelled,race(mode)?'Rules':checkout(mode)||mode==='301'?
-      hint?hint.more?'More':'Hide':'Hint':'How to');
+      hint?hint.more?'More':'Hide':'Hint':seen()?'Coach':'How to');
     const info=duel(mode)?[0,1].map(i=>{
       const active=i===throwing;
       const value=race(mode)?Math.floor(s.progress[i]/2)+'/10':pending&&i===last.player?last.from:s.scores[i];
@@ -160,6 +243,10 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       note.textContent=!landed?'In flight…':last&&last.ended?recap(mode,last):
         last?beds(last.visit)+(config.mark?'':' = '+last.total):
         flick?'Pull down, flick up and lift where you started.':pad?'Pull back, then push through.':touch?'Press on green. Pull ↓. Lift on green.':'Press on green, pull ↓, lift on green. Or use Space.';
+      if(landed&&!cancelled&&last&&lastShot?.coach&&current===lastShot.aim&&sameControls(lastShot,pad,flick)){
+        lead.textContent=bedName(lastShot.aim)+' → '+bedName(lastShot.hit)+(config.mark?'':' · '+last.total+' total');
+        note.textContent=lastShot.note;
+      }
     }else{
       const left=s.left===1?'1 dart':s.left+' darts';
       const score=mode==='301'?s.scores[s.player]:s.remaining;
@@ -178,11 +265,45 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     root.classList.toggle('with-rival',duel(mode));
     root.classList.toggle('chalk-own',config.mark&&!race(mode));
   }
+  function readout({ready,isTurn,landed,set,lead,note,cancelled,who}){
+    const {view,last,ctx}=s;
+    const finished=!!view.outcome;
+    const caption=view.grid?'Grid':view.golf?'Card':view.cricket?'Marks':'Scores';
+    set('scores',false,finished?'Result':caption);
+    set('assist-line',!ready||cancelled,view.remaining&&!view.noSetup?hint?hint.more?'More':'Hide':'Hint':'Rules');
+    const stats=view.stats.map(([label,n],i)=>{
+      const slot=label==='P1'||label==='P2';
+      return '<span'+(slot&&i===view.player?' data-up':'')+'><span class="hp-seat">'+
+        (slot?playerName(i):label)+'</span><b>'+n+'</b></span>';
+    }).join('');
+    const time=s.limit?'<span class="db-timer"><b data-db-clock>'+desk.clock(s)+'</b></span>':'';
+    const info=stats+time;
+    if(ledger!==info){ledger=info;header.innerHTML=info}
+    const previous=last&&!last.ended?bedName(last.hit)+' · ':'';
+    if(finished){
+      lead.textContent=verdict(s,playerName);
+      note.textContent=view.result;
+    }else if(isTurn&&last){
+      lead.textContent=(against()?playerName(last.player)+' · ':'')+beds(last.visit);
+      note.textContent=last.notice||view.lead;
+    }else{
+      lead.textContent=(against()?who+' · ':previous)+view.lead;
+      note.textContent=hint?hint.text:view.cue;
+      if(cancelled&&ready)note.textContent='Dart kept. Choose a bed or Re-aim.';
+      if(!landed)note.textContent='In flight…';
+    }
+    showRival();
+    root.dataset.phonePhase=phase;
+    root.classList.toggle('with-rival',against());
+    root.classList.remove('chalk-own');
+    desk.onReadout(ready);
+  }
   function screenOf(view,content){
     screen=view;
     panel.classList.add('practice-phone');
-    panel.setAttribute('aria-label','Practice phone · '+(view==='choose'?gameName(chosen):view==='games'?'Practice games':view==='rules'?'Blacks & Whites':gameName(mode)));
+    panel.setAttribute('aria-label','Practice phone · '+(view==='challenge'?'Chase your three':view==='choose'?gameName(chosen):view==='games'?'Practice games':view==='rules'?'Blacks & Whites':view.startsWith('db-')?'Practice library':modeLabel(mode,s)));
     panel.innerHTML=content;
+    if(view.startsWith('db-'))panel.setAttribute('aria-label','Practice phone · '+panel.querySelector('h2').textContent);
     if(!panel.open)panel.showModal();
     panel.scrollTop=0;
     const focus=panel.querySelector('.hp-resume,.hp-submit,.hp-go,[data-home^=pick-]');
@@ -211,12 +332,13 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
   function stop(){
     ++epoch;
     clearTimeout(timer);
-    s=null;phase='off';screen='';hint='';review=null;
+    desk.leave();
+    s=null;phase='off';screen='';hint='';review=null;chase=guided=null;rhythm=[];freeTarget='';
     card.hidden=true;
     header.hidden=true;
     for(const b of root.querySelectorAll('[data-home]'))b.hidden=true;
     delete root.dataset.phonePhase;
-    root.classList.remove('home-board','with-rival','chalk-own');
+    root.classList.remove('home-board','with-rival','with-drill','with-coach','chalk-own');
     root.setAttribute('aria-label','Throw Lab');
     if(panel.classList.contains('practice-phone'))hide();
   }
@@ -224,7 +346,8 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     ++epoch;
     // Keep the last good turn in memory if the browser refused storage.
     if(savedOK)checkpoint=readHomeGame();
-    mode='free';config={...config,mark:false};
+    desk.enter();
+    mode='free';config={...config,mark:false};chase=guided=null;rhythm=[];freeTarget='';
     s=initial(mode,config);phase='ready';hint='';
     prior=[];hits=[];marks=correct=errors=d1Attempts=0;lastShot=review=null;turnLimit=3;
     root.classList.add('home-board');
@@ -232,25 +355,30 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     header.hidden=false;
   }
   function resetTurn(){
-    prior=[];hint='';turnLimit=s.left;
+    prior=course()?s.visit.map(hit=>({hit,aim:hit})):[];hint='';turnLimit=s.left;
     phase=opponent()?'bot':'ready';
-    const bed=s.target||lastShot?.aim||'T20';
-    prepare(bed,duel(mode)||lastShot?.aim!==bed?null:lastShot?.aimedXY,!opponent());
+    const bed=guided?.review.target||chase?.target||freeTarget||s.target||lastShot?.aim||'T20';
+    freeTarget='';
+    prepare(bed,guided?.mark||(against()||lastShot?.aim!==bed?null:lastShot?.aimedXY),!opponent());
     render();
     if(opponent())bot();
   }
   function start(next,cfg,saved=null){
     ++epoch;clearTimeout(timer);
     hide();
+    if(next!=='library')desk.leave();
     mode=next;config={...cfg};s=saved?.session||initial(mode,config);
+    rhythm=[];chase=next==='chase'?startChase(chaseBed):null;
+    clearCoach();guided=next==='coach'?saved.guide:null;
+    freeTarget=next==='free'?saved?.aim:'';
     if(duel(mode)&&!saved){clearHomeGame();checkpoint=null;savedOK=true;}
     prior=[];hits=saved?.hits||[];marks=correct=errors=d1Attempts=0;lastShot=review=null;
     resetTurn();
   }
   function bot(){
     if(!s||!opponent())return;
-    const shot=homeBotDart({id:config.id,form:config.form,target:s.target||null,
-      remaining:s.scores?.[1]??301,rivalScore:s.scores?.[0]??301,left:s.left,visit:race(mode)?s.round+s.steals[1]:s.visits[1]+1,
+    const shot=homeBotDart({id:config.id,form:config.form,target:s.target||s.view?.close?.route[0]||null,
+      remaining:s.view?.remaining??s.scores?.[1]??301,rivalScore:s.scores?.[0]??301,left:s.left,visit:course()?s.ctx.turn:race(mode)?s.round+s.steals[1]:s.visits[1]+1,
       prior,d1Attempts});
     const ticket=epoch;
     later(shot.delayMs,()=>{
@@ -275,12 +403,48 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     // Give the player time to see the hit. The next three require no tap.
     later(duel(mode)||s.last.won?1560:1040,resetTurn);
   }
-  function land(shot,cpu=false,group=null){
+  function land(shot,cpu=false,group=null,reading=null){
     if(!s||!(cpu?phase==='bot':phase==='ready'))return;
     hint='';
     const before=s.target;
+    if(guided){
+      if(cpu)return;
+      lastShot=shot;guided.add(shot);
+      s=landFreeThrow(s,shot.hit,guided.review.target);
+      if(guided.score.complete){phase='result';render();later(940,watch);}
+      else if(s.last.ended)endTurn();
+      else render();
+      return null;
+    }
+    if(chase){
+      if(cpu)return;
+      const next=landChase(chase,shot,reading);
+      if(next===chase)return;
+      chase=next;
+      lastShot=shot;
+      s=landFreeThrow(s,shot.hit,chase.target);
+      if(chase.darts.length===6){
+        phase='result';render();later(900,stats);
+      }else if(s.last.ended)endTurn();
+      else render();
+      return null;
+    }
     if(!cpu)lastShot=shot;
+    if(!cpu&&mode==='free')rhythm=addTempo(rhythm,reading);
     if(group&&mode==='free')review=group;
+    if(course()){
+      s=desk.land(s,shot);
+      if(s.view.outcome){
+        phase='result';render();later(800,stats);
+      }else if(s.last?.ended){
+        phase='pause';render();later(against()||s.last.won?1650:1300,resetTurn);
+      }else{
+        render();
+        if(cpu)bot();
+        if(!cpu&&s.target&&(s.target!==before||shot.aim!==s.target))return s.target;
+      }
+      return null;
+    }
     if(duel(mode))hits.push(shot.hit);
     if(mode==='pairs')s=landPairs(s,shot.hit);
     else if(mode==='301')s=landHomeMatch(s,shot.hit);
@@ -340,8 +504,18 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     const saved=!duel(mode)&&checkpoint;
     const go=saved?button('resume','Resume '+gameName(saved.mode)+' ›','class="hp-resume"'):'';
     const active=!!s.last&&phase!=='result';
-    const body=library(mode,active);
+    const body=library(mode,active&&!course(),desk.portal());
     screenOf('games',go?body.replace('</header>','</header>'+go):body);
+  }
+  function challenge(bed){
+    if(!canChase())return;
+    const active=!!s.last&&phase!=='result';
+    const warning=!active?'':duel(mode)&&checkpoint?'Your saved game stays available in Games.':
+      'Starting a challenge replaces this session.';
+    const aim=currentAim?.();
+    chaseBed=chaseBeds.includes(bed)?bed:chase?.target||(
+      mode==='free'&&s.last&&chaseBeds.includes(aim)?aim:'S20');
+    screenOf('challenge',chaseSetup(chaseBed,warning,screen==='games'?'games':''));
   }
   function choose(id){
     chosen=id;
@@ -354,6 +528,14 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     screenOf('choose',instructions(chosen,draft,losingSave||startingOver));
   }
   function stats(){
+    if(guided){if(phase==='result')clearTimeout(timer);watch();return;}
+    if(course()){desk.scores(lastShot);return;}
+    if(chase){
+      const q=chaseResult(chase);
+      screenOf('chase',chaseScores(q,lastShot,seen()));
+      illustrateChase(panel,texture,q);
+      return;
+    }
     const last=s.last;
     if(phase==='entry'){markVisit();return;}
     const finished=s.winner!=null;
@@ -384,7 +566,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     text+='<p class="hp-stamp">'+visit+'</p>';
     if(lastShot&&!finished){
       const owner=duel(mode)&&config.two?playerName(last.player):'Your last throw';
-      const tip=mode==='free'||lastShot.hit!==lastShot.aim?lastShot.note:'';
+      const tip=mode==='free'?soloNote(lastShot,last.visit):lastShot.hit!==lastShot.aim?lastShot.note:'';
       text+='<p><b>'+owner+'</b> · '+bedName(lastShot.aim)+' → '+bedName(lastShot.hit)+
         (tip?'<br>'+tip:'')+'</p>';
     }
@@ -400,6 +582,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     }
     if(finished)text+=button('rematch','Play again','class="hp-go"');
     else text+=button('close','Back to the board','class="hp-go"');
+    if(mode==='free')text+=button('coach',seen()?'Watch my throw':'Meet your coach','class="hp-wide"')+button('pick-chase','Chase your three','class="hp-wide"')+tempoCard(rhythm);
     text+=button('games','Practice games','class="hp-wide"');
     screenOf('stats',shell(gameName(mode),text));
     if(review){
@@ -432,8 +615,22 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       else markVisit();
       return;
     }
+    if(id==='coach'||!guided&&id==='assist-line'&&seen()){watch();return;}
+    if(id==='reset-tempo'&&mode==='free'){rhythm=[];stats();return;}
+    if(id==='pick-chase'){challenge();return;}
+    if(id==='free-aim'&&chase){start('free',{...config,mark:false});return;}
+    if(id.startsWith('at-')&&chaseBeds.includes(id.slice(3))){
+      if(screen!=='challenge'){challenge(id.slice(3));return;}
+      chaseBed=id.slice(3);panel.querySelector('[data-chase-aim]').value=chaseBed;
+      syncTarget();return;
+    }
+    if(id==='chase-start'&&(screen==='challenge'||screen==='chase')){
+      if(screen==='chase')chaseBed=chase.target;
+      start('chase',{...config,mark:false});return;
+    }
     if(id==='games'){games();return;}
     if(id==='scores'){stats();return;}
+    if((id.startsWith('db-')||screen.startsWith('db-'))&&desk.tap(id,b))return;
     if(id==='resume'&&checkpoint){start(checkpoint.mode,checkpoint.config,checkpoint);return;}
     if(id==='rematch'){start(mode,config);return;}
     if(id.startsWith('pick-')){choose(id==='pick-colours'?'pairs':id.slice(5));return;}
@@ -443,17 +640,20 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       screenOf('rules',rules(setup?draft.colour:config.colour,back,setup?null:s.progress));return;
     }
     if(id==='assist-line'&&!native){
-      if(mode==='301'||checkout(mode)){
+      if(course()&&(!s.view.remaining||s.view.noSetup)){desk.rules();return;}
+      if(mode==='301'||checkout(mode)||course()){
         if(hint)hint=hint.more?{text:hint.more}:'';
+        else if(course()&&s.view.close)hint={text:s.view.close.route.join(' → ')+' leaves '+s.view.close.leave+'.'};
+        else if(course()&&s.view.bonusHint)hint={text:s.view.bonusHint.join(' → ')+' for 20 points.'};
         else{
           const score=mode==='301'?s.scores[s.player]:s.remaining;
           const possible=canFinish(score,s.left);
-          const advice=mode==='301'||!possible?getRealOcheAdvice(score,s.left):freeThrowHint(s);
+          const advice=mode==='301'||course()||!possible?getRealOcheAdvice(score,s.left):freeThrowHint(s);
           const routeText=r=>{
             if(!r?.length)return '';
             if(!possible){
               const leave=score-r.reduce((sum,c)=>sum+bedValue(c),0);
-              return (mode==='301'?'Set up · ':'Practise · ')+r.map(bedName).join(' → ')+' leaves '+leave;
+              return (mode==='301'||course()?'Set up · ':'Practise · ')+r.map(bedName).join(' → ')+' leaves '+leave;
             }
             return 'Try '+r.map(bedName).join(' → ');
           };
@@ -500,7 +700,15 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
   }
   root.addEventListener('click',onPhone);
   panel.addEventListener('click',onPhone);
+  function syncTarget(){
+    for(const btn of panel.querySelectorAll('[data-home^=at-]'))
+      btn.setAttribute('aria-pressed',String(btn.dataset.home==='at-'+chaseBed));
+    panel.querySelector('[data-home=chase-start]').textContent='Throw at '+targetName(chaseBed).toLowerCase();
+  }
   panel.addEventListener('change',e=>{
+    if(screen==='challenge'&&e.target.hasAttribute('data-chase-aim')&&chaseBeds.includes(e.target.value)){
+      chaseBed=e.target.value;syncTarget();return;
+    }
     const key=e.target.dataset.pref;
     if(s&&screen==='choose'&&(key==='form'||key==='id'))draft[key]=e.target.value;
   });
@@ -521,5 +729,14 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     if(key!=='enter')panel.querySelector('.hp-submit').focus({preventScroll:true});
     submit(key);
   },true);
-  return {open,stop,land,update,get ready(){return phase==='ready';},get limit(){return turnLimit;}};
+  return {open,stop,land,update,challenge,watch,
+    guide:guide=>start('coach',{...config,mark:false},{guide}),
+    free:aim=>start('free',{...config,mark:false},{aim}),
+    exercise(plan){
+      if(plan.id)desk.browse(plan.id,plan.variant);
+      else if(plan.score){choose('finish');draft.score=plan.score;describe();}
+      else if(plan.target)start('free',{...config,mark:false},{aim:plan.target});
+    },
+    get canCoach(){return canCoach();},get guided(){return guided;},
+    get chaseTarget(){return guided?.review.target||chase?.target;},get canChase(){return canChase();},browse:desk.browse,released:desk.released,get ready(){return phase==='ready';},get limit(){return turnLimit;}};
 }

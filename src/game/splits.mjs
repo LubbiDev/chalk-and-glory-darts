@@ -1,7 +1,7 @@
 // Optional counts for completed, straight-in singles legs only. No inferred
 // darts at double for an opponent whose targets haven't been recorded.
 import {canVisitBust,isPossible3DartVisit,isCheckoutable1Dart,isCheckoutable2Dart,
-  isCheckoutable3Dart,resolveMatchDart} from '../engine.mjs?v=152';
+  isCheckoutable3Dart,resolveMatchDart} from '../engine.mjs?v=160';
 
 const keys=['legs','starts','holds','breaks','opportunities','awayOpportunities',
   'firstNinePoints','firstNineDarts','awayFirstNinePoints','awayFirstNineDarts'];
