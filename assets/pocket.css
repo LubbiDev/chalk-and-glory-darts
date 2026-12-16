@@ -955,6 +955,11 @@ body.oche-pulling #aim-gauge-panel #draw-card[data-phase=now]{
 #aim-gauge-panel #draw-card[data-phase=now] :is(#aim-oche-hint,#draw-cue){
   color:#02201b;border-color:#34685e80;
 }
+/* A good height never paints a sideways lock as a clean throw. */
+body.oche-pulling #aim-gauge-panel #draw-card[data-phase=height]{
+  background:linear-gradient(96deg,#472c15,#172b25 48%);color:#ffcf86
+}
+body.oche-pulling #aim-gauge-panel #draw-card[data-phase=height] #aim-oche-hint{color:#a0ffdb}
 body.oche-pulling #aim-gauge-panel #draw-card[data-phase=late]{
   background:#4b2322;color:#ffbcab
 }
@@ -962,7 +967,7 @@ body.oche-pulling #aim-gauge-panel #draw-card[data-phase=late]{
 #aim-gauge-panel.oche-mode #aim-oche-pad.paused .release-gate{
   background:#64e0b239;border-color:#8cebc39f;
 }
-#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time{border-color:#9bffcd;box-shadow:inset 0 0 24px #40edb453}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time:not(.line-off){border-color:#9bffcd;box-shadow:inset 0 0 24px #40edb453}
 #aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time .release-gate{background:#54fabb94}
 #aim-gauge-panel.oche-mode #aim-oche-pad.closed .release-gate{
   background:#b2ccca0e;border-color:#97b5ae47;box-shadow:none
@@ -1008,7 +1013,7 @@ body.aim-open.phone-landscape #aim-gauge-panel #aim-live-bed{
   transform:translateY(-50%);background:#fff7d1;pointer-events:none;
   box-shadow:0 -1px #081a19,0 1px #081a19;
 }
-#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time #aim-oche-puck{
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time:not(.line-off) #aim-oche-puck{
   background:#166a54;border-color:#e0ffef;box-shadow:0 0 0 2px #0e493e
 }
 #aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time:after{background:white}

@@ -2,22 +2,24 @@ import {phonePair} from './view-tip.mjs?v=152';
 import {stickThrow} from '../game/pad-input.mjs?v=152';
 
 const pages={
-  touch:{name:'Touch',title:'Draw down, lift on green',instructions:[
-    ['Choose','Tap to aim. Hold for a closer view. Slide to pick a bed. Gold marks your aim. Lift to select or slide off to cancel.'],
-    ['Throw','Press on green. Pull straight down past PAUSE. Hold still, then lift as the bar crosses green.'],
-    ['Flick','When Flick is on, pull down to TURN, flick up and lift where you started.'],
+  touch:{name:'Touch',title:'Press for line, lift for height',instructions:[
+    ['Aim','Tap a bed. Hold to zoom, then slide and lift to aim. The thin inner ring is treble, the thin outer ring double.'],
+    ['Line','Your first press on the pad sets left or right. Press on green and pull straight down past PAUSE.'],
+    ['Height','Lift as the bar crosses green, down or back up. If your line is off, slide up to reset.'],
+    ['Flick','Pull to TURN, flick straight up and lift where you started. The return sets both line and height.'],
     ['Settle','Use Move to see past a flight. Step back to start again. A breath can settle a pressure dart.']
   ]},
-  keys:{name:'Mouse & keys',title:'One key, two beats',instructions:[
-    ['Choose','Click a bed to aim. Click another bed to switch. Q and E move you along the oche.'],
-    ['Space','Press as the line turns green. Hold through the draw. Release when the height bar crosses green.'],
-    ['Trim','Use ← or → while holding Space for a small correction. Press Esc to lower the dart.'],
-    ['Mouse','You can also press on green, pull down past PAUSE and release on green. S steadies a pressure dart.']
+  keys:{name:'Mouse & keys',title:'Press for line, release for height',instructions:[
+    ['Aim','Click a bed. The thin inner ring is treble, the thin outer ring double. Q and E move you along the oche.'],
+    ['Space','Press on green to set left or right. Hold through the draw. Release on either green pass for height.'],
+    ['Trim','Hold Space and use ← or → to adjust the line. Esc lowers the dart. S steadies a pressure dart.'],
+    ['Mouse','Press the pad on green for line, pull past PAUSE and release on green for height. On the board, your first downward move sets the line.'],
+    ['Flick','Pull to TURN, flick straight up and release where you started. Space always uses timing.']
   ]},
   pad:{name:'Controller',title:'Draw back, push through',instructions:[
     ['Aim','Point the left stick at a number. Use ← → on the D-pad to step round the board, ↑ for one ring out and ↓ for one ring in.'],
-    ['Right stick','Pull down until PUSH. Pause if you like. Push straight up through centre. Faster goes higher.'],
-    ['A / ×','Prefer timing? With a bed selected, hold on green and let go on green. B / ○ lowers the dart.'],
+    ['Right stick','Pull down until PUSH. You can pause there. Push straight up through centre. Faster goes higher.'],
+    ['A / ×','Press on green to set left or right. Hold and trim with ← → if needed. Release on either green pass for height. B / ○ resets.'],
     ['Options','LB / RB to move. LT / RT to change flight. X / □ to breathe under pressure. Y / △ for this guide.'],
     ['Free Throw','Press Menu or Options for Games, Scores and help, or to finish marking a visit. Use the D-pad to move, A / × to select and B / ○ to go back.']
   ]}

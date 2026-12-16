@@ -159,7 +159,7 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       find('.lab-live span').textContent=`Dart ${Math.min(3,shots.length+1)} / 3  ·  ${current}  ·  ${spread?'Match spread':'No spread'}`;
       find('.lab-live b').textContent=!landed?'In flight…':flick()
         ?'Pull down. Flick up and lift where you started.'
-        :touch()?'Tap to aim or hold to zoom. Pull down. Lift on green.'
+        :touch()?'Hold to zoom. Press on green, pull ↓, lift on green.'
         :'Pick a bed. Pull down or hold Space. Lift on green.';
     }
     if(cancelled&&landed&&!summary){
@@ -391,7 +391,9 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       <div class="lab-buttons">${button('lie','Dart angles &amp; markers','aria-haspopup="dialog"')}</div>
       <h3>Two ways to throw</h3>
       <div class="lab-buttons">${button('devices','Touch, keys &amp; controller','aria-haspopup="dialog"')}</div>
-      <p><strong>Timed</strong> · Press as the line enters green. Pull down past PAUSE. Lift on either green pass. On a keyboard, hold Space on green and trim the line with ← →.</p>
+      <p><strong>Aim</strong> · The thin inner ring is treble. The outer ring is double. Tap a bed or select it by name. The throw is the same for both.</p>
+      <p><strong>Timed</strong> · Press as the arrow reaches green to set left or right. Pull straight down past PAUSE. Lift on either green pass to set height. A tick means both were on target. Off line? Slide back up to reset.</p>
+      <p>On a keyboard, hold Space on green, trim with ← → and release on green.</p>
       <p><strong>Flick</strong> · Switch on Flick. Pull down, return straight up, then lift at your starting height. Space always uses timing.</p>
       <p>Float gives more time and a wider group. Drive is quicker and tighter. Spread adds a little random variation. Turn it off to see just your release.</p>
       <div class="lab-buttons">${button('hand',change('read')?'Left hand':'Right hand')}${mode('timed','Timed')}${mode('flick','Flick')}</div>
@@ -427,7 +429,7 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       <h2>Take three darts</h2>
       <p>Start with the wide single 20. Move to the thin treble 20, then try double 16. You can always choose a different target.</p>
       <h3>${flick()?'Flick':'Press, pull, lift'}</h3>
-      <p>${flick()?'Pull down to TURN. Come straight back up. Lift where you started.':'Press anywhere on the pad as the line enters green. Already leaving? Wait for the next crossing. Pull past PAUSE and hold. Lift on green, on the way down or back up.'}</p>
+      <p>${flick()?'Pull down to TURN. Come straight back up. Lift where you started.':'The first press sets left or right. Press the pad as the arrow enters green. Pull straight down past PAUSE. Your lift sets height. Lift on green, on the way down or back up. A tick means both were on target.'}</p>
       ${touch()?'':'<p>On a keyboard, hold Space on green and release on green. Press Esc to lower the dart.</p>'}
       <div class="lab-buttons">${button('devices','Touch, keys &amp; controller','aria-haspopup="dialog"')}</div>
       ${flick()?'':'<h3>More time to practise</h3><p>Choose <b>½ speed</b> to slow both markers. Follow the dot as it approaches. Press as it enters green. Pull down, then lift as the bar crosses green. You can use either pass. Choose <b>½ speed</b> again for full speed. Only this timed warm-up changes.</p>'}

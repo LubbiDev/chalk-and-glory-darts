@@ -124,7 +124,7 @@ const panel=`
     <div class="rh-coach">
       <div class="rh-head"><span>01 Line</span><span>02 Pull</span><span>03 Lift</span></div>
       <div class="rh-cue" role="status" aria-atomic="true"><strong></strong><span></span></div>
-      <button class="rh-pad" type="button" aria-keyshortcuts="Space Enter Escape" aria-label="Practice pad. Hold Space on green and release on green. Or press Enter to start and again to lift. Escape resets.">
+      <button class="rh-pad" type="button" aria-keyshortcuts="Space Enter Escape">
         <span class="rh-strip" aria-hidden="true"><i>5</i><i>1</i></span>
         <span class="rh-grip" aria-hidden="true">↓</span>
         <span class="rh-depth" aria-hidden="true"></span>
@@ -216,6 +216,9 @@ export function rehearseThrow(theater,texture,{flick,style,audio,quote,host,setF
   const root=q('.rh-run'),pad=q('.rh-pad'),face=q('.rh-face'),pin=q('.rh-pin'),steps=root.querySelectorAll('.rh-head span');
   const title=q('.rh-cue strong'),copy=q('.rh-cue span'),foot=q('.rh-foot span'),resetButton=q('.rh-reset');
   const transcript=q('#rh-transcript'),caption=q('.rh-caption'),show=q('.rh-show');
+  pad.setAttribute('aria-label','Practice pad. '+(flick?'Draw down to TURN, flick straight up and lift where you started. ':
+    'Press on green to set left or right. Pull past PAUSE and lift on either green pass for height. ')+
+    'Hold Space on green for line and release on green for height. Or press Enter for each. Escape resets.');
   let stanceButton,demo;
   if(setFeet){
     stanceButton=document.createElement('button');
@@ -268,22 +271,37 @@ export function rehearseThrow(theater,texture,{flick,style,audio,quote,host,setF
     const s=game.sample(now),h=game.hand,key=h?.key;
     const stroke=h?h.flick:flick;
     const result=!!s.hit,step=result?3:s.locked?2:h?1:0;
-    const held=s.arc>2.02;
     const print=!h&&s.drop.y<target.y+.22;
     if(labels!==print){
       labels=print;scale=chart(face,texture,labels);
     }
+    const aligned=s.drop.horizZone==='green';
+    const line=aligned?'On line':s.u<0?'Line left':'Line right';
     const where=s.v>0?'High':'Low';
-    const high=held?'Too long':s.green?demo?'Lift here':'Lift now':'Lift on green';
-    const start=stroke?'Draw straight down':'Start on green';
-    const score=result?(s.hit.ring?({S:'Single',T:'Treble',D:'Double'}[s.hit.ring]+' '+s.hit.sector):'Miss')+
-      ' · '+s.hit.value+(s.hit.value===1?' point':' points'):'';
-    const cue=result?score:s.locked?(stroke?s.green?'Lift now':'Flick back up':high):h?(key?'Hold Space':stroke?'Draw down':'Pull to pause'):start;
-    const why=result?demo?'That’s the throw. Your turn.':s.report:s.locked?
-      stroke?'Lift where you started.':held?key?'Press Esc to reset.':'Slide up to reset.':
-        s.green?key?'Let go of Space.':'Release for a level dart.':where+' · '+(s.arc>1?'Rising on the return.':'Falling on the first pass.'):
-      h?key?'Keep holding Space.':stroke?'Draw to the turn line.':'Pull past the pause line.':
-      note||(stroke?'Flick up and lift where you started.':fine.matches?'Press and pull, or hold Space.':'Press on green. Pull past PAUSE.');
+    const height=s.green?'Good height':where+(s.arc>1?' · Rising':' · Falling');
+    let cue,why;
+    if(result){
+      cue=(s.hit.ring?({S:'Single',T:'Treble',D:'Double'}[s.hit.ring]+' '+s.hit.sector):'Miss')+
+        ' · '+s.hit.value+(s.hit.value===1?' point':' points');
+      why=demo?'On line · Good height. Your turn.':s.green&&!aligned?line+' · Good height':s.report;
+    }else if(!h){
+      cue=stroke?'Draw straight down':fine.matches?'Pad or Space on green':'Press on green';
+      why=note||(stroke?'Flick up and lift where you started.':'Press for left/right. Lift for height.');
+    }else if(!s.locked){
+      cue=stroke?'Draw down':key?'Hold Space':'Pull past PAUSE';
+      why=stroke?'Draw to the turn line.':line+(key?' · Release sets height.':' · Lift sets height.');
+    }else if(stroke){
+      cue=!s.green?s.v>0?'Ease back down':'Flick back up':aligned?'Lift now':s.u<0?'Move right':'Move left';
+      why=line+' · Lift at your starting height.';
+    }else if(!s.green&&s.arc>1.5){
+      cue='Window closed';why=key?'Press Esc to reset.':'Slide up to reset.';
+    }else if(!aligned){
+      // The green band measures height alone. Keep a wide line visible.
+      cue=line;why=height+(key?' · Trim with ← →.':' · Lift sets height only.');
+    }else{
+      cue=s.green?demo?'Lift here':key?'Release now':'Lift now':key?'Release on green':'Lift on green';
+      why=line+' · '+height;
+    }
     text(title,cue);text(copy,why);
     text(foot,demo?s.locked&&s.green&&!result?'Watch the green':'Slow motion':result?'No score kept':key?'Esc to reset':stroke?
       fine.matches?'Space uses timing':'Flick mode':h?'Slide up to reset':'No score kept');
@@ -295,8 +313,8 @@ export function rehearseThrow(theater,texture,{flick,style,audio,quote,host,setF
     text(show,demo?'My turn':'Show me');text(resetButton,result?'Again':'Reset');
     const set=(key,value)=>{if(root.dataset[key]!==value)root.dataset[key]=value;};
     set('stage',result?'result':s.locked?'lift':h?'pull':'line');
-    set('demo',String(!!demo));set('good',String(result?s.hit.code===bed.code:s.green));set('stroke',String(stroke));
-    const names=stroke?['1 Draw','2 Turn','3 Flick']:['1 Line','2 Pull','3 Lift'];
+    set('demo',String(!!demo));set('good',String(result?s.hit.code===bed.code:s.green&&aligned));set('stroke',String(stroke));
+    const names=stroke?['1 Draw','2 Turn','3 Flick']:['1 Line','2 Pull','3 Height'];
     for(const [i,el] of steps.entries()){el.classList.toggle('active',i===step);text(el,names[i]);}
     root.style.setProperty('--u',(50+42*s.u)+'%');
     root.style.setProperty('--v',(50-42*s.v)+'%');

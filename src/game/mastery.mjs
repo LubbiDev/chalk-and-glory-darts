@@ -78,7 +78,7 @@ export class MasteryEngine {
   migrate(parsed) {
     const base = {
       items: {}, streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0,
-      xp: 0, difficulty: 'adaptive', welcomed: false, promotedStages: {},
+      xp: 0, difficulty: 'adaptive', welcomed: false, promotedStages: {}, migratedL10: true,
       levelPips: {}, levelStars: {}, level6Stamps: {}, stageStamps: {}, seenL2TrebleSlate: false, seenL1HalvingIntro: false, seenIntros: {}, seenLessons: {}, seenMenuTour: false, adaptive: {},
       adaptiveAim: { ...DEFAULT_ADAPTIVE_AIM }, aimMode: 'oche', migratedOcheAim: true,
       autoCall: true, dartSet: 'pub_brass', matchFinishThrow: false, venueMood: 'auto',
@@ -96,17 +96,21 @@ export class MasteryEngine {
     if (parsed) {
         if (['items','records','adaptive','levelStars','levelPips'].some(k=>parsed[k]!=null &&
           (typeof parsed[k]!=='object'||Array.isArray(parsed[k])))) return null;
-        // Seamless v10 migration: preserve old LEVEL_7 (501) stars onto LEVEL_9 once!
-        if (!parsed.migratedL10 && parsed.levelStars && parsed.levelStars.LEVEL_7 && !parsed.levelStars.LEVEL_9) {
-          parsed.levelStars.LEVEL_9 = parsed.levelStars.LEVEL_7;
-          delete parsed.levelStars.LEVEL_7;
-          parsed.migratedL10 = true;
+        // Only the old ladder used Level 7 for 501. Some ten-level saves
+        // omitted the flag during the first session or after a reset.
+        const levelStars = { ...parsed.levelStars };
+        const tenLevels = parsed.migratedL10 || parsed.stageStamps || parsed.level6Stamps ||
+          parsed.practiceBook || parsed.placedLevels || parsed.migratedProgressiveV1 ||
+          levelStars.LEVEL_8 != null || levelStars.LEVEL_9 != null;
+        if (!tenLevels && levelStars.LEVEL_7) {
+          levelStars.LEVEL_9 = levelStars.LEVEL_7;
+          delete levelStars.LEVEL_7;
         }
         const parsedRec = parsed.records || {};
         const { played, wins } = parsed.lastOrders || {};
         const validOrders = Number.isSafeInteger(played) && Number.isSafeInteger(wins) && wins >= 0 && wins <= played;
         const merged = {
-          ...base, ...parsed,
+          ...base, ...parsed, levelStars,
           items: { ...parsed.items },
           notebook:notebook(parsed.notebook),
           practiceBook:readPracticeBook(parsed.practiceBook),
@@ -247,7 +251,7 @@ export class MasteryEngine {
     const diff = this.data.difficulty || 'adaptive';
     this.data = {
       items: {}, streak: 0, bestStreak: 0, totalCorrect: 0, totalAttempts: 0,
-      xp: 0, difficulty: diff, welcomed: false, promotedStages: {},
+      xp: 0, difficulty: diff, welcomed: false, promotedStages: {}, migratedL10: true,
       levelPips: {}, levelStars: {}, level6Stamps: {}, stageStamps: {}, seenL2TrebleSlate: false, seenL1HalvingIntro: false, seenIntros: {}, seenLessons: {}, seenMenuTour: false, adaptive: {},
       adaptiveAim: { ...DEFAULT_ADAPTIVE_AIM }, aimMode: this.data.aimMode || '2beat',
       leftHanded: !!this.data.leftHanded, grip:this.data.grip||'two', ocheSide:this.data.ocheSide||0,

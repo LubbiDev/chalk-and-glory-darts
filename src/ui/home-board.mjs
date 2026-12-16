@@ -159,7 +159,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       lead.textContent='Free Throw · '+(s.visit.length+1)+'/3 · '+current;
       note.textContent=!landed?'In flight…':last&&last.ended?recap(mode,last):
         last?beds(last.visit)+(config.mark?'':' = '+last.total):
-        flick?'Pull down, flick up and lift where you started.':pad?'Pull back, then push through.':touch?'Hold to zoom. Pull down, lift on green.':'Aim at a bed. Hold and release Space on green.';
+        flick?'Pull down, flick up and lift where you started.':pad?'Pull back, then push through.':touch?'Press on green. Pull ↓. Lift on green.':'Press on green, pull ↓, lift on green. Or use Space.';
     }else{
       const left=s.left===1?'1 dart':s.left+' darts';
       const score=mode==='301'?s.scores[s.player]:s.remaining;

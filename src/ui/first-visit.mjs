@@ -29,13 +29,20 @@ function picture(canvas,texture,{mark,impact}){
 export function firstVisitCard(panel,texture,shots,startLeg,slow=null){
   const {rows,advice,total,hits,clean}=firstVisitReview(shots);
   const ready=hits===3&&clean===3&&slow&&shots.every(s=>s.halfSpeed);
-  const row=(r,i)=>`<button data-lab="shot-${i}" type="button"
-    aria-label="Dart ${i+1} from ${r.side.toLowerCase()}. Aimed ${r.aim}. Hit ${r.hit}. ${r.start}. ${r.end}.${shots[i].halfSpeed?' Half speed.':''} Inspect release.">
-    <small>${i+1} · ${r.side}${shots[i].halfSpeed?'<em>½×</em>':''}</small><canvas width="440" height="270" aria-hidden="true"></canvas>
-    <b class="${r.matched?'fw-match':''}">${r.aim} <i>→</i> ${r.hit}</b>
-    <span class="${r.pressed?'fw-match':''}">${r.start}</span>
-    <span class="${r.lifted?'fw-match':''}">${r.end}</span>
-  </button>`;
+  const row=(r,i)=>{
+    const shot=shots[i];
+    // An unqualified "Right" reads as praise even when the line missed.
+    const line=r.start==='Right'||r.start==='Left'?'Off '+r.start.toLowerCase():r.start;
+    const release=r.end==='On time'?'Lift on time':r.end==='Held'?'Long hold':
+      shot.execution?.stroke?r.end+(shot.execution.stick?' push':' flick'):r.end;
+    return `<button data-lab="shot-${i}" type="button"
+      aria-label="Dart ${i+1} from ${r.side.toLowerCase()}. Aimed ${r.aim}. Hit ${r.hit}. ${line}. ${release}.${shot.halfSpeed?' Half speed.':''} Inspect release.">
+      <small>${i+1} · ${r.side}${shot.halfSpeed?'<em>½×</em>':''}</small><canvas width="440" height="270" aria-hidden="true"></canvas>
+      <b class="${r.matched?'fw-match':''}">${r.aim} <i>→</i> ${r.hit}</b>
+      <span class="${r.pressed?'fw-match':''}">${line}</span>
+      <span class="${r.lifted?'fw-match':''}">${release}</span>
+    </button>`;
+  };
   panel.innerHTML=`<section class="fw-report">
     <div class="lab-x"><small>Warm-up · Unscored</small><button type="button" data-lab="angles" aria-haspopup="dialog">Angles</button><button type="button" data-lab="close" aria-label="Back to the board">Close ×</button></div>
     <h2>${hits===3?'Three on target':'Your three darts'}</h2>

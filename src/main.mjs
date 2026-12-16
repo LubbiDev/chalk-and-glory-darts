@@ -39,7 +39,7 @@ import { rooms as practiceRooms } from './ui/venues.mjs?v=152';
 import { createRange } from './ui/range.mjs?v=152';
 import { createReview } from './ui/review.mjs?v=152';
 import { createStage, tempo } from './ui/stage.mjs?v=152';
-import { createSight, createThrowRail, shotReadout, throwCue, throwGuide } from './ui/sight.mjs?v=152';
+import { createSight, createThrowRail, shotReadout, throwCue, throwGuide, releaseLabel } from './ui/sight.mjs?v=152';
 import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket,createBoardLayout,placeSplit} from './ui/cabinet.mjs?v=152';
 import {resultLens,trebleLens,frameTrebles} from './render/result-lens.mjs?v=152';
 import { createLandingLens } from './render/landing-lens.mjs?v=152';
@@ -4379,7 +4379,8 @@ function syncOcheRhythmUI(now = performance.now()) {
   const o=aimGauge.oche;
   if(o.state!=='armed')return;
   const beat=o.rhythmPreview,lie=aimGauge.bedLie?.lie,feedback=state.releaseFeedback;
-  const recent=feedback&&!feedback.match&&now-feedback.at<6500;
+  const teaching=aimGauge.mode==='lab'||aimGauge.mode==='clinic';
+  const recent=feedback&&!feedback.match&&(teaching||now-feedback.at<6500);
   const compact=isMobilePortraitViewport()||document.body.classList.contains('phone-landscape');
   const recovery=(aimGauge.mode==='301'||aimGauge.mode==='501')&&!state.ghostMode&&!state.challenge?.noPeekFdi&&
     (state.flowBank?.lastWasSlip||state.mathFlow?.tier==='cold');
@@ -4391,13 +4392,14 @@ function syncOcheRhythmUI(now = performance.now()) {
     :now-o.resetAt<2350?'Same dart · New line'
     :lie==='guide'?'Guide dart'
     :routineNote({streak:beat.streak,repeat:!!o.followLine&&!!beat.label,lastShot});
-  const report=recent&&!document.body.classList.contains('throw-lane')&&(!note||now-feedback.at<1140);
-  const text=report?feedback.text:note||
+  const retained=teaching&&lie!=='blocked'&&now-o.resetAt>=2350&&!(now-o.movedAt<2350);
+  const report=recent&&!document.body.classList.contains('throw-lane')&&(retained||!note||now-feedback.at<1140);
+  const text=report?feedback.label:note||
     (recovery?'Clean hits build Flow':controller?.active?'Right stick ↓ then ↑'
       :state.clinicActive?'Practice pace':usesStroke()&&!state.isTouch?'Space · timed throw'
       :state.isTouch?(canRefineTouch()?'Tap to aim · Hold to zoom':'Board tap · new target'):'Board click · new target');
   if(elAimOcheRhythmPill.textContent!==text)elAimOcheRhythmPill.textContent=text;
-  elAimOcheRhythmPill.classList.toggle('in-rhythm',report?feedback.inWindow:beat.streak>0&&lie!=='blocked');
+  elAimOcheRhythmPill.classList.toggle('in-rhythm',report?feedback.clean:beat.streak>0&&lie!=='blocked');
   elAimOcheRhythmPill.classList.toggle('locked-groove',!report&&beat.streak===2);
 }
 
@@ -4877,7 +4879,7 @@ function cancelAimGauge(holdRelease=false) {
   // Only show a timing measurement here in practice. A match result
   // belongs on the retained impact strip and must wait for the tip.
   elAimOcheHint.textContent=state.releaseFeedback.match?'In flight':
-    state.releaseFeedback.inWindow?'On time':state.releaseFeedback.text.split(' · ').at(-1);
+    state.releaseFeedback.label;
 }
 function syncReleasePad(chNow,throwLane){
   if(releaseHeld && !chNow?.inFlight){
@@ -4894,7 +4896,7 @@ function syncReleasePad(chNow,throwLane){
 }
 function restDrawPad(){
   if(!elAimOchePad)return;
-  elAimOchePad.classList.remove('pulling','paused','overheld','closed','on-line','on-time');
+  elAimOchePad.classList.remove('pulling','paused','overheld','closed','on-line','on-time','line-off');
   if(elAimOcheHint.parentNode!==elAimOchePad)elAimOchePad.appendChild(elAimOcheHint);
 }
 function hideAimPanel(){
@@ -5101,7 +5103,10 @@ function updateAimGauge(dt, now = performance.now(), trace = null, lift = false)
     const isSweeping = oche.state === 'paused'&&!trackingStick;
     const isOverheld = isSweeping && oche.arcT > 2.02;
     const inSweetV = inReleaseWindow(isSweeping,oche.arcT,effV,bounds.vSweet);
-    const activeZone = isOverheld ? 'red' : isSweeping ? drop.zone : drop.horizZone;
+    const onLine=drop.horizZone==='green';
+    const clean=onLine&&inSweetV;
+    const activeZone = isOverheld ? 'red' : isSweeping
+      ? clean ? 'green' : drop.zone==='red'?'red':'amber' : drop.horizZone;
     const touch=oche.pointerId!=null?oche.touch:state.isTouch;
     const cue=throwCue(oche,{
       touch,compact:document.body.classList.contains('phone-landscape'),controller:controller?.active,
@@ -5164,6 +5169,7 @@ function updateAimGauge(dt, now = performance.now(), trace = null, lift = false)
       elAimOchePad.style.setProperty('--gate-h',bounds.vSweet*78+'%');
       elAimOchePad.classList.toggle('on-line',!usesStroke()&&!isSweeping&&drop.horizZone==='green');
       elAimOchePad.classList.toggle('on-time',inSweetV);
+      elAimOchePad.classList.toggle('line-off',isSweeping&&!onLine);
       elAimOchePad.classList.toggle('pulling', oche.state === 'pulling');
       elAimOchePad.classList.toggle('paused', isSweeping && !isOverheld);
       elAimOchePad.classList.toggle('overheld', isOverheld);
@@ -5177,7 +5183,7 @@ function updateAimGauge(dt, now = performance.now(), trace = null, lift = false)
       if(isSweeping&&!isOverheld)elAimOchePad.style.setProperty('--marker-y',puckTopPct+'%');
       const gripEl = elAimOchePuck.querySelector('.puck-grip');
       if (gripEl) {
-        const grip=trackingStick?(stroke?.ready?'↑':'↓'):isOverheld?'!':isSweeping?(inSweetV?'✓':'↑'):oche.state==='pulling'?'↓':'⬇';
+        const grip=trackingStick?(stroke?.ready?'↑':'↓'):isOverheld?'!':isSweeping?(clean?'✓':'↑'):oche.state==='pulling'?'↓':'⬇';
         if(gripEl.textContent!==grip)gripEl.textContent=grip;
       }
     }
@@ -5198,7 +5204,7 @@ function updateAimGauge(dt, now = performance.now(), trace = null, lift = false)
     if(elAimOcheHint.parentNode!==home)home.appendChild(elAimOcheHint);
     if(elAimOcheHint.textContent!==cue.hint)elAimOcheHint.textContent=cue.hint;
     if(oche.state!=='armed'){
-      const phase=cue.late?'late':inSweetV?'now':isSweeping?'release':'draw';
+      const phase=cue.late?'late':clean?'now':inSweetV?'height':isSweeping?'release':'draw';
       if(drawCard.dataset.phase!==phase)drawCard.dataset.phase=phase;
       if(drawCue.textContent!==cue.phase)drawCue.textContent=cue.phase;
       if(drawInfo.dataset.note!==cue.note)drawInfo.dataset.note=cue.note;
@@ -5293,7 +5299,9 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
   const stability = f.zone === 'green' ? 0.98 : f.zone === 'amber' ? 0.72 : 0.25;
   // Use the exact point selected by the player, including off-centre
   // markers, high doubles and inner singles. Sector drills have their own map.
-  const forecast=mode==='sector_combo'?null:computeMultiAxisDrop(aimedBed,aimedXY,f,effU,effV,cfg,allowMiss);
+  const forecast = mode === 'sector_combo'
+    ? computeSectorComboThrowDrop(aimedBed, aimedXY, f, effU, effV, cfg)
+    : computeMultiAxisDrop(aimedBed, aimedXY, f, effU, effV, cfg, allowMiss);
   const jitterXY = mode==='lab' && !lab.spread ? null : sampleDartGrouping(aimedBed, f, cfg, effU, effV, groupingRoll, forecast);
   const drop = mode === 'sector_combo'
     ? computeSectorComboThrowDrop(aimedBed, aimedXY, f, effU, effV, cfg, jitterXY)
@@ -5326,7 +5334,9 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
     // Good release timing can still land in the next bed. Describe the
     // release without congratulating the player on a missed target.
     const feedback=drop.bed?.code===aimedBed.code?timing:timing.replace('Spot on','On time');
-    state.releaseFeedback={text:feedback,at:now,inWindow};
+    const aligned=Math.abs(effU)<=limits.hSweet;
+    const label=releaseLabel(feedback,aligned,inWindow,stroke);
+    state.releaseFeedback={text:feedback,at:now,inWindow,label,clean:aligned&&inWindow};
     if(mode==='501' || mode==='301' || mode==='lab' || mode==='clinic') execution=executionReport({
       u:effU,hSweet:limits.hSweet,arc,locked,report:timing,baseHoriz:aimGauge.oche.baseHoriz,
       centreBed:forecast.bed.code

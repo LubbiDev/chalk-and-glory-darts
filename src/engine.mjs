@@ -3627,14 +3627,11 @@ export function generateSwitchComboVisit(opts = {}) {
   };
 }
 
-// Wide-Dispersion Multi-Axis Drop for Target-Sector Combos "You Throw" Mode:
-// Green hits aimed bed; Amber slips into Single/±1 wire; Red sweeps into ±1/±2 wild neighbors, high Double/MISS, and low 25/BULL!
+// Target-Sector Combos keep the wide radial and ±2 sector misses.
+// The preview and the scored throw share the gauge limits and grouping circle.
 export function computeSectorComboThrowDrop(aimBed, aimXY, focusRes, horizU, vertV, cfg, jitterXY = null) {
   const f = focusRes || { zone: 'amber', speedMult: 1.0, zoneMult: 1.0, jitter: 0.04 };
-  const hSweet = Math.min(0.42, cfg.horizSweet * f.zoneMult);
-  const hAmber = Math.min(0.68, cfg.horizAmber * f.zoneMult);
-  const vSweet = Math.min(0.42, cfg.vertSweet * f.zoneMult);
-  const vAmber = Math.min(0.68, cfg.vertAmber * f.zoneMult);
+  const { hSweet, hAmber, vSweet, vAmber } = getEffectiveCorridorBounds(cfg, f);
 
   const au = Math.abs(horizU);
   const av = Math.abs(vertV);
@@ -3644,10 +3641,18 @@ export function computeSectorComboThrowDrop(aimBed, aimXY, focusRes, horizU, ver
   }
 
   const idx = SECTOR_INDEX[aimBed.sector] ?? 0;
-  const baseTheta = idx * (Math.PI / 10);
-  const baseR = aimBed.ring === 'T' ? (R_TREBLE_IN + R_TREBLE_OUT) * 0.5
-    : aimBed.ring === 'D' ? (R_DOUBLE_IN + R_DOUBLE_OUT) * 0.5
-    : Math.max(0.45, Math.min(1.42, aimXY ? Math.hypot(aimXY.x, aimXY.y) : 1.01));
+  const marker = aimBed.ring === 'D' && aimXY?.shifted;
+  const baseTheta = marker ? Math.atan2(aimXY.x, aimXY.y) : idx * (Math.PI / 10);
+  let baseR;
+  if (aimBed.ring === 'T') baseR = (R_TREBLE_IN + R_TREBLE_OUT) * .5;
+  else if (aimBed.ring === 'D') baseR = marker ? Math.hypot(aimXY.x, aimXY.y) : (R_DOUBLE_IN + R_DOUBLE_OUT) * .5;
+  else {
+    // Leave the same margin beside the treble as an ordinary single tap.
+    // Either half of the single has to fit the full green travel of .052.
+    const r = aimXY ? Math.hypot(aimXY.x, aimXY.y) : aimBed.sub === 'IS' ? .58 : 1.32;
+    baseR = r < R_TREBLE_IN ? Math.max(.45, Math.min(R_TREBLE_IN - .09, r))
+      : Math.max(R_TREBLE_OUT + .09, Math.min(1.42, r));
+  }
 
   // Project screen-space (horizU, vertV) onto local outward radial & clockwise tangential axes
   const sinT = Math.sin(baseTheta);
@@ -3665,8 +3670,9 @@ export function computeSectorComboThrowDrop(aimBed, aimXY, focusRes, horizU, ver
   const ar = Math.abs(rawRad);
   const sr = rawRad < 0 ? -1 : 1;
   if (ar <= radSw) {
-    const radius=aimBed.ring==='D'||aimBed.ring==='T' ? STRIP_WIDTH*.325 : .052;
-    finalR = baseR + (rawRad / Math.max(0.01, radSw)) * radius;
+    let radius = aimBed.ring === 'D' || aimBed.ring === 'T' ? STRIP_WIDTH * .325 : .052;
+    if (marker) radius = Math.min(radius, .9 * (sr > 0 ? R_DOUBLE_OUT - baseR : baseR - R_DOUBLE_IN));
+    finalR = baseR + (rawRad / radSw) * radius;
   } else if (ar <= radAm) {
     const t = (ar - radSw) / Math.max(0.01, radAm - radSw);
     finalR = baseR + sr * (0.095 + t * 0.34);
@@ -3702,8 +3708,8 @@ export function computeSectorComboThrowDrop(aimBed, aimXY, focusRes, horizU, ver
   let x = Math.sin(finalTheta) * finalR;
   let y = Math.cos(finalTheta) * finalR;
   if (jitterXY) {
-    x += jitterXY.x * 1.15;
-    y += jitterXY.y * 1.15;
+    x += jitterXY.x;
+    y += jitterXY.y;
   }
   const landed = xyToBed(x, y) || { code: 'MISS', ring: 'MISS', sector: 0, value: 0, sub: 'MISS' };
   const horizZone = au <= hSweet ? 'green' : au <= hAmber ? 'amber' : 'red';

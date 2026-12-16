@@ -121,10 +121,10 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
   function render(){
     const d=mastery.data;
     const phrase={
-      oche:d.flick?'Pick a target, pull down and flick up through the line.':'Pick a target, pull down to lock the line and lift on green.',
-      '2beat':'Stop the horizontal marker, then set the height.',
-      '3beat':'Set your focus first. Stop the horizontal line, then the height.',
-      scatter:'Pick a bed to throw at once. Grouping still depends on your form.'
+      oche:d.flick?'Pull to TURN, flick straight up and lift where you started. Space still uses timing.':'Press the pad on green to set left or right. Pull past PAUSE. Lift on either green pass for height.',
+      '2beat':'Aim, then stop each marker on green. Line sets left or right. Height sets high or low.',
+      '3beat':'Stop Focus on green to slow the next two markers. Then lock Line and Height on green.',
+      scatter:'Pick a bed to throw at once. Random spread depends on the game and score.'
     };
     let content;
     if(page==='throw')content=`

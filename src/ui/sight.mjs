@@ -31,7 +31,7 @@ export function createSight(canvas){
   const ctx=canvas.getContext('2d');
   return (x,y,line,lift,vertical,held,bounds,mirror,label,cx=window.innerWidth/2,cy=window.innerHeight/2,r=240,match=false)=>{
     const {scale,along,off,labelEnd}=sightFrame(x-cx,y-cy,r,vertical,mirror);
-    const green=!held && Math.abs(vertical?lift:line)<=(vertical?bounds.vSweet:bounds.hSweet);
+    const green=!held && Math.abs(line)<=bounds.hSweet && (!vertical||Math.abs(lift)<=bounds.vSweet);
     const colour=held?'#ff8067':green?'#76ffcb':'#ffcf74';
     const pos=vertical?-lift:line;
     const band=46*(vertical?bounds.vSweet:bounds.hSweet);
@@ -80,7 +80,8 @@ export function createSight(canvas){
 // Only the pad gives an instruction. The board and strip identify the
 // same phase even without colour. A good line is not a release signal.
 export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v,half=false}){
-  const side=onLine?'On line':u<0?'Line left':'Line right';
+  const side=onLine?'On line':u<0?'Off left':'Off right';
+  const sideCue=u<0?'LEFT':'RIGHT';
   const armed=o.state==='armed',pulling=o.state==='pulling';
   if(o.viaStick){
     const up=o.stroke?.ready;
@@ -95,7 +96,8 @@ export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v,hal
     if(!onTime)return v>0
       ?{hint:'Ease back down',status,sight:'HIGH',phase:'High',note}
       :{hint:'Return to start height',status,sight:'LOW',phase:'Low',note};
-    return {hint:'✓ Lift now',status,sight:'NOW',phase:'Level',note};
+    return onLine?{hint:'✓ Lift now',status,sight:'NOW',phase:'On line',note}:
+      {hint:u<0?'Move right':'Move left',status,sight:sideCue,phase:side,note};
   }
   if(armed){
     if(half){
@@ -104,7 +106,7 @@ export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v,hal
         :onLine?'Pull ↓ or hold Space now':'Pull ↓ or hold Space on green';
       return {hint,status:side,sight:onLine?'HERE':'LINE'};
     }
-    const hint=controller?'Hold A / × at centre':touch||compact?'Drag down at centre':'At centre, drag ↓ or hold Space';
+    const hint=controller?'Hold A / × at centre':touch||compact?'Press at centre. Pull ↓':'Press at centre or hold Space';
     return {hint,status:side,sight:onLine?'HERE':'LINE'};
   }
   const key=o.pad?'A / ×':o.viaSpace?'Space':'';
@@ -115,21 +117,35 @@ export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v,hal
     return {hint:key?'Hold '+key:reset?'Drag down at centre':'Pull past PAUSE',status:side,
       sight:reset?'LINE':'DOWN',phase:reset?'Same dart':'Draw',note:reset?'New line':note};
   }
-  const status=onLine?'On line':u<0?'Set left':'Set right';
-  if(onTime)return {hint:key?'✓ Release '+key:'✓ Lift now',status,sight:'NOW',phase:o.pad?'A / × · now':'On time',note};
+  // Keep the locked line beside the height instruction. A good lift
+  // by itself is useful feedback, but doesn't earn the two-green tick.
+  const status=side;
+  if(onTime){
+    const lift=key?'Release '+key:'Lift now';
+    return {hint:onLine?'✓ '+lift:lift,status,sight:onLine?'NOW':sideCue,phase:side,note};
+  }
   // The gate can still be open just after the second centre crossing.
   // Once it closes there is no third pass, even before fatigue starts.
   if(o.arcT>1.5)return {hint:o.pad?'B / ○ to reset':o.viaSpace?'Esc to step back':'Slide up to reset',
     late:true,status:'Too late',sight:'LATE',phase:o.pad?'B / ○ · reset':'Window closed',note:'Same dart after reset'};
   const second=o.arcT>.5;
   const hint=second&&o.arcT<1?'Wait for the return':half?(key?'Release on green':'Lift on green'):key?'Release at centre':'Lift in the centre band';
-  return {hint,status,sight:o.arcT<1?'FALL':'RISE',phase:!second?'First pass ↓':o.arcT<1?'Low ↓':'Return ↑',note};
+  return {hint,status,sight:o.arcT<1?'FALL':'RISE',phase:side,note};
 }
 
+// These short labels fit the persistent strip on the phone. Keep the
+// measured timing for the replay even when only one input was good.
+export function releaseLabel(text,correctLine,onTime,stroke){
+  const [side,raw='']=text.split(' · ');
+  if(raw==='Held'||text==='Short pull')return raw==='Held'?'Held too long':'Short pull';
+  const line=correctLine?'On line':'Off '+side.toLowerCase();
+  const lift=stroke?raw:onTime?'Lift OK':raw.replace('Return ','↑ ');
+  return line+' · '+lift;
+}
 export function throwGuide(flick,pad){
   if(pad)return 'A / × timed · Right stick ↓ ↑';
   if(flick)return 'Start height is release height.';
-  return 'Green marks centre. ✓ means release.';
+  return 'Press for line. Lift for height.';
 }
 
 // Only suggest changing a movement that could have improved this dart.
