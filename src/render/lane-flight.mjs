@@ -1,7 +1,7 @@
 // Coordinates stay in the unmirrored throwing frame. The board faces -X.
 // Render the shot under the same Z reflection as its actor, without the
 // actor's vertical step. No aim, scoring or random decisions live here.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
 
 const metre=222,gravity=2178;
 export const oche=46.7;

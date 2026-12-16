@@ -1,11 +1,11 @@
 // Showtime's deciding leg. Use the World Tour format and the same board,
 // handover clock and double-out resolution as a live game. No seeded
 // opponent or saved leg is advanced by watching, seeking or calling it.
-import {call as lineFor} from './calls.mjs?v=124';
-import {programme} from './programme.mjs?v=124';
-import {seriesState} from './draws.mjs?v=124';
-import {reviewVisit,reviewPlan,reviewClock} from './film.mjs?v=124';
-import {nineDartLine,layoutVisitDartCoords,xyToBed,resolveMatchDart,BOARD_MM} from '../engine.mjs?v=124';
+import {call as lineFor} from './calls.mjs?v=148';
+import {programme} from './programme.mjs?v=148';
+import {seriesState} from './draws.mjs?v=148';
+import {reviewVisit,reviewPlan,reviewClock} from './film.mjs?v=148';
+import {nineDartLine,layoutVisitDartCoords,xyToBed,resolveMatchDart,BOARD_MM} from '../engine.mjs?v=148';
 
 const cast=['flash','stan'];
 const max=['T20','T20','T20'];
@@ -133,7 +133,9 @@ export function decidingLeg(pace){
 export function legFrame(film,t){
   const index=Math.max(0,film.plans.findLastIndex(p=>p.start<=t));
   const p=film.plans[index],win=t>=p.end;
-  const local=win?p.reaction+t-p.end:p.visit+t-p.start-p.setup;
+  // Subtract before adding the reel offset. A chapter seek exactly at
+  // the new thrower's start must not land a fraction before address.
+  const local=win?p.reaction+(t-p.end):p.visit+(t-p.start)-p.setup;
   const state=reviewClock(local,p.tempo,p.id,p);
   const {landed,throws,travel}=state;
   const active=Math.min(2,landed),last=p.darts[landed-1];
@@ -143,7 +145,17 @@ export function legFrame(film,t){
   const bed=throws.findLastIndex(s=>s.t>=travel-.128);
   const impact=bed>=0&&throws[bed].t<travel+.53;
   let lens='director';
-  if(film.wire){
+  if(film.back){
+    // Leave the miss on screen, then follow both players through
+    // the change of throw. The eye gets one clear look at the bull.
+    if(index===0){
+      const since=t-p.impacts[2];
+      lens=since>=.766?'change':since>=.15?'wire':since>=-.128?'bed':'close';
+    }else if(t<6.79)lens='duel';
+    else if(t>=p.impacts[2]+.13)lens='wire';
+    else if(impact)lens='bed';
+    else lens=landed===1?'front':'close';
+  }else if(film.wire){
     const since=t-p.impacts.at(-1);
     if(index===0){
       // Stay with the outside miss long enough to read the daylight
@@ -168,5 +180,6 @@ export function legFrame(film,t){
   // Give the thrower the first reaction. His celebration keeps
   // running while the other player takes in the result.
   if(win)lens=t>=mark(p.end+p.cheer)&&t<mark(p.end+p.cheer+p.reply)?'witness':'victor';
+  if(film.back&&t>=film.respect)lens='respect';
   return {index,p,win,local,landed,left,last,lens,bed,segment:state.segment};
 }

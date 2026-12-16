@@ -1,12 +1,12 @@
 // Short practice games never confer level stars or guess at a player's
 // match ability. Only first decisions go in this personal practice record.
-import { GOLDEN_44 } from '../engine.mjs?v=124';
+import { GOLDEN_44 } from '../engine.mjs?v=148';
 
 const limit = (n, max=99999) => Number.isSafeInteger(n) && n>0 ? Math.min(max,n) : 0;
 const stages = new Set([...Array.from({length:10},(_,i)=>'LEVEL_'+i),'CHALKER_301','CHALKER_501']);
 const days=[0,1,3,7,14,30];
 const factIds=new Set([
-  ...GOLDEN_44.map(g=>'out'+g.score),
+  ...GOLDEN_44.flatMap(g=>['out'+g.score,'last'+g.score]),
   ...Array.from({length:20},(_,i)=>'visit'+(i+1))
 ]);
 const time = t=>limit(t,8640000000000000);
@@ -80,12 +80,18 @@ export function practiceStatus(book,key,now=Date.now()){
   return now>=f.due||now<f.last?'due':'rest';
 }
 
-export function dueFirst(book,prefix,scores,now=Date.now()){
+export function dueFirst(book,prefix,scores,now=Date.now(),recent=[]){
   const rank={miss:0,due:1,new:2,rest:3};
   return scores.slice().sort((a,b)=>{
     const k=prefix+a,l=prefix+b;
-    return rank[practiceStatus(book,k,now)]-rank[practiceStatus(book,l,now)]||
-      (book?.facts?.[k]?.due||0)-(book?.facts?.[l]?.due||0);
+    const first=practiceStatus(book,k,now),second=practiceStatus(book,l,now);
+    if(first!==second)return rank[first]-rank[second];
+    // Rehearsal cannot move a cold check. A future due date would keep
+    // dealing the same routes all day. Give a score seen just once a
+    // second look, then let the shuffle win regardless of lifetime totals.
+    if(first==='rest'&&(prefix==='out'||prefix==='last'))
+      return recent.includes(a)-recent.includes(b)||(book.facts[l].calls===1)-(book.facts[k].calls===1);
+    return (book?.facts?.[k]?.due||0)-(book?.facts?.[l]?.due||0);
   });
 }
 

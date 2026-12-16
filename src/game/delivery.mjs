@@ -1,4 +1,4 @@
-import { OCHE_DRAW_PAUSE_THRESHOLD } from '../engine.mjs?v=124';
+import { OCHE_DRAW_PAUSE_THRESHOLD } from '../engine.mjs?v=148';
 
 // A finger starting in the middle of the puck reaches the line at the
 // exact point that the draw changes phase. Cap travel on a tall monitor.
@@ -97,13 +97,15 @@ export function returnStroke(previous,dx,dy,stamp,span) {
   const reach = Math.max(0,depth-dy);
   const ready = depth>=span*FLICK_TURN;
   const raised = ready && reach>=depth*.45;
-  const speed = reach/Math.max(36,stamp-bottom);
+  // A lift often repeats the last move. Holding that height to read the
+  // marker must not slow the return or turn a high stroke into a good one.
+  const speed = !peak && dy===previous.dy ? previous.speed : reach/Math.max(36,stamp-bottom);
   const pace = signed((speed-.55)/.7)*.085;
   // A short phone pad should not turn one pixel of thumb noise into a
   // different segment. The starting height and lateral intent still matter.
   const u = signed((dx-.65*grip)/(Math.max(82,depth,span*.6)*.48));
   const v = ready ? signed(-dy/Math.max(64,depth)*1.30+pace) : 0;
-  return {depth,bottom,grip,ready,raised,u,v,speed,pull:Math.min(1,depth/span)};
+  return {depth,bottom,grip,ready,raised,u,v,speed,dy,pull:Math.min(1,depth/span)};
 }
 
 export function strokeReport(u,v,limits){
@@ -143,8 +145,17 @@ export function lastGaugeFrame(frames, stamp, maxAge=150) {
 // freehand flicks never gain a second chance at a previous crossing.
 export function releaseFrame(frames,stamp,lock,arc){
   if(!Number.isFinite(lock)||stamp<lock||arc>2.02)return null;
-  const f=lastGaugeFrame(frames,stamp,35);
-  return f&&f.lock===lock&&f.arc<=arc+1e-6&&f.arc>=0?f:null;
+  const f=lastGaugeFrame(frames,stamp,68);
+  if(!f||f.lock!==lock||!(f.arc>=0&&f.arc<=arc+1e-6))return null;
+  const age=stamp-f.at;
+  if(age<=35)return f;
+  // On a steady 15–28 Hz display a frame can still be on screen at
+  // 35 ms. Require two similar intervals in this draw, so a single
+  // stall never extends a reading. Both colours get the same treatment.
+  const i=frames.indexOf(f),prev=frames[i-1],older=frames[i-2];
+  if(prev?.lock!==lock||older?.lock!==lock)return null;
+  const a=f.at-prev.at,b=prev.at-older.at,period=Math.min(a,b);
+  return period>35&&period<=68&&Math.abs(a-b)<=6&&age<=period+2?f:null;
 }
 
 // Locate the threshold between consecutive samples, including the steering

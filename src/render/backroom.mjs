@@ -1,6 +1,6 @@
 // The room on the reverse camera is measured in metres. The two interiors
 // each occupy the same draw as the stand they replace.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
 
 const tau=Math.PI*2;
 const unit=222;
@@ -198,7 +198,7 @@ function paper(pub){
   return new T.CanvasTexture(canvas);
 }
 
-export function backRoom(house){
+export function backRoom(house,lights){
   const pub=house==='pub';
   const pos=[],tex=[],colour=[],index=[],chairs=[];
   const across=pub?2.48:3.06,back=pub?3.55:4.65,ceiling=pub?2.77:3.24;
@@ -259,12 +259,12 @@ export function backRoom(house){
   }
   function tables(){
     for(let i=0;i<2;i++){
-      const x=i?-2.85:-1.21,z=i?1.97:1.82;
+      const x=i?-2.85:-1.304,z=i?1.97:1.805;
       post(x,z,0,.711,.048,0x3e221a);
       lathe(x,z,[[0,.208],[.036,.193,0x452a1e],[.074,.035,0x542f1e],[.703,.05,0x583225],
         [.704,.36,0x291313],[.748,.357,0x764127],[.752,.356,0xd49a53],[.766,.334,0x7f4229],[.766,0,0xa96636]],24);
       for(const side of [-1,1]){
-        const u=x+.171*side,v=z-.086*side;
+        const u=x+.153*side,v=z-.069*side-.044;
         box(u,.771,v,.123,.008,.123,0x9c7d52);
         lathe(u,v,[[.774,.031],[.782,.032,0xf2d19b],[.816,.036,0x512712],
           [.887,.044,0x994e11],[.911,.044,0xffe1a1],[.924,.045,0xc4c4a5],[.924,0,0xffdea5]]);
@@ -330,21 +330,23 @@ export function backRoom(house){
         [y+.133,.084,0x183c38],[y+.148,.077,0xd29759],[y+.157,.037,0x294842],[y+.196,.035,0xab702d],[y+.196,0,0x45291d]],22);
       lathe(x,z,[[y-.048,0],[y-.027,.035,0xffe8a2],[y+.036,.038,0xffda77]]);
     }
-    chairs.push([-1.127,2.194,1.032,1.99,.98,5,1],[-2.53,2.234,1.036,2.24,.939,5,25],[-3.15,1.648,1.05,3.06,.911,5,31]);
+    // Two friends share the near table. Leave a little room for
+    // the elbow that drops back down on the farther side.
+    chairs.push([-1.127,2.194,1.032,1.37,.98,5,1],[-1.725,2.206,1.012,1.83,.939,5,25],[-3.15,1.648,1.05,3.06,.911,5,31]);
   }else{
     turn(-1.81,1.742,-.71);
     box(0,.742,0,2.36,.045,.64,0xc6975b);
     box(0,.371,-.313,2.36,.714,.027,0xcdddda,9);
     box(0,.728,-.335,2.39,.027,.025,0xcba56a);
     for(let i=0;i<3;i++)box(i*.073-.081,.707,-.35,.043,.052,.016,0x825638);
-    for(const d of [-.807,.14,.735]){
+    for(const d of [-.807,-.042,.489]){
       box(d,.781,0,.329,.033,.252,0x283445);
       box(d,.802,0,.299,.014,.236,0xffefd6);
-      box(d,.813,.01,.124,.009,.012,0x244529);
+      if(d!==.489)box(d,.813,.01,.124,.009,.012,0x244529);
       for(let j=0;j<4;j++)box(d-.055,.811,.059-.029*j,.089,.003,.008,0x8e8076);
       box(d+.106,.819,-.02,.015,.015,.148,0x283b53);
       box(d,.818,.107,.092,.019,.046,0x75654e);
-      if(d!==.735)mug(d+.243,.772,-.063);
+      if(d!==.489)mug(d+.243,.772,-.063);
     }
     for(let i=0;i<3;i++){
       const x=-.318+i*.043;
@@ -352,7 +354,7 @@ export function backRoom(house){
       box(x,.931,.019,.03,.08,.009,0xf0daab);
       box(x,.828,.019,.019,.013,.009,0x151f27);
     }
-    const lamp=.691;
+    const lamp=.821;
     post(lamp,.161,.773,1.142,.013,0x918765);
     box(lamp,.785,.161,.17,.023,.14,0x352f28);
     box(lamp,.799,.161,.12,.009,.081,0xb68752);
@@ -367,7 +369,7 @@ export function backRoom(house){
   const flip={value:0};
   const material=new T.ShaderMaterial({
     defines:pub?{SALOON:1}:{},
-    uniforms:{sheet:{value:paper(pub)},flip},side:T.DoubleSide,
+    uniforms:{sheet:{value:paper(pub)},flip,beat:lights.beat,cheer:lights.cheer},side:T.DoubleSide,
     vertexShader:`
       attribute vec3 print,tint;
       uniform float flip;
@@ -385,8 +387,15 @@ export function backRoom(house){
       varying vec3 tone,local,eye;
       varying vec2 uvRoom;
       uniform sampler2D sheet;
+      uniform float beat,cheer;
       // A small pool on the table and a broader, softer pool on
       // adjacent joinery. Treat the bulb as a volume on the same ray.
+      // A short, soft shadow under each object on the table.
+      float contact(vec2 d,vec2 radius){
+        vec2 uv=d/radius;
+        float a=max(0.,1.-dot(uv,uv));
+        return a*a;
+      }
       vec3 lamp(vec3 at,vec3 ray,float size){
         vec3 q=at-local;
         float radius=size+max(0.,q.y)*.46;
@@ -434,8 +443,19 @@ export function backRoom(house){
           float shaft=exp(-3.2*angle*angle)+.54*exp(-58.*(angle+.77)*(angle+.77));
           c+=vec3(.018,.068,.094)*shaft*smoothstep(.62,2.16,pane.y);
           c+=vec3(.052,.027,.013)*smoothstep(.2,2.48,local.y)*exp(-abs(pane.x+2.18));
+          if(abs(local.y-.77)<.012){
+            vec2 q=local.xz+vec2(1.304,-1.805);
+            float a=contact(q-vec2(.128,-.122),vec2(.137,.136));
+            float b=contact(q-vec2(-.181,.003),vec2(.137,.136));
+            // Leave a soft mark under the resting wrists, fading
+            // it as the nearer guest takes his hands off the wood.
+            float clapping=cheer*smoothstep(.315,.82,beat)*(1.-smoothstep(1.93,3.26,beat));
+            float palms=contact(q-vec2(.119,.136),vec2(.232,.12));
+            float sleeve=contact(q-vec2(-.25,.064),vec2(.144,.116));
+            c*=1.-.71*(a+b)-.54*palms*(1.-clapping)-.37*sleeve;
+          }
         #else
-          vec3 a=lamp(vec3(-1.389,1.084,2.313),ray,.218);
+          vec3 a=lamp(vec3(-1.292,1.084,2.399),ray,.218);
           float line=abs(local.y-2.82)*7.;
           float rise=2.82-local.y;
           // Pick up the next fluorescent when the throwing side flips.
@@ -449,6 +469,14 @@ export function backRoom(house){
           c+=amber*(.21*a.y+.11*a.z)+c*vec3(1.85,.98,.215)*a.x;
           c+=vec3(.12,.046,.009)*a.x;
           c*=1.-.3*smoothstep(1.8,3.11,edge.y)*smoothstep(3.37,4.65,edge.x);
+          if(abs(local.y-.765)<.008){
+            vec2 q=local.xz-vec2(-1.81,1.742);
+            q=mat2(.758,-.652,.652,.758)*q;
+            float a=contact(q-vec2(.177,-.077),vec2(.165,.148));
+            float b=contact(q-vec2(.467,-.012),vec2(.313,.251));
+            float d=contact(q-vec2(.826,.158),vec2(.197,.181));
+            c*=1.-.68*(a+b+d);
+          }
         #endif
         c*=.53+.47*smoothstep(0.,.82,local.y);
         gl_FragColor=vec4(c,1.);
@@ -467,8 +495,8 @@ export function backRoom(house){
     flip.value=hand<0?1:0;
     seats.length=0;
     for(const [x,z,y,a,s,style,n] of chairs){
-      const dx=(pub?(x< -2?-3.02:-.956):-1.389)-x;
-      const dz=hand*((pub?(x< -2?1.98:1.934):2.313)-z);
+      const dx=(pub?(x< -2?-3.02:-.956):-1.292)-x;
+      const dz=hand*((pub?(x< -2?1.98:1.934):2.399)-z);
       const dy=(pub?2.14:1.084)-y-.139;
       const length=Math.hypot(dx,dy,dz),cos=Math.cos(a),sin=hand*Math.sin(a);
       const light=[(dz*cos-dx*sin)/length,dy/length,-(dx*cos+dz*sin)/length,

@@ -1,9 +1,9 @@
-import {playsFor} from '../game/exhibition.mjs?v=124';
-import {portraitAttrs} from './portraits.mjs?v=124';
+import {playsFor} from '../game/exhibition.mjs?v=148';
+import {portraitAttrs} from './portraits.mjs?v=148';
 // Menus display the same fixture objects the match engine consumes.
-import {eventFor,fixtureGame,gameName} from '../game/season.mjs?v=124';
-import {matchScore} from './bulletin.mjs?v=124';
-import {nights, rivalById, pairings, champions, table, competitionName, roundName, fixture, callback} from '../game/circuit.mjs?v=124';
+import {eventFor,fixtureGame,gameName} from '../game/season.mjs?v=148';
+import {matchScore} from './bulletin.mjs?v=148';
+import {nights, rivalById, pairings, champions, table, competitionName, roundName, fixture, callback} from '../game/circuit.mjs?v=148';
 const name=id=>id==='you'?'You':rivalById(id)?.short||'To play';
 const initials=id=>id==='you'?'<span class="ev-person">You</span>':`<img class="ev-person" ${portraitAttrs(rivalById(id))} alt="">`;
 const button=(key,label,active=false,cls='')=>`<button type="button" data-club="${key}" class="${cls}" aria-pressed="${active}">${label}</button>`;
@@ -78,7 +78,7 @@ export function eventPage(data,kind,night){
   </section>`;
 }
 export function eventWalk(event,r,ledger,venue,pace='Adaptive',tourCalls={}){
-  const remembered=callback(ledger,r.id);
+  const remembered=!event?.situation&&callback(ledger,r.id);
   const title=event?.title|| (r.signature?'Showtime':'Match Night');
   if(event.kind==='friendly'){
     return `<section class="walk-poster"><div class="cl-caption">${event.local?'Match Night':event.pressureBoard||event.filmLeg?'Showtime':'Players’ lounge'} &nbsp; / &nbsp; ${event.filmLeg?'Finish challenge':event.situation?'Pressure leg':'Friendly'}${event.format==='bo3'?' · Best of 3':''}</div>

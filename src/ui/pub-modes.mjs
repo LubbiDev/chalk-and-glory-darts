@@ -3,11 +3,11 @@
    & Pub Coaster Flash ("Spot the Rule!") Modal Controller (src/ui/pub-modes.mjs)
    ============================================================================ */
 import {
-  dealSlate,
+  bedValue, dealSlate,
   buildExtendedCoasterFlashDeck,
   ALL_STAMP_BY_ID,
-} from '../engine.mjs?v=124';
-import { audio } from '../audio/mix.mjs?v=124';
+} from '../engine.mjs?v=148';
+import { audio } from '../audio/mix.mjs?v=148';
 
 let _elBackdrop = null;
 let _elTitle = null;
@@ -164,7 +164,7 @@ export function openFillSlateModal({
       mainHtml = `
         <div class="pm-done-card">
           <div class="pm-done-badge">✓ Slate complete${st.reward ? ` · +${st.reward} XP` : ''}</div>
-          <div class="pm-done-copy">${esc(p.mantra)}</div>
+          <div class="pm-done-copy">${esc(p.summary || p.mantra)}</div>
           ${solvedHtml}
           <div class="pm-done-acts">
             <button type="button" id="pm-continue-btn" class="g44-cta primary">${nextLabel}</button>
@@ -186,7 +186,7 @@ export function openFillSlateModal({
         `;
       }).join('');
       mainHtml = `
-        ${solvedHtml}
+        ${curBlank.method ? '' : solvedHtml}
         <div class="pm-blank-card">
           <div class="pm-blank-meta">
             <span>FILL THE GAP · ${st.idx + 1} / ${p.blanks.length}</span>
@@ -208,7 +208,7 @@ export function openFillSlateModal({
       <div class="pm-wrap pm-slate">
         <div class="pm-method">
           <h3 class="pm-title">${esc(p.title)}</h3>
-          <div class="pm-mantra">${esc(p.mantra)}</div>
+          <div class="pm-mantra">${esc(curBlank?.method || p.mantra)}</div>
           <details class="pm-reference" ${openRef?'open':''}>
             <summary class="pm-strip-label">See the pattern</summary>
             <p>${esc(p.stripLabel)}</p>
@@ -254,11 +254,15 @@ export function openFillSlateModal({
           render();
           _elBody.querySelector('#pm-next')?.focus({preventScroll:true});
         } else {
+          if(curBlank.targetD&&!st.wrongChoice){
+            const left=curBlank.score-bedValue(val),need=bedValue(curBlank.targetD);
+            st.fbText=`${val} leaves ${left}. ${curBlank.targetD} needs ${need}. Score ${Math.abs(left-need)} ${left>need?'more':'less'}.`;
+          }else st.fbText = curBlank.targetD?curBlank.tip:`Not ${val} — hint: ${curBlank.tip}`;
           st.wrongChoice = val;
-          st.fbText = `Not ${val} — hint: ${curBlank.tip}`;
           st.fbKind = 'warn';
           audio.playWireTink(false);
           render();
+          if(curBlank.targetD)_elBody.querySelector('.pm-choice-btn.bad')?.focus({preventScroll:true});
         }
       });
     });
@@ -377,7 +381,7 @@ export function openCoasterFlashModal({
           </div>
           <div class="pm-flash-score-box${st.locked ? (st.wasRight ? ' ok' : ' bad') : ''}">
             <div class="pm-flash-num">${cur.score}</div>
-            <div class="pm-flash-route">${st.locked ? `${esc(cur.route)}` : 'Which rule owns this finish?'}</div>
+            <div class="pm-flash-route">${esc(st.locked ? cur.route : cur.goal || 'Which rule owns this finish?')}</div>
           </div>
           <div class="pm-coaster-grid${gridCls}">${coastersHtml}</div>
           <div class="pm-fb kind-${st.fbKind}">${esc(st.fbText)}</div>
@@ -386,13 +390,13 @@ export function openCoasterFlashModal({
     }
 
     _elBody.innerHTML = `
-      <div class="pm-wrap pm-flash">
+      <div class="pm-wrap pm-flash${stampId === 'l5_s2_wedges' ? ' pm-wedges' : ''}">
         <div class="pm-kicker">${esc(st.deck.kicker)}</div>
         <h3 class="pm-title">${esc(st.deck.title)}</h3>
         ${mainHtml}
         ${st.finished ? '' : `
           <div class="pm-foot">
-            <button type="button" id="pm-skip-btn" class="g44-cta ghost">Skip Flash — Straight to 3D Board →</button>
+            <button type="button" id="pm-skip-btn" class="g44-cta ghost">${stampId === 'l5_s2_wedges' ? 'Skip to board →' : 'Skip Flash — Straight to 3D Board →'}</button>
           </div>
         `}
       </div>
@@ -440,7 +444,7 @@ export function openCoasterFlashModal({
             st.fbKind = 'cue';
           }
           render();
-        }, ok ? 720 : 1550);
+        }, cur.goal ? (ok ? 1350 : 2200) : (ok ? 720 : 1550));
       });
     });
 

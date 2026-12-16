@@ -1,8 +1,8 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=124';
-import {paintNumbers} from './number-ring.mjs?v=124';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
+import {paintNumbers} from './number-ring.mjs?v=148';
 import {
   R_INNER_BULL, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT, R_BOARD_EDGE,
-} from '../engine.mjs?v=124';
+} from '../engine.mjs?v=148';
 
 // Mobile-safe CPU-backed 2D canvas context: avoids Android Chrome GPU Skia surface eviction
 // (which silently wipes hardware-accelerated 2D canvases to transparent black on memory trim or resume!).
@@ -82,7 +82,8 @@ function roughCell(n) {
 // retaining multiple full-sized noise images, even on a 2K board.
 function grainStrip(size,pitch,seed) {
   const stride=Math.ceil(size/pitch)+2;
-  const noise=Float32Array.from({length:stride*stride},(_,i)=>roughCell(seed+i*419771));
+  const noise=new Float32Array(stride*stride);
+  for(let i=0;i<noise.length;i++)noise[i]=roughCell(seed+i*419771);
   const row=new Float32Array(size);
   const weights=Float32Array.from({length:pitch},(_,i)=>{
     const t=i/pitch;
@@ -122,19 +123,19 @@ function toneSisal(ctx,size,half,scale,tour){
       // ends are warm where a shaved strand has lost some of its dye.
       // Dense ink evens out large colour shifts in the double and
       // treble rings. Keep the fine relief visible beneath this coat.
-      const broad=(wash[x]*10+leaf[x]*11)*(dyed?.33:1)+burl[x]*13;
+      const broad=(wash[x]*11+leaf[x]*14)*(dyed?.33:1)+burl[x]*9;
       // Pigment collects between tufts. A combed lip sits across
       // each sheared bundle, well above the individual cut fibres.
       const tuftEdge=tips[x]-tips[Math.max(0,x-step)];
-      let grit=tips[x]*21+n*36+tuftEdge*28;
-      if(n>.489)grit+=ivory?8:32;
+      let grit=tips[x]*15+n*38+tuftEdge*21;
+      if(n>.489)grit+=ivory?8:27;
       if(n<-.483)grit-=44;
       // The stage camera can fill a screen with just one treble.
       // Keep a tight weave on the new press. A coarse mottled dye
       // reads as deep holes when a single tuft spans several pixels.
-      const grain=tour&&r<=inPlay?(dyed?.41:ivory?.69:.59):1;
+      const grain=tour&&r<=inPlay?(dyed?.41:ivory?.69:.59):dyed?.86:ivory?1:.74;
       const value=(broad+grit)*(r>inPlay?.54:ivory?.91:1)*grain;
-      const amber=dyed?0:leaf[x]*6+wash[x]*8;
+      const amber=ivory?leaf[x]*10+wash[x]*8:0;
       rgb[i]+=value+amber*.5;
       rgb[i+1]+=value-amber*.13;
       rgb[i+2]+=value*.88-amber*.67;
@@ -156,15 +157,15 @@ function pressSisal(ctx,half,scale){
     ctx.moveTo(x*R_OUTER_BULL,y*R_OUTER_BULL);
     ctx.lineTo(x*R_DOUBLE_OUT,y*R_DOUBLE_OUT);
   }
-  for(const [width,opacity] of [[.044,.064],[.024,.172],[.014,.42]]){
+  for(const [width,opacity] of [[.041,.091],[.025,.237],[.014,.54]]){
     ctx.lineWidth=width*scale;
     ctx.strokeStyle='rgba(30,16,10,'+opacity+')';
     ctx.stroke();
   }
   // A fine line at the crease keeps narrow steel readable even
   // when a wire projects to less than one pixel on a small phone.
-  ctx.lineWidth=.0076*scale;
-  ctx.strokeStyle='rgba(179,176,165,.84)';
+  ctx.lineWidth=.0088*scale;
+  ctx.strokeStyle='rgba(187,184,176,.91)';
   ctx.stroke();
   ctx.restore();
 }
@@ -185,8 +186,8 @@ function dressBeds(ctx,half,scale) {
     const a=rand()*tau,r=Math.sqrt(rand())*R_DOUBLE_OUT;
     const x=r*Math.cos(a),y=r*Math.sin(a),lean=rand()*tau;
     const dx=Math.cos(lean),dy=Math.sin(lean);
-    ctx.strokeStyle=i%3?'rgba(255,238,208,.125)':'rgba(43,19,8,.16)';
-    ctx.lineWidth=.0011+rand()*.0024;
+    ctx.strokeStyle=i%3?'rgba(255,237,198,.157)':'rgba(38,16,6,.18)';
+    ctx.lineWidth=.001+rand()*.0021;
     ctx.beginPath();
     for(let j=0;j<16;j++){
       const across=(rand()-.5)*.047,along=(rand()-.5)*.075;
@@ -243,7 +244,7 @@ function ageBoard(ctx,half,scale,kind){
   ctx.translate(half,half);ctx.scale(scale,scale);
   ctx.beginPath();ctx.arc(0,0,R_DOUBLE_OUT,0,tau);ctx.clip();
   ctx.globalAlpha=level;
-  ctx.fillStyle='rgba(181,133,73,.083)';ctx.fillRect(-1.71,-1.71,3.42,3.42);
+  ctx.fillStyle='rgba(169,123,69,.054)';ctx.fillRect(-1.71,-1.71,3.42,3.42);
   // Fine torn seams between sisal cakes. Jitter shared vertices once so
   // adjoining seams end together. Break the lines before they read as a grid.
   const anchors={};
@@ -280,7 +281,7 @@ function ageBoard(ctx,half,scale,kind){
   for(const [i,rad,n] of groups){
     const theta=i*Math.PI/10,cx=Math.sin(theta)*rad,cy=-Math.cos(theta)*rad;
     const wear=ctx.createRadialGradient(cx,cy,.005,cx,cy,.26);
-    wear.addColorStop(0,'rgba(191,153,106,'+Math.min(.28,.062+n*.00051)+')');
+    wear.addColorStop(0,'rgba(191,153,106,'+Math.min(.11,.029+n*.00021)+')');
     wear.addColorStop(1,'rgba(156,138,110,0)');
     ctx.fillStyle=wear;ctx.fillRect(cx-.27,cy-.27,.54,.54);
     // A few compressed patches, inside the more diffuse wear.
@@ -295,22 +296,30 @@ function ageBoard(ctx,half,scale,kind){
     for(let j=0;j<n*level;j++){
       const dx=span()*(.104+rand()*.31),dy=span()*(.095+rand()*.44);
       const x=cx+dx,y=cy+dy;
-      const r=.0029+.0052*rand()**2;
-      ctx.fillStyle=j%8?'rgba(20,11,6,.70)':'rgba(198,156,106,.52)';
-      ctx.beginPath();ctx.ellipse(x,y,r*.7,r*(1.1+rand()),span()*.9,0,tau);ctx.fill();
+      // Old slits close in from both ends, leaving a few torn fibres.
+      const r=.0029+.0049*rand()**2;
+      ctx.fillStyle=j%8?'rgba(20,11,6,.65)':'rgba(181,138,92,.45)';
+      ctx.save();ctx.translate(x,y);ctx.rotate(span()*.95);
+      ctx.scale(r*.73,r*(.94+rand()*.85));
+      ctx.beginPath();ctx.moveTo(-.56,-1.04);ctx.lineTo(.48,-.54);
+      ctx.lineTo(.32,.12);ctx.lineTo(.84,.88);ctx.lineTo(-.53,.62);ctx.lineTo(-.89,-.25);
+      ctx.fill();ctx.restore();
       ctx.beginPath();
       for(let f=0;f<5;f++){
         const u=span()*r,v=span()*r;
-        ctx.moveTo(x+u,y+v);ctx.lineTo(x+u*2+span()*.007,y+v+r*rand()*1.6);
+        ctx.moveTo(x+u,y+v);ctx.lineTo(x+u*1.63+span()*.009,y+v+r*rand()*1.5);
       }
-      ctx.lineWidth=.0011+rand()*.0011;
-      ctx.strokeStyle=j%4?'rgba(219,181,132,.38)':'rgba(38,21,11,.57)';ctx.stroke();
+      ctx.lineWidth=.0011+rand()*.0016;
+      ctx.strokeStyle=j%4?'rgba(229,188,131,.39)':'rgba(38,21,11,.65)';ctx.stroke();
     }
   }
   ctx.restore();
 }
 
 export function makeSisalBoardTextures(maxAnisotropy = 8, preferredSize = 2048, tour = false) {
+  // The face is made once, then restamped for each room. Recreate that
+  // same base on context restoration, even after a change of venue.
+  const broadcast=tour;
   let stamp,kit=tour?'stage':'fresh';
   const size = preferredSize <= 1024 ? 1024 : 2048;
   const c = document.createElement('canvas');
@@ -337,8 +346,8 @@ export function makeSisalBoardTextures(maxAnisotropy = 8, preferredSize = 2048, 
 
     const COL_DARK = '#181615';
     const COL_CREAM = '#edd7b2';
-    const COL_RED = tour ? '#bb2a28' : '#c72522';
-    const COL_GREEN = tour ? '#227738' : '#128344';
+    const COL_RED = broadcast ? '#bb2a28' : '#c72522';
+    const COL_GREEN = broadcast ? '#227738' : '#128344';
 
     function drawWedge(rIn, rOut, i, color) {
       // Canvas angle: 0 at +X, clockwise down (+Y). Sector 0 (20) is at -PI/2 (top).
@@ -370,7 +379,7 @@ export function makeSisalBoardTextures(maxAnisotropy = 8, preferredSize = 2048, 
 
     // Pigment sits on the cut ends of compressed fibre bundles. Break up
     // the grain at three scales before stamping individual torn strands.
-    toneSisal(ctx,size,half,scale,tour);
+    toneSisal(ctx,size,half,scale,broadcast);
     pressSisal(ctx,half,scale);
     dressBeds(ctx,half,scale);
 

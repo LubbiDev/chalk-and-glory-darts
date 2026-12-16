@@ -1,10 +1,11 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=124';
-import {visitAt} from '../game/lie.mjs?v=124';
-import { explainThrow, wireReview, retainedDart } from '../game/review.mjs?v=124';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
+import {poseStudyDart} from '../render/geometry.mjs?v=148';
+import {visitAt} from '../game/lie.mjs?v=148';
+import { explainThrow, wireReview, retainedDart } from '../game/review.mjs?v=148';
 
 // An isolated, silent presentation of a completed throw. The live leg,
 // score, camera targets, dart pool and player settings stay untouched.
-export function createReview({angles,analyse,scene,camera,pool,buildDartMesh,poseFlight,pointOnArc,reducedMotion}) {
+export function createReview({angles,analyse,slates,scene,camera,pool,buildDartMesh,poseFlight,pointOnArc,reducedMotion}) {
   const root=document.getElementById('replay');
   const find=q=>root.querySelector(q);
   const slider=find('input'), play=find('[data-run]'), panel=find('section'),heading=find('header');
@@ -25,6 +26,8 @@ export function createReview({angles,analyse,scene,camera,pool,buildDartMesh,pos
     // point and settled angle. Never carry a bounced dart into a replay.
     group.clear();
     const shot=log[index];
+    // The previous lesson darts have a pose, but no invented throws to scrub.
+    if(shot.lab&&shot.placed)for(const p of shot.placed)poseStudyDart(copyDart({setId:p.setId||shot.setId}),p);
     const count=shot.inVisit ?? (shot.lab?index:3-shot.left);
     if (Number.isInteger(count) && count>=1 && count<=2) {
       for(let n=Math.max(0,index-count);n<index;n++) {
@@ -71,7 +74,10 @@ export function createReview({angles,analyse,scene,camera,pool,buildDartMesh,pos
     const shot=log[i], info=explainThrow(shot);
     settles.hidden=!angles||!visitAt(log,i).some(d=>Number.isFinite(d.flight?.entryPitch));
     boxButton.hidden=!!(shot.lab||shot.special||!analyse);
-    text('[data-count]','Dart '+shot.ordinal+' of '+log.length);
+    const resume=shot.lab&&shot.resumed;
+    const number=resume?shot.resumed+shot.ordinal:shot.ordinal;
+    text('[data-count]','Dart '+number+' of '+(resume?3:log.length));
+    slates?.(shot,number);
     text('h2',shot.lab ? (shot.model?'No spread':shot.noSpread?'Spread off':'Lab')+' · '+shot.aim+' › '+shot.hit : shot.from+'  ›  '+info.result);
     text('[data-aim]',shot.aim);
     text('[data-hit]',shot.hit);
@@ -113,6 +119,7 @@ export function createReview({angles,analyse,scene,camera,pool,buildDartMesh,pos
   function close(){
     if (!root.open) return;
     setLens(false);
+    slates?.();
     root.close();
     ghost.visible=false;
     group.clear();

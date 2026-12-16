@@ -229,23 +229,23 @@ body.match-desk:has(#optic.optic-mark) #trev-bubble:after{display:none}
 
 /* Make the actual coach a button alongside sound. Mirror the slot with
    the score side and keep it in place as a tip opens or closes. */
-body.match-desk:not([data-scorer]):has(#optic.optic-mark) #trev-stage{
+body.match-desk:not([data-scorer]):is(:has(#optic.optic-mark),.cabinet-view.aim-open:has(#trev-bubble.hidden)) #trev-stage{
   --chip:clamp(44px,calc(var(--lane-footer) - 10px),64px);
   display:flex;align-items:center;gap:9px;height:var(--chip);width:auto;
   position:fixed;left:calc(var(--desk-score) + var(--lane-side) * .5);bottom:calc((var(--lane-footer) - var(--chip)) * .5);
   translate:-50% 0;overflow:hidden;background:#061a19f0;filter:none;border-radius:50px 3px 3px 50px;
   border:1px solid color-mix(in srgb,var(--mic) 48%,transparent);padding-right:15px;
 }
-body.match-desk:has(#optic.optic-mark) #trev-stage:focus-visible{outline:2px solid white;outline-offset:1px}
-body.match-desk:has(#optic.optic-mark) #trev-stage:after{
+body.match-desk:is(:has(#optic.optic-mark),.cabinet-view.aim-open:has(#trev-bubble.hidden)) #trev-stage:focus-visible{outline:2px solid white;outline-offset:1px}
+body.match-desk:is(:has(#optic.optic-mark),.cabinet-view.aim-open:has(#trev-bubble.hidden)) #trev-stage:after{
   content:"Coaches";text-transform:uppercase;letter-spacing:.05em;color:var(--mic);font:700 17px/1 var(--club-face)
 }
-body.match-desk:has(#optic.optic-mark) #trev-stage .trev-rig{
+body.match-desk:is(:has(#optic.optic-mark),.cabinet-view.aim-open:has(#trev-bubble.hidden)) #trev-stage .trev-rig{
   width:var(--chip);height:var(--chip);border:1px solid var(--mic);border-radius:50%;
   overflow:hidden;background:#0d2929;
 }
-body.match-desk:has(#optic.optic-mark) #trev-stage .trev-img{object-fit:cover;object-position:50% 9%;scale:1.26;transform-origin:50% 13%}
-body.match-desk:has(#optic.optic-mark) #trev-stage .trev-halo{display:none}
+body.match-desk:is(:has(#optic.optic-mark),.cabinet-view.aim-open:has(#trev-bubble.hidden)) #trev-stage .trev-img{object-fit:cover;object-position:50% 9%;scale:1.26;transform-origin:50% 13%}
+body.match-desk:is(:has(#optic.optic-mark),.cabinet-view.aim-open:has(#trev-bubble.hidden)) #trev-stage .trev-halo{display:none}
 @media(max-height:800px),(max-height:880px) and (min-aspect-ratio:9/5){
   body.match-desk:not([data-scorer]):has(#optic.optic-mark) .hud-top .prompt-main{padding-block:2px;gap:4px}
   body.match-desk:not([data-scorer]):has(#optic.optic-mark) #tv-score .tv-centre{padding-block:7px 4px;gap:5px}
@@ -492,6 +492,21 @@ body:has(#chalker-hud-strip.visible) #flow-plate #streak-num{white-space:nowrap}
 @media(max-width:759px){
   body.phone-landscape:has(#chalker-hud-strip.visible) #flow-plate.hot .streak-lbl{display:none}
 }
+/* Use only the empty side of the display. Keep equations, handwriting,
+   digits and corrections in the same place as the entry changes. */
+#np-guide:empty,#numpad-display.snap-ok #np-guide{display:none}
+#np-guide{
+  min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  font:650 clamp(12px,1vw,16px)/1.15 var(--club-text);color:#b4d9ce;
+  text-shadow:none;letter-spacing:0
+}
+#np-guide:not(:empty)+.np-eq:empty{display:none}
+#numpad-panel[data-entry] #np-guide{color:#f5d595}
+#numpad-panel[data-entry] :is([data-k="BACK"],[data-k="ENTER"],#cp-call-btn){
+  font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.01em;
+  padding-inline:2px;line-height:1.1
+}
+body.phone-landscape #numpad-panel[data-entry] :is([data-k="BACK"],[data-k="ENTER"],#cp-call-btn){font-size:13px}
 /* The complete calculation belongs in the slip review, even at 320px. */
 #chalker-modal-body .dsc-shot-row{align-items:baseline;font-size:13px;line-height:1.35}
 #chalker-modal-body .dsc-shot-tag{width:6.5em}

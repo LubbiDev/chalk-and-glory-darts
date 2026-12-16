@@ -1,7 +1,7 @@
-import { releaseCorrection } from './delivery.mjs?v=124';
+import { releaseCorrection } from './delivery.mjs?v=148';
 import {BOARD_MM,R_INNER_BULL,R_OUTER_BULL,R_TREBLE_IN,R_TREBLE_OUT,
-  R_DOUBLE_IN,R_DOUBLE_OUT,R_BOARD_EDGE,xyToBed,resolveMatchDart} from '../engine.mjs?v=124';
-import { getProEvComparison } from '../pro-routes.mjs?v=124';
+  R_DOUBLE_IN,R_DOUBLE_OUT,R_BOARD_EDGE,xyToBed,resolveMatchDart} from '../engine.mjs?v=148';
+import { getProEvComparison } from '../pro-routes.mjs?v=148';
 
 // Scoring zero and staying in the board are independent. Older normal
 // visits could leave a marker outside the double. Festival misses bounced.
@@ -32,6 +32,8 @@ export function recordFlight(match, dart, shot, aimPoint) {
       // Recorded on release. Waiting for landed would lose a suspended throw.
       embedded:!dart.wireTink&&!dart.ephemeral&&!dart.bounce,
       ...(dart.held?{held:[...dart.held]}:{}),
+      ...(dart.opening?{opening:[...dart.opening]}:{}),
+      ...(dart.arcLift?{arcLift:dart.arcLift}:{}),
       ...(Number.isFinite(dart.preferred)?{
         preferred:dart.preferred,entryStyle:dart.entryStyle,contact:dart.contact,
         freePitch:dart.freePitch,freeYaw:dart.freeYaw

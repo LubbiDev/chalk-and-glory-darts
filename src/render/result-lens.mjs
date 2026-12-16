@@ -1,7 +1,7 @@
 // Pick one clear view of the actual settled visit. Work in height units
 // so a point has the same margin on portrait, landscape and desktop.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {sectorNumberXY,xyToBed} from '../engine.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {sectorNumberXY,xyToBed,getNeighborSectors,bedToXY} from '../engine.mjs?v=148';
 
 // A tapered sleeve around each centreline, in the same units as
 // dart-rig. Include the narrow point, grip, stem and folded flight.
@@ -133,4 +133,40 @@ export function resultLens(darts,width,height,fov,frame){
   const view=chooseResultLens(darts,width,height,fov,frame);
   choices.set(tip,{width,height,view});
   return view;
+}
+
+// Translate the principal point, keeping the face parallel to the glass.
+// The three cast numbers stay in board order. View the flights from above
+// the upper beds or below the lower ones, clear of that number ring.
+const groups=new WeakMap();
+export function trebleLens(darts,n){
+  const last=darts.at(-1);
+  if(!last||darts.length<2)return null;
+  if(groups.has(last))return groups.get(last);
+  const p=bedToXY('T'+n,{rng:()=>.5}),z=12;
+  const x=p.x+z*.24*p.x, y=p.y+z*(.13+.46*p.y);
+  let l=Infinity,r=-Infinity,t=-Infinity,b=Infinity;
+  function include(point,pad){
+    const k=z/(z-(point.z||0));
+    const u=(point.x-x)*k,v=(point.y-y)*k;
+    l=Math.min(l,u-pad);r=Math.max(r,u+pad);
+    t=Math.max(t,v+pad);b=Math.min(b,v-pad);
+  }
+  for(const code of [n,...getNeighborSectors(n)])include(sectorNumberXY(code),.177);
+  for(const dart of darts){
+    const points=outline(dart);
+    include(points[0],.11);include(points[9],.06);
+    include(points[11],.175);include(points[12],.175);include(points[13],.075);
+  }
+  const view={x,y,z,cx:(l+r)/2,cy:(t+b)/2,w:r-l,h:t-b};
+  groups.set(last,view);
+  return view;
+}
+
+export function frameTrebles(camera,lens,w,h,box){
+  const scale=Math.min(box.w/lens.w,box.h/lens.h);
+  const zoom=scale*lens.z*2*Math.tan(camera.fov*Math.PI/360)/h;
+  camera.position.set(lens.x,lens.y,lens.z);
+  camera.rotation.set(0,0,0);
+  camera.setViewOffset(w*zoom,h*zoom,w*zoom/2-box.x+lens.cx*scale,h*zoom/2-box.y-lens.cy*scale,w,h);
 }

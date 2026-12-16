@@ -375,97 +375,229 @@ body :is(#club-screen,#tour-calendar,#players-lounge,#trophy-case,#interval,#aca
 .pause-orientation b{color:#ffdb95}
 .pause-lessons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 
-/* Trev’s first question. The two dots sit on the actual green beds of 16. */
-.tv-recall.tv-rings{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 0;
-  background:linear-gradient(110deg,#0c3028,#05211d);border-top:2px solid #f4cd83;
+/* The same small illustrated lesson on a phone and at the table. */
+body #trev-theater[data-lesson=LEVEL_0]{padding:10px;background:linear-gradient(#03100e88,#02110ee8),url(matchroom/club.webp) center/cover}
+body #trev-theater[data-lesson=LEVEL_0] .theater-card{
+  display:block;width:min(1056px,95vw);height:min(92dvh,700px);max-height:none;padding:14px 22px 16px;
+  background:linear-gradient(128deg,#133c31,#071e1a 60%,#051a16);border:1px solid #b98d52;border-top:3px solid #edc889;border-radius:6px;
 }
-.tv-rings strong{font:700 21px/1.1 var(--club-face);margin:0}
-.tv-rings:not(:has([data-grade])) [data-answer]{border-color:#d9bf7b;color:#ffdfa0;background:#162e2b}
-.tv-rings:not(:has([data-grade])) p{color:#f7dfad}
-.tv-rings p{min-height:0;font-size:13px;line-height:1.2;margin:0;color:#d7ebe1}
-.tv-rings figure{
-  display:grid;grid-template-columns:64% 34%;grid-template-rows:1fr 1fr;align-items:center;
-  position:relative;width:100%;aspect-ratio:304/144;flex:none;margin:0;
-  background:linear-gradient(90deg,#1b1d1d 40%,#03110f 80%);
+#trev-theater[data-lesson=LEVEL_0] :is(.theater-hero,.theater-scroll,.ts-purpose,#theater-m-foot){display:none!important}
+body #trev-theater[data-lesson=LEVEL_0] .theater-main{
+  display:grid;height:100%;max-height:none;grid-template-rows:40px minmax(0,1fr) auto auto;
+  grid-template-columns:minmax(0,1fr);gap:12px;color:var(--club-ivory);font:600 16px/1.4 var(--club-text);
 }
-.tv-rings svg{position:absolute;inset:0;display:block;width:100%;height:100%}
-.tv-rings svg>g{mask:linear-gradient(to right,#000 62%,transparent 86%) no-repeat}
-.tv-rings svg text{font:400 21px var(--club-face);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#181615;stroke-width:2px}
-.tv-rings svg>path{stroke:#ffe9ae;stroke-width:2px;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 -1px 1px #031915)}
-.tv-rings button{
-  grid-column:2;position:static;z-index:1;min-height:42px;touch-action:manipulation;
-  font-size:17px;letter-spacing:.02em;border:1px solid #e8ce8bba;border-radius:3px;
-  background:linear-gradient(145deg,#154e3e,#0a3028);box-shadow:0 2px 0 #0008;
+#trev-theater[data-lesson=LEVEL_0] .theater-top{font:800 12px/1 var(--club-text);color:var(--club-gold);letter-spacing:.13em}
+#trev-theater[data-lesson=LEVEL_0] button{touch-action:manipulation;cursor:pointer}
+#trev-theater[data-lesson=LEVEL_0] button:focus-visible{outline:3px solid #9affd6;outline-offset:-3px}
+#trev-theater[data-lesson=LEVEL_0] :is(#theater-x,#theater-replay){
+  font:700 14px var(--club-text);color:var(--club-ivory);min-height:38px;
+  border:1px solid #e8ce8445;border-radius:4px;background:#071b16;padding:4px 10px;
 }
-.tv-rings button:focus-visible{outline:2px solid #ffe5a7;outline-offset:2px}
-/* Align the touch areas along the tangent of 16, including both ends of D16. */
-.tv-ring-hit{
-  position:absolute;left:var(--x);top:var(--y);width:max(44px,13%);height:44px;
-  display:grid;place-items:center;transform:translate(-50%,-50%) rotate(54deg);
+#trev-theater[data-lesson=LEVEL_0] #theater-x{font-size:21px;min-width:38px}
+#trev-theater[data-lesson=LEVEL_0] #theater-deck{
+  display:flex;overflow:auto hidden;min-width:0;height:100%;width:100%;min-height:0;
+  scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:auto;overscroll-behavior-x:contain;
 }
-.tv-rings [data-answer="1"] .tv-ring-hit{width:max(44px,19%)}
-.tv-ring-hit::before{
-  content:'';width:11px;aspect-ratio:1;border-radius:100%;
-  background:#159259;border:2px solid #fff9dc;box-shadow:0 0 0 1px #15201c,0 0 0 5px #0004;
+#trev-theater[data-lesson=LEVEL_0] #theater-deck::-webkit-scrollbar{display:none}
+#trev-theater[data-lesson=LEVEL_0] #theater-deck .theater-slide{
+  display:grid;flex:0 0 100%;width:100%;min-height:0;overflow:hidden;scroll-snap-align:start;
+  scroll-snap-stop:always;align-items:stretch;justify-content:stretch;padding:0;gap:0;grid-template-rows:minmax(0,1fr);
 }
-.tv-rings button:is(:hover,:focus-visible,:active) .tv-ring-hit::before{background:#ffcd74;box-shadow:0 0 0 2px #184032,0 0 0 7px #ffcc7c91}
-.tv-ring-hit b{display:none}
-.tv-rings button:is([data-grade=correct],[data-grade=wrong]) .tv-ring-hit b{
-  position:absolute;display:grid;place-items:center;width:34px;height:34px;rotate:-54deg;
-  color:#102317;background:#a3f9c7;border:2px solid #fff4ca;border-radius:50%;
-  font:700 23px/1 var(--club-face);box-shadow:0 1px 5px 2px #010408bf;
+#trev-theater[data-lesson=LEVEL_0] #theater-deck .theater-slide-intro{
+  grid-template-columns:36% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:3%;background:none;
 }
-.tv-rings button[data-grade=wrong] .tv-ring-hit b{color:#fff4ca;background:#8e2c26}
-.tv-rings:has([data-grade=correct]) p{color:#a3f9c7}
-#trev-theater:has(.tv-rings [data-grade=correct]):has([data-tslide="0"].active) .tmf-quick-btn[data-tmact=go]{
-  background:var(--club-metal);color:#161e19;border-color:#fff1c6;text-shadow:none;box-shadow:0 2px 0 #825724
+#trev-theater[data-lesson=LEVEL_0] .ts-hero-row{
+  position:relative;display:flex;align-items:end;justify-content:center;min-height:0;min-width:0;overflow:hidden;
+  background:linear-gradient(#170f0855,transparent 58%,#091c18),url(matchroom/snug.webp) center/cover;
+  border-radius:5px 5px 0 0;
 }
-#trev-theater:has(.tv-rings):has([data-tslide="0"].active) .tmf-next{
-  background:#0c231f;border-color:#d0ab5a69;color:#fff1cd;box-shadow:none
+#trev-theater[data-lesson=LEVEL_0] .ts-portrait-wrap{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;border-radius:0;background:none}
+#trev-theater[data-lesson=LEVEL_0] .theater-slide-img{
+  display:block;height:100%;width:100%;max-width:none;object-fit:contain;object-position:center bottom;padding-top:5px;
+  filter:drop-shadow(0 0 14px #ebbb6f38);
 }
-@media(prefers-reduced-motion:no-preference){
-  .tv-ring-hit b{animation:ring-score 1.45s ease-out forwards}
-  @keyframes ring-score{
-    0%{transform:scale(.48)}12%{transform:scale(1.25)}25%,85%{transform:scale(1);opacity:1}
-    100%{transform:scale(.85);opacity:0}
-  }
+#trev-theater[data-lesson=LEVEL_0] .ts-hero-meta{
+  position:relative;display:flex;flex-direction:column-reverse;align-items:center;
+  gap:7px;width:100%;background:linear-gradient(transparent,#061e18ed 72%,#061e18);padding:38px 10px 5px;
 }
-.theater-slide-intro>.tv-rings{container-type:size;flex:1 1 auto;min-height:152px;padding:4px 0}
-.theater-slide-intro>.tv-rings figure{width:min(100%,max(222px,calc(211cqh - 109px)),440px)}
-@media(min-width:781px) and (max-width:949px){
-  body:not(.phone-landscape) #trev-theater[data-lesson="LEVEL_0"] .theater-card{grid-template-columns:minmax(226px,27%) 1fr}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-foot button{font-size:14px;padding-inline:9px}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-cards .t-card:last-child{grid-column:1/-1}
+#trev-theater[data-lesson=LEVEL_0] .ts-title{font:400 clamp(26px,3vw,40px)/1.08 Anton;text-transform:uppercase;color:#fff1cd;margin:0;transform:skew(-4deg);text-shadow:0 2px 5px #061510}
+#trev-theater[data-lesson=LEVEL_0] .ts-hero-badge{display:block;text-transform:uppercase;letter-spacing:.08em;color:#f3ca82;font:800 11px var(--club-text);padding:0;border:0;background:none}
+#trev-theater[data-lesson=LEVEL_0] .ts-quote{
+  text-wrap:balance;margin:0;padding:13px 20px 18px;color:#f0e8d4;text-shadow:none;border:0;border-radius:0 0 5px 5px;box-shadow:none;
+  font:italic 400 clamp(16px,1.29vw,19px)/1.43 Fraunces,serif;background:#061e18;
 }
-@media(max-width:780px) and (max-height:805px){
-  #trev-theater[data-lesson="LEVEL_0"] .ts-purpose{display:none}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-slide-intro{gap:7px;padding-block:2px}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings{
+  grid-area:1/2/3/3;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:clamp(10px,2.5cqh,18px);container-type:size;background:none;border:0;min-height:0;min-width:0;padding:0;
 }
-@media(max-width:780px) and (max-height:680px){
-  #trev-theater[data-lesson="LEVEL_0"] .ts-hero-row :is(.theater-slide-img,.ts-portrait-wrap){width:48px;height:48px}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings strong{font:700 clamp(24px,5.6cqw,37px)/1.12 var(--club-face);color:#fff4d9;letter-spacing:.01em;margin:0}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings figure{
+  flex:none;display:grid;align-items:center;position:relative;margin:0;aspect-ratio:304/166;
+  width:min(100%,max(224px,calc((100cqh - 108px)*1.8313)));background:#041714;
+  border:1px solid #dcc18d59;border-radius:5px;overflow:hidden;
 }
-body.phone-landscape #trev-theater[data-lesson="LEVEL_0"] .theater-slide-intro{
-  display:grid;grid-template-columns:1.12fr 1fr;grid-template-rows:auto auto;align-content:center;
-  gap:6px 12px;padding-block:0;
+#trev-theater[data-lesson=LEVEL_0] .tv-rings :is(canvas,svg){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings canvas{mask-image:linear-gradient(to right,#000 35%,transparent 68%)}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings svg text{
+  font:700 21px var(--club-face);text-anchor:middle;dominant-baseline:central;fill:#c6bda8;
+  paint-order:stroke;stroke:#181615;stroke-width:2px
 }
-body.phone-landscape #trev-theater[data-lesson="LEVEL_0"] .ts-purpose{display:none}
-body.phone-landscape #trev-theater[data-lesson="LEVEL_0"] .ts-quote{display:grid;align-items:center;text-wrap:pretty}
-body.phone-landscape .theater-slide-intro>.tv-rings{grid-column:2;grid-row:1/3;min-height:min(48dvh,194px)}
-@media(orientation:landscape) and (max-height:350px){
-  body.phone-landscape #trev-theater[data-lesson="LEVEL_0"] .theater-card{padding-block:4px}
-  body.phone-landscape #trev-theater[data-lesson="LEVEL_0"] .theater-main{gap:3px}
-  body.phone-landscape #trev-theater[data-lesson="LEVEL_0"] .tmf-quick-btn{font:700 13px/1.15 var(--club-face);letter-spacing:.025em}
-  body.phone-landscape .theater-slide-intro>.tv-rings{min-height:160px}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings svg text:nth-child(2){fill:#fff0c4;font-size:30px}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings button{
+  z-index:1;position:static;grid-area:1/1;justify-self:stretch;margin-left:61%;margin-right:3%;
+  align-self:center;transform:none;padding:0;min-height:44px;height:24%;border-radius:4px;
+  border:1px solid #d6b679;font-size:clamp(16px,4.6cqw,25px);
 }
-@container (max-height:166px){
-  .tv-rings button{min-height:37px;font-size:16px}
-  .tv-rings strong{font-size:19px}
-  .tv-rings p{font-size:12px}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings [data-answer="1"]{margin-top:-19.5%}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings [data-answer="0"]{margin-top:21.65%}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings button:not([data-grade]){color:#ffe5a8;background:linear-gradient(145deg,#174d41,#0c352d);box-shadow:0 2px 0 #0006}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings .first-band{
+  fill:none;stroke:#ffe492;stroke-width:1.65;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 -1px 1px #17100c);
+}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings .first-band circle{stroke:#fff5c9}
+#trev-theater[data-lesson=LEVEL_0] .tv-ring-hit{
+  position:absolute;top:var(--band);left:26.974%;width:max(44px,19%);height:max(44px,21%);
+  display:flex;justify-content:center;transform:translate(-50%,-50%);
+}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings p{min-height:1.3em;font:600 clamp(14px,3.5cqw,18px)/1.27 var(--club-text);color:#f5e2b9;margin:0;text-align:center}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings:has([data-grade=correct]) p{color:#a1f3cc}
+#trev-theater[data-lesson=LEVEL_0] .tv-rings:has([data-grade=wrong]) p{color:#ffc5ad}
+#trev-theater[data-lesson=LEVEL_0] #theater-pager{
+  display:flex;justify-content:center;align-items:center;gap:5px;min-width:0;margin:0;padding:0;
+}
+#trev-theater[data-lesson=LEVEL_0] #theater-pager button{
+  min-height:38px;padding:5px 20px;font:700 15px/1 var(--club-text);color:#b2ccc1;
+  background:transparent;border:0;border-bottom:2px solid #75938745;border-radius:0;letter-spacing:.01em;
+}
+#trev-theater[data-lesson=LEVEL_0] #theater-pager [aria-current=page]{color:#ffe4ac;border-color:#ffe4ac}
+#trev-theater[data-lesson=LEVEL_0] #theater-pager [data-tmact=next]{font:400 24px/1 Arial;min-width:38px;padding:2px;border:0}
+#trev-theater[data-lesson=LEVEL_0] #theater-pager button:disabled{opacity:.33}
+#trev-theater[data-lesson=LEVEL_0] .theater-foot{
+  display:grid!important;grid-template-columns:auto auto 1fr;gap:26px;align-items:center;
+  padding-top:12px;margin:0;border-top:1px solid #a4b09942;
+}
+#trev-theater[data-lesson=LEVEL_0] .theater-foot>div{display:contents!important}
+#trev-theater[data-lesson=LEVEL_0] .theater-foot :is(#theater-skip,#theater-demo){
+  background:none;border:0;border-radius:0;box-shadow:none;letter-spacing:0;text-transform:none;
+  padding:0 5px;min-height:40px;font:700 15px/1.1 var(--club-text);color:#d1e8da;text-decoration:underline;text-underline-offset:4px;
+}
+#trev-theater[data-lesson=LEVEL_0] #theater-go{font-size:21px;justify-self:end;min-width:265px;min-height:50px}
+@media(min-width:781px) and (min-height:521px){
+ #trev-theater[data-lesson=LEVEL_0] .tv-rule{grid-template-areas:"board title" "board copy" "board choices";grid-template-columns:50% minmax(0,1fr);grid-template-rows:1fr auto 1fr;gap:18px 4%;align-items:start;padding:0 3% 0 0}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rule h3{font-size:clamp(25px,3vw,40px);align-self:end}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rule p{font-size:18px;line-height:1.5}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rule figure{align-self:stretch}
+}
+@media(max-width:780px) and (orientation:portrait),(max-width:549px){
+ body #trev-theater[data-lesson=LEVEL_0]{padding:6px}
+ body #trev-theater[data-lesson=LEVEL_0] .theater-card{width:min(100%,540px);height:min(96dvh,840px);padding:10px 14px 12px}
+ body #trev-theater[data-lesson=LEVEL_0] .theater-main{grid-template-rows:38px minmax(0,1fr) auto auto;gap:7px}
+ #trev-theater[data-lesson=LEVEL_0] .theater-top{font-size:11px}
+ #trev-theater[data-lesson=LEVEL_0] #theater-deck .theater-slide-intro{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);row-gap:7px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-row{display:flex;justify-content:start;align-items:center;gap:11px;background:none}
+ #trev-theater[data-lesson=LEVEL_0] .ts-portrait-wrap{position:relative;width:60px;height:60px;border-radius:50%;border:1px solid #eec580;background:url(matchroom/snug.webp) center/cover;overflow:hidden;flex:none}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-meta{flex-direction:column;align-items:start;padding:0;background:none;gap:5px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-badge{font-size:10px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-quote{background:none;font-size:14.5px;line-height:1.35;padding:0 2px 7px;border-bottom:1px solid #d3d8c442;border-radius:0}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings{grid-area:3/1;gap:10px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings figure{width:min(100%,max(222px,calc((100cqh - 87px)*1.8313)))}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings p{min-height:2.55em;max-width:100%}
+ #trev-theater[data-lesson=LEVEL_0] #theater-pager{gap:3px}
+ #trev-theater[data-lesson=LEVEL_0] #theater-pager button{min-width:0;padding-inline:3px;font-size:13px;flex:1}
+ #trev-theater[data-lesson=LEVEL_0] #theater-pager [data-tslide="2"]{flex:1.4}
+ #trev-theater[data-lesson=LEVEL_0] #theater-pager [data-tmact=next]{flex:none;min-width:36px}
+ #trev-theater[data-lesson=LEVEL_0] .theater-foot{grid-template-columns:1fr 1fr;gap:3px;padding-top:7px}
+ #trev-theater[data-lesson=LEVEL_0] #theater-go{grid-area:1/1/2/3;width:100%;min-width:0;min-height:46px;font-size:19px}
+ #trev-theater[data-lesson=LEVEL_0] .theater-foot :is(#theater-skip,#theater-demo){font-size:14px;min-height:38px}
+}
+@media(max-width:780px) and (orientation:portrait) and (max-height:638px){
+ body #trev-theater[data-lesson=LEVEL_0] .theater-card{height:calc(100dvh - 12px);padding:6px 10px}
+ body #trev-theater[data-lesson=LEVEL_0] .theater-main{gap:4px}
+ #trev-theater[data-lesson=LEVEL_0] #theater-deck .theater-slide-intro{row-gap:4px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-portrait-wrap{height:46px;width:46px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-quote{font-size:13.5px;line-height:1.27}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings{gap:6px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings strong{font-size:22px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings p{font-size:13.5px}
+ #trev-theater[data-lesson=LEVEL_0] .theater-foot{padding-top:4px;gap:1px}
+ #trev-theater[data-lesson=LEVEL_0] #theater-go{min-height:42px;font-size:18px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body #trev-theater[data-lesson=LEVEL_0]{padding:5px 8px}
+ body #trev-theater[data-lesson=LEVEL_0] .theater-card{width:100%;height:calc(100dvh - 10px);padding:5px 11px}
+ body #trev-theater[data-lesson=LEVEL_0] .theater-main{grid-template-rows:38px minmax(0,1fr) 44px;grid-template-columns:1fr;gap:6px}
+ #trev-theater[data-lesson=LEVEL_0] .theater-top{grid-area:1/1;justify-content:flex-end}
+ #trev-theater[data-lesson=LEVEL_0] #theater-tag{display:none}
+ #trev-theater[data-lesson=LEVEL_0] #theater-pager{grid-area:1/1;justify-self:start;gap:3px;z-index:1}
+ #trev-theater[data-lesson=LEVEL_0] #theater-pager button{font-size:14px;padding-inline:10px}
+ #trev-theater[data-lesson=LEVEL_0] #theater-deck{grid-area:2/1}
+ #trev-theater[data-lesson=LEVEL_0] #theater-deck .theater-slide-intro{grid-template-columns:39% minmax(0,1fr);column-gap:2%}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-row{background:none;justify-content:start;align-items:center;gap:8px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-portrait-wrap{position:relative;height:100%;max-height:105px;max-width:36%;border:0;background:url(matchroom/snug.webp) center/cover}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-meta{padding:0;background:none;align-items:start}
+ #trev-theater[data-lesson=LEVEL_0] .ts-title{font-size:24px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-badge{display:none}
+ #trev-theater[data-lesson=LEVEL_0] .ts-quote{font-size:14px;line-height:1.32;background:none;padding:8px 2px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings{gap:5px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings strong{font-size:23px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings p{font-size:13.5px;min-height:1.3em}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings figure{width:min(100%,max(222px,calc((100cqh - 61px)*1.8313)))}
+ #trev-theater[data-lesson=LEVEL_0] .theater-foot{gap:18px;padding-top:4px}
+ #trev-theater[data-lesson=LEVEL_0] .theater-foot :is(#theater-skip,#theater-demo){font-size:14px}
+ #trev-theater[data-lesson=LEVEL_0] #theater-go{min-height:40px;min-width:180px;font-size:17px}
+}
+@media(orientation:landscape) and (max-height:375px){
+ #trev-theater[data-lesson=LEVEL_0] #theater-pager button{font-size:13px;padding-inline:7px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-title{font-size:21px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-quote{font-size:13.5px;line-height:1.22}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings strong{font-size:21px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings p{min-height:2.55em}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings figure{width:min(100%,max(220px,calc((100cqh - 72px)*1.8313)))}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings button{min-height:38px}
 }
 
-/* Level 0. The illustration grows into free space in the story deck. */
+@media(max-width:780px) and (orientation:portrait) and (min-height:739px){
+ #trev-theater[data-lesson=LEVEL_0] #theater-deck .theater-slide-intro{row-gap:0}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-row{
+  height:clamp(94px,calc(90dvh - 590px),155px);
+  background:linear-gradient(90deg,#150e081a,#061e18 66%),url(matchroom/snug.webp) center 40%/cover;
+ }
+ #trev-theater[data-lesson=LEVEL_0] .ts-portrait-wrap{width:43%;height:100%;border-radius:0;border:0;background:none}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-meta{width:auto;padding-right:9px;gap:7px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-badge{line-height:1.4}
+ #trev-theater[data-lesson=LEVEL_0] .ts-title{font-size:clamp(29px,8vw,39px);line-height:1.12}
+ #trev-theater[data-lesson=LEVEL_0] .ts-quote{border:0;background:#061e18;border-radius:0 0 4px 4px;padding:9px 13px 12px;font-size:15px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings strong{font-size:clamp(25px,7.2vw,34px)}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings p{min-height:1.35em;font-size:15px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings{gap:14px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings figure{width:min(100%,max(222px,calc((100cqh - 100px)*1.8313)))}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings button{min-height:48px;font-size:19px}
+}
+@media(orientation:landscape) and (min-height:370px) and (max-height:520px){
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-row{
+  background:linear-gradient(90deg,#150e081a,#061e18 58%),url(matchroom/snug.webp) center 43%/cover;
+  border-radius:4px 4px 0 0;
+ }
+ #trev-theater[data-lesson=LEVEL_0] .ts-portrait-wrap{max-width:49%;max-height:none;background:none}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-meta{padding-right:7px;gap:6px;flex-direction:column}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-badge{display:block}
+ #trev-theater[data-lesson=LEVEL_0] .ts-title{font-size:clamp(22px,3vw,29px)}
+ #trev-theater[data-lesson=LEVEL_0] .ts-quote{background:#061e18;padding:7px 10px 9px}
+}
+@media(orientation:portrait) and (max-height:530px){
+ #trev-theater[data-lesson=LEVEL_0] .ts-portrait-wrap{height:36px;width:36px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-hero-badge{display:none}
+ #trev-theater[data-lesson=LEVEL_0] .ts-title{font-size:20px}
+ #trev-theater[data-lesson=LEVEL_0] .ts-quote{font-size:13.5px;line-height:1.18;padding-block:0 3px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings{gap:3px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings strong{font-size:19px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings p{font-size:13px;min-height:1.3em}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings button{min-height:36px}
+ #trev-theater[data-lesson=LEVEL_0] .tv-rings figure{width:min(100%,max(216px,calc((100cqh - 51px)*1.8313)))}
+ #trev-theater[data-lesson=LEVEL_0] .theater-foot{grid-template-columns:1fr 1fr 1.55fr;gap:0}
+ #trev-theater[data-lesson=LEVEL_0] #theater-go{grid-area:auto;min-height:40px;font-size:14px;padding-inline:3px}
+ #trev-theater[data-lesson=LEVEL_0] .theater-foot :is(#theater-skip,#theater-demo){font-size:13px;padding-inline:4px}
+}
 .tv-rule {
   width:100%;height:100%;min-height:0;display:grid;
   grid-template-areas:"title" "copy" "board" "choices";
@@ -524,50 +656,6 @@ body.phone-landscape .tv-rule h3{font-size:23px}
 body.phone-landscape .tv-rule p{font-size:14px;line-height:1.35}
 body.phone-landscape .tv-rule figure{align-self:stretch}
 body.phone-landscape .tr-buttons button{min-height:39px;font-size:17px}
-@media(min-width:781px){
-  body:not(.phone-landscape) #trev-theater[data-lesson="LEVEL_0"] .theater-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:6px 0}
-  body:not(.phone-landscape) #trev-theater[data-lesson="LEVEL_0"] .theater-cards .t-card{padding:10px 8px;grid-column:auto}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-title{margin-right:6px}
-  .t-card .tv-rule{height:auto;flex:1;grid-template-rows:auto 1fr clamp(141px,18vh,171px) auto;gap:7px}
-  .t-card .tv-rule h3{color:#f8d087;font-size:19px;gap:6px}
-  .t-card .tv-rule h3 small{font-size:17px;padding-right:5px}
-  .t-card .tv-rule p{font-size:13px;line-height:1.4}
-  .t-card .tr-buttons{gap:4px}
-  .t-card .tr-buttons button{font-size:16px;min-height:38px}
-  .t-card .tr-buttons b{font-size:17px;gap:8px}
-  .t-card .tr-buttons em{padding-inline:7px}
-}
-
-@media(min-width:781px) and (max-height:820px){
-  #trev-theater[data-lesson="LEVEL_0"] .theater-scroll{gap:6px}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-title{font-size:clamp(30px,4.8vh,40px);margin:2px 6px 5px 0}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-purpose{padding:7px 12px}
-}
-@media(min-width:781px) and (max-height:681px){
-  #trev-theater[data-lesson="LEVEL_0"] .theater-purpose{display:none}
-}
-@media(min-width:781px) and (max-width:970px){
-  body:not(.phone-landscape) #trev-theater[data-lesson="LEVEL_0"] .theater-cards .t-card{padding:8px 4px}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-cards{gap:5px}
-  .t-card .tv-rule h3{font-size:17px}
-  .t-card .tv-rule h3 small{display:none}
-  .t-card .tr-buttons button{font-size:14px;min-width:36px}
-  .t-card .tr-buttons{gap:2px}
-  .t-card .tr-buttons b{width:46%;gap:4px;font-size:15px}
-  .t-card .tr-buttons em{padding-inline:4px}
-}
-@media(min-width:781px) and (max-width:1079px){
-  #trev-theater[data-lesson="LEVEL_0"] .theater-scroll{gap:6px}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-title{margin:2px 6px 5px 0}
-  .t-card .tv-rule{grid-template-rows:auto 1fr min(16.5vw,153px) auto}
-}
-@media(min-width:781px) and (max-height:635px){
-  body:not(.phone-landscape) #trev-theater[data-lesson="LEVEL_0"] .theater-card{padding-block:9px}
-  body:not(.phone-landscape) #trev-theater[data-lesson="LEVEL_0"] .theater-main{max-height:calc(92vh - 24px);gap:5px}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-cards{margin-block:0}
-  #trev-theater[data-lesson="LEVEL_0"] .theater-quote{font-size:15px;padding:6px 10px}
-}
-
 /* A page change never moves Play or Watch to another thumb. */
 #trev-theater .tmf-actions .tmf-quick-btn{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px}
 #trev-theater .tmf-actions .tmf-go{background:var(--club-metal);color:#182015;border-color:#ffeca6;text-shadow:none}

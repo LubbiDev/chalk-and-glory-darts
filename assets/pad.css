@@ -1,5 +1,4 @@
 html .pad-focus:focus{outline:3px solid #96ffe0!important;outline-offset:-3px!important;box-shadow:0 0 0 2px #052b25!important}
-body.using-pad.oche-pulling #aim-oche-hint{visibility:hidden}
 #input-desk{
   padding:0;margin:auto;width:min(910px,98vw);max-width:100vw;max-height:min(94dvh,820px);overflow:auto;
   background:linear-gradient(118deg,#0a2b23,#041411 85%);color:#fff6dd;overscroll-behavior:contain;

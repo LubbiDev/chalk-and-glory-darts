@@ -1,5 +1,5 @@
-import {pubBook,sceneFor} from '../game/lingo.mjs?v=124';
-import {trevClips} from '../audio/voices.mjs?v=124';
+import {pubBook,sceneFor} from '../game/lingo.mjs?v=148';
+import {trevClips,clipEdits} from '../audio/voices.mjs?v=148';
 // Independent of the coaching bubble. The commentary can never close an
 // exercise, move a button or consume the player's next throw.
 export function createBanter({mastery,cast,audio,coach}){
@@ -91,7 +91,10 @@ export function createBanter({mastery,cast,audio,coach}){
   }
   function play(id,{sample=false,allowInGhost=false,checkout=false,current=null,rival=false,reaction=null,bed='',liveVisit=false}={}){
     if((!reaction&&!(id in pubBook))||(!sample && (mastery.data.quietBar||(!allowInGhost&&document.body.classList.contains('in-lobby')))))return false;
-    const quick=!!reaction||id==='lipstick';
+    // In a live leg, give the score before the opponent steps up.
+    // Bev's reply only follows the full line about the roof.
+    const scoreOnly=liveVisit&&!sample&&id==='maximum';
+    const quick=!!reaction||id==='lipstick'||scoreOnly;
     if(quick&&!sample&&source?.story&&source.live())return false;
     const number=quick?dart:visit;
     const live=()=>number===(quick?dart:visit)&&(!current||current());
@@ -101,11 +104,12 @@ export function createBanter({mastery,cast,audio,coach}){
     }))return true;
     stop();
     const seq=serial;
-    const credit=bed||(id==='lipstick'?'T20':'');
+    const credit=bed||(id==='lipstick'?'T20':scoreOnly?'180':'');
     if(!sample&&!checkout)source={ticket:seq,live,story:!quick,
       label:quick?(credit&&'Earlier '+credit):'Last visit'};
     const response=rival&&id==='breakfast'&&coach.pickFresh('rival_26');
-    const lines=reaction?[reaction]:response ? [{who:'trev',txt:response.txt,clipId:response.cid}]
+    const lines=scoreOnly?[{who:'trev',clipId:'trev_spec_180',txt:clipEdits.trev_spec_180.caption}]
+      : reaction?[reaction]:response ? [{who:'trev',txt:response.txt,clipId:response.cid}]
       : sceneFor(id,sample?take:mastery.data.sayings[id],{checkout});
     // Keep the next player quip in reserve when a different scene plays.
     if(!sample&&!response&&!checkout&&!reaction){
@@ -141,7 +145,7 @@ export function createBanter({mastery,cast,audio,coach}){
       next();
       if(!audio.enabled||!coach.voiceOn)return;
       if(line.clipId && coach.voiceMode==='cockney'){
-        trevClips.play(line.clipId,{forceReplay:sample,live:!!reaction,onAudioMeta:d=>next(Math.max(hold,d*1000+320)),
+        trevClips.play(line.clipId,{forceReplay:sample,live:!!reaction||scoreOnly,onAudioMeta:d=>next(Math.max(hold,d*1000+320)),
           onFallback:()=>next(),onEnd:()=>next(Math.max(hold*.8,performance.now()-start+260))});
       }else if(mastery.data.readExtras || coach.voiceMode!=='cockney'){
         next(hold*1.45);

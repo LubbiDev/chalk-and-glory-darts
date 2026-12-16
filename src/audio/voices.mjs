@@ -1,11 +1,39 @@
-import { audio } from './mix.mjs?v=124';
+import { audio } from './mix.mjs?v=148';
 
 // Edit points, in seconds, against the unpadded studio recording.
 // Sentence numbers are zero-based in the voice manifest.
 export const clipEdits=Object.freeze({
+  // These lesson captions select the rehearsed phrases. Loading a clip
+  // by ID alone still gives the full master for review.
+  kev_demo_b60_0:Object.freeze({liveOnly:true,lesson:true,start:0,duration:2.52,length:5.0997083,db:0,caption:"Want Double 16 from below 60?"}),
+  kev_below60_d18:Object.freeze({liveOnly:true,lesson:true,start:4.245,duration:8.35,length:12.9785,db:0,caption:"On 51, 1 plus 4 is 5, stick 1 in front for Single 15. Watch 42 in the lower half: 2 plus 4 is Single 6!"}),
+  kev_lesson_l6_g44:Object.freeze({liveOnly:true,lesson:true,start:0,duration:5.555,length:10.56,db:0,sentence:0,caption:"Level 6 is the Golden 44: forty-four two-dart finishes from 60 to 110!"}),
+  kev_l6_step_reds:Object.freeze({liveOnly:true,lesson:true,start:1.74,duration:5.235,length:10.4,db:0,caption:"Now meet the five Red Outlaws — 73, 81, 83, 86, and 93."}),
+  kev_demo_miss20_2:Object.freeze({liveOnly:true,lesson:true,start:0,duration:5.708,length:11.4562917,db:0,caption:"On 90 to 95: Bull keeps the last digit, so 93 leaves 43."}),
+  kev_try_ok:Object.freeze({liveOnly:true,lesson:true,start:0.16,duration:3.14,length:5.04,db:0,caption:"Bang on! See how fast that clicked on the board?"}),
+  kev_trap_dodge:Object.freeze({liveOnly:true,lesson:true,start:0,duration:1.447,length:8.08,db:0,caption:"Brilliant board management!"}),
+  trev_alt_handover:Object.freeze({liveOnly:true,lesson:true,start:0,duration:1.775,length:3.7219583,db:0,caption:"Fair play mate, still gets the job done."}),
+  // Both of these masters still play in full elsewhere. Only the exact
+  // caption below selects a passage, with a separate cache entry for each.
+  kev_reply_mum_regulars:Object.freeze({full:"Muuuum, not in front of the regulars! I'm doing the maths demonstration! Right, back to the board!",passages:Object.freeze({
+    back:Object.freeze({lesson:true,start:3.74,duration:1.16,length:4.9087083,db:0,caption:"Right, back to the board!"}),
+    demo:Object.freeze({lesson:true,start:1.91,duration:2.99,length:4.9087083,db:0,caption:"I'm doing the maths demonstration! Right, back to the board!"}),
+  })}),
+  kev_tip_sods:Object.freeze({full:"Sod's Law check! Always count how many darts are left in your hand! Down to one dart on 62, 66, or 70? Bin the 2-dart route and throw Treble 10 to leave Double 16, Double 18, or Tops next visit!",passages:Object.freeze({
+    darts:Object.freeze({lesson:true,start:0.0,duration:4.29,length:15.2247917,db:0,caption:"Sod's Law check! Always count how many darts are left in your hand!"}),
+  })}),
+  // Whole targets in the pauses between practice throws. The same
+  // four beds and clock positions apply to both throwing techniques.
+  trev_oche_t20:Object.freeze({liveOnly:true,start:0.91,duration:1.52,length:10.83704,db:0,caption:"12 o'clock, Treble 20!"}),
+  trev_oche_t19:Object.freeze({liveOnly:true,start:2.025,duration:1.695,length:10.38725,db:0,caption:"Treble 19 at 7 o'clock!"}),
+  trev_oche_t18:Object.freeze({liveOnly:true,start:2.874,duration:1.466,length:10.97646,db:0,caption:"Treble 18 at 1 o'clock"}),
+  trev_oche_bull:Object.freeze({liveOnly:true,start:0,duration:1.45,length:9.57575,db:0,caption:"Last one — dead centre"}),
   // Short live reads are complete clauses in the existing recordings.
   // Keep these captions next to the edit points, including any level
   // trim measured on just that phrase. Longer lessons use the full take.
+  // The number and the roof joke run together in this take. Keep
+  // Trev's original onset and let the final vowel fall into the crowd.
+  trev_spec_180:Object.freeze({liveOnly:true,start:0,duration:.786,length:1.84,db:0,taper:.046,caption:"One hundred and eighty!"}),
   bev_voice_match_call:Object.freeze({liveOnly:true,start:0,duration:2.39,length:7.5655,db:0,caption:"Right, move aside Trevor, I've got this!"}),
   bev_voice_inside_halve:Object.freeze({liveOnly:true,start:1.007,duration:1.66,length:6.7727,db:0,caption:"No drama at all, sweetheart!"}),
   bev_voice_miss_honest:Object.freeze({liveOnly:true,start:5.063,duration:1.817,length:6.9008,db:0,caption:"Shake it off, next one's yours!"}),
@@ -50,24 +78,28 @@ export class StudioClipEngine {
   cancelPending() {
     this.latestReqId++;
   }
-  async loadClip(clipId, live=false) {
+  async loadClip(clipId, live=false, passage=null) {
     if (!clipId) return null;
-    const cue=Object.hasOwn(clipEdits,clipId)?clipEdits[clipId]:null;
+    const source=Object.hasOwn(clipEdits,clipId)?clipEdits[clipId]:null;
+    if(passage && !Object.values(source?.passages||{}).includes(passage))return null;
+    const cue=source?.passages?passage:source;
     const edit=cue?.liveOnly&&!live?null:cue;
-    const key=edit?.liveOnly?clipId+':live':clipId;
+    const key=passage?clipId+':'+passage.start:edit?.liveOnly?clipId+':live':clipId;
     if (this.cache.has(key)) return this.cache.get(key);
     if (this.inFlight.has(key)) return this.inFlight.get(key);
     const p = (async () => {
       try {
         if (!audio.ctx && audio.enabled) audio.unlock();
         if (!audio.ctx) return null;
-        const resp = await fetch(`assets/trev_voice/${clipId}.mp3?v=124`);
+        const resp = await fetch(`assets/trev_voice/${clipId}.mp3?v=148`);
         if (!resp.ok) return null;
         const ab = await resp.arrayBuffer();
         let buf = await audio.ctx.decodeAudioData(ab.slice(0));
         // Use the approved phrases without changing the source MP3s.
         if(edit){
           if(buf.duration<edit.start+edit.duration)return null;
+          // A different or truncated take must not leak past a sentence.
+          if(edit.lesson&&(buf.duration<edit.length-.002||buf.duration>edit.length+.097))return null;
           const rate=buf.sampleRate;
           // Some decoders include the 1105-sample MP3 encoder delay.
           const padded=edit.length?buf.duration-edit.length>.033:buf.duration>12.91;
@@ -80,8 +112,18 @@ export class StudioClipEngine {
             const data=take.getChannelData(ch);
             data.set(buf.getChannelData(ch).subarray(first,first+data.length));
             if(gain!==1)for(let i=0;i<data.length;i++)data[i]*=gain;
-            for(let i=0;i<rate*.015;i++)data[i]*=i/(rate*.015);
-            for(let i=0;i<rate*.025;i++)data[data.length-1-i]*=i/(rate*.025);
+            if(edit.lesson){
+              // Shape only the quiet edges, as in the listening prints.
+              const a=Math.round(rate*.010), b=Math.round(rate*.020);
+              for(let i=0;i<a;i++)data[i]*=Math.sin(i*Math.PI/(2*(a-1)))**2;
+              for(let i=0;i<b;i++)data[data.length-1-i]*=Math.sin(i*Math.PI/(2*(b-1)))**2;
+            }else if(edit.taper){
+              const n=Math.round(rate*edit.taper);
+              for(let i=0;i<n;i++)data[data.length-1-i]*=Math.sin(i*Math.PI/(2*(n-1)))**2;
+            }else{
+              for(let i=0;i<rate*.015;i++)data[i]*=i/(rate*.015);
+              for(let i=0;i<rate*.025;i++)data[data.length-1-i]*=i/(rate*.025);
+            }
           }
           buf=take;
         }
@@ -99,7 +141,7 @@ export class StudioClipEngine {
   preload(ids = []) {
     ids.forEach(id => { this.loadClip(id); });
   }
-  async play(clipId, { onStart, onEnd, onFallback, onAudioMeta, forceReplay = false, live = false } = {}) {
+  async play(clipId, { onStart, onEnd, onFallback, onAudioMeta, forceReplay = false, live = false, isCurrent = null, passage = null } = {}) {
     if (!clipId) { if (onFallback) onFallback(); return false; }
     // Guard against rapid duplicate triggers of the exact same clip (which would chop word #1 and restart from 0ms)
     const now = performance.now();
@@ -107,8 +149,9 @@ export class StudioClipEngine {
       return true;
     }
     const reqId = ++this.latestReqId;
-    const buf = await this.loadClip(clipId,live);
-    if (reqId !== this.latestReqId) return true; // superseded by newer callout
+    const buf = await this.loadClip(clipId,live,passage);
+    const canStart = () => reqId === this.latestReqId && (!isCurrent || isCurrent());
+    if (!canStart()) return true; // superseded during fetch or decoding
     if (!buf) {
       if (onFallback) onFallback();
       return false;
@@ -116,7 +159,7 @@ export class StudioClipEngine {
     if (onAudioMeta) { try { onAudioMeta(buf.duration); } catch (_) {} }
     this.lastPlayedId = clipId;
     this.lastPlayedAt = performance.now();
-    audio.playVoiceBuffer(buf, { rate: 1.0, onStart, onEnd });
+    audio.playVoiceBuffer(buf, { rate: 1.0, onStart, onEnd, canStart: isCurrent ? canStart : null });
     return true;
   }
 }

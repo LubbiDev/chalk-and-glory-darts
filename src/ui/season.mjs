@@ -1,10 +1,10 @@
-import {headshot} from './portraits.mjs?v=124';
-import {partnerDouble} from './bulletin.mjs?v=124';
-import {createCalendar,formLabels,matchDay} from './campaign.mjs?v=124';
-import {queueScores,calendar,divisions,nextYear,position,rankings,promotion,groupTable,pairsFor,tourState,choosePartner} from '../game/season.mjs?v=124';
-import {rivalCount} from '../game/exhibition.mjs?v=124';
-import {rivalById} from '../game/circuit.mjs?v=124';
-import {FORM} from '../bots.mjs?v=124';
+import {headshot} from './portraits.mjs?v=148';
+import {partnerDouble} from './bulletin.mjs?v=148';
+import {createCalendar,formLabels,matchDay} from './campaign.mjs?v=148';
+import {queueScores,calendar,divisions,nextYear,position,rankings,promotion,groupTable,pairsFor,shortRule,tourState,choosePartner} from '../game/season.mjs?v=148';
+import {rivalCount} from '../game/exhibition.mjs?v=148';
+import {rivalById} from '../game/circuit.mjs?v=148';
+import {FORM} from '../bots.mjs?v=148';
 const name=id=>id==='you'?'You':rivalById(id)?.name||'To be decided';
 const short=id=>id==='you'?'You':rivalById(id)?.short||'–';
 const money=n=>'£'+n.toLocaleString('en-GB');
@@ -62,7 +62,15 @@ function drawPage(s,index){
   const a=past?{rounds:past.rounds,entries:past.field,event:calendar[index]}:s.active;
   const {kind,title}=a.event;
   const tables=kind==='group'?[a.entries.slice(0,4),a.entries.slice(4)]:kind==='swiss'?[a.entries]:[];
-  const cards=a.rounds.map((round,i)=>`<section><b>${kind==='queue'?'From '+queueScores[i]:'Round '+(i+1)}</b>${round.map(g=>`<p class="${g.players.includes('you')?'mine':''}"><strong>${short(g.players[g.won])}</strong> beat ${short(g.players[1-g.won])}</p>`).join('')}</section>`);
+  const cards=a.rounds.map((round,i)=>{
+    const rule=shortRule(a.event,i);
+    const label=kind==='queue'?'From '+queueScores[i]:rule.title+(rule.sets>1?' · Sets':'');
+    return `<section><b>${label}</b>${round.map(g=>{
+      const score=rule.sets>1?rule.sets+'–'+past.finalSets[1-g.won]:
+        rule.legs>1?rule.legs+'–'+(g.legs-rule.legs):'beat';
+      return `<p class="${g.players.includes('you')?'mine':''}"><strong>${short(g.players[g.won])}</strong> ${score} ${short(g.players[1-g.won])}</p>`;
+    }).join('')}</section>`;
+  });
   const next=!past?s.next:null;
   const queue=kind==='queue'?`<div class="wt-order">${a.entries.map((id,i)=>`<div class="${id==='you'?'mine':''} ${a.rounds.some(row=>row[0].players[1-row[0].won]===id)?'out':''}"><span>${i+1}</span>${icon(id)}<b>${short(id)}</b><small>${queueScores[Math.max(0,i-1)]} in</small></div>`).join('')}</div>`:'';
   return `<section class="wt-draw"><span class="wt-tag">${a.event.month} &nbsp; / &nbsp; ${a.event.format}</span><h2>${title}</h2>

@@ -8,7 +8,7 @@ import {
   isProEvOptimalOpener,
   getProEvMasterclassDeck,
   SHORTCUT_EFFICIENCY_PCT,
-} from './pro-routes.mjs?v=124';
+} from './pro-routes.mjs?v=148';
 
 export const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export const SECTOR_INDEX = Object.fromEntries(SECTORS.map((s, i) => [s, i]));
@@ -762,9 +762,9 @@ export const LEVEL_5_STAMPS = [
     index: 0,
     icon: '🔧',
     short: '1·Core Dbls',
-    title: 'Stamp 1 · Core Below-60 Formulas (D20 · D16 · D18)',
+    title: 'Stamp 1 · Set up D20, D16, D18, D8 and D10',
     color: '#8ee8ae',
-    mantra: 'To find the single, take 40 off for D20, 32 for D16 or 36 for D18. Check it falls between 1 and 20.',
+    mantra: 'To find the single, subtract the points you want left. D20 scores 40, D16 scores 32, D18 scores 36, D8 scores 16 and D10 scores 20.',
     targetReps: 4,
     hasFlash: false,
   },
@@ -776,7 +776,7 @@ export const LEVEL_5_STAMPS = [
     short: '2·50 & Wedges',
     title: 'Stamp 2 · 50 Playbook, 46/48 Safe Wedges & Traps',
     color: '#f6d57a',
-    mantra: '50 (2–3 darts) → T10/S10 · 46 → 10/6 wire · 48 → 16/8 wire · Aim HIGH on 52/56/60 · NEVER throw 25 on 41/45/49 (Bull busts)!',
+    mantra: 'On 50 try the 10s. Compare the 10 and 6 wire on 46 with 16 and 8 on 48. On 41, 45 or 49 a dart aimed at 25 could hit bull and bust.',
     targetReps: 4,
     hasFlash: true,
   },
@@ -786,9 +786,9 @@ export const LEVEL_5_STAMPS = [
     index: 2,
     icon: '🎯',
     short: '3·All Dbls',
-    title: 'Stamp 3 · All Pub Doubles Cold (D14/D4 +2 · D12 +6)',
+    title: 'Stamp 3 · All pub doubles',
     color: '#b7c9ff',
-    mantra: 'All 4s (D14/D4) = +2 · All 8s (D18/D8) = +4 · D12 = +6! Lock every below-60 setup cold before the Level 5 Trial.',
+    mantra: 'D14 scores 28, D4 scores 8 and D12 scores 24. Take that value off the full score to find your single.',
     targetReps: 4,
     hasFlash: false,
   },
@@ -962,6 +962,13 @@ export function dealSlate(stampId,rng=Math.random){
   })};
 }
 
+// A setup drill names the double. Other singles can leave a legal
+// finish too, so show what the chosen single actually leaves on a miss.
+function singleBlank(score,targetD,choices,tip,method){
+  const left=bedValue(targetD);
+  return {score,targetD,prefix:score+' →',suffix:'→ '+targetD+' ('+left+')',
+    answer:'S'+(score-left),choices,tip,method};
+}
 export function buildExtendedFillSlatePuzzle(stampId) {
   if (G44_STAMP_BY_ID[stampId]) return buildFillSlatePuzzle(stampId);
   if (stampId === 'l2_trebles') {
@@ -995,23 +1002,24 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 5 STAMP 1/3',
-      title: 'Find the Setup Single',
-      mantra: 'Take the double’s value off your score. Leave 40 for D20, 32 for D16 or 36 for D18. The setup single must score 1–20.',
-      stripLabel: '3 CORE DOUBLE FORMULAS',
+      title: 'Find the single',
+      mantra: 'Work back from the double. Subtract its points to find your single.',
+      summary: 'Same score, different double. On 31, S15 leaves D8 (16). S11 leaves D10 (20).',
+      stripLabel: 'Starting score, single and double',
       strip: [
-        { score: 47, tag: 'D20: S7', cls: 'green' },
-        { score: 57, tag: 'D20: S17', cls: 'green' },
-        { score: 38, tag: 'D16: −2', cls: 'rule' },
-        { score: 48, tag: 'D16: −2', cls: 'rule' },
-        { score: 52, tag: 'D16 Cap', cls: 'rule' },
-        { score: 45, tag: 'D18: +4', cls: 'bull' },
-        { score: 51, tag: 'D18: +4', cls: 'bull' },
+        { score: 47, tag: 'S7 D20', cls: 'green' },
+        { score: 41, tag: 'S9 D16', cls: 'rule' },
+        { score: 51, tag: 'S19 D16', cls: 'rule' },
+        { score: 52, tag: 'S20 D16', cls: 'rule' },
+        { score: 39, tag: 'S3 D18', cls: 'bull' },
+        { score: 48, tag: 'S12 D18', cls: 'bull' },
+        { score: 56, tag: 'S20 D18', cls: 'bull' },
       ],
       blanks: [
-        { score: 47, prefix: '47 → D20 (off 40): tap', suffix: '', answer: 'S7', choices: ['S7', 'S17', 'S9', 'S5'], tip: 'Straight off 40: 47 − 40 = 7 → Single 7 leaves D20!' },
-        { score: 38, prefix: '38 → D16 (8 − 2): tap', suffix: '(lower half)', answer: 'S6', choices: ['S6', 'S16', 'S8', 'S10'], tip: 'D16 lower half (33–41): 8 − 2 = 6 → Single 6 leaves 32 (D16)!' },
-        { score: 48, prefix: '48 → D16 (8 − 2 + 10): tap', suffix: '(upper half)', answer: 'S16', choices: ['S16', 'S6', 'S18', 'S12'], tip: 'D16 upper half (42–51): 8 − 2 = 6, stick a 1 in front → Single 16 leaves D16!' },
-        { score: 45, prefix: '45 → D18 (5 + 4): tap', suffix: '', answer: 'S9', choices: ['S9', 'S19', 'S7', 'S13'], tip: 'All 8s (D18/D8) = +4: 5 + 4 = 9 → Single 9 leaves 36 (D18)!' },
+        singleBlank(41,'D16',['S9','S19','S11','S1'],'41 − 30 = 11. Take off 2 more for S9. That leaves 32.','For tops (D20), 47 − 40 = 7. For D16 take off 30, then 2.'),
+        singleBlank(51,'D16',['S19','S9','S11','S1'],'Same double, ten more. 51 − 30 = 21. Take off 2 for S19.','Same double. This time your score is ten higher.'),
+        singleBlank(39,'D18',['S3','S13','S9','S7'],'Just count from 36 to 39. Three points, so S3 leaves D18.','D18 needs 36. Count up to 39.'),
+        singleBlank(56,'D18',['S20','S16','S10','S4'],'From 36 to 40 is 4, then 16 more. Aim high in S20. T20 would bust.','Count 4 from 36 to 40. How far from 40 to 56?'),
       ],
     };
   }
@@ -1019,24 +1027,30 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 5 STAMP 2/3',
-      title: '50 Playbook, 46/48 Safe Wedges & Bust Traps',
-      mantra: 'Check both neighbouring singles and work back from the double. On 41, 45 or 49, aiming for 25 risks a bust if you hit the bull.',
+      title: 'Two ways out',
+      mantra: 'On 46 and 48, check both singles beside the wire. On 50, check the single below your treble.',
+      summary: 'On 41, 45 or 49, aiming for 25 risks a bust if you hit the bull.',
       stripLabel: 'BELOW-60 SAFE WEDGES & BUST TRAPS',
       strip: [
-        { score: 41, tag: 'NO 25!', cls: 'red', hole: true },
-        { score: 45, tag: 'NO 25!', cls: 'red', hole: true },
+        { score: 41, tag: '25 risk', cls: 'red', hole: true },
+        { score: 45, tag: '25 risk', cls: 'red', hole: true },
         { score: 46, tag: '10 / 6', cls: 'green' },
         { score: 48, tag: '16 / 8', cls: 'green' },
-        { score: 49, tag: 'NO 25!', cls: 'red', hole: true },
+        { score: 49, tag: '25 risk', cls: 'red', hole: true },
         { score: 50, tag: 'T10 D10', cls: 'rule' },
         { score: 52, tag: 'Aim Hi', cls: 'bull' },
         { score: 56, tag: 'Aim Hi', cls: 'bull' },
       ],
       blanks: [
-        { score: 46, prefix: '46 Safe Wedge: aim wire between S10 (D18) &', suffix: '(D20)', answer: 'S6', choices: ['S6', 'S14', 'S16', 'S8'], tip: '10 and 6 sit next to each other! S10 leaves D18 (36), S6 leaves D20 (40)!' },
-        { score: 48, prefix: '48 Safe Wedge: aim wire between S16 (D16) &', suffix: '(D20)', answer: 'S8', choices: ['S8', 'S12', 'S10', 'S14'], tip: '16 and 8 are neighbours! S16 leaves D16 (32), S8 leaves D20 (40)!' },
-        { score: 50, prefix: 'From 50, which treble', suffix: 'leaves D10 and keeps a finish if it lands single?', answer: 'T10', choices: ['T10', 'BULL', 'S14', 'T18'], tip: 'T10 leaves D10, and if you slip into S10 you STILL leave D20 (40)!' },
-        { score: 49, prefix: '49 (No-25 Trap!): skip 25 (Bull busts!) — play', suffix: '→ D16', answer: 'S17', choices: ['S17', '25', 'S19', 'S11'], tip: 'Never throw 25 on 41/45/49 — hitting Bull (50) busts! S17 leaves D16 (32) cleanly!' },
+        singleBlank(46,'D20',['S6','S14','S16','S8'],'S10 leaves D18. Next door, S6 leaves tops.',
+          'S10 leaves D18. Which single next to 10 leaves tops?'),
+        singleBlank(48,'D20',['S8','S12','S10','S14'],'S16 leaves D16. Next door, S8 leaves tops.',
+          'S16 leaves D16. Which single next to 16 leaves tops?'),
+        { score: 50, prefix: '50 →', suffix: '→ D10 (20)', answer: 'T10', choices: ['T10','T14','T16','T18'],
+          method: 'Which treble leaves D10 and keeps tops if you hit the single?',
+          tip: 'T10 leaves 20 for D10. S10 leaves 40 for tops.' },
+        singleBlank(49,'D16',['S17','25','S19','S11'],'S17 leaves 32. Outer 25 leaves D12. Bull would bust.',
+          'Find a wide single. A dart at 25 could hit bull and bust.'),
       ],
     };
   }
@@ -1044,22 +1058,24 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 5 STAMP 3/3',
-      title: 'The Other Pub Doubles (All 4s +2 · D12 +6)',
-      mantra: 'A last-digit shortcut gives just the final digit. Check the whole single by taking twice the double number off your score.',
-      stripLabel: 'COMPLETE LAST-DIGIT CHEAT SHEET',
+      title: 'Pick the setup single',
+      mantra: 'Work back from the double. Double its number for the points you need left. Subtract those points from your score.',
+      stripLabel: 'Points each double scores',
       strip: [
-        { score: 40, tag: 'D20: 0', cls: 'green' },
-        { score: 32, tag: 'D16: −2', cls: 'rule' },
-        { score: 36, tag: 'D18: +4', cls: 'bull' },
-        { score: 28, tag: 'D14: +2', cls: 'green' },
-        { score: 24, tag: 'D12: +6', cls: 'rule' },
-        { score: 16, tag: 'D8: +4', cls: 'bull' },
+        { score: 40, tag: 'D20', cls: 'green' },
+        { score: 32, tag: 'D16', cls: 'rule' },
+        { score: 36, tag: 'D18', cls: 'bull' },
+        { score: 28, tag: 'D14', cls: 'green' },
+        { score: 24, tag: 'D12', cls: 'rule' },
+        { score: 20, tag: 'D10', cls: 'green' },
+        { score: 16, tag: 'D8', cls: 'bull' },
+        { score: 8, tag: 'D4', cls: 'green' },
       ],
       blanks: [
-        { score: 34, prefix: '34 → D14 (All 4s: 4 + 2): tap', suffix: '', answer: 'S6', choices: ['S6', 'S4', 'S8', 'S10'], tip: 'All 4s = +2: 4 + 2 = 6 → S6 leaves 28 (D14)!' },
-        { score: 41, prefix: '41 → D12 (D12 +6: 1 + 6 + 10): tap', suffix: '', answer: 'S17', choices: ['S17', 'S7', 'S9', 'S13'], tip: 'D12 = +6: 41 − 24 = 17 → S17 leaves 24 (D12)!' },
-        { score: 31, prefix: '31 → D8 (All 8s: 1 + 4 + 10): tap', suffix: '', answer: 'S15', choices: ['S15', 'S5', 'S11', 'S7'], tip: '31 − 16 = 15 → S15 leaves D8 (16)!' },
-        { score: 58, prefix: '58 → D20 (straight off 40): tap', suffix: '', answer: 'S18', choices: ['S18', 'S8', 'S19', 'S17'], tip: '58 − 40 = 18 → S18 leaves D20 (40)!' },
+        singleBlank(37,'D14',['S9','S19','S7','S5'],'28 to 30 is 2. Add 7 more for S9.'),
+        singleBlank(41,'D12',['S17','S7','S9','S13'],'41 − 24 = 17. S17 leaves D12.'),
+        singleBlank(31,'D8',['S15','S5','S11','S7'],'16 to 20 is 4. Add 11 more for S15.'),
+        singleBlank(58,'D20',['S18','S8','S19','S17'],'58 − 40 = 18. S18 leaves tops.'),
       ],
     };
   }
@@ -1247,24 +1263,24 @@ export function buildExtendedCoasterFlashDeck(stampId, rng = Math.random) {
   };
   if (stampId === 'l5_s2_wedges') {
     const buckets = [
-      { id: 'wedge', icon: '🍕', label: 'Safe Wedge / 50', sub: 'Wire hits two doubles' },
-      { id: 'high', icon: '⬆️', label: 'Aim High (S20/S18)', sub: 'Treble busts!' },
-      { id: 'no25', icon: '🚫', label: 'No-25 Bust Trap', sub: 'Bull (50) busts!' },
+      { id: 'wedge', icon: '🍕', label: 'Wire or 10s', sub: 'Two ways out' },
+      { id: 'high', icon: '⬆️', label: 'Single 20', sub: 'Above T20' },
+      { id: 'no25', icon: '🚫', label: 'S13 or S17', sub: 'Avoid bull' },
     ];
     const items = shuffle([
-      { score: 46, bucket: 'wedge', route: '10 / 6 Wire', explain: '46 is the 10/6 Safe Wedge (S10→D18, S6→D20)!' },
-      { score: 48, bucket: 'wedge', route: '16 / 8 Wire', explain: '48 is the 16/8 Safe Wedge (S16→D16, S8→D20)!' },
-      { score: 50, bucket: 'wedge', route: 'T10 → D10', explain: '50 Playbook (2–3 darts): T10→D10, and S10 still leaves D20!' },
-      { score: 52, bucket: 'high', route: 'Aim High S20', explain: 'On 52, hitting T20 (60) BUSTS — aim high in fat S20 for D16!' },
-      { score: 56, bucket: 'high', route: 'Aim High S20', explain: 'On 56, hitting T20 (60) BUSTS — aim high in fat S20 for D18!' },
-      { score: 49, bucket: 'no25', route: 'S17 → D16', explain: 'NEVER aim 25 on 41/45/49 — hitting Bull (50) busts! Go S17→D16!' },
-      { score: 45, bucket: 'no25', route: 'S13 → D16', explain: 'NEVER aim 25 on 45 — hitting Bull (50) busts! Go S13→D16 or S5→D20!' },
+      { score: 46, bucket: 'wedge', goal: 'Keep D18 and tops in play', route: '10 / 6 wire', explain: 'S10 leaves D18. S6 leaves tops.' },
+      { score: 48, bucket: 'wedge', goal: 'Keep D16 and tops in play', route: '16 / 8 wire', explain: 'S16 leaves D16. S8 leaves tops.' },
+      { score: 50, bucket: 'wedge', goal: 'Keep D10 and tops in play', route: 'T10 or S10', explain: 'T10 leaves D10. S10 leaves tops.' },
+      { score: 52, bucket: 'high', goal: 'Leave D16 with a single', route: 'S20 → D16', explain: 'Aim high. T20 would bust.' },
+      { score: 56, bucket: 'high', goal: 'Leave D18 with a single', route: 'S20 → D18', explain: 'Aim high. T20 would bust.' },
+      { score: 49, bucket: 'no25', goal: 'Leave D16 with a single', route: 'S17 → D16', explain: 'Outer 25 leaves D12. Bull busts.' },
+      { score: 45, bucket: 'no25', goal: 'Leave D16 with a single', route: 'S13 → D16', explain: 'Outer 25 leaves D10. Bull busts.' },
     ]).slice(0, 6);
     return {
       stampId,
       kicker: 'PUB COASTER FLASH · BELOW-60 SAFETY BLITZ',
-      title: 'Spot the Below-60 Play!',
-      prompt: 'Safe wedge, Aim-High bust risk, or No-25 trap? Slam the right coaster fast!',
+      title: 'Find the setup',
+      prompt: 'Pick the play that fits the call.',
       buckets,
       cards: items,
     };
@@ -1509,35 +1525,35 @@ export const HALVING_CHAINS = [
 
 // Stage 1: Below-60 Double Smiths
 export const BELOW_60_ITEMS = [
-  { id: 'B60_38_D16', score: 38, targetD: 'D16', setup: ['S6'], tier: 'core', cue: 'D16 (-2): 8 - 2 = 6 (lower half) -> S6 D16' },
-  { id: 'B60_41_D16', score: 41, targetD: 'D16', setup: ['S9'], tier: 'core', no25Trap: true, cue: 'D16 (-2): 1 - 2 wraps to 9 (lower half 33-41) -> S9 D16 (NEVER aim 25: Bull busts!)' },
-  { id: 'B60_45_D16', score: 45, targetD: 'D16', setup: ['S13'], tier: 'core', no25Trap: true, cue: 'D16 (-2): 5 - 2 = 3 (upper half 42-51) -> S13 D16 (NEVER aim 25: Bull busts!)' },
-  { id: 'B60_49_D16', score: 49, targetD: 'D16', setup: ['S17'], tier: 'core', no25Trap: true, cue: 'D16 (-2): 9 - 2 = 7 (upper half 42-51) -> S17 D16 (NEVER aim 25: Bull busts!)' },
-  { id: 'B60_51_D16', score: 51, targetD: 'D16', setup: ['S19'], tier: 'core', cue: 'D16 (-2): 1 - 2 wraps to 9 (upper half) -> S19 D16' },
-  { id: 'B60_52_D16', score: 52, targetD: 'D16', setup: ['S20'], tier: 'core', aimHigh: true, cue: 'D16 ceiling (52): Aim high S20 -> D16 (no single for 53+!)' },
-  { id: 'B60_39_D18', score: 39, targetD: 'D18', setup: ['S3'], tier: 'core', cue: 'D18 scores 36. Take 36 off 39 to get S3.' },
-  { id: 'B60_42_D18', score: 42, targetD: 'D18', setup: ['S6'], tier: 'core', cue: 'D18 (+4): 2 + 4 = 6 (lower half! S6, NOT S16) -> S6 D18' },
-  { id: 'B60_48_D18', score: 48, targetD: 'D18', setup: ['S12'], tier: 'core', cue: 'D18 scores 36. Take 36 off 48 to get S12.' },
-  { id: 'B60_54_D18', score: 54, targetD: 'D18', setup: ['S18'], tier: 'core', cue: 'D18 (+4): 4 + 4 = 8 (upper half: 3x18=54) -> S18 D18' },
-  { id: 'B60_56_D18', score: 56, targetD: 'D18', setup: ['S20'], tier: 'core', aimHigh: true, cue: 'D18 ceiling (56): Aim high S20 -> D18' },
-  { id: 'B60_25_D8',  score: 25, targetD: 'D8',  setup: ['S9'], tier: 'core', cue: 'All the 8s = +4! 5 + 4 = 9 (lower half 17-25) -> S9 D8' },
-  { id: 'B60_31_D8',  score: 31, targetD: 'D8',  setup: ['S15'], tier: 'core', cue: 'All the 8s = +4! 1 + 4 = 5 (upper half 26-35) -> S15 D8' },
-  { id: 'B60_35_D8',  score: 35, targetD: 'D8',  setup: ['S19'], tier: 'core', cue: 'All the 8s = +4! 5 + 4 = 9 (upper half) -> S19 D8' },
-  { id: 'B60_57_D20', score: 57, targetD: 'D20', setup: ['S17'], tier: 'core', cue: 'Read off 40 -> S17 D20 (never throw 25: Bull leaves 7)' },
-  { id: 'B60_53_D20', score: 53, targetD: 'D20', setup: ['S13'], tier: 'core', cue: 'Read off 40 -> S13 D20 (exceeds D16 cap 52!)' },
-  { id: 'B60_31_D10', score: 31, targetD: 'D10', setup: ['S11'], tier: 'core', cue: 'Read off 20 -> S11 D10' },
+  { id: 'B60_38_D16', score: 38, targetD: 'D16', setup: ['S6'], tier: 'core', cue: '38 − 30 = 8. Take off 2 more for S6. That leaves D16.' },
+  { id: 'B60_41_D16', score: 41, targetD: 'D16', setup: ['S9'], tier: 'core', no25Trap: true, cue: '41 − 30 = 11. Take off 2 more for S9. That leaves D16.' },
+  { id: 'B60_45_D16', score: 45, targetD: 'D16', setup: ['S13'], tier: 'core', no25Trap: true, cue: '45 − 30 = 15. Take off 2 more for S13. That leaves D16.' },
+  { id: 'B60_49_D16', score: 49, targetD: 'D16', setup: ['S17'], tier: 'core', no25Trap: true, cue: '49 − 30 = 19. Take off 2 more for S17. That leaves D16.' },
+  { id: 'B60_51_D16', score: 51, targetD: 'D16', setup: ['S19'], tier: 'core', cue: '51 − 30 = 21. Take off 2 more for S19. That leaves D16.' },
+  { id: 'B60_52_D16', score: 52, targetD: 'D16', setup: ['S20'], tier: 'core', aimHigh: true, cue: '52 − 30 = 22. Take off 2 more for S20. Aim high to leave D16.' },
+  { id: 'B60_39_D18', score: 39, targetD: 'D18', setup: ['S3'], tier: 'core', cue: '39 is 3 above 36. S3 leaves D18.' },
+  { id: 'B60_42_D18', score: 42, targetD: 'D18', setup: ['S6'], tier: 'core', cue: '36 to 40 is 4. Add 2 more for S6. That leaves D18.' },
+  { id: 'B60_48_D18', score: 48, targetD: 'D18', setup: ['S12'], tier: 'core', cue: '36 to 40 is 4. Add 8 more for S12. That leaves D18.' },
+  { id: 'B60_54_D18', score: 54, targetD: 'D18', setup: ['S18'], tier: 'core', cue: '36 to 40 is 4. Add 14 more for S18. That leaves D18.' },
+  { id: 'B60_56_D18', score: 56, targetD: 'D18', setup: ['S20'], tier: 'core', aimHigh: true, cue: '36 to 40 is 4. Add 16 more for S20. Aim high to leave D18.' },
+  { id: 'B60_25_D8',  score: 25, targetD: 'D8',  setup: ['S9'], tier: 'core', cue: '25 − 16 = 9. S9 leaves D8.' },
+  { id: 'B60_31_D8',  score: 31, targetD: 'D8',  setup: ['S15'], tier: 'core', cue: '31 − 16 = 15. S15 leaves D8.' },
+  { id: 'B60_35_D8',  score: 35, targetD: 'D8',  setup: ['S19'], tier: 'core', cue: '35 − 16 = 19. S19 leaves D8.' },
+  { id: 'B60_57_D20', score: 57, targetD: 'D20', setup: ['S17'], tier: 'core', cue: '57 − 40 = 17. S17 leaves tops.' },
+  { id: 'B60_53_D20', score: 53, targetD: 'D20', setup: ['S13'], tier: 'core', cue: '53 − 40 = 13. S13 leaves tops.' },
+  { id: 'B60_31_D10', score: 31, targetD: 'D10', setup: ['S11'], tier: 'core', cue: '31 − 20 = 11. S11 leaves D10.' },
   { id: 'B60_50_2D',  score: 50, targetD: 'ANY', setup: ['T10','S18','S14','S10'], darts: 2, aimHigh: true, tier: 'core',
     cue: '50 Playbook (2-3 darts): T10 D10 (miss S10->40!), S10 D20, S18 D16 (aim high!), or S14 D18' },
   { id: 'B60_46_WDG', score: 46, targetD: 'ANY', setup: ['S10','S6'], wedge: ['S10','S6'], tier: 'core',
     cue: '46 "10/6 Slice of Pizza": S10->D18, S6->D20, T10->D8, T6->D14!' },
   { id: 'B60_48_WDG', score: 48, targetD: 'ANY', setup: ['S8','S16'], wedge: ['S8','S16'], tier: 'core',
     cue: '48 "16/8 Real Estate": S8->D20, S16->D16, T8->D12 (only T16 busts!)' },
-  { id: 'B60_37_D14', score: 37, targetD: 'D14', setup: ['S9'], tier: 'exp', cue: 'All the 4s = +2! 7 + 2 = 9 (lower half 29-37) -> S9 D14' },
-  { id: 'B60_44_D14', score: 44, targetD: 'D14', setup: ['S16'], tier: 'exp', cue: 'All the 4s = +2! 4 + 2 = 6 (upper half 38-47) -> S16 D14' },
-  { id: 'B60_17_D4',  score: 17, targetD: 'D4',  setup: ['S9'], tier: 'exp', cue: 'All the 4s = +2! 7 + 2 = 9 (lower half 9-17) -> S9 D4' },
-  { id: 'B60_27_D4',  score: 27, targetD: 'D4',  setup: ['S19'], tier: 'exp', cue: 'All the 4s = +2! 7 + 2 = 9 (upper half 18-27) -> S19 D4' },
-  { id: 'B60_31_D12', score: 31, targetD: 'D12', setup: ['S7'], tier: 'exp', cue: 'D12 (+6): 1 + 6 = 7 (lower half 25-33) -> S7 D12' },
-  { id: 'B60_41_D12', score: 41, targetD: 'D12', setup: ['S17'], tier: 'exp', cue: 'D12 (+6): 1 + 6 = 7 (upper half 34-43) -> S17 D12' },
+  { id: 'B60_37_D14', score: 37, targetD: 'D14', setup: ['S9'], tier: 'exp', cue: '37 − 28 = 9. S9 leaves D14.' },
+  { id: 'B60_44_D14', score: 44, targetD: 'D14', setup: ['S16'], tier: 'exp', cue: '44 − 28 = 16. S16 leaves D14.' },
+  { id: 'B60_17_D4',  score: 17, targetD: 'D4',  setup: ['S9'], tier: 'exp', cue: '17 − 8 = 9. S9 leaves D4.' },
+  { id: 'B60_27_D4',  score: 27, targetD: 'D4',  setup: ['S19'], tier: 'exp', cue: '27 − 8 = 19. S19 leaves D4.' },
+  { id: 'B60_31_D12', score: 31, targetD: 'D12', setup: ['S7'], tier: 'exp', cue: '31 − 24 = 7. S7 leaves D12.' },
+  { id: 'B60_41_D12', score: 41, targetD: 'D12', setup: ['S17'], tier: 'exp', cue: '41 − 24 = 17. S17 leaves D12.' },
 ];
 
 // Stage 3: Sod's Law — Live Miss Rule, 1-Dart Abandonment & Safety Plays
@@ -4141,7 +4157,7 @@ export function audit501Decision(rem, dartsLeft, aimedBed, rivalScore, rivalName
     }
     if (leaves % 2 === 1 || leaves < 2 || leaves > 40) {
       const pref = preferredDoubleSetup(rem, favDouble);
-      const prefTip = pref ? `${pref.single} -> ${pref.targetD} (${pref.formulaTag})` : 'D16 (-2) or D18 (+4)';
+      const prefTip = pref ? `${pref.single} -> ${pref.targetD} (${pref.formulaTag})` : 'Leave 32 for D16 or 36 for D18';
       return { grade: 'bad', tag: 'ODD LEAVE', demoId: 'kev_tip_below60',
         msg: `Suboptimal setup — ${aimedBed.code} on ${rem} leaves ${leaves < 2 ? 'a bust' : leaves > 40 ? `${leaves} (not a 1-dart double!)` : `odd ${leaves}`}! Try ${prefTip}!` };
     }
@@ -4202,8 +4218,8 @@ export function preferredDoubleSetup(score, favDouble = 'D20') {
       const band = score <= 41 ? 'lower half (33-41)' : score <= 51 ? 'upper half (42-51)' : 'D16 ceiling (52)';
       return {
         score, favDouble: fav, targetD: 'D16', single: 'S' + s, singleVal: s,
-        formulaTag: 'D16 (-2)', isFallback: false, aimHigh: s === 20,
-        cue: `D16 (-2) · ${band}: ${score} − 32 = ${s}. S${s} leaves D16.`,
+        formulaTag: 'LEAVE 32', isFallback: false, aimHigh: s === 20,
+        cue: `D16 · ${band}. ${score} − 32 = ${s}. S${s} leaves D16.`,
       };
     }
     if (score > 52) {
@@ -4219,16 +4235,16 @@ export function preferredDoubleSetup(score, favDouble = 'D20') {
       const s = score - 16;
       return {
         score, favDouble: fav, targetD: 'D8', single: 'S' + s, singleVal: s,
-        formulaTag: 'D8 (+4)', isFallback: false, aimHigh: false,
-        cue: `All the 8s (+4): S${s} leaves D8 (16) on your 16s/8s side!`,
+        formulaTag: 'LEAVE 16', isFallback: false, aimHigh: false,
+        cue: `${score} − 16 = ${s}. S${s} leaves D8.`,
       };
     }
     if (score >= 9) {
       const s = score - 8;
       return {
         score, favDouble: fav, targetD: 'D4', single: 'S' + s, singleVal: s,
-        formulaTag: 'D4 (+2)', isFallback: false, aimHigh: false,
-        cue: `All the 4s (+2): S${s} leaves D4 (8)!`,
+        formulaTag: 'LEAVE 8', isFallback: false, aimHigh: false,
+        cue: `${score} − 8 = ${s}. S${s} leaves D4.`,
       };
     }
     const dVal = score > 4 ? 4 : 2;
@@ -4248,8 +4264,8 @@ export function preferredDoubleSetup(score, favDouble = 'D20') {
       const warn42 = score === 42 ? ' (S6, NOT S16!)' : '';
       return {
         score, favDouble: fav, targetD: 'D18', single: 'S' + s, singleVal: s,
-        formulaTag: 'D18 (+4)', isFallback: false, aimHigh: s === 20,
-        cue: `D18 (+4) · ${band}: ${score} − 36 = ${s}. S${s}${warn42} leaves D18.`,
+        formulaTag: 'LEAVE 36', isFallback: false, aimHigh: s === 20,
+        cue: `D18 · ${band}. ${score} − 36 = ${s}. S${s}${warn42} leaves D18.`,
       };
     }
     if (score > 56) {
@@ -4744,7 +4760,7 @@ export function build170GauntletStep(score) {
 const ALT_ODD_DOUBLES = new Set([19, 17, 15, 13, 11, 9, 7, 5, 3, 1]);
 const ALT_FAT_DOUBLES = new Set([20, 16, 18, 12, 10, 8, 4]);
 
-// Explains WHY the pro finish route beats a valid alternative route (powers Coach Trev -> Cousin Kev handovers!)
+// Compare a legal route with the chart at the point where they diverge.
 export function explainAltRouteTradeoff({
   score,
   chosenBed,
@@ -4787,6 +4803,14 @@ export function explainAltRouteTradeoff({
   const proRem1 = proOpener ? score - bedValue(proOpener) : null;
   const fdiProRem = proRem1 ? getFdiRule(proRem1) : null;
   const fdiChosenRem = remAfter > 0 ? getFdiRule(remAfter) : null;
+  // Compare the two leaves on a three-dart opener.
+  // On dart two the score here is the actual remainder after dart one.
+  const labels = {
+    proLabel, chosenLabel,
+    comparison: !proOpener ? '' : mode === 'tonplus'
+      ? `${score} · ${cCode} leaves ${remAfter}. ${proOpener} leaves ${proRem1}.`
+      : `${score} · ${chosenLabel} or ${proLabel}`,
+  };
 
   // 1. Unneeded BULL finish or BULL opener when pro leaves a larger outer double / treble target
   if ((chosenOut === 'BULL' && proDouble !== 'BULL') || (cCode === 'BULL' && proOpener !== 'BULL' && score <= 100)) {
@@ -4797,8 +4821,7 @@ export function explainAltRouteTradeoff({
       reasonKey: 'bull_risk',
       clipId: 'kev_alt_bull_risk',
       shortTag: 'BIGGER TARGET',
-      proLabel,
-      chosenLabel,
+      ...labels,
       kevLine: bullKevLine,
     };
   }
@@ -4810,8 +4833,7 @@ export function explainAltRouteTradeoff({
       reasonKey: 'odd_double',
       clipId: 'kev_alt_odd_double',
       shortTag: 'CLEAN HALVING',
-      proLabel,
-      chosenLabel,
+      ...labels,
       kevLine: chosenLabel+' works on '+score+'. Just inside '+chosenOut+', '+inside+'. Try '+proLabel+'. S'+proDNum+' inside leaves D'+(proDNum/2)+'.',
     };
   }
@@ -4825,8 +4847,7 @@ export function explainAltRouteTradeoff({
       reasonKey: 'fdi_speed',
       clipId: 'kev_alt_fdi_speed',
       shortTag: `RULE OF ${fdi.sum}`,
-      proLabel,
-      chosenLabel,
+      ...labels,
       kevLine: `${chosenLabel} still checks out on ${score} — pros use ${proLabel} because it locks straight into ${ruleTxt}, zero dividing mid-visit!`,
     };
   }
@@ -4839,8 +4860,7 @@ export function explainAltRouteTradeoff({
       reasonKey: 'wedge_setup',
       clipId: 'kev_alt_wedge_setup',
       shortTag: 'SAFER CHAIN',
-      proLabel,
-      chosenLabel,
+      ...labels,
       kevLine: `${chosenLabel} works on ${score}. Another way is ${proLabel}.${cover}`,
     };
   }
@@ -4857,8 +4877,7 @@ export function explainAltRouteTradeoff({
     reasonKey: 'single_miss',
     clipId: 'kev_alt_single_miss',
     shortTag: 'MISS INSURANCE',
-    proLabel,
-    chosenLabel,
+    ...labels,
     kevLine: `On ${score}, ${chosenLabel} works. Another option is ${proLabel}.${missDetail}`,
   };
 }
@@ -5425,7 +5444,7 @@ export function getLevelIntroDemo(stageId) {
       hook: 'For D16, leave 32. On 38, a single 6 does the job.',
       coachLines: [
         'For D16, take 32 off the score.',
-        '38 → 8 − 2 = 6 → Single 6 leaves 32 (D16)!',
+        '38 − 30 = 8. Take off 2 more for S6. That leaves D16.',
         'Untimed warm-up: click S6 on the board!',
       ],
       challenge: {
@@ -5510,9 +5529,9 @@ const PIP_ACT_META = {
     { act: 3, tag: 'PART 3/3 · RIVAL COLUMN PREP', short: 'Live Countdown & Column Chalk', focus: 'Full countdown + live Big Dave column prep for Chalker Shift I!' },
   ],
   LEVEL_5: [
-    { act: 1, tag: 'PART 1/3 · CORE FORMULAS', short: 'D20, D16 (−2) & D18 (+4)', focus: 'Last-digit setups + lower/upper-half split' },
+    { act: 1, tag: 'PART 1/3 · CORE FORMULAS', short: 'Set up a double', focus: 'Work back from D20, D16, D18, D8 or D10.' },
     { act: 2, tag: 'PART 2/3 · 50 PLAYBOOK & WEDGES', short: '50 Playbook, 46/48 & Aim High', focus: 'T10 D10, 10/6 & 16/8 wedges + Bull bust traps' },
-    { act: 3, tag: 'PART 3/3 · ALL BELOW-60 COLD', short: 'All Doubles & Setups Cold', focus: 'D20, D16, D18, D14, D12 & D4 cold setups before Trial!' },
+    { act: 3, tag: 'PART 3/3 · ALL BELOW-60 COLD', short: 'All Doubles & Setups Cold', focus: 'Set up any of the eight doubles without help.' },
   ],
   LEVEL_6: [
     { act: 1, tag: 'STAMPS 1–2 · GREENS & 60s (25)', short: 'Shrink 44 + All 10 Rule of 25', focus: 'Green Quick Wins, Bull Staircase & all 61–70 Rule of 25' },
@@ -5987,7 +6006,7 @@ export const TREV_THEATER_LESSONS = {
     tag: 'LEVEL 6 · KEV EXPLAINS THE GOLDEN 44 (5 PUB STAMPS)',
     title: 'The Golden 44: Shrink the List → Decade Rules → 5 Outlaws',
     clipId: 'kev_lesson_l6_g44',
-    quote: "Level 6 is the Golden 44: forty-four two-dart finishes from 60 to 110! Knock out 5 rule-breakers first, then 3 dead-easy patterns do the rest!",
+    quote: "Level 6 is the Golden 44: forty-four two-dart finishes from 60 to 110!",
     purpose: 'Use the slate and Flash to learn chart routes. Earn five stamps on the board, where every legal checkout counts.',
     cards: [
       { icon: '01', title: 'Start with the tens', body: 'On 60, single 20 leaves tops. A treble would bust. On 80 and 100, treble 20 leaves D10 and D20 respectively.' },
@@ -6130,6 +6149,14 @@ function checkoutCheck(score, first, last, prompt, method) {
     slate: { header: 'YOUR TURN', big: String(score), sub: method, lines: ['Pick the opening bed.', 'Then finish on a double.'] },
     successCallout: route + ' ✓', successText: `${route}. That’s the finish!`,
   };
+}
+
+function singleCheck(score, targetD, method, hint) {
+  const left = bedValue(targetD), single = score - left;
+  const check = checkoutCheck(score, 'S' + single, targetD, `On ${score}, which single leaves ${left}?`, method);
+  check.steps[0].hint = hint;
+  check.steps[0].nextPrompt = `${score} − ${single} = ${left}. Which double wins?`;
+  return check;
 }
 
 export const KEV_BOARD_DEMOS = {
@@ -6525,7 +6552,7 @@ export const KEV_BOARD_DEMOS = {
     id: 'kev_tip_red5',
     title: 'The 5 Red Outlaws (Final 5 Cold!)',
     shortLabel: '5 Red Outlaws',
-    clipId: 'kev_demo_red5_0',
+    clipId: 'kev_l6_step_reds',
     defaultDurSec: 19.35,
     captionText: "The 5 Red Outlaws (no formula — lock these 5 cold!): 73 = T19 D8 · 81 = T19 D12 · 83 = T17 D16 · 86 = T18 D16 · 93 = T19 D18!",
     beats: [
@@ -6651,123 +6678,108 @@ export const KEV_BOARD_DEMOS = {
         },
       },
     ],
-    practice: checkoutCheck(53, 'S13', 'D20', 'On 53, which single leaves 40?', 'Take 40 off the score.'),
+    practice: singleCheck(53, 'D20', 'Take 40 off the score.', '53 − 40 = 13. S13 leaves tops.'),
   },
 
   kev_below60_d18: {
     id: 'kev_below60_d18',
-    title: 'Below-60 for D18 (+4 Last-Digit Trick!)',
-    shortLabel: 'D18 (+4)',
+    title: 'Leave 36 for double 18',
+    shortLabel: 'D18 (36)',
     clipId: 'kev_below60_d18',
-    defaultDurSec: 16.72,
-    captionText: "Want Double 18 from below 60? Add 4 to the last digit! On 51, 1 plus 4 is 5, stick 1 in front for Single 15. Watch 42 in the lower half: 2 plus 4 is Single 6!",
+    defaultDurSec: 8.35,
+    captionText: "On 51, 1 plus 4 is 5, stick 1 in front for Single 15. Watch 42 in the lower half: 2 plus 4 is Single 6!",
     beats: [
       {
         at: 0.00, clear: true,
-        stepLabel: '1/3 · Leave double 18',
-        headline: 'Take 36 off your score to find the single you need.',
-        callout: { text: 'D18 = 36' },
-        overlays: { highlights: [{ code: 'D18', color: 0x7ae09f, opacity: 0.62, pulse: true }], numberRings: [{ sector: 18, color: 0x7ae09f, pulse: true }] },
-        slate: {
-          header: 'BELOW-60 · D18 (+4)',
-          big: 'LAST DIGIT +4',
-          sub: 'Works for D18 (36) AND D8 (16)!',
-          lines: ['• Lower Half (37–45): single 1–9', '• Upper Half (46–55): stick 1 in front (10–19)'],
-        },
-      },
-      {
-        at: 0.30, clear: true,
-        stepLabel: '2/3 · On 51',
-        headline: 'Aim for single 15, then double 18.',
+        stepLabel: '1/2 · On 51',
+        headline: 'D18 needs 36. Count 4 to 40, then 11 more to 51.',
         darts: [{ bed: 'S15', ringHex: 0xffd76a }, { bed: 'D18', ringHex: 0x7ae09f, delay: 0.35 }],
         overlays: { highlights: [{ code: 'S15', color: 0xffd76a, opacity: 0.48 }, { code: 'D18', color: 0x7ae09f, opacity: 0.58 }], link: ['S15', 'D18'] },
-        callout: { text: '51 − 15 = 36', bed: 'S15', style: 'gold' },
+        callout: { text: '4 + 11 = 15', bed: 'S15', style: 'gold' },
         slate: {
           header: 'D18 EXAMPLE · 51',
           big: '51 → S15 D18',
-          sub: '1 + 4 = 5 -> stick 1 in front = S15',
-          lines: ['• 51 − 15 = 36 (D18 ✓)', '• Now watch the famous 42 trap...'],
+          sub: '36 to 40 is 4. From 40 to 51 is 11.',
+          lines: ['4 + 11 = 15', '51 − 15 = 36 for D18'],
         },
       },
       {
-        at: 0.64, clear: true,
-        stepLabel: '3/3 · On 42',
-        headline: 'You’re only six above your double. Pick the single 6.',
+        at: 0.58, clear: true,
+        stepLabel: '2/2 · On 42',
+        headline: 'Four to 40, then two more. Single 6 leaves 36 for D18.',
         darts: [{ bed: 'S6', ringHex: 0xffd76a }, { bed: 'D18', ringHex: 0x7ae09f, delay: 0.35 }],
         overlays: { highlights: [{ code: 'S6', color: 0xffd76a, opacity: 0.48 }, { code: 'D18', color: 0x7ae09f, opacity: 0.58 }], trapBeds: ['S16'], link: ['S6', 'D18'] },
-        callout: { text: '42 − 6 = 36', bed: 'D18', style: 'ok' },
+        callout: { text: '4 + 2 = 6', bed: 'D18', style: 'ok' },
         slate: {
-          header: 'D18 TRAP · WATCH 42!',
+          header: 'D18 EXAMPLE · 42',
           big: '42 → S6 D18',
-          sub: 'S16 would leave 26 (D13)!',
-          lines: ['• 42 is under 46 -> Lower Half = S6!', '• Now try one yourself!'],
+          sub: 'Only 2 beyond 40 this time.',
+          lines: ['42 − 6 = 36 for D18', 'S16 would leave 26 for D13.'],
         },
       },
     ],
-    practice: checkoutCheck(48, 'S12', 'D18', 'On 48, which single leaves 36?', 'Take 36 off the score.'),
+    practice: singleCheck(48, 'D18', 'Four to 40. How many more to 48?',
+      'Count 4 to 40, then 8 more to 48. Try S12.'),
   },
 
   kev_tip_below60: {
     id: 'kev_tip_below60',
-    title: 'Below-60 for D16 (−2 Trick · Lower vs Upper Half)',
-    shortLabel: 'D16 (−2)',
+    title: 'Leave 32 for double 16',
+    shortLabel: 'D16 (32)',
     clipId: 'kev_demo_b60_0',
-    defaultDurSec: 22.46,
-    captionText: "Want Double 16 from below 60? Take 2 off the last digit! Lower Half (33–41) throws single 1–9 (38 → S6 D16). Upper Half (42–51) sticks a 1 in front (49 → S17 D16). Max setup is 52!",
+    defaultDurSec: 18.5,
+    captionText: "Want Double 16 from below 60?",
     beats: [
       {
         at: 0.00, clear: true,
         stepLabel: '1/3 · Leave double 16',
-        headline: 'Take 32 off what’s left. A single can set this up from 33 to 52.',
+        headline: 'Take off 30, then 2.',
         callout: { text: 'D16 = 32' },
         overlays: { highlights: [{ code: 'D16', color: 0x7ae09f, opacity: 0.62, pulse: true }], numberRings: [{ sector: 16, color: 0x7ae09f, pulse: true }] },
         slate: {
-          header: 'BELOW-60 · D16 (−2)',
-          big: 'LAST DIGIT −2',
-          sub: 'Lower Half (33–41) vs Upper Half (42–51)',
-          lines: [
-            '• Lower Half -> throw single 1–9',
-            '• Upper Half -> stick a 1 in front (10–19)',
-            '• Hard ceiling = 52 (S20 D16)!',
-          ],
+          header: 'SET UP D16',
+          big: 'Leave 32',
+          sub: 'Take off 30, then 2.',
+          lines: ['A single works from 33 to 52.'],
         },
       },
       {
-        at: 0.25, clear: true,
+        at: 0.14, clear: true,
         stepLabel: '2/3 · On 38',
-        headline: 'A single 6 leaves double 16.',
+        headline: '38 − 30 = 8. Take off 2 more for single 6.',
         darts: [{ bed: 'S6', ringHex: 0xffd76a }, { bed: 'D16', ringHex: 0x7ae09f, delay: 0.35 }],
         overlays: {
           highlights: [{ code: 'S6', color: 0xffd76a, opacity: 0.48 }, { code: 'D16', color: 0x7ae09f, opacity: 0.56 }],
           link: ['S6', 'D16'],
         },
-        callout: { text: '38 − 6 = 32', bed: 'S6', style: 'gold' },
+        callout: { text: '8 − 2 = 6', bed: 'S6', style: 'gold' },
         slate: {
-          header: 'D16 (−2) · LOWER HALF (33–41)',
+          header: 'D16 EXAMPLE · 38',
           big: '38 → S6 D16',
-          sub: '8 − 2 = 6 (single 1–9)',
-          lines: ['• 38 − 6 = 32 (D16 ✓)', '• Now compare Upper Half (42–51)...'],
+          sub: '38 − 30 = 8. Take off 2 more.',
+          lines: ['8 − 2 = 6', '38 − 6 = 32 for D16'],
         },
       },
       {
-        at: 0.60, clear: true,
+        at: 0.52, clear: true,
         stepLabel: '3/3 · On 49',
-        headline: 'You’re 17 above your double. Aim for the wide single.',
+        headline: '49 − 30 = 19. Take off 2 more for single 17.',
         darts: [{ bed: 'S17', ringHex: 0xffd76a }, { bed: 'D16', ringHex: 0x7ae09f, delay: 0.35 }],
         overlays: {
           highlights: [{ code: 'S17', color: 0xffd76a, opacity: 0.48 }, { code: 'D16', color: 0x7ae09f, opacity: 0.56 }],
           link: ['S17', 'D16'],
         },
-        callout: { text: '49 − 17 = 32', bed: 'S17', style: 'ok' },
+        callout: { text: '19 − 2 = 17', bed: 'S17', style: 'ok' },
         slate: {
-          header: 'D16 (−2) · UPPER HALF (42–51)',
+          header: 'D16 EXAMPLE · 49',
           big: '49 → S17 D16',
-          sub: '9 − 2 = 7 -> stick 1 in front = S17!',
-          lines: ['• 49 − 17 = 32 (D16 ✓)', '• Max setup = 52 (S20 D16) · Now try one!'],
+          sub: '49 − 30 = 19. Take off 2 more.',
+          lines: ['19 − 2 = 17', '49 − 17 = 32 for D16'],
         },
       },
     ],
-    practice: checkoutCheck(47, 'S15', 'D16', 'On 47, which single leaves 32?', 'Take 32 off the score.'),
+    practice: singleCheck(52, 'D16', 'Take off 30, then 2.',
+      '52 − 30 = 22. Take off 2 for S20. Aim above the treble.'),
   },
 
   kev_tip_safe_wedge: {
@@ -7839,9 +7851,10 @@ export const KEV_BOARD_DEMOS = {
     id: 'kev_tip_g44_greens',
     title: 'Golden 44 · Single or treble?',
     shortLabel: 'Green Shortcuts',
-    clipId: 'kev_g44_glint',
+    clipId: 'kev_reply_mum_regulars',
     defaultDurSec: 11.04,
-    captionText: "Ooh, that's one of the Golden 44! Memorise those forty-four two-dart routes and your checkout percentage shoots right up, zero hesitation and zero wasted darts!",
+    keepBoardTime: true,
+    captionText: "I'm doing the maths demonstration! Right, back to the board!",
     beats: [
       {
         at: 0.06, clear: true,
@@ -7928,14 +7941,14 @@ export const KEV_DEMO_BEAT_CLIPS = {
     { clipId: 'kev_demo_r35_4', durSec: 4.5, sayText: "Miss into the single and you always leave 70 — still a clean finish!" },
   ],
   kev_tip_below60: [
-    { clipId: 'kev_demo_b60_0', durSec: 4.0, sayText: "Want Double 16 from below 60? Easy — just take 2 off the last digit!" },
-    { clipId: 'kev_demo_b60_1', durSec: 5.0, sayText: "Lower half, 33 to 41: on 38, 8 minus 2 is 6 — hit Single 6, Double 16!" },
-    { clipId: 'kev_demo_b60_2', durSec: 5.6, sayText: "Upper half, 42 to 51: on 49, 9 minus 2 is 7 — stick a 1 in front for Single 17, Double 16!" },
+    { clipId: 'kev_demo_b60_0', durSec: 2.52, sayText: "Want Double 16 from below 60?" },
+    { clipId: 'kev_demo_b60_1', durSec: 7.12, sayText: "Lower half, 33 to 41: on 38, 8 minus 2 is 6 — hit Single 6, Double 16!" },
+    { clipId: 'kev_demo_b60_2', durSec: 8.86, sayText: "Upper half, 42 to 51: on 49, 9 minus 2 is 7 — stick a 1 in front for Single 17, Double 16!" },
   ],
   kev_tip_miss20: [
     { clipId: 'kev_demo_miss20_0', durSec: 6.2, sayText: "Miss Rule shortcut: to subtract a big single fast, drop 20 and add back! 116 minus 19: drop 20 to 96, add 1 for 97!" },
     { clipId: 'kev_demo_miss20_1', durSec: 5.0, sayText: "Same on 18: 104 minus 18 — drop 20 to 84, add 2 back for 86!" },
-    { clipId: 'kev_demo_miss20_2', durSec: 6.2, sayText: "On 90 to 95: Bull keeps the last digit, so 93 leaves 43. Outer 25 adds 5 to drop into the 60s, leaving 68!" },
+    { clipId: 'kev_demo_miss20_2', durSec: 5.708, sayText: "On 90 to 95: Bull keeps the last digit, so 93 leaves 43." },
   ],
   kev_rule40_43: [
     { clipId: 'kev_demo_r4043_0', durSec: 6.6, sayText: "Rule of 40 for Treble 20: drop the leading 1 and add 40! On 147: 47 plus 40 is 87 — straight to T17, D18!" },
@@ -7951,7 +7964,7 @@ export const KEV_DEMO_BEAT_CLIPS = {
     { clipId: 'kev_demo_audit_1', durSec: 6.0, sayText: "Switch to Treble 19 instead: Single 3 leaves 101 and Single 7 leaves 97 — zero dead wires on either side!" },
   ],
   kev_tip_red5: [
-    { clipId: 'kev_demo_red5_0', durSec: 5.0, sayText: "Five Golden 44 scores break every rule — knock these 5 Red Outlaws out first and the rest feel dead easy!" },
+    { clipId: 'kev_l6_step_reds', durSec: 5.235, sayText: "Now meet the five Red Outlaws — 73, 81, 83, 86, and 93." },
     { clipId: 'kev_demo_red5_1', durSec: 3.2, sayText: "First outlaw: 73 is Treble 19, Double 8!" },
     { clipId: 'kev_demo_red5_2', durSec: 3.0, sayText: "Number 2: 81 is Treble 19, Double 12!" },
     { clipId: 'kev_demo_red5_3', durSec: 3.0, sayText: "Number 3: 83 is Treble 17, Double 16!" },
@@ -7982,7 +7995,6 @@ for (const [did, beatSpecs] of Object.entries(KEV_DEMO_BEAT_CLIPS)) {
 }
 for (const [did, durSec] of Object.entries({
   kev_below60_d20: 9.2,
-  kev_below60_d18: 9.8,
   kev_tip_safe_wedge: 10.2,
   kev_tip_two_t19: 9.6,
   kev_switch_combos: 10.2,
@@ -8000,12 +8012,14 @@ export function getKevDemoForContext(ch, stage = 'LEVEL_6', favDouble = null) {
     if (ch.kind === 'marking' || ch.kind === 'sector_combo') return 'kev_tip_croupier';
     if (ch.kind === 'countdown301' || (ch.kind === 'match501' && ch.phase === 'chalk_rem')) return 'kev_tip_roundhop';
     if (ch.kind === 'below60') {
+      if (ch.chosenFirst) return null;
       const sc = ch.item && ch.item.score;
       const target = ch.item?.targetD;
       if (target === 'ANY' || (!target && [46, 48, 50].includes(sc))) return 'kev_tip_safe_wedge';
       const goal = target || favDouble;
       if (goal === 'D20') return 'kev_below60_d20';
       if (goal === 'D18') return 'kev_below60_d18';
+      if (target && target !== 'D16') return null;
       return 'kev_tip_below60';
     }
     if (ch.kind === 'fdi_pair') {

@@ -1,9 +1,10 @@
-import { createCoverLens } from './cover-view.mjs?v=124';
-import { createVisitLens } from './visit-lens.mjs?v=124';
-import { bedValue } from '../engine.mjs?v=124';
+import { createCoverLens } from './cover-view.mjs?v=148';
+import { createVisitLens } from './visit-lens.mjs?v=148';
+import { openPlayMiss } from './play-miss.mjs?v=148';
+import { bedValue } from '../engine.mjs?v=148';
 import { tableNumbers, callsPerRound, beginTable, currentCall, recordCall, tableReport,
-  coverTargets, chooseCover, showPair, pairTotal,
-  answerFor, calculation, correction, method, ladder } from '../game/treble-table.mjs?v=124';
+  coverTargets, chooseCover, showPair, pairTotal, leaveCall,
+  answerFor, calculation, correction, method, ladder, threeTrebles } from '../game/treble-table.mjs?v=148';
 
 const button=(key,text,extra='')=>`<button type="button" data-tt="${key}" ${extra}>${text}</button>`;
 const visit=q=>q.beds.reduce((sum,b)=>sum+bedValue(b),0);
@@ -142,21 +143,26 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
       </div><p>Example throws. Only your sums count.</p>`;
     title.focus({preventScroll:true});
   }
-  function next(){
-    q=currentCall(round);
+  function next(leave=false){
+    q=leave?leaveCall():currentCall(round);
     if(!q)return summary();
     first=undefined;entry='';solved=wrong=helped=false;
     if(q.kind==='choose')return chooseLine();
     root.dataset.state='call';
-    const [task,desc]=prompt(q);
+    const [task,desc]=leave?['You were on '+q.prior,'What’s left after these three darts?']:prompt(q);
     title.textContent=task;
     detail.removeAttribute('role');detail.textContent=desc;
     get('.tt-task').className='tt-task'+(chalk(q)||showPair(q)?' tt-arithmetic':'');
-    panel.innerHTML=`<div class="tt-readout"><div><label for="tt-input">${rim(q)?'Rim number':'Your call'}</label>
+    panel.innerHTML=`<div class="tt-readout"><div><label for="tt-input">${leave?'Score left':rim(q)?'Rim number':'Your call'}</label>
       <output id="tt-input" tabindex="-1" aria-live="polite">—</output></div>
-      ${button('hint','Hint','aria-describedby="tt-help"')}<span class="tt-sr" id="tt-help">Using a hint counts as help.</span></div>
+      ${button('hint','Hint','aria-describedby="tt-help"')}<span class="tt-sr" id="tt-help">${leave?'Your round is complete.':'Using a hint counts as help.'}</span></div>
       <div class="tt-keys" role="group" aria-label="Number pad">${pad}</div>`;
-    draw(q);track();title.focus({preventScroll:true});
+    draw(q);track();
+    if(leave){
+      key('pick').textContent='Results';
+      get('#tt-turn').textContent='Finish the leg';
+    }
+    title.focus({preventScroll:true});
   }
   function start(n,skip){
     round=beginTable({mode,target:n,cold:skip,variant:variant++});
@@ -183,6 +189,7 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
   }
   function finishCall(reveal){
     solved=true;
+    if(q.kind==='leave')return playLeave(reveal);
     round=recordCall(round,{first:first??null,helped:helped||reveal});
     const last=round.answers.at(-1);
     result=tableReport(round);
@@ -191,16 +198,35 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
     const label=!another?'See results':another.kind==='choose'?'Next visit':
       showThird(another)?'See dart three':chalk(another)?'Next dart':'Next call';
     const line=clean?banter(q,round.answers.length-1):q.scored?'We’ll try that one again in a moment.':'Keep this one for another go.';
+    // Show the shortcut once as the ladder completes, or after a slip.
+    // Never print the total during a cold call or a masked reverse prompt.
+    const firstVisit=chalk(q)||round.cold&&round.answers.length===1;
+    const trick=(firstVisit||q.kind==='triple'&&!clean)&&threeTrebles(q.beds);
     root.dataset.state='feedback';
     get('.tt-task').className='tt-task tt-arithmetic';
-    title.textContent=cover?(q.kind==='pair'?'First two':'Pair plus last dart'):rim(q)?'Treble '+q.number:'The working';
+    title.textContent=cover?(q.kind==='pair'?'First two':'Pair plus last dart'):rim(q)?'Treble '+q.number:trick?trick.title:'The working';
     detail.textContent=calculation(q);
     draw(q,true);track();
+    if(trick&&q.scored&&!clean)get('#tt-turn').textContent+=' · Back after two calls';
     panel.innerHTML=`<div class="tt-reply" aria-live="polite" id="tt-reply">
       <small>${clean?'✓ ':''}${mark}</small><strong>${rim(q)?'T':''}${last.answer}</strong>
-      <p>${line}</p></div>${button('next',label+' ›','class="tt-gold" aria-describedby="tt-reply tt-detail"')}`;
+      ${trick?`<p>Ten lots, take one back!</p><b class="tt-shortcut">${trick.working}</b>`:`<p>${line}</p>`}
+      </div>${button('next',label+' ›','class="tt-gold" aria-describedby="tt-reply tt-prompt tt-detail"')}`;
     key('next').focus({preventScroll:true});
     if(result)onFinish?.({...result,answers:result.answers.map(a=>({...a,beds:a.beds.slice()}))});
+  }
+  function playLeave(show=false){
+    if(show){
+      root.dataset.state='feedback';
+      get('.tt-task').className='tt-task tt-arithmetic';
+      get('#tt-turn').textContent='The working';
+      title.textContent='What’s left';
+      detail.textContent=calculation(q);
+      panel.innerHTML=`<div class="tt-reply"><small>Next visit</small><strong>${answerFor(q)}</strong><p>Three fresh darts.</p></div>
+        ${button('play','Step up ›','class="tt-gold" aria-describedby="tt-detail"')}`;
+      return key('play').focus({preventScroll:true});
+    }
+    openPlayMiss({stage:'LEVEL_2',board:studio.board,studio,onClose:()=>summary(true)});
   }
   function call(){
     if(!entry||solved)return;
@@ -212,12 +238,13 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
     get('.tt-readout').classList.add('tt-error');
     assist(correction(q,guess));
   }
-  function summary(){
+  function summary(back=false){
     const {target:n,clean,assisted,errors,recalled,answers}=result;
     const misses=answers.filter(a=>a.retry&&!a.clean);
     const focus=misses[0]?.number||n;
     root.dataset.state='finish';
     q=null;track();
+    if(!cover)key('pick').textContent='Pick a bed';
     get('.tt-task').className='tt-task';
     let note='',again=misses.length?'Rebuild T'+focus+' ›':round.cold?'New mix ›':'Straight to the call ›';
     if(cover){
@@ -243,9 +270,9 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
         assisted+' with help · '+errors+' missed<br>Recovered '+recalled+' of '+(assisted+errors)}</p>
       ${note?'<p>'+note+'</p>':''}</div>
       ${button('again',again,'class="tt-gold" aria-describedby="tt-score"')}
-      ${button('done','Done')}`;
+      ${!cover&&n===18?`<div class="tt-leave">${button('leave','Finish the leg ›')}${button('done','Done')}</div>`:button('done','Done')}`;
     get('.tt-report').id='tt-score';
-    key('again').focus({preventScroll:true});
+    key(back?'leave':'again').focus({preventScroll:true});
     key('again').onclick=()=>start(focus,!cover&&!misses.length);
   }
   function togglePicker(){
@@ -268,6 +295,11 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
   }
   function press(id){
     if(id==='close'||id==='done')return root.close();
+    if(id==='leave')return next(true);
+    if(q?.kind==='leave'){
+      if(id==='pick')return summary(true);
+      if(id==='play')return playLeave();
+    }
     if(id==='pick'&&!cover)return togglePicker();
     if(q?.kind==='choose'){
       const n=Number(id.slice(3));
@@ -320,7 +352,10 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
       e.preventDefault();call();
     }
   });
-  root.addEventListener('cancel',e=>{if(!picker.hidden){e.preventDefault();togglePicker();}});
+  root.addEventListener('cancel',e=>{
+    if(q?.kind==='leave'){e.preventDefault();summary(true);}
+    else if(!picker.hidden){e.preventDefault();togglePicker();}
+  });
   root.addEventListener('close',()=>{
     lens.dispose();root.remove();
     if(trigger?.isConnected)trigger.focus({preventScroll:true});

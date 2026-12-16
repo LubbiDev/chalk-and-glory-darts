@@ -1,6 +1,12 @@
+import {castPortraitUrl} from './trev-portrait.mjs?v=148';
 import {bedValue,SECTORS,SECTOR_INDEX,R_BOARD_EDGE,R_DOUBLE_IN,R_DOUBLE_OUT,
-  R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL,xyToBed,xyToSectorNumber} from '../engine.mjs?v=124';
-import {beginMiss,missCases,missPin,missForks,throwMiss,flipMiss,missResult,missLine,missTip} from '../game/play-miss.mjs?v=124';
+  R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL,xyToBed,xyToSectorNumber} from '../engine.mjs?v=148';
+import {beginMiss,missCases,missPin,missForks,throwMiss,flipMiss,missResult,missLine,missTip} from '../game/play-miss.mjs?v=148';
+
+import {studyArrows,studyBoard} from '../render/mini-studio.mjs?v=148';
+import {selectPadTarget,padTarget} from '../game/pad-input.mjs?v=148';
+import {bindPadBoard} from './pad-nav.mjs?v=148';
+import {lastCall,lastClue,callWords,callLabel} from '../game/last-dart.mjs?v=148';
 
 const step=Math.PI/10,edge=2.06,ringNames={S:'Single',T:'Treble',D:'Double','25':'Outer bull',BULL:'Bull',MISS:'Outside'};
 const name=code=>ringNames[code]||ringNames[code[0]]+' '+code.slice(1);
@@ -20,11 +26,14 @@ function band(g,i,min,max,fill,line,w=2){
 }
 // The optional game texture shares these exact wire radii. The standalone
 // version still works while the WebGL board is unavailable or being restored.
-function face(g,u,texture){
+function face(g,u,texture,photo){
   const r=u*edge;
   pad(g,r-5,'#090d0e','#c7a263',4);
   pad(g,r-17,'#131717','#514b3f',3);
-  if(texture?.width&&texture?.height){
+  if(photo){
+    g.save();g.beginPath();g.arc(0,0,R_DOUBLE_OUT*u+3,0,2*Math.PI);g.clip();
+    g.drawImage(photo,-r,-r,2*r,2*r);g.restore();
+  }else if(texture?.width&&texture?.height){
     const half=R_BOARD_EDGE*u;
     g.save();g.beginPath();g.arc(0,0,R_DOUBLE_OUT*u+3,0,2*Math.PI);g.clip();
     g.drawImage(texture,-half,-half,half*2,half*2);g.restore();
@@ -56,27 +65,27 @@ function selectBed(g,u,code){
   band(g,i,bounds[0]*u,bounds[1]*u,fill,stroke,5);
   if(code[0]==='S')band(g,i,R_OUTER_BULL*u,R_TREBLE_IN*u,'#ffc44755',stroke,3);
 }
-function labels(g,u,numeric){
+function labels(g,u,numeric,next){
   g.font='700 76px "Barlow Condensed", Anton, sans-serif';
   g.textAlign='center';g.textBaseline='middle';
   SECTORS.forEach((n,i)=>{
     const a=i*step,x=Math.sin(a)*u*1.865,y=-Math.cos(a)*u*1.865;
-    if(numeric===n){
-      g.save();g.translate(x,y);pad(g,43,'#ffce69');g.restore();
+    if(numeric===n||next===n){
+      g.save();g.translate(x,y);pad(g,43,next===n?'#a0f9db':'#ffce69');g.restore();
     }
-    g.fillStyle=numeric===n?'#182114':'#fff2d7';g.fillText(n,x,y-1);
+    g.fillStyle=numeric===n||next===n?'#182114':'#fff2d7';g.fillText(n,x,y-1);
     g.save();g.rotate(a+step/2);g.fillStyle='#ab9468';g.fillRect(-2,-1.88*u,4,15);g.restore();
   });
 }
 // Point, knurled barrel, stem and folded flight. The point stays anchored
 // to the landed bed through the short settle and on every resize.
-function dart(g,u,p,index,t){
+function dart(g,u,p,pose,t){
   const x=p.x*u,y=-p.y*u;
   g.save();g.translate(x+(1-t)*u*.26,y+(1-t)*u*.55);
-  const size=u/248*(1+.7*(1-t));
+  const size=u*Math.hypot(pose.tx-p.x,pose.ty-p.y)/190*(1+.45*(1-t));
   g.scale(size,size);
-  const a=Math.atan2(y>0?-.72:.72,x>0?-1:1);
-  const yaw=(index%2?-.18:.12)+Math.sin(11*t)*(1-t)*.24;
+  const a=Math.atan2(-pose.dy,pose.dx);
+  const yaw=Math.sin(11*t)*(1-t)*.13;
   g.rotate(a+yaw);
   const polygon=(fill,...points)=>{
     g.beginPath();g.moveTo(...points[0]);
@@ -84,7 +93,7 @@ function dart(g,u,p,index,t){
     g.closePath();g.fillStyle=fill;g.fill();
   };
   const steel=g.createLinearGradient(0,-9,0,9);
-  for(const [off,col] of [[0,'#211a13'],[.23,'#ffe3a3'],[.35,'#fff6d2'],[.55,'#c5994a'],[.8,'#805226'],[1,'#211a13']])steel.addColorStop(off,col);
+  for(const [off,col] of [[0,'#0c1219'],[.21,'#9baab0'],[.35,'#f4fdff'],[.55,'#9cabb5'],[.82,'#4c535d'],[1,'#191b25']])steel.addColorStop(off,col);
   polygon('#131818',[0,0],[38,-5],[38,5]);
   polygon('#eae1c9',[0,0],[38,-3],[38,0]);
   polygon(steel,[26,-4],[37,-9],[81,-8],[88,-5],[88,5],[81,8],[37,9],[26,4]);
@@ -96,32 +105,111 @@ function dart(g,u,p,index,t){
   polygon('#cc834c',[133,0],[156,16],[169,14],[150,0]);
   polygon('#481817',[121,0],[164,-4],[190,2],[163,6]);
   g.restore();
-  if(t===1){g.save();g.translate(x,y);pad(g,8,'#ffcf6e','#261c0f',3);g.restore();}
 }
-function makeBoard(canvas,texture){
+function nearLine(x,y,dx,dy){
+  const t=Math.max(0,Math.min(1,(x*dx+y*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(x-t*dx,y-t*dy);
+}
+// Keep a common lie wherever there is room. A dart in the double ring
+// leans inwards to clear the numbers. Earlier points and poses stay put.
+export function studyLie({x,y},i,prior=[]){
+  const slope=.456+.035*i,angle=.52+i*.085;
+  let best;
+  for(let j=0;j<32;j++){
+    const a=angle+(j%2?-1:1)*Math.ceil(j/2)*Math.PI/16;
+    const dx=slope*Math.cos(a),dy=slope*Math.sin(a);
+    const factor=1.49/Math.hypot(dx,dy,1),tx=x+dx*factor,ty=y+dy*factor;
+    if(Math.hypot(tx,ty)>1.565)continue;
+    const aX=tx-x,aY=ty-y;
+    let loss=j*.027;
+    for(const p of prior){
+      // Test the flight shoulder and the matching depth on the barrel,
+      // rather than just the ends. Two tips can share a very small bed.
+      const x0=x-p.x,y0=y-p.y,dX=aX-p.tx+p.x,dY=aY-p.ty+p.y;
+      const gap=nearLine(-x0,-y0,aX,aY);
+      const vanes=Math.hypot(x0+.856*dX,y0+.856*dY);
+      const barrel=Math.hypot(x0+.25*dX,y0+.25*dY);
+      loss+=36*Math.max(0,.079-gap)+88*Math.max(0,.312-vanes)+80*Math.max(0,.082-barrel);
+      loss+=32*Math.max(0,.194-Math.hypot(x0+.856*aX,y0+.856*aY));
+    }
+    if(!best||loss<best.loss)best={x,y,dx,dy,tx,ty,roll:[.42,1.18,.7][i],loss};
+    if(!loss)break;
+  }
+  return best;
+}
+
+// A later point can be right behind a flight from this camera. Keep
+// the landed darts fixed and soften the blocking one only at impact.
+export function veilsPin(p,q){
+  const x=q.x-p.x,y=q.y-p.y,dx=p.tx-p.x,dy=p.ty-p.y;
+  return nearLine(x,y,dx,dy)<.05||Math.hypot(x-.856*dx,y-.856*dy)<.18;
+}
+// The dashed mint bed belongs to the next visit. A gold pin always
+// means a dart already thrown, never a recommendation.
+function showNext(g,u,code){
+  g.save();g.setLineDash([13,6]);
+  if(code==='BULL')pad(g,u*R_INNER_BULL,'#54e9ba54','#b3fff0',6);
+  else band(g,SECTOR_INDEX[code.slice(1)],u*R_DOUBLE_IN,u*R_DOUBLE_OUT,'#6bffc077','#b3fff0',6);
+  g.restore();
+}
+function makeBoard(canvas,texture,studio){
   const g=canvas.getContext('2d'),r=canvas.width/2,u=r/edge;
+  let model;
+  try{model=studyArrows(studio);}catch{ /* The diagram uses the same contact points. */ }
   const base=document.createElement('canvas');
   base.width=base.height=canvas.width;
   const b=base.getContext('2d');
-  b.translate(r,r);face(b,u,texture);
+  let photo;
+  try{photo=studyBoard(studio,edge);}catch{ /* Preserve the scoring diagram. */ }
+  b.translate(r,r);face(b,u,texture,photo);
+  canvas.dataset.face=photo?'studio':'diagram';
+  if(photo)photo.width=photo.height=1;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0;
-  function paint(v,chosen,animate=false){
+  function paint(v,chosen,animate=false,next=null){
     cancelAnimationFrame(frame);
     const hits=v.hits.map((_,i)=>missPin(v,i));
+    const lies=[];
+    const stills=hits.map((p,i)=>{
+      const pose=studyLie(p,i,lies);
+      lies.push(pose);
+      try{return model?.expose(i,pose);}
+      catch{model?.dispose();model=null;}
+    });
+    canvas.dataset.kit=stills.length&&stills.every(Boolean)?'studio':'diagram';
+    const veil=lies.map(p=>hits.some((q,i)=>lies[i]!==p&&veilsPin(p,q)));
     const start=performance.now();
     const draw=now=>{
       const t=reduce.matches||!animate?1:Math.min(1,Math.max(0,(now-start)/215));
       g.clearRect(0,0,2*r,2*r);g.drawImage(base,0,0);
       g.save();g.translate(r,r);
-      labels(g,u,number(chosen));
+      labels(g,u,number(chosen),next?number(next):0);
+      if(next)showNext(g,u,next);
       hits.forEach((p,i)=>{
         const last=i===hits.length-1;
-        g.globalAlpha=chosen ? .48 : last ? 1 : .68;
-        dart(g,u,p,i,last?1-Math.pow(1-t,3):1);
+        const current=last?1-Math.pow(1-t,3):1;
+        g.globalAlpha=chosen ? .34 : veil[i] ? 1-.55*t : !last&&v.outcome ? 1-.40*t : 1;
+        const frame=stills[i];
+        if(!frame||frame.canvas.width<=1)return dart(g,u,p,lies[i],current);
+        const radius=u*frame.half;
+        g.save();
+        g.translate(u*(p.x+(1-current)*.31),u*(-p.y+(1-current)*.69));
+        g.rotate(Math.sin(11*current)*(1-current)*.13);
+        g.drawImage(frame.canvas,-radius,-radius,2*radius,2*radius);
+        g.restore();
       });
       g.globalAlpha=1;
       if(chosen)selectBed(g,u,chosen);
+      for(const [i,p] of hits.entries()){
+        if(t<1&&i===hits.length-1)continue;
+        g.save();g.translate(u*p.x,-u*p.y);
+        if(v.outcome&&i===hits.length-1){
+          pad(g,11,null,'#170f07',6);
+          pad(g,11,null,'#fff2bb',3);
+        }
+        pad(g,5.2,'#ffe1a2','#160f09',3.3);
+        g.restore();
+      }
       g.restore();
       if(t<1)frame=requestAnimationFrame(draw);
     };
@@ -136,7 +224,7 @@ function makeBoard(canvas,texture){
     const bed=xyToBed(x,y);
     return bed?.code||(n?'S'+n:'');
   }
-  return {paint,at,stop(){cancelAnimationFrame(frame);base.width=canvas.width=1;}};
+  return {paint,at,stop(){cancelAnimationFrame(frame);model?.dispose();base.width=canvas.width=1;}};
 }
 
 const icons={
@@ -176,9 +264,21 @@ function markup(stage,cards){
 
 // No state outside this dialog. The host may record each finished visit or
 // ignore it entirely. A flip replaces the opening dart; it never adds a fourth.
-export function openPlayMiss({stage,board,onResult,onClose}){
-  const cards=missCases(stage);
-  let v=beginMiss(stage),choice='',lock='',digits='',tip=false,closed=false;
+export function lessonPins(v){
+  const poses=[];
+  v.hits.forEach((code,i)=>{
+    const pose=studyLie(missPin(v,i),i,poses);
+    poses.push({...pose,kind:code==='25'?'25':code[0]});
+  });
+  return poses;
+}
+
+export function openPlayMiss({stage,board,studio,onResult,onClose,last}){
+  const cards=last?[{title:'Golden 44'}]:missCases(stage);
+  const calls=[];
+  let turn=0,compare=false,replay=false;
+  let reading=false,prediction='';
+  let v=last?last.deck[turn]:beginMiss(stage),choice='',lock='',digits='',tip=false,closed=false;
   const done=new Set();
   const parent=document.activeElement;
   const box=document.createElement('dialog');
@@ -186,9 +286,20 @@ export function openPlayMiss({stage,board,onResult,onClose}){
   box.setAttribute('aria-labelledby','pm-heading');
   box.innerHTML=markup(stage,cards);
   const $=s=>box.querySelector(s);
-  const canvas=$('canvas'),graphic=makeBoard(canvas,board),select=$('select');
+  const canvas=$('canvas'),graphic=makeBoard(canvas,board,studio),select=$('select');
   const help=$('[data-do="tip"]'),go=$('[data-do="go"]'),reset=$('[data-do="reset"]');
   const spoken=$('[aria-live]'),flip=$('.pm-flip');
+  if(v.prior){
+    $('#pm-heading').textContent='Next visit';
+    $('[data-do="close"]').setAttribute('aria-label','Back to the scorecard');
+  }
+  if(last){
+    box.classList.add('pm-last');
+    $('#pm-heading').textContent='One dart left';
+    $('.pm-total').insertAdjacentHTML('beforebegin',Object.entries(callWords).map(([code,label])=>
+      `<button type="button" data-call="${code}" aria-pressed="false">${label}</button>`).join(''));
+    $('[data-do="close"]').setAttribute('aria-label','Close One dart left');
+  }
   function close(){
     if(closed)return;
     closed=true;
@@ -205,41 +316,130 @@ export function openPlayMiss({stage,board,onResult,onClose}){
     if(v.stage==='LEVEL_8'&&v.aim==='T19')other.sort((a,b)=>(a==='S19')-(b==='S19'));
     return other.find(b=>!done.has(b))||other[0];
   }
+  function promptLast(){
+    if(reading){
+      const target=(choice==='BULL'||choice==='25'?'the ':'')+name(choice).toLowerCase();
+      return `What would ${target} leave? Call a double or choose another result.`;
+    }
+    const hit=name(v.slip.bed).toLowerCase();
+    if(last.deck.slice(0,turn).some(c=>c.slip.bed===v.slip.bed))
+      return `Same ${hit}, different score. Can you win, or leave a double or bull?`;
+    return turn===1?`That’s ${hit}. Go for the win if it’s on. If not, leave a double or bull.`:
+      `You hit ${hit}. Can you finish? If not, leave a double or bull.`;
+  }
   function call(){
-    const [who,line]=missLine(v),speaker=tip?'kev':who;
+    const [who,line]=last?['kev',lastCall(v)?.response||promptLast()]:missLine(v);
+    if(last&&!v.outcome&&v.helped)$('.pm-status small').textContent=reading?'With clue · '+show(choice)+' scores '+bedValue(choice):'Practice · Clue used';
+    const speaker=tip?'kev':who;
     const mood=tip?'neutral':v.excellent?'proud':v.outcome==='bust'?'tease':'neutral';
     const face=$('.pm-photo img');
-    const path='./assets/cast/'+speaker+'_'+mood+'.webp';
+    const path=castPortraitUrl(speaker,mood);
     if(face.getAttribute('src')!==path)face.src=path;
     face.dataset.actor=speaker;
     $('.pm-coach p b').textContent=speaker;
-    $('.pm-coach p span').textContent=tip?missTip(v).text:line;
+    const clue=tip&&(reading?'A double scores twice its number. The bull counts as double 25. Win it? Call game shot.':
+      last?lastClue(v):missTip(v).text);
+    $('.pm-coach p span').textContent=tip?clue:line;
     help.setAttribute('aria-pressed',String(tip));
   }
+  function showCall(){
+    // Keep both prior darts fixed. Mark only the player's prediction.
+    // The scorer runs once, on confirmation, never on hover or selection.
+    const selected=callLabel(prediction);
+    const leave=prediction==='BULL'||prediction[0]==='D'?prediction:null;
+    const fine=matchMedia('(pointer:fine)').matches;
+    delete canvas.dataset.next;
+    canvas.setAttribute('aria-label','Call a double by number or choose a result.'+
+      (selected?' '+selected+' selected. Press Enter to throw.':''));
+    graphic.paint(v,'',false,leave);
+    for(const b of box.querySelectorAll('[data-call]'))b.setAttribute('aria-pressed',String(b.dataset.call===prediction));
+    const how=fine?'Click or type a number for its double':'Tap a number to call its double';
+    flip.innerHTML=`<span class="pm-how pm-pointer">${how}</span>`+
+      '<span class="pm-how pm-pad">Stick or ← → double · ↑ ↓ result · Y to aim</span>';
+    go.disabled=!selected;
+    go.innerHTML=selected?'Call '+selected+icon('arrow'):'Call the result';
+  }
   function display(animate=false){
+    if(reading)return showCall();
     const over=!!v.outcome,chosen=ringOf(choice)||lock;
     canvas.setAttribute('aria-label',over?'Dartboard. Visit complete.':choice?
       'Dartboard. '+name(choice)+' selected for '+bedValue(choice)+'. Press Enter to throw.':'Dartboard. Choose a bed.');
     for(const b of box.querySelectorAll('[data-ring]'))b.setAttribute('aria-pressed',String(chosen===b.dataset.ring));
     go.disabled=!choice&&!over;
-    if(over){
+    if(last&&over){
+      go.innerHTML=(turn+1===last.deck.length?'See results':'Next visit')+icon('arrow');
+    }else if(over){
       const alt=compare19()?'T19':current();
       go.innerHTML=icon('swap')+'Try '+(alt==='MISS'?'outside':name(alt).toLowerCase());
     }else{
-      go.innerHTML=choice?'Throw '+show(choice)+' <span>· '+bedValue(choice)+'</span>'+icon('arrow'):
-        (lock?'Choose a number':'Choose a bed');
+      const pick=!choice?'':last?'Aim at '+show(choice):'Throw '+show(choice)+' <span>· '+bedValue(choice)+'</span>';
+      go.innerHTML=choice?pick+icon('arrow'):(lock?'Choose a number':'Choose a bed');
     }
-    if(!v.aim){
+    if(!v.aim||last&&!over){
       const keyboard=matchMedia('(pointer:fine)').matches;
       const action=choice?name(choice)+' selected':lock?ringNames[lock]+' selected':
         keyboard?'Click a bed':'Tap a bed or rim number';
-      const guide=choice?'Adjust the ring below':lock?'Pick a number on the rim':
+      const guide=choice?(last?'Next, call the result':'Adjust the ring below'):lock?'Pick a number on the rim':
         keyboard?'Or type a bed, then Enter':'Choose a ring below';
-      flip.innerHTML='<span class="pm-how">'+action+' <i>·</i> '+guide+'</span>';
+      flip.innerHTML='<span class="pm-how pm-pointer">'+action+' <i>·</i> '+guide+'</span>'+
+        '<span class="pm-how pm-pad">Stick aims · ← → number · ↑ ↓ ring · '+(last?'A sets aim':'A throws')+'</span>';
     }
-    graphic.paint(v,choice,animate);
+    const frame=compare?{...v,hits:['T20',...v.route]}:v;
+    if(compare)canvas.setAttribute('aria-label','Planned route. '+frame.hits.map(name).join(', ')+'.');
+    const next=last&&over&&!compare&&v.excellent&&lastCall(v).next;
+    if(next)canvas.dataset.next=next;
+    else delete canvas.dataset.next;
+    if(next)canvas.setAttribute('aria-label','Dartboard. Visit complete. Next visit, aim for '+name(next)+'.');
+    graphic.paint(frame,choice,animate,next);
+  }
+  function paintLast(animate){
+    const row=lastCall(v),slip=v.slip;
+    const marks=compare?['T20',...v.route]:v.hits;
+    box.classList.toggle('pm-reading',reading);
+    $('#pm-keys').textContent=(row?
+      'F compares your throw with the plan. R retries. Enter continues.':reading?
+      'Call a double by its number, 0 for game shot, B for bull left, N for no double or X for bust. Enter throws. R changes your aim.':
+      'Tap the board or type a bed. B for bull, 25 for outer bull. Use left and right for numbers, up and down for rings. Enter sets your aim. R clears it.')+' Escape closes.';
+    $('.pm-pick').setAttribute('aria-label',reading?'Call the result':'Choose a ring or bull');
+    // Ask for the subtraction. Never label the pre-miss total as the leave.
+    box.dataset.outcome=compare?'checkout':v.outcome;
+    box.dataset.phase=row?'done':'call';
+    $('.pm-head b').textContent=`Visit ${turn+1} / ${last.deck.length}`;
+    const problem=`${v.score} − ${bedValue(slip.bed)}`+(reading?' − '+bedValue(choice):'');
+    $('.pm-score strong').textContent=compare?0:row?v.rem:problem+' = ?';
+    $('.pm-status b').textContent=compare?'Planned route':row?row.headline:'';
+    $('.pm-status small').textContent=compare?'Example':row?(v.helped?'With clue':replay?'Retry':row.clean?'First try':'Review'):
+      reading?'Aim · '+show(choice)+' scores '+bedValue(choice):replay?'Retry · Practice only':'A clue counts as practice';
+    $('.pm-throws').innerHTML=[0,1,2].map(i=>marks[i]?
+      '<span class="pm-played" aria-label="'+name(marks[i])+'">'+show(marks[i])+'</span>':
+      reading?'<span class="pm-planned" aria-label="Aiming at '+name(choice)+'">'+show(choice)+'</span>':
+        '<span aria-hidden="true">'+icon('dart')+'</span>').join('');
+    $('.pm-visit output').textContent=compare?`${v.score} − ${bedValue(v.aim)} = ${bedValue(v.route[1])}`:row?row.arithmetic:`${v.start} → ${v.score}`;
+    help.textContent=row?'Retry':'Clue';
+    reset.hidden=!!row;
+    reset.title=reading?'Change dart':'Clear selection';
+    reset.innerHTML=reading?'Re-aim':icon('reset');
+    reset.setAttribute('aria-label',reset.title);
+    if(row){
+      const points=bedValue(row.chosen);
+      const math=row.outcome==='bust'?`${v.start} → ${v.score} → ${slip.left} → Bust`:
+        `${slip.left} − ${points} = ${v.rem}`+(row.next&&row.excellent?'  → '+show(row.next):'');
+      $('.pm-total').textContent=compare?`60 + ${bedValue(v.aim)} + ${bedValue(v.route[1])} = ${v.start}`:math;
+      const turnBack=compare?'Show my throw':`Compare from ${v.score} · ${show(v.aim)} → ${show(v.route[1])}`;
+      flip.innerHTML=`<button type="button" data-do="compare" aria-pressed="${compare}">${icon('swap')}${turnBack}</button>`;
+    }
+    call();
+    if(compare){
+      const left=bedValue(v.route[1]);
+      $('.pm-coach p span').textContent=`${show(v.aim)} leaves ${left} for ${show(v.route[1])}. Your ${show(slip.bed)} left ${slip.left} instead.`;
+      $('.pm-photo img').src=castPortraitUrl('kev');
+    }
+    display(animate);
+    spoken.textContent=compare?$('.pm-coach p span').textContent:row?row.arithmetic+'. '+row.headline+'. '+row.response:
+      `${v.start}. Treble 20 left ${v.score}. ${name(slip.bed)} scored ${bedValue(slip.bed)}. One dart left. `+$('.pm-coach p span').textContent;
   }
   function paint(animate=false){
+    if(last)return paintLast(animate);
     const {outcome,rem,rawRem,left,hits,canGo}=v,over=!!outcome;
     const status={checkout:'Game shot',bust:'Bust',setup:'Double left',spent:'Next visit'}[outcome]||
       (canGo?'On a finish':'Set up');
@@ -254,7 +454,8 @@ export function openPlayMiss({stage,board,onResult,onClose}){
       '<span aria-hidden="true">'+icon('dart')+'</span>').join('');
     const score=bedValue(hits.at(-1));
     $('.pm-visit output').textContent=hits.length?
-      (rawRem+score)+' − '+score+' = '+String(rawRem).replace('-','−'):'First dart';
+      (rawRem+score)+' − '+score+' = '+String(rawRem).replace('-','−'):
+      v.prior?v.prior+' − '+(v.prior-v.start)+' = '+v.start:'First dart';
     if(v.aim){
       flip.innerHTML='<span>'+icon('swap')+' Flip dart 1</span>'+missForks(v).map(bed=>
         '<button type="button" data-flip="'+bed+'" title="Replay from '+name(bed)+'" aria-label="Replay from '+name(bed)+
@@ -275,12 +476,16 @@ export function openPlayMiss({stage,board,onResult,onClose}){
   function change(next,animate=false){
     if(next===v||closed)return;
     v=next;
-    choice=digits=lock='';tip=false;
+    choice=digits=lock=prediction='';tip=reading=false;
     if(!v.aim)done.clear();
     if(v.outcome)done.add(v.hits[0]);
+    if(last&&v.outcome&&!calls[turn]){
+      calls[turn]=lastCall(v);
+      onResult?.(calls[turn]);
+    }
     paint(animate);
     (v.outcome?go:canvas).focus({preventScroll:true});
-    const result=missResult(v);
+    const result=last?null:missResult(v);
     if(result)onResult?.(result);
   }
   function choose(code){
@@ -296,8 +501,63 @@ export function openPlayMiss({stage,board,onResult,onClose}){
     lock=number(choice)?'':code;
     choose(number(choice)?code+number(choice):'');
   }
+  function setCall(open){
+    reading=open;tip=false;prediction=digits=lock='';
+    paintLast(false);
+    canvas.focus({preventScroll:true});
+  }
+  function predict(code){
+    if(!reading)return;
+    prediction=callLabel(code)?code:'';
+    showCall();
+    canvas.focus({preventScroll:true});
+    spoken.textContent=callLabel(prediction)||'Call a double or choose a result.';
+  }
+  function steerCall(step){
+    digits='';
+    if(step==='up'||step==='down'){
+      const choices=Object.keys(callWords);
+      const at=choices.indexOf(prediction);
+      const j=at<0?(step==='up'?0:1):(at+(step==='up'?-1:1)+choices.length)%choices.length;
+      predict(choices[j]);return;
+    }
+    const direct=typeof step==='number';
+    if(direct||step==='left'||step==='right'){
+      const slot=number(prediction)?SECTOR_INDEX[number(prediction)]:0;
+      const n=direct?step:(slot+(step==='left'?19:1))%20;
+      predict('D'+SECTORS[n]);
+    }
+  }
   function action(which){
     if(which==='close')return close();
+    if(last){
+      if(which==='go'&&!v.outcome){
+        if(!choice)return;
+        if(!reading)return setCall(true);
+        if(!prediction)return;
+        return change(throwMiss({...v,called:prediction},choice),true);
+      }
+      if(which==='compare'&&v.outcome){
+        compare=!compare;paintLast(true);
+        flip.querySelector('button').focus({preventScroll:true});
+        return;
+      }
+      if(which==='go'&&v.outcome){
+        compare=replay=false;
+        if(turn+1===last.deck.length){close();last.complete(calls);return;}
+        return change(last.deck[++turn],true);
+      }
+      if(which==='tip'&&v.outcome){
+        compare=false;replay=true;
+        return change(last.deck[turn],true);
+      }
+      if(which==='reset'){
+        if(reading)return setCall(false);
+        if(!v.outcome){digits=lock='';choose('');}
+        return;
+      }
+      if(which==='tip'&&!tip)last.clue?.(v.score);
+    }
     if(which==='go'&&compare19()){
       done.clear();
       return change(throwMiss({...beginMiss(stage,v.id),helped:true},'T19'),true);
@@ -315,11 +575,43 @@ export function openPlayMiss({stage,board,onResult,onClose}){
       spoken.textContent=$('.pm-coach p').textContent;
     }
   }
+  // Reuse the live board’s six bands. A first press can only acquire
+  // a target. One more press is required to throw, even as a dialog opens.
+  let bearing=0,selection=null;
+  bindPadBoard(box,(cmd,step)=>{
+    if(closed||!box.open)return;
+    if(cmd==='play'&&(v.outcome||choice)){selection=null;return action('go');}
+    if(cmd==='help'){selection=null;return action('tip');}
+    if(cmd==='switch'){
+      selection=null;
+      if(reading)return setCall(false);
+      if(last&&v.outcome)return action('compare');
+      if(!last&&v.aim)return change(flipMiss(v,current()),true);
+      return;
+    }
+    if(cmd==='previous'||cmd==='next'){
+      if(select){
+        const i=(select.selectedIndex+(cmd==='previous'?-1:1)+cards.length)%cards.length;
+        selection=null;change(beginMiss(stage,cards[i].id));
+      }
+      return;
+    }
+    if(v.outcome)return;
+    if(reading)return steerCall(step);
+    const current=choice?(selection?.bed.code===choice?selection:
+      padTarget({ring:ringOf(choice),sector:number(choice)},null,bearing)):
+      {slot:bearing,band:stage==='LEVEL_1'?'D':stage==='LEVEL_5'?'OS':'T'};
+    selection=selectPadTarget(current,step);
+    bearing=selection.slot;
+    digits=lock='';
+    choose(selection.bed.code);
+  });
   function clickBed(e){
     if(v.outcome)return;
-    const code=graphic.at(e,lock);
+    const code=graphic.at(e,reading?'D':lock);
     if(!code)return;
     digits='';lock='';
+    if(reading)return predict(code==='25'?'BULL':code);
     choose(code);
   }
   canvas.addEventListener('click',clickBed);
@@ -332,7 +624,8 @@ export function openPlayMiss({stage,board,onResult,onClose}){
     if(!t)return;
     const d=t.dataset;
     if(d.flip)return change(flipMiss(v,d.flip),true);
-    if(d.ring)return ring(d.ring);
+    if(d.call){digits='';return predict(d.call);}
+    if(d.ring&&!reading)return ring(d.ring);
     if(d.do)action(d.do);
   };
   box.onkeydown=e=>{
@@ -341,11 +634,28 @@ export function openPlayMiss({stage,board,onResult,onClose}){
     if(e.altKey||e.ctrlKey||e.metaKey||k==='TAB'||e.target===select)return;
     if(k==='ESCAPE'){e.preventDefault();close();return;}
     if(['ENTER',' '].includes(k)&&e.target.tagName==='BUTTON')return;
-    if(k==='R'){e.preventDefault();change(beginMiss(stage,v.id));return;}
-    if(k==='F'&&v.aim&&!e.repeat){e.preventDefault();change(flipMiss(v,current()),true);return;}
+    if(k==='R'){e.preventDefault();if(e.repeat)return;if(last)action(v.outcome?'tip':'reset');else change(beginMiss(stage,v.id));return;}
+    if(last&&k==='F'&&v.outcome&&!e.repeat){e.preventDefault();action('compare');return;}
+    if(!last&&k==='F'&&v.aim&&!e.repeat){e.preventDefault();change(flipMiss(v,current()),true);return;}
     if(k==='ENTER'||k===' '){e.preventDefault();if(!e.repeat)action('go');return;}
     if(v.outcome)return;
     if(k==='?'){e.preventDefault();action('tip');return;}
+    if(reading){
+      e.preventDefault();
+      if(k==='BACKSPACE'||k==='D'){digits='';return predict('');}
+      if(k.startsWith('ARROW'))return steerCall(k.slice(5).toLowerCase());
+      if(k==='0'&&!digits)return predict('OUT');
+      if(/^\d$/.test(k)){
+        const n=Number(digits+k);
+        digits=n===1||n===2?String(n):'';
+        return predict(n>0&&n<=20?'D'+n:'');
+      }
+      digits='';
+      if(k==='X')predict('BUST');
+      if(k==='B')predict('BULL');
+      if(k==='N')predict('OPEN');
+      return;
+    }
     if(k==='BACKSPACE'){e.preventDefault();digits=lock='';choose('');return;}
     if(['S','D','T','B'].includes(k)){e.preventDefault();ring(k==='B'?'BULL':k);return;}
     if(/^\d$/.test(k)){
@@ -372,7 +682,7 @@ export function openPlayMiss({stage,board,onResult,onClose}){
   box.onclose=close;
   document.body.append(box);
   box.showModal();
-  paint();
+  paint(!!last);
   document.fonts?.ready.then(()=>{if(!closed)display();});
   return close;
 }

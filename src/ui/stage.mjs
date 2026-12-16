@@ -1,9 +1,9 @@
 // The side camera uses articulated original profiles. Elbow, wrist, hand
 // and release all follow the simulation clock of the actual opposing dart.
-import {rivalKit} from '../game/rival-kit.mjs?v=124';
-import {actionFor} from '../game/actions.mjs?v=124';
-import {throwCycle,boardSpot} from '../game/throw-cycle.mjs?v=124';
-import {visitingCast} from '../game/visitors.mjs?v=124';
+import {rivalKit} from '../game/rival-kit.mjs?v=148';
+import {actionFor} from '../game/actions.mjs?v=148';
+import {throwCycle,boardSpot} from '../game/throw-cycle.mjs?v=148';
+import {visitingCast} from '../game/visitors.mjs?v=148';
 const cast={
   ...visitingCast,
   sal:['#faad70','#ffcf65','#a15217','#fceac2','crown',-122,1,.62,'Royal wave'],

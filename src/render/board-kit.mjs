@@ -1,7 +1,7 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {R_BOARD_EDGE,R_NUM_RING,R_INNER_BULL,R_OUTER_BULL,R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT} from '../engine.mjs?v=124';
-import {mergeStaticGeometries} from './geometry.mjs?v=124';
-import {bentFigures} from './number-ring.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {R_BOARD_EDGE,R_NUM_RING,R_INNER_BULL,R_OUTER_BULL,R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT} from '../engine.mjs?v=148';
+import {mergeStaticGeometries} from './geometry.mjs?v=148';
+import {bentFigures} from './number-ring.mjs?v=148';
 
 // The playing surface stays in one plane. Only the hardware around the
 // same six circles and twenty sector boundaries changes between venues.
@@ -91,9 +91,10 @@ export function boardIrradiance(kind){
 // There is no moving light or cast shadow over the scoring beds.
 const treatment={
   // Ordered by plain straw, full black and lacquered beds.
-  pub:[[1.16,1.11,1.096],[1.17,1.177,1.075],[1.08,1.04,.92]],
-  county:[[1.035,.964,.925],[1.11,1.016,.88],[1.05,1.01,.88]],
-  stage:[[1.26,1.088,.948],[1.061,.83,.628],[1.27,1.11,.84]],
+  pub:[[1.21,1.09,1.014],[1.05,1.062,1.082],[1.03,.986,.90]],
+  local:[[1.23,1.096,.925],[.966,.981,.905],[1.04,.97,.85]],
+  county:[[1.09,.983,.88],[1.044,.956,.829],[1.06,.96,.84]],
+  stage:[[1.20,1.043,.887],[.82,.693,.535],[1.15,.925,.723]],
   club:[[1,1,1],[1,1,1],[1,1,1]]
 };
 const glint=`
@@ -111,15 +112,27 @@ const response={
     float deep=1.-smoothstep(.058,.23,max(ink.r,max(ink.g,ink.b)));
     float ivory=smoothstep(.25,.52,min(ink.r,ink.g));
     outgoingLight*=mix(mix(pigment,paper,ivory),velvet,deep);
-    outgoingLight+=fixtureLight.a*vec3(.088,.066,.037);
+    // Reveal the cut ends at the landing lens. The main camera
+    // keeps its even diffuse fill as the individual fibres recede.
+    float macro=1.-smoothstep(.0012,.0056,abs(dFdx(plate.x)));
+    vec2 nap=inverseTransformDirection(normal,viewMatrix).xy;
+    float relief=dot(nap,vec2(-.48,.84));
+    outgoingLight*=1.+clamp(relief,-.58,.58)*(.088+.44*macro);
+    outgoingLight+=fixtureLight.a*vec3(.113,.084,.044);
   `,
   wire:`
     ${glint}
-    vec3 polished=vec3(.146,.151,.158)+min(vec3(1.4),outgoingLight)*.16;
-    float ridge=smoothstep(.38,.92,forwardLight);
+    vec3 polished=vec3(.085,.096,.116)+min(vec3(1.4),outgoingLight)*.129;
+    float ridge=smoothstep(.33,.94,forwardLight);
     float flash=pow(max(0.,normal.y*.63+normal.x*.46+.27),7.);
-    vec3 silver=mix(vec3(.82,.89,1.),vec3(1.,.85,.63),stock.x+.27*stock.y);
-    vec3 gleam=silver*(.73*ridge+1.89*source+.79*flash);
+    vec3 silver=mix(vec3(.84,.92,1.),vec3(1.,.97,.89),stock.x+.19*stock.y);
+    // Bright honed crest between two darker steel flanks.
+    float crest=smoothstep(.86,.999,forwardLight);
+    // At a distance even the staple wire spans only two pixels.
+    // As the crest shrinks, integrate its highlights into the flanks.
+    float narrow=smoothstep(.002,.006,abs(dFdx(plate.x)))*(.89-.38*stock.x);
+    float peak=.62*ridge+1.12*crest+2.51*source+1.53*flash;
+    vec3 gleam=silver*mix(peak,.389+.49*ridge+1.13*source+.43*flash,narrow);
     outgoingLight=polished+gleam+silver*fixtureLight.a*.91;
     float edge=smoothstep(2.18,2.19,length(plate));
     outgoingLight*=1.-edge*(.04*stock.x+.12*stock.y+.86*stock.z);
@@ -128,9 +141,9 @@ const response={
     if(rimPoint.z>.01){
       ${glint}
       float face=smoothstep(.36,.95,forwardLight);
-      vec3 white=vec3(1.)+stock.x*vec3(.16,.06,-.03)+stock.y*vec3(.18,.20,.13)+stock.z*vec3(-.22,-.23,-.24);
+      vec3 white=vec3(1.)+stock.x*vec3(.32,.23,.16)+stock.y*vec3(.19,.23,.22)+stock.z*vec3(-.068,-.087,-.12);
       vec3 reflection=mix(vec3(.88,.92,1.),vec3(1.,.77,.53),stock.x);
-      float roll=.82+.18*cos((length(plate)-2.14)*23.);
+      float roll=.76+.24*cos((length(plate)-2.13)*23.);
       outgoingLight=outgoingLight*white*roll+reflection*(source*1.18*(1.-.73*face)+.07*face);
       outgoingLight*=1.-.23*(1.-smoothstep(.016,.044,rimPoint.z));
       outgoingLight+=fixtureLight.a*vec3(.75,.57,.35);
@@ -143,15 +156,18 @@ const response={
       float gleam=.21+.13*plate.y+.093*plate.x;
       outgoingLight=outgoingLight*dye*(1.-.26*edge)+vec3(.057,.051,.049)*(bevel*.29+.45*hem)*max(gleam,.15);
       vec3 spill=mix(vec3(.066,.062,.061),vec3(.114,.079,.034),stock.x+.41*stock.y);
-      outgoingLight+=spill*fixtureLight.a*(.51+.49*edge);
+      float shoulder=smoothstep(1.949,1.988,d)*(1.-smoothstep(2.157,2.211,d));
+      outgoingLight*=.58+.52*shoulder;
+      outgoingLight+=spill*fixtureLight.a*(.85+.73*edge);
     }
   `
 };
 // The back of the cabinet sits 39.5 mm behind the face. Respect
 // its actual recess when shading the felt and the polished woodwork.
-function lineCabinet({recess,wood}){
+function lineCabinet({recess,wood},sun){
   for(const mat of [recess,wood]){
     mat.onBeforeCompile=shader=>{
+      shader.uniforms.caseSun=sun;
       const varying='varying vec3 casePoint;\n';
       shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
@@ -163,10 +179,23 @@ function lineCabinet({recess,wood}){
           float nearRail=min(2.47-abs(p.x),2.49-abs(p.y));
           float light=smoothstep(-.06,.34,nearRail);
           float seam=smoothstep(2.41,2.61,length(p));
-          float overhead=.93+.18*p.y;
-          float edge=(1.-smoothstep(.005,.043,abs(nearRail-.112)));
-          outgoingLight*=vec3(1.38,1.37,1.29)*(.33+.67*light)*(.24+.76*seam)*overhead;
-          outgoingLight+=vec3(.17,.095,.049)*edge*(.45+.18*p.x);
+          // An ogee rail and a narrow bevel cut into the polish.
+          float overhead=1.01+.16*p.y;
+          float edge=1.-smoothstep(.002,.029,abs(nearRail-.112));
+          float bead=1.-smoothstep(.009,.081,abs(nearRail-.141));
+          float seat=1.-smoothstep(.026,.12,abs(length(p)-2.495));
+          float bevel=1.-.22*smoothstep(.12,.22,nearRail);
+          float sweep=caseSun*clamp(.66-.23*p.x+.21*p.y,.05,1.69);
+          outgoingLight*=mix(vec3(1.54,1.35,1.24),vec3(1.71,1.91,1.34),caseSun);
+          outgoingLight*=(.23+.77*light)*(.24+.76*seam)*overhead*bevel;
+          outgoingLight*=1.-.52*bead-.32*seat;
+          outgoingLight+=vec3(.21,.117,.049)*edge*max(.09,.6+.17*p.x);
+          outgoingLight+=vec3(.107,.073,.035)*sweep*(1.-.69*bead)*light*seam;
+          // A wider square baize liner catches strays at the local.
+          float nap=fract(52.982*fract(dot(floor(p*284.),vec2(.06711,.00584))))-.5;
+          vec3 baize=vec3(.068,.146,.127)*(.81+.19*sweep+.095*p.y+.29*nap);
+          baize*=smoothstep(2.43,2.65,length(p))*(.46+.54*light);
+          outgoingLight=mix(outgoingLight,baize,caseSun*smoothstep(.15,.17,nearRail)*.96);
         }
       `;
       const felt=`
@@ -174,14 +203,15 @@ function lineCabinet({recess,wood}){
         float d=length(p);
         vec2 q=floor(p*376.);
         float grain=fract(52.982*fract(dot(q,vec2(.06711,.00584))))-.5;
-        float pool=.87+.21*p.y+.07*p.x;
-        float inset=smoothstep(2.244,2.36,d);
+        float pool=.96+.16*p.y+(.08-.28*caseSun)*p.x;
+        float inset=smoothstep(2.268,2.37,d);
         float rail=1.-.61*smoothstep(2.40,2.46,d);
         float piping=1.-smoothstep(.002,.017,abs(d-2.347));
-        outgoingLight=vec3(.074,.151,.127)*pool*(.39+.61*inset)*rail*(.94+.31*grain);
-        outgoingLight+=vec3(.18,.21,.17)*piping;
+        vec3 cloth=mix(vec3(.073,.158,.114),vec3(.137,.217,.129),caseSun);
+        outgoingLight=cloth*pool*(.12+.88*inset)*rail*(.94+.42*grain);
+        outgoingLight+=vec3(.091,.109,.069)*piping*pool;
       `;
-      shader.fragmentShader=varying+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      shader.fragmentShader='uniform float caseSun;\n'+varying+shader.fragmentShader.replace('#include <opaque_fragment>',`
         ${mat===wood?timber:felt}
         #include <opaque_fragment>
       `);
@@ -205,7 +235,8 @@ function glancingLight(kind,x,y){
 }
 
 export function boardKit(face,spider,numbers,cabinet){
-  if(cabinet)lineCabinet(cabinet);
+  const sun={value:0};
+  if(cabinet)lineCabinet(cabinet,sun);
   const vector=()=>({value:new T.Vector3()});
   const stock=vector(),lampLeft=vector(),lampRight=vector();
   const paper=vector(),velvet=vector(),pigment=vector();
@@ -241,9 +272,10 @@ export function boardKit(face,spider,numbers,cabinet){
   return kind=>{
     if(kind===active)return;
     active=kind;
+    sun.value=kind==='local'?1:0;
     const old=kind==='pub'||kind==='local';
     stock.value.set(old?1:0,kind==='county'?1:0,kind==='stage'?1:0);
-    const [straw,black,dye]=treatment[old?'pub':kind];
+    const [straw,black,dye]=treatment[kind];
     paper.value.fromArray(straw);
     velvet.value.fromArray(black);
     pigment.value.fromArray(dye);
@@ -267,7 +299,7 @@ export function boardKit(face,spider,numbers,cabinet){
       const rgb=lamp(u,v);
       if(kind!=='stage'&&kind!=='club'){
         const bounce=lamp(u,-v);
-        const mix=(kind==='pub'?.47:.38)*(1-T.MathUtils.smoothstep(Math.hypot(u,v),R_DOUBLE_OUT,R_NUM_RING-.10));
+        const mix=(kind==='pub'?.524:.46)*(1-T.MathUtils.smoothstep(Math.hypot(u,v),R_DOUBLE_OUT,R_NUM_RING-.10));
         for(let i=0;i<3;i++)rgb[i]+=(bounce[i]-rgb[i])*mix;
       }
       const n=(64*y+x)*4;

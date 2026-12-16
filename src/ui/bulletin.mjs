@@ -1,10 +1,10 @@
 // Compact score lines shared by the result screen and the yearbook.
-import {eventFor,groupTable,fixtureGame} from '../game/season.mjs?v=124';
-import {divisionTable,pools} from '../game/draws.mjs?v=124';
-import {weeklyTable,movement,raceList,slamRoutes} from '../game/race.mjs?v=124';
-import {divisionNames} from '../game/programme.mjs?v=124';
-import {rivalById} from '../game/circuit.mjs?v=124';
-import {dressVisit} from '../game/exhibition.mjs?v=124';
+import {eventFor,groupTable,fixtureGame} from '../game/season.mjs?v=148';
+import {divisionTable,pools,finalPlaces} from '../game/draws.mjs?v=148';
+import {weeklyTable,movement,raceList,slamRoutes} from '../game/race.mjs?v=148';
+import {divisionNames} from '../game/programme.mjs?v=148';
+import {rivalById} from '../game/circuit.mjs?v=148';
+import {dressVisit} from '../game/exhibition.mjs?v=148';
 export const shortName=id=>id==='you'?'You':rivalById(id)?.short||'To play';
 export const prizeText=n=>'£'+n.toLocaleString('en-GB');
 
@@ -72,8 +72,62 @@ export function entryStatus(s,e){
   if(e.code==='slam'){
     const source=slamRoutes.map(k=>s.book[k]).find(d=>d?.win);
     if(source)return {source,booked:true,why:source.event.title+' winner',target:'Grand Slam'};
+    const clash=s.book.clash,draw=s.book.slam||s.active;
+    if(clash&&draw?.slamCut){
+      const booked=(draw.field||draw.entries).includes('you');
+      const why='World #'+clash.rank+' at the cut · Last place #'+draw.slamCut;
+      return {source:clash,booked,why,target:'Grand Slam'};
+    }
   }
   return qualification(s,s.book[source]);
+}
+export function poolPrize(s){
+  const lines=finalPlaces(s);
+  if(!lines)return '';
+  const swiss=s.active.event.kind==='swiss',cut=swiss?4:2;
+  const next=swiss?'semi-finals':'quarter-finals';
+  const [win,lose]=lines;
+  const possible=lines.flatMap(line=>line.places);
+  if(Math.max(...possible)<=cut)return 'Already through to the '+next;
+  if(Math.min(...possible)>cut)return 'Out · A win still earns world points';
+  if(Math.max(...win.places)<=cut)return 'Win to reach the '+next;
+  if(Math.min(...lose.places)<=cut)return 'Your place depends on the other boards';
+  return win.help?'You and '+rivalById(win.help).name+' both need to win':'Win and wait on the other boards';
+}
+function lastMatch(s,weekly,size){
+  const lines=finalPlaces(s);
+  const places=lines.flatMap(line=>line.places);
+  const best=Math.min(...places),worst=Math.max(...places);
+  function chase(cut,prize){
+    const wins=lines.filter(line=>line.score[0]===2);
+    const sure=line=>Math.max(...line.places)<=cut;
+    const possible=line=>Math.min(...line.places)<=cut;
+    if(wins.every(sure))return 'A win secures '+prize;
+    if(wins.some(sure))return '2–0 secures '+prize+(wins.every(possible)?' · 2–1 needs help':' · 2–1 falls short');
+    const name=prize.replace(/^a /,'');
+    const label=name[0].toUpperCase()+name.slice(1);
+    if(!wins.every(possible))return label+' · Need 2–0 and help elsewhere';
+    if(!lines.some(line=>line.score[1]===2&&possible(line)))return label+' · Win and wait on the other boards';
+    return label+' depends on the other boards';
+  }
+  if(weekly)return worst<=8?'Rotterdam place secured':best>8?'Outside the knockouts · Play for prize money':chase(8,'a Rotterdam place');
+  const tier=s.division;
+  if(tier<4){
+    if(worst<=2)return 'Promotion secured · '+divisionNames[tier+1]+' next year';
+    if(best<=2)return chase(2,'promotion');
+    if(worst===3)return 'Promotion play-off booked · 27 Nov';
+    if(best===3)return chase(3,'a promotion play-off');
+  }else{
+    if(worst<=6)return 'Top-six invite secured for next year';
+    if(best<=6)return chase(6,'a top-six invite');
+  }
+  if(tier&&worst>=size-2){
+    if(best<size-2)return chase(size-3,'safety');
+    if(best>size-2)return 'Relegated · '+divisionNames[tier-1]+' next year';
+    return worst===size-2?'Survival play-off booked · 27 Nov':chase(size-2,'a survival play-off');
+  }
+  if(!tier&&best===4&&worst===4)return 'Fourth place confirmed · A win earns a world point';
+  return 'Staying in the '+divisionNames[tier]+' · Play for world points';
 }
 // The calendar must show the position after that weekend, even when the
 // player comes back months later. Match day uses the live table instead.
@@ -94,13 +148,15 @@ export function tableBrief(s,weekly=false,until=s.league.length){
   // clinch when even a perfect run by the chasing player cannot close it.
   const left=2*((weekly?9:18)-row.played);
   let prize=goal+' · '+margin;
-  if(split&&!s.division)prize='Bottom four · A win still earns a world point';
+  const live=s.active?.event;
+  if(weekly?live?.code==='n9':live?.kind==='block'&&until===17&&s.league.length===17)prize=lastMatch(s,weekly,rows.length);
+  else if(split&&!s.division)prize='Bottom four · A win still earns a world point';
   else if(weekly&&Math.abs(gap)>left)prize=gap>0?'Rotterdam place secured':'Outside the knockouts · Play for prize money';
   else if(cut===2&&gap>left)prize='Promotion secured · '+divisionNames[s.division+1]+' next year';
   else if(cut===2&&gap< -left){
     const behind=rows[2].points-row.points;
     prize=behind>left?'Promotion out of reach · World points still count':
-      n===2?'Third place · Hold on for the play-off':(behind?behind+' pts behind third':'Level with third')+' · Play-off still possible';
+      n===2?'Third place · Hold on for the play-off':(behind?behind+' pts behind third':'Level with third')+' · Third earns a play-off';
   }else if(cut===2&&n===2)prize='Promotion play-off place · '+margin;
   else if(danger&&n===cut-1)prize='Survival play-off place · '+margin;
   return {rank,route:division+' · #'+rank+' on '+row.points+' pts',prize};

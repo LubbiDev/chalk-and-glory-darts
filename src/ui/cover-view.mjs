@@ -1,6 +1,6 @@
 // The camera slides to each contact. It never spins the board. The small
 // upright board keeps the other darts visible across a switch of target.
-import { SECTORS, SECTOR_INDEX, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT } from '../engine.mjs?v=124';
+import { SECTORS, SECTOR_INDEX, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT } from '../engine.mjs?v=148';
 
 const width=720,height=352,step=Math.PI/10,trebleRadius=568;
 const scale=trebleRadius*2/(R_TREBLE_IN+R_TREBLE_OUT);

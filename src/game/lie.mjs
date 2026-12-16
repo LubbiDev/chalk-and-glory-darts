@@ -1,9 +1,9 @@
 // Analysis runs on a completed visit. It only needs recorded shots.
 // A mark in a different bed tells us nothing about the tail by itself.
-import {BOARD_MM,bedToXY} from '../engine.mjs?v=124';
-import {angleText,elevation} from './entry.mjs?v=124';
-import {retainedDart} from './review.mjs?v=124';
-import {lineOfSight} from './footwork.mjs?v=124';
+import {BOARD_MM,bedToXY,resolveMatchDart,xyToBed,R_BOARD_EDGE} from '../engine.mjs?v=148';
+import {angleText,elevation} from './entry.mjs?v=148';
+import {retainedDart} from './review.mjs?v=148';
+import {lineOfSight} from './footwork.mjs?v=148';
 
 const finite=Number.isFinite;
 const valid=p=>finite(p?.x)&&finite(p?.y);
@@ -19,12 +19,57 @@ export function visitAt(log,index){
   while(n>0&&count(log[n])>0&&count(log[n-1])===count(log[n])-1)n--;
   return log.slice(n,index+1);
 }
+// Restore the lie *before* a particular dart. A scoreboard can be valid
+// without a record of the flight. Keep the arithmetic, never invent a
+// marker, a contact angle or a previous visit to fill a gap in a save.
+export function practicePosition(log,index){
+  const shot=log[index];
+  const side=[-1,0,1].includes(shot?.spot)?{startingSide:shot.spot}:{};
+  if(!shot||shot.special||shot.model||shot.opening||shot.lab)return {};
+  const used=3-shot.left,group=visitAt(log,index);
+  if(![1,2].includes(used)||group.length!==used+1)return side;
+  const visitStart=group[0].from,previous=[],pins=[];
+  if(!Number.isInteger(visitStart)||visitStart<2||visitStart>170)return side;
+  let from=visitStart,complete=true;
+  for(let i=0;i<used;i++){
+    const s=group[i],f=s.flight;
+    if(s.special||s.model||s.lab||s.won||s.bust||s.left!==3-i||s.from!==from||
+      s.ordinal!==shot.ordinal+i-used||!(/^(MISS|25|BULL|[SDT]([1-9]|1\d|20))$/).test(s.hit))return side;
+    const r=resolveMatchDart(from,s.hit,{doubleIn:!!s.opening,isIn:!s.opening,visitStartScore:visitStart});
+    if(r.bust||r.doubledOut||r.newScore!==s.after)return side;
+    from=s.after;
+    previous.push(s.hit);
+    if(f?.embedded===false)continue;
+    if(!retainedDart(s)){
+      if(s.hit!=='MISS')complete=false;
+      continue;
+    }
+    const {end,entryPitch,entryYaw,entryRoll}=f;
+    if(![entryPitch,entryYaw,entryRoll].every(finite)||Math.hypot(end.x,end.y)>R_BOARD_EDGE||
+      (xyToBed(end.x,end.y)?.code||'MISS')!==s.hit){
+      complete=false;continue;
+    }
+    pins.push({kind:s.hit,x:end.x,y:end.y,entryPitch,entryYaw,entryRoll,setId:s.setId});
+  }
+  if(shot.from!==from)return side;
+  return {...side,visitStart,previous,pins:complete?pins:[],scoreOnly:!complete};
+}
+
 export function lieRows(shots){
   return shots.slice(-3).map((shot,i)=>{
     const f=shot.flight;
-    const end=f?.end,number=count(shot);
+    const resumed=shot.lab&&[1,2].includes(shot.resumed)?shot.resumed:0;
+    const end=f?.end,number=count(shot)+resumed;
     const order=Number.isInteger(number)&&number>=0&&number<=2?number+1:i+1;
     const row={order,hit:shot.hit||'–',side:position(shot.spot),aim:shot.aim};
+    // Darts placed before a retry can hide the mark. They count for
+    // the view, never for the measured spread of the new throws.
+    if(resumed&&Array.isArray(shot.placed)){
+      row.markers=shot.placed.slice(0,resumed)
+        .filter(p=>valid(p)&&[p.entryPitch,p.entryYaw,p.entryRoll].every(finite))
+        .map(p=>({landed:true,end:{x:p.x,y:p.y},entryPitch:p.entryPitch,
+          entryYaw:p.entryYaw,entryRoll:p.entryRoll,setId:p.setId}));
+    }
     if(!f||shot.model||!valid(end)||!finite(f.entryPitch)||!finite(f.entryYaw))
       return {...row,label:'No angle'};
     if(!retainedDart(shot))return {...row,label:'Out'};
@@ -68,7 +113,7 @@ export function viewOf(rows,index,side){
   if(!row?.dart)return null;
   // Show the board as it was after this dart. Darts still in the hand
   // must never occlude the marker, even in a paused match replay.
-  const darts=rows.slice(0,index+1).filter(r=>r.dart).map(r=>r.dart);
+  const darts=[...(row.markers||[]),...rows.slice(0,index+1).filter(r=>r.dart).map(r=>r.dart)];
   return {darts,point:row.point,side,lay:lineOfSight(darts,row.point,side)};
 }
 export function contactText(row){

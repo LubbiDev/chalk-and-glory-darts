@@ -1,13 +1,13 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=124';
-import { pointOnArc, poseFlight } from './flight.mjs?v=124';
-import {playerEntry,rivalEntry} from '../game/entry.mjs?v=124';
-import { fitGroup, vaneProfile } from '../game/grouping.mjs?v=124';
-import { getDartSetSpec } from '../game/config.mjs?v=124';
-import { getFlightPatternTexture } from './textures.mjs?v=124';
-import { mergeStaticGeometries, makeTransformMatrix } from './geometry.mjs?v=124';
-import { rivalKit } from '../game/rival-kit.mjs?v=124';
-import { rivalDartGeometry } from './rival-dart.mjs?v=124';
-import { audio } from '../audio/mix.mjs?v=124';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
+import { entryLift, pointOnArc, poseFlight } from './flight.mjs?v=148';
+import {playerEntry,rivalEntry} from '../game/entry.mjs?v=148';
+import { fitGroup, vaneProfile } from '../game/grouping.mjs?v=148';
+import { getDartSetSpec } from '../game/config.mjs?v=148';
+import { getFlightPatternTexture } from './textures.mjs?v=148';
+import { mergeStaticGeometries, makeTransformMatrix, poseStudyDart } from './geometry.mjs?v=148';
+import { rivalKit } from '../game/rival-kit.mjs?v=148';
+import { rivalDartGeometry } from './rival-dart.mjs?v=148';
+import { audio } from '../audio/mix.mjs?v=148';
 
 // Shared static dart sub-geometries (built once, never re-allocated per throw!)
 // Collapses each 3D dart from 15 draw calls -> JUST 3 draw calls (metal body, stem, 4 merged flight vanes)!
@@ -550,6 +550,23 @@ function clearDarts() {
   }
 }
 
+// Already thrown in the question. Never roll a release, play an
+// impact or count a score for either dart when the visit resumes.
+function restoreStudyDart(pose) {
+  const mesh=buildDartMesh(undefined,{displaySet:pose.setId});
+  poseStudyDart(mesh,pose);
+  dartPoolGroup.add(mesh);
+  activeDarts.push({
+    mesh,kind:pose.kind,end:mesh.position.clone(),landed:true,
+    entryPitch:mesh.rotation.x,entryYaw:mesh.rotation.y,entryRoll:mesh.rotation.z,
+    wobbleSettled:true,wobbleT:0,wobbleAmp:.048,wobbleYawRatio:0,wobbleRollRatio:0
+  });
+  // Save the angles actually shown. An illustrated question uses a
+  // direction, a replay uses the original recorded rotation.
+  return {kind:pose.kind,x:pose.x,y:pose.y,entryPitch:mesh.rotation.x,
+    entryYaw:mesh.rotation.y,entryRoll:mesh.rotation.z,setId:mesh.userData.setId};
+}
+
 function throwDartTo(
   x,
   y,
@@ -623,7 +640,7 @@ function throwDartTo(
   const wobbleAmp = Math.min(0.115, Math.max(0.048, 0.048 + instab * 0.057 + bedWobbleBias));
 
   const dart = {
-    mesh, start, end, held, t: -delay, duration: profile?.duration ?? 0.26,
+    mesh, start, end, held, opening: resolvedStart?.opening, t: -delay, duration: profile?.duration ?? 0.26,
     landed: false, wobbleT: 0, wobbleSettled: false,
     wobbleAmp,
     wobbleYawRatio: (Math.random() < 0.5 ? 1 : -1) * (0.45 + instab * 0.30),
@@ -652,6 +669,7 @@ function throwDartTo(
     if(planned)dart.placement={x,y,entryPitch:dart.entryPitch,entryYaw:dart.entryYaw,entryRoll:dart.entryRoll};
   }
   if(sample){
+    dart.arcLift=entryLift(dart);
     const travel=dart.entryRoll-heldRoll;
     // Pick the nearest folded vane to the one at release. Avoid a full
     // turn during a short flight when the orientation wraps through pi.
@@ -659,7 +677,7 @@ function throwDartTo(
     dart.entryRoll-=turns*(Math.PI/2);
     dart.flightSpin=dart.entryRoll-heldRoll;
   }
-  if(held)poseFlight(mesh,dart,0);
+  if(held||dart.opening)poseFlight(mesh,dart,0);
   activeDarts.push(dart);
   return dart;
 }
@@ -798,7 +816,7 @@ function updateDarts(dt,skippingTo=null) {
     buildDartMesh,
     disposeDartMesh,
     clearDarts,
-    throwDartTo,
+    throwDartTo,restoreStudyDart,
     updateDarts,settleVisit,
   };
 }

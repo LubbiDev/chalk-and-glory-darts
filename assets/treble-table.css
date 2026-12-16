@@ -97,8 +97,11 @@
 }
 #treble-table :is(.tt-reply,.tt-report) strong{font:400 clamp(72px,8.5vw,122px)/1.1 Anton,Impact,sans-serif;transform:skew(-6deg);color:var(--tt-mint)}
 #treble-table .tt-reply p{font:650 30px/1.12 var(--font-chalk);max-width:20ch;color:#ffebba;transform:rotate(-2deg)}
+#treble-table .tt-shortcut{font:700 clamp(18px,2.2vw,26px)/1.2 var(--font-mono);color:var(--tt-gold)}
 #treble-table .tt-report strong{font-size:clamp(55px,6vw,80px)}
 #treble-table .tt-panel>button{min-height:55px}
+#treble-table .tt-leave{display:grid;grid-template-columns:1.8fr 1fr;gap:var(--tt-gap)}
+#treble-table [data-tt=leave]{color:var(--tt-mint);border-color:#79bc95}
 #treble-table .tt-picker{text-align:center;padding:var(--tt-pad);min-height:calc(var(--tt-art) + var(--tt-strip) + var(--tt-task))}
 #treble-table .tt-picker p{margin:8px 0 16px}
 #treble-table .tt-numbers,#treble-table .tt-modes{display:grid;gap:var(--tt-gap);max-width:640px;margin:10px auto 0;grid-template-columns:repeat(5,1fr)}

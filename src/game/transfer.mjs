@@ -1,5 +1,5 @@
-import { bedValue, parseBedCode, resolve501Dart } from '../engine.mjs?v=124';
-import { canFinish, exampleOut, tryBed } from './academy.mjs?v=124';
+import { bedValue, parseBedCode, resolve501Dart } from '../engine.mjs?v=148';
+import { canFinish, exampleOut, tryBed } from './academy.mjs?v=148';
 
 export const day=86400000;
 export const areas=['Ring values','Visit totals','Subtraction','Bust calls','Miss recovery','Checkouts'];

@@ -1,5 +1,5 @@
-import { GOLDEN_44_FAMILIES, G44_BY_SCORE, bedValue, isCheckoutable1Dart, getFdiRule, getRealOcheAdvice } from '../engine.mjs?v=124';
-import { dueFirst, markFact, markRound, practiceStatus } from './practice-book.mjs?v=124';
+import { GOLDEN_44_FAMILIES, G44_BY_SCORE, bedValue, isCheckoutable1Dart, getFdiRule, getRealOcheAdvice } from '../engine.mjs?v=148';
+import { dueFirst, markFact, markRound, practiceStatus } from './practice-book.mjs?v=148';
 
 export const chapters={
   green:['Quick wins','Start with 60. Then see which scores let you take 60 away.'],
@@ -39,6 +39,26 @@ export function helpfulPair(score,first,last){
   return pairs.find(p=>p[0]===first)||pairs.find(p=>p[1]===last)||pairs[0];
 }
 
+// A first hint leaves the next bed for the player. For a rim pair,
+// 3t + 2d = 2(t + d) + t. This also works at the 70 and 90 boundaries.
+// Once a dart lands, use that route, even if it isn't the chart route.
+export function routeNudge(score,first){
+  const rule=getFdiRule(score);
+  if(first){
+    if(rule?.treble===first)return `On the rim, ${rule.tNum} + ? = ${rule.sum}. Which double fits?`;
+    const points=bedValue(first);
+    if(score-points===50)return `${score} − ${points} = ? Which finish scores more than tops?`;
+    return `${bedLabel(first)} scores ${points}. Halve what’s left after ${score} − ${points}.`;
+  }
+  if(rule)return `Try ${score} − ${rule.miss} for the treble number. The rim numbers add to ${rule.sum}.`;
+  if(score===60)return 'Leave 40 for tops. Which wide single scores 60 − 40?';
+  const [a,b]=G44_BY_SCORE[score].route;
+  if(b==='BULL')return `Leave 50 for the bull. Which treble scores ${score} − 50?`;
+  if(a==='T20')return `Take 60 off ${score}. Halve what’s left to find the double.`;
+  const end=bedValue(b);
+  return `Try leaving ${end}. Which treble scores ${score} − ${end}?`;
+}
+
 export function pictureThis(score,[a,b]){
   const v=bedValue(a),need=score-v;
   const shortcut=getFdiRule(score);
@@ -46,7 +66,7 @@ export function pictureThis(score,[a,b]){
   if(a==='BULL'||a==='25')return `The ${a==='25'?'outer':'inner'} bull scores ${v}. That leaves ${need} for ${b}.`;
   if(a[0]==='D')return `Two doubles. The first scores ${v} and the second takes the last ${need}.`;
   if(b==='BULL')return `Take 50 off ${score}. You need ${v} from the first dart. That’s ${a}.`;
-  if(shortcut?.treble===a)return `Read the rim. ${shortcut.tNum} + ${shortcut.dNum} = ${shortcut.sum}. Catch the single instead and you leave ${shortcut.miss}.`;
+  if(shortcut?.treble===a)return `${shortcut.tNum} + ${shortcut.dNum} = ${shortcut.sum} on the rim. Double both for ${shortcut.miss}. The treble adds ${shortcut.tNum} more. S${shortcut.tNum} leaves ${shortcut.miss}.`;
   if(b==='D20')return `Take 40 off ${score}. Find ${v} with one dart to leave tops.`;
   if(a==='T20')return `Take a block of 60 away. Half the remaining ${need} gives you the double, ${need/2}.`;
   if([71,73,77].includes(score)&&b==='D16')return `Work back from 32. ${score} minus 32 is ${v}. That’s ${a}.`;
@@ -87,16 +107,27 @@ export function explainRoute(score,first,second){
 // Order the first five to make the contrast visible. On subsequent rounds
 // select due facts first and mix across the six routes in the wall chart.
 const firstRound=[60,80,100,92,77];
-export function drawRound(book,{family,now=Date.now(),rng=Math.random}={}){
+export function drawRound(book,{family,recent=[],now=Date.now(),rng=Math.random}={}){
   const chapter=GOLDEN_44_FAMILIES.find(f=>f.id===family);
   const pool=chapter?.scores||deck;
-  if(!chapter&&pool.every(n=>!book.facts['out'+n]))return firstRound.slice();
-  const shuffled=pool.slice();
-  for(let i=shuffled.length-1;i>0;i--){
-    const j=Math.floor(rng()*(i+1));
-    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  let order=firstRound;
+  if(chapter||pool.some(n=>book.facts['out'+n])){
+    const shuffled=pool.slice();
+    for(let i=shuffled.length-1;i>0;i--){
+      const j=Math.floor(rng()*(i+1));
+      [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+    }
+    order=dueFirst(book,'out',shuffled,now,recent);
   }
-  return dueFirst(book,'out',shuffled,now).slice(0,5);
+  const picks=order.slice(0,5);
+  // Give a displayed answer some space, even after five misses. In a
+  // four- or five-score family every card may be on the previous report.
+  const seen=n=>recent.includes(n);
+  if(picks.every(seen)){
+    const other=order.find(n=>!seen(n))??picks.find(n=>n!==recent[0]&&n!==recent.at(-1));
+    return [other,...picks.filter(n=>n!==other)].slice(0,5);
+  }
+  return picks.sort((a,b)=>seen(a)-seen(b));
 }
 
 export function newRound(book,opts={}){

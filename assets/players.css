@@ -510,6 +510,7 @@ dialog.pl-review{
 .pl-review button:active{filter:brightness(1.18)}
 .pr-study header>span{text-align:right;max-width:60%}
 .pr-bug{padding-right:0;overflow:visible;gap:.65em;min-height:44px}
+.pr-bug:has(>button[hidden]){padding-right:1.4em}
 .pr-bug strong{align-self:stretch;display:flex;align-items:center}
 .pl-review .pr-bug button{
   align-self:stretch;white-space:nowrap;background:#142e42;border-left:1px solid #91d9ed66;

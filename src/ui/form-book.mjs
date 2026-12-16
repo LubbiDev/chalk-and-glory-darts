@@ -1,13 +1,14 @@
-import {R_BOARD_EDGE} from '../engine.mjs?v=124';
-import {markDetail} from './optic.mjs?v=124';
-import {average} from '../game/scorecard.mjs?v=124';
-import {openTwenty} from './twenty.mjs?v=124';
-import {formBook,groupShots,forLeg,doubleBed,twentyReport,twentyVisits} from '../game/form-book.mjs?v=124';
-import {legSplits} from '../game/splits.mjs?v=124';
-import {placement} from '../game/placement.mjs?v=124';
-import {wireReview} from '../game/review.mjs?v=124';
-import {canFinish,exampleOut} from '../game/academy.mjs?v=124';
-import {openScorecard,compareSplits,explainSplits} from './scorecard.mjs?v=124';
+import {R_BOARD_EDGE,bedValue} from '../engine.mjs?v=148';
+import {markDetail} from './optic.mjs?v=148';
+import {average} from '../game/scorecard.mjs?v=148';
+import {openTwenty} from './twenty.mjs?v=148';
+import {formBook,groupShots,forLeg,doubleBed,twentyReport,twentyVisits} from '../game/form-book.mjs?v=148';
+import {legSplits} from '../game/splits.mjs?v=148';
+import {placement} from '../game/placement.mjs?v=148';
+import {practicePosition} from '../game/lie.mjs?v=148';
+import {wireReview} from '../game/review.mjs?v=148';
+import {canFinish,exampleOut} from '../game/academy.mjs?v=148';
+import {openScorecard,compareSplits,explainSplits} from './scorecard.mjs?v=148';
 
 const pct=(h,a)=>a?Math.round(h/a*100)+'%':'–';
 const ratio=(h,a)=>a?h+' / '+a:'–';
@@ -202,11 +203,33 @@ function scoringPane(book,m){
     choose+'</section>'+practice;
 }
 
+function shotFor(page,m,view){
+  if(!m?.review?.length)return;
+  if(page==='aim')return m.review.find(d=>d.ordinal===view.chosen);
+  if(page==='leg')return lastVisit(m).find(firstInVisit);
+}
 function drillFor(page,m,view){
   if(page==='twenty')return null;
   if(page==='form')return [2*(view.bed||20),1];
-  const shot=page==='aim'?m.review.find(d=>d.ordinal===view.chosen):lastVisit(m).find(firstInVisit);
+  const shot=shotFor(page,m,view);
   return shot&&firstInVisit(shot)?[shot.from,shot.left]:null;
+}
+
+// Keep a player's legal first choice and actual mark, even if there is
+// another textbook route. A dead end gets a playable example instead.
+export function revisit(shots,shot,q){
+  const basic={q,route:exampleOut(...q)};
+  if(!shot)return basic;
+  const [from,left]=q,choice=safe(shot.aim);
+  const visit=practicePosition(shots,shots.indexOf(shot));
+  if(choice!=='–'&&choice!=='MISS'){
+    const rem=from-bedValue(choice);
+    if(rem===0&&(choice[0]==='D'||choice==='BULL')||canFinish(rem,left-1)){
+      const route=rem?[choice,...exampleOut(rem,left-1)]:[choice];
+      return {q,route,...visit,firstMark:placement(shot)?.aim};
+    }
+  }
+  return {...basic,...visit};
 }
 
 // One dialog owns the match, last leg and rolling record. The other
@@ -314,7 +337,8 @@ export function openForm(options){
         const offset=origin?.querySelector('article')?.scrollTop,top=modal.scrollTop;
         if(origin?.open)origin.close();
         modal.dataset.throwing='true';modal.close();
-        const drill=fb==='virtual'?{series:true,q:[0,3],route:['T20','T20','T20']}:{q,route:exampleOut(...q)};
+        const drill=fb==='virtual'?{series:true,q:[0,3],route:['T20','T20','T20']}:
+          revisit(m?.review,shotFor(page,m,view),q);
         throwVisit({...drill,event:m?.event||{},analysis:true,home:origin?'locker':'career',
           back(){
             if(origin?.isConnected&&!origin.open){

@@ -1,8 +1,11 @@
 // One visit at a time. Changing the first dart always plays back from
 // the original score, including after a bust or a one-dart checkout.
-import {bedValue,bedToXY,SECTOR_INDEX,parseBedCode,getNeighborSectors,resolve501Dart,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_OUT} from '../engine.mjs?v=124';
-import {canFinish,exampleOut} from './academy.mjs?v=124';
+import {bedValue,bedToXY,SECTOR_INDEX,parseBedCode,getNeighborSectors,resolve501Dart,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_OUT} from '../engine.mjs?v=148';
+import {canFinish,exampleOut} from './academy.mjs?v=148';
+import {leaveCall,answerFor} from './treble-table.mjs?v=148';
 
+// The optional end of Call the Trebles starts a fresh visit, with three darts.
+const leg=leaveCall();
 const cases={
   LEVEL_1:[
     {id:'sixteens',start:32,title:'Inside or out?',who:'trev',
@@ -15,6 +18,9 @@ const cases={
       ask:'Double 1. They call it Madhouse. Try both sides of that wire.',
       tip:'Top right, on the rim. Double 1 is the only way out.'}
   ],
+  LEVEL_2:[{id:'leave',prior:leg.prior,previous:leg.beds,start:answerFor(leg),title:'After three T18s',who:'trev',
+    ask:'Can you do it in two? Finish on a double or bull.',
+    tip:'Try the 18s again. Treble leaves 14. Single leaves bull.'}],
   LEVEL_5:[{id:'wire',start:48,title:'The good miss',who:'bev',
     ask:'Find two singles next door to each other. Both must leave a double.',
     tip:'Try the 8 and 16 wire. See which double you fancy.'}],
@@ -55,7 +61,7 @@ export function missPin(v,index){
     return {x:Math.sin(a)*r,y:Math.cos(a)*r};
   };
   if(code==='MISS')return at(aim.slice(1),R_DOUBLE_OUT+.04);
-  if(index===0&&code[0]==='S'){
+  if((index===0&&v.stage!=='LEVEL_6'||index===1&&v.stage==='LEVEL_6')&&code[0]==='S'){
     const n=Number(code.slice(1)),sector=Number(aim.slice(1));
     if(aim[0]==='D'||v.stage==='LEVEL_1'&&v.start===2*n)return at(n,R_DOUBLE_IN-.055);
     if(v.stage==='LEVEL_5'&&['S8','S16'].includes(aim))return at(n,1.32,n===8?-.113:.113);
@@ -64,8 +70,8 @@ export function missPin(v,index){
       return at(n,R_TREBLE_OUT+.067,n===before ? .106 : n===after ? -.106 : 0);
     }
   }
-  if(code==='BULL'&&same)return {x:same===1 ? .041 : -.041,y:0};
-  return bedToXY(code,{angle:.62+same*2,wireShift:(same===2?-1:same)*.054,rng:()=>.5});
+  if(code==='BULL'&&same)return {x:same===1 ? -.055 : .055,y:0};
+  return bedToXY(code,{angle:.62+same*2,wireShift:(same===2?1:-same)*.098,rng:()=>.5});
 }
 
 function land(v,code){
@@ -139,6 +145,12 @@ export function missLine(v){
     return ['trev',why+' Bust. Back to '+v.start+'.'];
   }
   if(outcome==='checkout'){
+    if(stage==='LEVEL_2'){
+      if(c)return ['trev','That spare dart earned its keep. Well played!'];
+      if(a==='T18'&&b==='D7')return ['trev','18 + 7 = 25 on the rim. A Golden 44 finish!'];
+      if(a==='S18'&&b==='BULL')return ['bev','A Golden 44 finish! Even the single leaves bull.'];
+      return ['trev','In two! That’s one of the Golden 44.'];
+    }
     if(!b)return ['trev','In you go! Now try that dart just inside the wire.'];
     if(stage==='LEVEL_1'&&a==='MISS')return ['trev','That one outside cost you a dart. Good recovery.'];
     if(stage==='LEVEL_1'&&a==='S5'&&v.start===10)
@@ -171,6 +183,11 @@ export function missLine(v){
       'Leave a double for next visit.':'Try to leave a two-dart finish.')];
   }
   if(last==='MISS')return ['trev','Outside. No score, so you’ve still got '+rem+' to get.'];
+  if(stage==='LEVEL_2'&&!b){
+    if(a==='T18'&&v.previous?.length===3&&v.previous.every(bed=>bed==='T18'))
+      return ['trev','Four T18s on the spin! Halve '+rem+' for the double.'];
+    if(a==='S18'&&rem===50)return ['bev','Bull wins it now. Or leave a double for dart three.'];
+  }
   if(stage==='LEVEL_1'&&!b&&a==='S5'&&rem===5)return ['trev','Five’s odd. Take an odd single to leave a double.'];
   if(stage==='LEVEL_1'&&!b&&a[0]==='S'&&rem===n)
     return ['trev','Just inside. Halve the '+rem+' you’ve got left to find the double.'];

@@ -1,16 +1,19 @@
-import {headshot} from './portraits.mjs?v=124';
-import {FORM,BOT_PROFILES} from '../bots.mjs?v=124';
-import {CAST,playsFor} from '../game/exhibition.mjs?v=124';
-import {circuits,circuitIndex} from '../game/visitors.mjs?v=124';
-import {scoutStats,scoutSamples} from '../game/scouts.mjs?v=124';
-import {rivalNotes} from '../game/rivalry.mjs?v=124';
-import {callback} from '../game/circuit.mjs?v=124';
-import {decidingLeg} from '../game/perfect.mjs?v=124';
-import {sameDouble} from '../game/same-double.mjs?v=124';
-import {reviewVisit} from '../game/film.mjs?v=124';
-import {openReview} from './film.mjs?v=124';
-import {tempo} from './stage.mjs?v=124';
-import {scoreOptions} from './events.mjs?v=124';
+import {headshot} from './portraits.mjs?v=148';
+import {FORM,BOT_PROFILES} from '../bots.mjs?v=148';
+import {CAST,playsFor} from '../game/exhibition.mjs?v=148';
+import {circuits,circuitIndex} from '../game/visitors.mjs?v=148';
+import {scoutStats,scoutSamples} from '../game/scouts.mjs?v=148';
+import {rivalNotes} from '../game/rivalry.mjs?v=148';
+import {pressureField} from '../game/pressure.mjs?v=148';
+import {callback} from '../game/circuit.mjs?v=148';
+import {decidingLeg} from '../game/perfect.mjs?v=148';
+import {comeback} from '../game/comeback.mjs?v=148';
+import {sameDouble} from '../game/same-double.mjs?v=148';
+import {reviewVisit} from '../game/film.mjs?v=148';
+import {openReview} from './film.mjs?v=148';
+import {tempo} from './stage.mjs?v=148';
+import {partnerDouble} from './bulletin.mjs?v=148';
+import {scoreOptions} from './events.mjs?v=148';
 
 const names=[...circuits,'Pub locals'];
 const people=[...CAST,...Object.values(BOT_PROFILES).sort((a,b)=>a.ladderOrder-b.ladderOrder)];
@@ -49,7 +52,6 @@ export function friendly(r,form,game,scoring='self'){
 // scouting notes supply the poster, this picker and the actual fixture.
 const heats=[['Up to 60','Doubles',60],['61–99','Finishes',99],['100–170','Ton outs',170],['171+','Set up',Infinity]];
 const heat=r=>heats.findIndex(([,,limit])=>rivalNotes(r.id).score<=limit);
-const pressureField=[...reports].sort((a,b)=>rivalNotes(a.id).score-rivalNotes(b.id).score);
 const fieldFor=group=>pressureField.filter(r=>heat(r)===group);
 function nextLeg(field,progress){
   return field.find(r=>!progress[r.id]?.wins)||field[0];
@@ -287,7 +289,7 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
     <section class="pl-feature" aria-live="polite" aria-atomic="true">
       <div class="pl-bio"><span>${badge} &nbsp; / &nbsp; ${rival.archetype}</span>
         <h2>${rival.name.replaceAll('"','')}</h2>
-        <b>${rival.favDouble} &nbsp; · &nbsp; ${pace<.35?'Quick':pace>.5?'Measured':'Steady'} throw${rival.outfit?.details?.includes('left')?' &nbsp; · &nbsp; Left-handed':''}</b>
+        <b>${partnerDouble(rival.id)} &nbsp; · &nbsp; ${pace<.35?'Quick':pace>.5?'Measured':'Steady'} throw${rival.outfit?.details?.includes('left')?' &nbsp; · &nbsp; Left-handed':''}</b>
         <q>${comment}</q></div>
       <div class="pl-portrait"><i aria-hidden="true">${count(i+1)}</i><img alt="" src="${rival.portrait}"><div class="pl-camera" data-actor="${rival.id}" aria-hidden="true"></div>
         ${mastery.data.stillCamera||!portrait?'':btn('preview',spotIcon,'pl-spot',null,'Watch '+rival.name+' on stage')}
@@ -313,21 +315,22 @@ export function createLounge({mastery,audio,voiceOn,film,launch,portrait,reduce,
   }
   function watchFilm(feature=false){
     camera.stop();
-    const nine=feature==='nine',wire=feature==='wire';
-    const story=nine?decidingLeg(tempo):wire?sameDouble(tempo):null;
+    const nine=feature==='nine',wire=feature==='wire',bull=feature==='121';
+    const story=nine?decidingLeg(tempo):wire?sameDouble(tempo):bull?comeback(tempo):null;
     if(story){
       story.commentary=mastery.data.commentary||'stadium';
       story.voiceOn=voiceOn?.()!==false;
     }
-    const rival=story?.players[0]||people[i];
+    const rival=story?.finish.bot||people[i];
     review=openReview(rival,tempo(rival),audio,film,reduce?.matches,texture,({from,away})=>{
       back=null;
       if(el.open)el.close();
-      const opponent=story?.players[1]||rival;
+      const opponent=story?.players[1-story.finish.who]||rival;
       launch({...friendly(opponent,form,'301',scoring),friendlyGame:game,from,away,filmLeg:true,
-        ...(nine?{decidingLeg:true}:wire?{sameDouble:true}:{}),
+        ...(nine?{decidingLeg:true}:wire?{sameDouble:true}:bull?{bullReply:true}:{}),
         round:`You ${from} · ${shortName(opponent)} ${away}`,title:'Finish challenge',
-        subtitle:story?'Take Mick’s place. Finish before Stan. Practice only. Your match record stays the same.':
+        subtitle:bull?'Take Stan’s place. Mick is waiting on tops. Practice only. Your record stays the same.':
+          story?'Take Mick’s place. Finish before Stan. Practice only. Your match record stays the same.':
           'Find your own route. This practice leg leaves your head-to-head record unchanged.'});
     },story);
   }

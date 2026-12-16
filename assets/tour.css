@@ -511,11 +511,8 @@ body.phone-landscape #delivery button{min-height:30px}
 
 /* Leave the throwing surface in place when a hand is on the pad. */
 #delivery{position:relative}
-#draw-cue{display:none}
+#draw-card{display:none}
 body.oche-pulling #delivery button,body.oche-pulling .aim-actions,body.oche-pulling #aim-tac-row,body.oche-pulling #feedback-strip{visibility:hidden;pointer-events:none}
-body.oche-pulling #draw-cue{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;font:700 18px/1 var(--club-face);letter-spacing:1.5px;color:#ffe6a0;text-transform:uppercase;background:linear-gradient(90deg,transparent,#7056336b,transparent)}
-body.oche-pulling #draw-cue::before,body.oche-pulling #draw-cue::after{content:"";flex:1;height:1px;background:currentColor;opacity:.55}
-body.oche-pulling #draw-cue.on-time{color:#91ffca;background:linear-gradient(90deg,transparent,#16856596,transparent)}
 body.oche-pulling #optic{opacity:0;transition:opacity .12s}
 body.oche-pulling .aim-actions{position:relative}
 body.oche-pulling .aim-actions::after{content:attr(data-note);position:absolute;inset:0;visibility:visible;display:grid;place-items:center;text-align:center;color:#c3ddce;font:600 12px/1.1 var(--club-font,sans-serif);letter-spacing:.2px}
@@ -542,75 +539,138 @@ body.oche-pulling .aim-top #aim-flow-pill{opacity:.3}
   #club-screen .act-copy .cl-act{margin-top:1.1vh}
 }
 
-/* Put the performance on the same playbill as the Cup leg. */
-#club-screen .act-film{
- position:absolute;right:6%;bottom:6%;min-height:44px;z-index:1;
- display:flex;align-items:center;justify-content:center;gap:.6em;
- font:800 clamp(16px,min(1.58vw,2.75vh),26px)/1.18 'Barlow Condensed',sans-serif;
- letter-spacing:.035em;text-transform:uppercase;
- color:#fff6da;background:linear-gradient(135deg,#341c3af7,#130d22f7);
- border:1px solid #ffe2a9bc;border-radius:4px;
- padding:.56em 1.05em .56em .64em;box-shadow:0 .35em 1.2em #07011181;
+/* Keep the selected opponent, the eight cup fixtures and the four
+   watchable finishes at distinct heights. The poster stays clear. */
+#club-screen[data-page=show]{
+  grid-template-rows:auto minmax(min-content,1fr) auto auto;
+  gap:clamp(8px,1.9vh,26px)
 }
-#club-screen .act-film span{display:grid;text-align:left;line-height:1.05;gap:.14em}
-#club-screen .act-film small{font-size:.73em;color:#ffda88;letter-spacing:.105em}
-#club-screen .act-film:is(:hover,:focus-visible) small{color:#43223b}
-#club-screen .act-film svg{width:1.78em;height:1.78em;background:#ffdaa0;fill:#241426;border-radius:50%}
-#club-screen .act-film:is(:hover,:focus-visible){color:#201126;background:#ffe6af}
-#club-screen .act-film:is(:hover,:focus-visible) svg{background:#301737;fill:#ffe6af}
-@media(orientation:portrait),(max-height:535px){
- #club-screen .act-film{right:0;bottom:4%;font-size:15px;gap:.45em;padding:.38em .7em .38em .47em}
-}
-@media(max-width:375px){
- #club-screen .act-film{font-size:14px}
-}
-
-/* The feature and the selected rival are separate films. */
-#club-screen .act-nine{right:auto;left:8%;background:linear-gradient(135deg,#123736fa,#061d20fa);color:#c2fff2;border-color:#7bdec8}
-#club-screen .act-nine strong{font:400 1.12em/1.6 Anton;display:block;padding:0 .5em;min-width:1.52em;transform:skew(-7deg);background:#9df5dc;color:#062722}
-#club-screen .act-nine small{color:#fff6df;letter-spacing:.076em}
-@media(orientation:portrait){#club-screen .act-nine{left:0}}
-@media(orientation:landscape) and (max-width:690px){
- #club-screen .act-film{padding:4px 7px;gap:5px;font-size:14px}
- #club-screen .act-nine{left:6%}
-}
-@media(orientation:landscape) and (max-width:535px){
- #club-screen .act-film{padding:4px;font-size:13px}
- #club-screen .act-film svg,#club-screen .act-nine strong{display:none}
-}
-
-/* Three films, one row of controls. Match the selected player's film
-   to their print and leave both stories in a consistent position. */
 #club-screen .act-films{
-  display:grid;position:absolute;z-index:1;left:11%;right:0;bottom:4%;
-  grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,.55vw,12px)
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7vw;
+  padding-top:clamp(9px,1.72vh,22px);border-top:1px solid #dcb9e14a
 }
-#club-screen .act-films .act-film{
-  inset:auto;position:relative;gap:.47em;padding:.58em .18em;min-width:0;
-  font-size:clamp(13px,1.33vw,23px);min-height:44px;line-height:1
+#club-screen .act-film{
+  --light:#ffdc8b;--shade:#2c172f;
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;
+  justify-content:flex-start;text-align:left;gap:0;padding:.1em .74em;
+  color:#fff7de;background:linear-gradient(110deg,var(--shade),#120c22);
+  border:1px solid #e2b1f275;border-radius:3px;
+  font:800 clamp(16px,min(1.82vw,3.12vh),34px)/1.02 var(--club-face);
+  letter-spacing:.035em;text-transform:uppercase;height:clamp(62px,11.4vh,134px)
 }
-#club-screen .act-films .act-wire{
-  background:linear-gradient(145deg,#451f2dfc,#23101bfa);color:#ffe7d4;border-color:#ff997d
+#club-screen .act-film img,#club-screen .act-film:before{
+  content:"";display:block;position:absolute;right:0;inset-block:0;
+  z-index:-2;width:49%;height:100%;object-fit:cover;object-position:50% 14%;
+  background:var(--poster,none) 50% 24%/cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 33%)
 }
-#club-screen .act-films .act-wire strong{
-  font:400 1em/1.7 Anton;display:block;padding:0 .36em;background:#ffa181;color:#25131b;transform:skew(-7deg)
+#club-screen .act-film:after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,var(--shade) 8%,transparent 69%),linear-gradient(0deg,#0a031795,transparent 55%)
 }
-#club-screen .act-films .act-wire small{color:#ffcebf}
-#club-screen .act-films .act-film:is(:hover,:focus-visible){color:#201126;background:#ffe6af}
-#club-screen .act-films .act-film:is(:hover,:focus-visible) small{color:#43223b}
-#club-screen .act-films .act-film small{letter-spacing:.06em}
-@media (orientation:portrait),(max-width:1090px){
-  #club-screen .act-films{left:10%}
-  #club-screen .act-films .act-film :is(strong,svg){display:none}
-  #club-screen .act-films .act-film span{text-align:center}
-  #club-screen .act-films .act-film{font-size:clamp(12px,1.76vw,16px)}
+#club-screen .act-film[data-club=watchNine]{--poster:url(matchroom/film-nine.webp);--shade:#321522;--light:#ffb992}
+#club-screen .act-film[data-club=watchWire]{--poster:url(matchroom/film-wire.webp);--shade:#0d2c2d;--light:#8be4ca}
+#club-screen .act-film[data-club=watchBack]{--poster:url(matchroom/film-comeback.webp);--shade:#152441;--light:#9fdbff}
+#club-screen .act-film span{display:grid;gap:.33em;white-space:nowrap;text-shadow:0 1px 4px #0a0419}
+#club-screen .act-film small{
+  display:flex;align-items:center;gap:.5em;color:var(--light);
+  font-size:.72em;letter-spacing:.07em
+}
+#club-screen .act-film svg{display:block;fill:currentColor;width:.78em;height:.78em}
+#club-screen .act-film:is(:hover,:focus-visible){border-color:var(--light);color:var(--light);box-shadow:inset 0 0 0 1px var(--light)}
+@media(orientation:landscape) and (min-height:541px){
+  #club-screen .act-copy h1{font-size:clamp(40px,min(6.2vw,9.4vh),126px)}
+  .act-copy blockquote{margin-top:2.35vh}
+  .act-copy .cl-act{margin-top:2.8vh}
+  #club-screen .act-film{font-size:clamp(14px,min(1.79vw,3vh),32px)}
 }
 @media (orientation:portrait){
-  #club-screen .act-films{left:0}
-  #club-screen .act-films .act-film{font-size:clamp(14px,3.8vw,21px)}
+  #club-screen[data-page=show]{gap:1.3dvh;padding:max(1.3dvh,env(safe-area-inset-top)) 5vw max(1.8dvh,env(safe-area-inset-bottom))}
+  .billboard{flex-direction:column;align-items:stretch}
+  .act-print{position:relative;flex:1 1 auto;width:100%;min-height:105px;height:18vh}
+  .act-print img{position:absolute;inset:0}
+  .act-copy{width:100%;padding:6px 0 0}
   #club-screen .act-copy .cl-act button{height:44px;min-height:44px;align-self:center}
+  #club-screen .act-films{gap:5px;padding:0;border:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #club-screen .act-film{height:clamp(44px,6.6dvh,110px);font-size:clamp(13px,3.74vw,26px)}
+  #club-screen .act-film img,#club-screen .act-film:before{width:45%}
+  .bill-list{gap:5px}
 }
-@media (max-width:535px) and (orientation:landscape){
-  #club-screen .act-films .act-film{padding:3px 1px;letter-spacing:0}
-  #club-screen .act-films .act-film small{font-size:9px;letter-spacing:0}
+@media (orientation:portrait) and (min-width:600px){
+  .act-copy blockquote{font-size:clamp(18px,2.95vw,32px);max-width:100%;margin:1.3vh 0 .7vh}
+  #club-screen .act-copy h1{font-size:clamp(41px,min(7.8vw,6.1vh),94px);margin:1vh 0}
+  #club-screen .act-copy p{max-width:60ch;font-size:clamp(15px,2vw,21px)}
+  #club-screen .act-copy .cl-act{margin-top:1.6vh}
+  #club-screen .act-copy .cl-act button{font-size:clamp(15px,2.4vw,26px);height:clamp(44px,5.4vh,68px)}
+  #club-screen .bill-list button{height:clamp(65px,8.5vh,120px)}
+  .bill-list{grid-template-columns:repeat(8,minmax(0,1fr))}
+  #club-screen .act-films{gap:1vw;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #club-screen .act-film{font-size:clamp(13px,1.94vw,24px)}
+  #club-screen .act-film img,#club-screen .act-film:before{width:48%}
+}
+@media(orientation:portrait) and (max-height:645px){
+  #club-screen[data-page=show]{gap:6px}
+  .act-copy{padding:0}
+  .act-copy blockquote{margin:6px 0 4px;font-size:15px}
+  #club-screen .act-copy h1{font-size:clamp(28px,8.8vw,36px);margin:3px 0}
+  #club-screen .act-copy .cl-act{margin-top:7px}
+  .act-print{min-height:96px}
+  #club-screen .bill-list button{height:clamp(48px,8.2dvh,54px)}
+}
+@media (orientation:portrait) and (max-height:611px) and (max-width:458px){
+  .billboard{justify-content:center}
+  .act-print{position:absolute;inset:0 0 auto auto;width:30%;height:clamp(74px,14dvh,91px);min-height:0;z-index:1}
+  .act-copy .cl-caption span{display:none}
+  .act-copy .cl-caption{font-size:10px;letter-spacing:.085em}
+  #club-screen .act-copy h1{font-size:clamp(25px,7.85vw,32px);margin:5px 0}
+  .act-copy blockquote{margin:12px 0 6px}
+  .act-copy .act-id{font-size:14px}
+  .act-print img{mask-image:linear-gradient(#000 68%,transparent 100%)}
+  #club-screen .act-film small{font-size:10.5px}
+}
+@media (orientation:landscape) and (min-height:541px) and (max-height:695px){
+  #club-screen[data-page=show]{padding-block:max(2.1vh,env(safe-area-inset-top)) max(2.2vh,env(safe-area-inset-bottom));gap:1.65vh}
+  #club-screen .act-copy h1{font-size:clamp(35px,min(6vw,8.8vh),68px);margin-block:1.25vh}
+  #club-screen .act-copy p{font-size:clamp(13px,min(1.55vw,2.6vh),17px);line-height:1.36}
+  #club-screen .act-copy blockquote{max-width:42ch;margin:1.9vh 0 .85vh}
+  #club-screen .act-copy .cl-act{margin-top:1.89vh}
+  #club-screen .act-copy .cl-act button{min-height:44px;height:clamp(44px,7.6vh,52px)}
+  #club-screen .bill-list button{height:14.7vh}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #club-screen[data-page=show]{gap:1.55dvh}
+  #club-screen .act-films{gap:5px;padding:0;border:0}
+  #club-screen .act-film{font-size:clamp(13px,min(1.88vw,4.1vh),21px);height:clamp(42px,12dvh,67px)}
+  #club-screen .act-film small{font-size:max(10px,.75em)}
+  #club-screen .bill-list button{height:clamp(44px,14.6dvh,74px)}
+}
+@media (orientation:landscape) and (max-height:365px), (orientation:landscape) and (max-width:604px){
+  #club-screen[data-page=show]{
+    grid-template-rows:auto minmax(70px,1fr) auto auto;
+    grid-template-columns: minmax(0,1.37fr) minmax(0,1fr);
+    grid-template-areas:"top top" "copy print" "copy films" "cast cast";
+    gap:1.5vh 2.5vw
+  }
+  #club-screen[data-page=show] .cl-top{grid-area:top}
+  .billboard{display:contents}
+  .bill-list{grid-area:cast}
+  .act-print{grid-area:print;position:relative;width:100%;height:100%;min-height:0}
+  .act-print img{position:absolute;inset:0}
+  .act-copy{grid-area:copy;width:100%;align-self:center}
+  #club-screen .act-copy h1{font-size:min(6.1vw,9.5vh)}
+  #club-screen .act-films{grid-area:films;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #club-screen .act-film{font-size:clamp(12px,2.12vw,15px);padding:.12em .32em;height:42px}
+  #club-screen .act-film span{letter-spacing:0}
+  #club-screen .act-film img,#club-screen .act-film:before{width:38%}
+  #club-screen .act-film:after{background:linear-gradient(90deg,var(--shade) 25%,transparent 100%)}
+  #club-screen .act-copy .cl-act button{font-size:clamp(12px,2.3vw,15px);letter-spacing:.005em}
+  .act-copy blockquote{margin:1.2vh 0 .82vh;font-size:14px}
+}
+@media (orientation:landscape) and (max-width:528px){
+  .act-copy .cl-caption span{display:none}
+  #club-screen .act-film img,#club-screen .act-film:before{display:none}
+  #club-screen .act-film{justify-content:center;text-align:center}
+  #club-screen .act-film small{justify-content:center;letter-spacing:.01em}
+  #club-screen .act-copy .cl-act{gap:3px}
+  #club-screen .act-copy .cl-act button{font-size:11px;letter-spacing:0}
 }

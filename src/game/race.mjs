@@ -1,16 +1,16 @@
 // The five league tables decide movement between divisions. European
 // wins and pairs wins each book a different final. Only world points
 // confer a seed. Money has no influence on any of those four decisions.
-import {scoutStats} from './scouts.mjs?v=124';
-import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=124';
-import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=124';
+import {secondField} from './field.mjs?v=148';
+import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=148';
+import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=148';
 
 export const women=['pub_shark','sal','ice','dot','mo','nell','marge','ida','vera','nora','pearl','rhea','ada','pat','ivy','flo','tess','joy','zap'];
 export const slamRoutes=['masters','open','lake','n12','cricket','salzburg','matchplay','women','gp','dortmund','clash'];
 
 export function startingTables(seed,form){
   const rng=random(seed);
-  const formBook=leagueCast.map(id=>[id,scoutStats[id][form][0]+rng()*10]);
+  const formBook=leagueCast.map(id=>[id,secondField[id][form][0]+rng()*10]);
   const order=[player,...formBook.sort((a,b)=>a[1]-b[1]).map(([id])=>id)];
   return leagueSizes.map((n,i)=>mix(order.splice(0,n),seed+41*i));
 }
@@ -113,6 +113,9 @@ export function fieldFor(t,s,a){
   if(code==='slam'){
     const winners=slamRoutes.map(key=>s.book[key].champion);
     const qualify=[...new Set([...winners,...world])].slice(0,16);
+    // The last non-champion gets the final ranking place. Freeze that
+    // cut here, before the group games or another points expiry.
+    a.slamCut=world.indexOf(qualify.at(-1))+1;
     const names=world.filter(id=>qualify.includes(id));
     // Seed one from each pot into each pool.
     const pots=chunks(names,4).map((pot,i)=>mix(pot,seed+41*i));
@@ -212,6 +215,7 @@ export function settle(t,s,a){
   const rank=worldPosition(s);
   const result={index:e.index,event:e,champion,team,through,win,trophy,entered,awards,rounds,field:entries,sides,
     seed,seeds,skip:a.skip,winners,rank,before};
+  if(a.slamCut)result.slamCut=a.slamCut;
   s.book[e.code]=result;
   s.months.push(result);
   s.active=null;

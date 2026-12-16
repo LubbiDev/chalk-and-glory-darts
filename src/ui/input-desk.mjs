@@ -1,9 +1,9 @@
-import {phonePair} from './view-tip.mjs?v=124';
-import {stickThrow} from '../game/pad-input.mjs?v=124';
+import {phonePair} from './view-tip.mjs?v=148';
+import {stickThrow} from '../game/pad-input.mjs?v=148';
 
 const pages={
   touch:{name:'Touch',title:'Draw down, lift on green',instructions:[
-    ['Choose','Touch a bed. Slide to check it, then lift to aim. Slide off the board to cancel.'],
+    ['Choose','Tap to aim. Hold for a closer view. Slide to pick a bed. Gold marks your aim. Lift to select or slide off to cancel.'],
     ['Throw','Press on green. Pull straight down past PAUSE. Hold still, then lift as the bar crosses green.'],
     ['Flick','When Flick is on, pull down to TURN, flick up and lift where you started.'],
     ['Settle','Use Move to see past a flight. Step back to start again. A breath can settle a pressure dart.']

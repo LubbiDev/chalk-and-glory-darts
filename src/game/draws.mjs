@@ -1,8 +1,8 @@
 // Tournament primitives. Results on other boards use a seeded model fitted
 // to the scouting reports. Every human fixture still runs dart by dart.
-import { firstField } from './field.mjs?v=124';
-import { scoutStats } from './scouts.mjs?v=124';
-import { gateScores } from './programme.mjs?v=124';
+import { firstField, secondField } from './field.mjs?v=148';
+import { scoutStats } from './scouts.mjs?v=148';
+import { gateScores } from './programme.mjs?v=148';
 
 export const player='you';
 // Keep the original deck order even when a new scouting report is
@@ -37,6 +37,12 @@ export function mix(ids,seed){
   }
   return out;
 }
+// Draw half the opening throws for each side before the season. A bye
+// or missed qualifier must never move the throw on another date.
+export function balancedOpener(slots,slot,seed,round){
+  const first=mix(slots,seed).indexOf(slot)<slots.length/2;
+  return round%2?!first:first;
+}
 export function chunks(list,size=2){
   return Array.from({length:Math.ceil(list.length/size)},(_,i)=>list.slice(i*size,i*size+size));
 }
@@ -59,6 +65,8 @@ export function rotation(ids,day){
   for(let i=1;i<=n/2;i++)pairs.push([at(i),at(-i)]);
   return pairs.map(([a,b],i)=>((i===0?day%n:i)+flip)%2?[b,a]:[a,b]);
 }
+const tableOrder=(a,b,swiss=false)=>b.won-a.won||
+  (swiss?b.opposition-a.opposition:b.diff-a.diff||b.for-a.for)||a.seed-b.seed;
 export function tableRows(ids,games,swiss=false){
   const table=Object.fromEntries(ids.map((id,seed)=>[id,{id,seed,played:0,won:0,for:0,against:0,diff:0,opp:[],opposition:0,points:0}]));
   for(const g of games)for(let i=0;i<2;i++){
@@ -70,8 +78,7 @@ export function tableRows(ids,games,swiss=false){
     r.opp.push(g.players[1-i]);
   }
   if(swiss)for(const r of Object.values(table))r.opposition=r.opp.reduce((n,x)=>n+table[x].won,0);
-  return Object.values(table).sort((a,b)=>b.won-a.won||
-    (swiss?b.opposition-a.opposition:b.diff-a.diff||b.for-a.for)||a.seed-b.seed);
+  return Object.values(table).sort((a,b)=>tableOrder(a,b,swiss));
 }
 export function divisionTable(s,tier,until=s.league.length){
   const ids=s.leagues[tier],games=s.league.slice(0,until).flat();
@@ -93,6 +100,62 @@ export function pools(a){
   const swiss=a.event.kind==='swiss';
   const games=a.rounds.slice(0,3).flat();
   return chunks(a.entries,swiss?8:4).map(ids=>tableRows(ids,games,swiss));
+}
+
+// Every remaining player appears on one board. For a given score on
+// ours, each other match can put zero, one or two more players above us.
+// Combining those counts avoids replaying up to 1,024 complete tables.
+const finishes=[[2,0],[2,1],[1,2],[0,2]];
+function leaguePlaces(s,weekly){
+  const rows=weekly?tableRows(s.weekly,s.nights):divisionTable(s,s.division);
+  const index=rows.findIndex(r=>r.id===player);
+  const offset=rows.length===8&&index>=4?4:0;
+  const pool=rows.length===8?rows.slice(offset,offset+4):rows;
+  const table=new Map(pool.map(row=>[row.id,row]));
+  const other=s.active.pairs.filter(pair=>!pair.includes(player)&&table.has(pair[0]));
+  function after(id,scored,against){
+    const r=table.get(id);
+    return {seed:r.seed,won:r.won+Number(scored>against),diff:r.diff+scored-against,for:r.for+scored};
+  }
+  const [you,them]=s.next.legs;
+  return finishes.filter(([a,b])=>a>=you&&b>=them).map(score=>{
+    const [a,b]=score,own=after(player,a,b);
+    const ahead=row=>Number(tableOrder(row,own)<0);
+    let places=[offset+1+ahead(after(s.next.rival,b,a))];
+    for(const [left,right] of other){
+      const counts=finishes.map(([x,y])=>ahead(after(left,x,y))+ahead(after(right,y,x)));
+      places=[...new Set(places.flatMap(rank=>counts.map(n=>rank+n)))];
+    }
+    return {score,places};
+  });
+}
+// Swiss opponents' wins depend on every other board. There are just
+// sixteen results to check here, or four in one Grand Slam group.
+function poolPlaces(a){
+  const swiss=a.event.kind==='swiss';
+  const ids=swiss?a.entries:chunks(a.entries,4).find(g=>g.includes(player));
+  const boards=a.pairs.filter(pair=>ids.includes(pair[0]));
+  const played=a.rounds.flat();
+  const outcomes=[{score:[1,0],places:[]},{score:[0,1],places:[]}];
+  for(let bits=0;bits<2**boards.length;bits++){
+    const results=boards.map((players,i)=>{
+      const won=bits>>i&1;
+      return {players,won,count:won?[0,1]:[1,0]};
+    });
+    const mine=results.find(g=>g.players.includes(player));
+    const outcome=outcomes[Number(winner(mine)!==player)];
+    const rank=tableRows(ids,played.concat(results),swiss).findIndex(r=>r.id===player)+1;
+    outcome.places.push(rank);
+    if(!swiss&&rank<=2)outcome.help=winner(results.find(g=>g!==mine));
+  }
+  return outcomes;
+}
+export function finalPlaces(s){
+  if(!s?.campaign||!s.next)return null;
+  const a=s.active,{kind,code}=a.event;
+  if(code==='n9'||kind==='block'&&s.league.length===17)return leaguePlaces(s,code==='n9');
+  if(a.rounds.length===2&&(kind==='groups'||kind==='swiss'))return poolPlaces(a);
+  return null;
 }
 function swissDraw(rows){
   // Minimise the difference in records across the whole round, respecting
@@ -192,7 +255,7 @@ function strength(ids,rule,form,ratings){
   },0)/ids.length;
 }
 export function otherBoard(a,pair,board,form,fieldVersion){
-  const ratings=fieldVersion===2?scoutStats:firstField;
+  const ratings=fieldVersion===2?secondField:firstField;
   const rng=random(a.seed+961*board+7919*a.rounds.length);
   const walkover=pair.includes(player);
   const live=walkover?a.live.map(row=>({won:pair.indexOf(player)^row.won})):[];

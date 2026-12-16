@@ -21,9 +21,9 @@ import {
   resolve501Dart,
   resolveMatchDart,
   audit501Decision,
-} from './engine.mjs?v=124';
-import { guestAim, guestSpread } from './game/tactics.mjs?v=124';
-import { getProEvUpgradeCard } from './pro-routes.mjs?v=124';
+} from './engine.mjs?v=148';
+import { guestAim, guestSpread } from './game/tactics.mjs?v=148';
+import { getProEvUpgradeCard } from './pro-routes.mjs?v=148';
 
 const CLEAN_DOUBLES = [32, 40, 36, 16, 20, 24, 28, 8, 12];
 const AWKWARD_SPLIT_MAP = {
@@ -55,7 +55,7 @@ export const BOT_PROFILES = {
     name: 'Steady Eddie',
     archetype: 'Steady Scorer',
     short: 'EDDIE',
-    portrait: './assets/rivals/steady_eddie.webp?v=124',
+    portrait: './assets/rivals/steady_eddie.webp?v=148',
     ladderOrder: 2,
     tagline: 'Methodical T20/S20 rhythm & crisp D16/D20 setups',
     flowLabel: 'Cap 78% · Metronomic',
@@ -89,7 +89,7 @@ export const BOT_PROFILES = {
     name: 'Big Dave',
     archetype: 'Pub Veteran',
     short: 'DAVE',
-    portrait: './assets/rivals/big_dave.webp?v=124',
+    portrait: './assets/rivals/big_dave.webp?v=148',
     ladderOrder: 1,
     tagline: 'Streaky pub veteran — big tons mixed with 26s, gritty on doubles',
     flowLabel: 'Cap 65% · Easy to Rattle',
@@ -123,7 +123,7 @@ export const BOT_PROFILES = {
     name: '"Razor" Rita',
     archetype: 'Pub Shark',
     short: 'RITA',
-    portrait: './assets/rivals/pub_shark.webp?v=124',
+    portrait: './assets/rivals/pub_shark.webp?v=148',
     ladderOrder: 5,
     tagline: 'Tactical pub shark — sharp FDIs, bogey covers & ice-cold outs',
     flowLabel: 'Cap 100% · Ice-Cold Zone',
@@ -157,7 +157,7 @@ export const BOT_PROFILES = {
     name: 'Nervy Nigel',
     archetype: 'Power Scorer',
     short: 'NIGEL',
-    portrait: './assets/rivals/nervy_nigel.webp?v=124',
+    portrait: './assets/rivals/nervy_nigel.webp?v=148',
     ladderOrder: 3,
     tagline: 'Heavy T20 scorer whose arm twitches on match-winning doubles',
     flowLabel: 'Cap 96% · Volatile Doubles',
@@ -191,7 +191,7 @@ export const BOT_PROFILES = {
     name: "The Guv'nor",
     archetype: 'Treble Hunter',
     short: 'GUV',
-    portrait: './assets/rivals/treble_hunter.webp?v=124',
+    portrait: './assets/rivals/treble_hunter.webp?v=148',
     ladderOrder: 4,
     tagline: 'High-variance aggressor chasing T19/T18 switches & Bull finishes',
     flowLabel: 'Cap 92% · Sticky Covers',
@@ -522,8 +522,9 @@ export function throwBotDart(bot, {
     sigmaU = sigmaU * (1 + coldT * 0.12);
   }
 
-  // Trailing adrenaline focus when behind by >=90 (chasing down the leader!)
-  if (deficit >= 90 && !isMatchDart && !needsDoubleIn) {
+  // Archived matches gave every player an accuracy jump at 90 and 140
+  // behind. New matches use form, earned flow and individual reactions.
+  if (bot.classicScatter && deficit >= 90 && !isMatchDart && !needsDoubleIn) {
     const focus = (bot.trailingFocus || 0.12) * (deficit >= 140 ? 1.25 : 1.0);
     sigmaU = Math.max(0.18, sigmaU * (1 - focus));
   }
@@ -533,9 +534,12 @@ export function throwBotDart(bot, {
     const leadingComfort = rivalScore - rem >= 80;
     const pressureScale = rivalOnFinish ? 1.45 : rivalClose ? 1.15 : leadingComfort ? 1.25 : 0.90;
     sigmaU += bot.nerveBoost * pressureScale;
-    // Steady breathing adjustment if stuck on Madhouse D1 for 3+ darts so legs never deadlock
-    if (rem === 2 && d1DartsInLeg >= 2) {
-      sigmaU = Math.max(0.22, sigmaU * 0.65);
+    // Count includes the current attempt. From the third dart at D1 a
+    // player can settle, but never widen an already precise grouping.
+    // Archived throws started on the second attempt and imposed a floor.
+    if (rem === 2 && d1DartsInLeg >= (bot.classicScatter ? 2 : 3)) {
+      const settled = Math.max(0.22, sigmaU * 0.65);
+      sigmaU = bot.classicScatter ? settled : Math.min(sigmaU, settled);
     }
   }
 
@@ -595,6 +599,8 @@ export function simulateBotMatchVisit(bot, {
   let auditGood = 0;
   let won = false;
   let busted = false;
+  // This visit contributes only its own attempts. The caller carries
+  // priorD1Darts per thrower across visits, including busts, for one leg.
   let d1Darts = 0;
 
   for (let d = 0; d < 3; d++) {

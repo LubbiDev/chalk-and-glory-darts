@@ -1,11 +1,12 @@
 // The same connected mesh runs from the wrist to all five fingertips.
 // Four jointed fingers and an opposed thumb have independent axes.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {actionFor} from '../game/actions.mjs?v=124';
-import {palm} from './anatomy.mjs?v=124';
-import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=124';
-import {rays,digits,bones} from './digits.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {actionFor} from '../game/actions.mjs?v=148';
+import {palm} from './anatomy.mjs?v=148';
+import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=148';
+import {rays,digits,bones} from './digits.mjs?v=148';
 const V=(...xyz)=>new T.Vector3(...xyz);
+const ease=x=>{const t=sat(x);return t*t*(3-2*t);};
 export const seat=[27.82,5.27,-6.19];
 export const pitch=-108*Math.PI/180;
 export const steel=.698;
@@ -113,9 +114,9 @@ const actions={
   ],
   cradle:[
     [2.793,1.851,14.25,9.13,0.487],
-    [2.9,3.6,24.5,16,1.32],
-    [.28,.7,24.4,16,-1.6],
-    [-4.25,1.5,26.5,16.8,-2.4],
+    [1.35,1.5,28.5,15.7,1.4],
+    [-.52,-2.91,35.3,21,-1.7],
+    [-3.49,-2.96,41.5,23.9,-3.4],
     [14.752,9.162,19.201,-2.912,139.819]
   ],
   offer:[
@@ -412,18 +413,85 @@ function targetPoses(near){
       p.z+=sat((p.z-.42)*.42)*(line-.32)*(.49*sat((p.x-5)*.114)+.95*dome);
     }
   }
+  const thenar=[],soften=[];
+  // The saddle joint has a wider radius than the finger joints.
+  // Follow the local surface so the thumb flows into the heel as
+  // it turns. Keep the wrist ring and the distal pads out of it.
+  if(!near)for(const [i,{x,y,z}] of base.entries()){
+    if(x<2||x>21||y<.4||marks[i]&&marks[i][3]>.74)continue;
+    const w=Math.exp(-(((x-10.1)/7.63)**2+((y-8.5)/6.53)**2+((z+5.38)/5.17)**2));
+    if(w<.076)continue;
+    const ring=cage.touch[i].map(k=>{
+      const [a,b]=cage.edges[k];
+      return (i===a?b:a)*3;
+    });
+    if(ring.length)soften.push([3*i,ring,w]);
+  }
+  const rest=new Float32Array(3*soften.length);
+  // Carry the ball of the thumb into the heel. The open cage has
+  // the thumb stretched out to the side. The saddle of a turned
+  // thumb sits closer to the palm and a little further from the wrist.
+  if(!near)for(const [i,p] of base.entries()){
+    if(p.x<=.1||p.x>=22||marks[i]&&marks[i][3]>.83)continue;
+    const {x,y,z}=p;
+    const mound=Math.exp(-(((x-9.1)/4.8)**2+((z+4.9)/5.3)**2));
+    const saddle=mound*sat((y-5.2)/6.6);
+    const heel=Math.exp(-(((x-5.36)/3.81)**2))*sat((y-1.27)/5.1)*sat((1.44-z)/5.74);
+    const pad=Math.exp(-(((x-13.1)/6.4)**2))*sat((5.8-y)/8.3);
+    thenar.push([3*i,1.1*saddle,.24*heel-1.58*saddle-.52*pad*sat((-y-1.19)/4.3),
+      .23*saddle-.54*heel+pad*(.74*sat(z*.25)-.67*sat(-z*.23))]);
+  }
+  // The webbing between fingers follows part of the turn at the
+  // base knuckles. A rigid web turns inside out in a closed fist.
+  const knuckles=[[],[],[],[]];
+  if(!near)for(const [i,{x,y,z}] of base.entries()){
+    if(marks[i]||x<=21)continue;
+    const j=Math.round(3*sat((9.06-y)/14.45));
+    const [cx,,cz]=rays[j];
+    const w=sat((x-21)/4.2);
+    knuckles[j].push([3*i,x-cx,z-cz,w*w*(3-2*w)]);
+  }
   const blank=new Float32Array(3*base.length);
   for(const [i,p] of base.entries())p.toArray(blank,3*i);
   function pose(pos,targets,sign,rigs){
     pos.set(blank);
     if(sign<0)for(let k=2;k<blank.length;k+=3)pos[k]*=-1;
     for(let i=0;i<5;i++)shapes[i](pos,targets[i],sign,rigs[i]);
-    const press=sat((targets[4][2]-20)/24)*sat((targets[0][2]-16)/45);
+    const cradle=near?0:sat((30-targets[4][0])/16)*sat((targets[4][4]-126)/18)*sat((targets[0][2]-54)/23);
+    const press=Math.max(.68*cradle,sat((targets[4][2]-20)/24)*sat((targets[0][2]-16)/45));
     if(press)for(const [j,w] of web){
       const f=press*w;
       pos[j]+=3.14*f;
       pos[j+1]+=.81*f;
       pos[j+2]-=sign*1.83*f;
+    }
+    const tuck=sat((43-targets[4][0])/12),turn=tuck*tuck*(3-2*tuck);
+    if(!near&&turn)for(const [j,x,y,z] of thenar){
+      pos[j]+=turn*x;
+      pos[j+1]+=turn*y;
+      pos[j+2]+=turn*sign*z;
+    }
+    if(!near)for(let digit=0;digit<4;digit++){
+      const bend=sat((targets[digit][2]-8)/41)*(targets[digit][1]-31);
+      if(bend<=0)continue;
+      const a=bend*(digit===3?.0173:.009),co=Math.cos(a)-1,si=Math.sin(a);
+      for(const [k,x,z,w] of knuckles[digit]){
+        pos[k]+=w*(co*x+si*z);
+        pos[k+2]+=sign*w*(co*z-si*x);
+      }
+    }
+    if(!near&&turn){
+      let n=0;
+      for(const [i,ring,w] of soften){
+        const f=turn*w*.73;
+        for(let j=0;j<3;j++){
+          let sum=0;
+          for(const k of ring)sum+=pos[k+j];
+          rest[n++]=pos[i+j]*(1-f)+sum*f/ring.length;
+        }
+      }
+      n=0;
+      for(const [i] of soften)for(let j=0;j<3;j++)pos[i+j]=rest[n++];
     }
     refine(cage,pos);
   }
@@ -609,17 +677,25 @@ const stageFinish=`
 // coarse to resolve a few millimetres across the side of a finger.
 // Capsule ends use the existing live joint positions, so there is no
 // second mesh or extra pass, even in a slow, reversed handover.
-function contactLight(material,finish,rigs,sign,leather){
+function contactLight(material,finish,rigs,sign,leather,holding){
+  const half=V(Math.cos(pitch),Math.sin(pitch),0).multiplyScalar(9*steel);
+  const ends=[V(...seat).sub(half),V(...seat).add(half)];
   const anchors=rigs.flatMap(rig=>rig.joints);
   material.onBeforeCompile=function(shader,renderer){
     finish.call(this,shader,renderer);
     shader.uniforms.leather={value:leather};
     shader.uniforms.anchors={value:anchors};
     shader.uniforms.handSide={value:sign};
+    shader.uniforms.holding=holding;
+    shader.uniforms.barrelEnds={value:ends};
     shader.vertexShader=`
       attribute vec4 surface;
       varying vec4 nailOrSkin;
       uniform vec3 anchors[20];
+      #ifdef STAGE_SKIN
+        uniform vec3 barrelEnds[2];
+        uniform float holding;
+      #endif
       uniform float handSide;
       varying float coverAmount;
       float jointCover(vec3 p,vec3 n,vec3 a,vec3 b,float r){
@@ -646,6 +722,13 @@ function contactLight(material,finish,rigs,sign,leather){
           float three=jointCover(lightPt,axisN,anchors[j+2],anchors[j+3],.86*r);
           cover+=max(one,max(two,three));
         }
+        #ifdef STAGE_SKIN
+          // The real barrel is smaller than the key light's shadow
+          // texels. Shade only the side of each pad facing the steel.
+          if(holding>0.)cover+=.94*holding*jointCover(lightPt,axisN,barrelEnds[0],barrelEnds[1],.922);
+          cover+=.71*smoothstep(18.,26.,lightPt.x)*jointCover(lightPt,axisN,
+            vec3(9.,1.,.2),vec3(17.4,1.,.2),5.46);
+        #endif
         coverAmount=smoothstep(4.,17.,position.x)*(1.-exp(-1.23*cover));
       `);
     shader.fragmentShader=`
@@ -809,7 +892,8 @@ export function fingers(parent,p,sign,finish){
   const mat=new T.MeshStandardMaterial({roughness:.67,metalness:0,vertexColors:true});
   if(glove)mat.defines.PADDED_GLOVE=1;
   if(p.id!=='oche')mat.defines.STAGE_SKIN=1;
-  contactLight(mat,finish,rigs,sign,leather);
+  const holding={value:0};
+  contactLight(mat,finish,rigs,sign,leather,holding);
   const mesh=new T.Mesh(geo,mat);
   mesh.position.set(62,0,0);
   parent.add(mesh);
@@ -836,7 +920,8 @@ export function fingers(parent,p,sign,finish){
   }
   const angles=digits.map(()=>new Float64Array(5).fill(NaN));
   const goal=digits.map(()=>new Float64Array(5));
-  function apply(targets){
+  function apply(targets,pressure=0){
+    holding.value=pressure;
     let change=false;
     for(let i=0;i<5;i++)for(let j=0;j<5;j++){
       const q=targets[i][j];
@@ -887,8 +972,8 @@ export function fingers(parent,p,sign,finish){
     // Give the thumb pad a little extra room while the barrel is
     // sliding away, before the thumb falls into the follow-through.
     if(openThumb)goal[4][1]+=2.61*openThumb*(1-openThumb);
-    if(roll)roll(goal,p.id==='rory',direct,spread,action.type);
-    apply(goal);
+    const pressure=roll?.(goal,p.id==='rory',direct,spread,action.type);
+    apply(goal,pressure);
   }
   function take(key,relax=0){
     if(!actions[key])throw new TypeError('Unknown hand pose '+key);
@@ -916,6 +1001,21 @@ export function fingers(parent,p,sign,finish){
       goal[2][1]-=13*clear;
       goal[2][2]-=4*clear;
       goal[3][1]-=8*(1-reach)*(1-slide);
+      // After the first pickup, draw the thumb back against the
+      // remaining stem. Push it towards the fingertip, uncurling
+      // the index first so the shaft can roll between the pads.
+      if(feed&&slide<1&&p.id!=='oche'){
+        const t=ease((feed-.155)/.28)*(1-slide);
+        const hook=t*(1-slide)*(1-slide);
+        const early=ease(feed/.19)*(1-ease((feed-.19)/.2));
+        goal[0][2]+=10*hook;
+        goal[0][3]+=4*hook;
+        goal[4][0]+=8*t;
+        goal[4][1]+=t*(6.12+.25*t+1.31*ease((feed-.15)/.6))-.15*early;
+        goal[4][2]+=23*t;
+        goal[4][3]-=14*t;
+        goal[4][4]+=6*t;
+      }
     }
     // Once the last stem has cleared, the thumb and index part first.
     // The outer fingers follow in turn, before the palm comes to rest.
@@ -933,12 +1033,16 @@ export function fingers(parent,p,sign,finish){
     mix(['cradle',(1-empty)*(1-reach),'offer',(1-empty)*reach*(1-release),
       'loose',(1-empty)*reach*release,'settle',empty],0,0,0,fall>.166?letGo:feed||slide?gather:null);
   }
+  // As the palm closes, the middle and ring fingers fold deepest.
+  // Keep a shallower final bend in the shorter little finger.
+  const clench=[[40,11,7,-1.7],[44,15,9,-.5],[43.4,15.3,10,1],[43.7,10,5,2.9]];
   const sequence=['open','fist','pointer','pinch','thumb','victory','watch','trail','settle'];
   take('grip');
   const angle=i=>Math.atan2(position.getZ(i)/5.88,position.getY(i)/7.33);
   mesh.userData.wrist=wrist.sort((a,b)=>(angle(a)+Math.PI*2+.001)%(Math.PI*2)-(angle(b)+Math.PI*2+.001)%(Math.PI*2));
   return {mesh,take,offer:present,bend:apply,joints:rigs.map(r=>r.joints),
     act(open=0,curl=0,pointer=0,hook=0,thumb=0,victory=0,clasp=0,release=0,finish=0,collect=0,free=0,early=0,roll){
+      const gesture=p.id!=='oche'&&!roll&&!clasp&&!release&&!finish&&!collect&&!early&&!free;
       let weight=1;
       const values=[open,curl,pointer,hook,thumb,victory,clasp,release,finish],blend=[];
       for(let n=0;n<values.length;n++){
@@ -948,6 +1052,22 @@ export function fingers(parent,p,sign,finish){
       }
       blend.push('receive',weight*collect,'grip',weight*(1-collect));
       const carry=weight*(1-collect),unwind=Math.min(carry,Math.max(early,0));
+      if(gesture&&(curl||pointer||hook||thumb||victory))roll=pose=>{
+        // Outside a throw, close the fingers against the empty palm.
+        // Turn the thumb around the middle knuckle, then let it rest
+        // on the curled fingers. Keep the pointing tip on its mark.
+        const close=sat((curl-.4)/.58),point=sat(pointer),pinch=sat(hook);
+        for(let i=0;i<4;i++){
+          const [base,hinge,tip,turn]=clench[i];
+          pose[i][1]+=base*close+23*thumb+(i?17*point:0)+(i>1?24*victory:0);
+          pose[i][2]+=hinge*close+8*thumb;
+          pose[i][3]+=tip*close+5*thumb;
+          pose[i][4]+=turn*close;
+        }
+        pose[1][0]-=.92*pinch;
+        pose[4][0]+=3*point-7*close;
+        pose[4][1]+=8.5*close+13.1*point+4.61*pinch+43*close*(1-close)+29*point*(1-point)*(1-close)+13*point*victory;
+      };
       mix(blend,free*(carry-unwind),unwind,release,roll);
     }
   };
@@ -958,24 +1078,24 @@ export function fingers(parent,p,sign,finish){
 // On a high draw both pads meet the rear ring. The middle finger
 // steadies a second ring further forward in each grip.
 const rearGrip=[
-  [1.779,-5.185,71.063,45.315,2.125],
+  [1.4498,-13.3095,80.2027,57.3948,0.7193],
   actions.grip[1],
-  [.2,16,70,44,1],
-  [-2.7,13,64,40,-1],
-  [26.574,36.771,47.131,19.854,138.763]
+  [-.6,14,64,42,1.5],
+  [-5,12,59,32,2.5],
+  [8.63498,22.5909,6.74237,37.70142,157.63328]
 ];
 const centreGrip=[
-  [-10.261,-3.904,75.226,47.537,21.591],
-  [-12.572,11.108,81.385,47.883,15.111],
-  [-14,18,74,46,7.2],
-  [-14.75,16,66,42,5],
-  [21.888,39.212,58.163,28.101,123.773]
+  [-10.17322,-4.07488,72.93626,61.60922,23.46774],
+  [-12.41099,3.5649,92.02382,35.398,14.54851],
+  [-14.6,14,69,43,6.5],
+  [-16.6,14,59,35,7.8],
+  [-.65536,33.53524,37.71624,12.3673,152.34886]
 ];
 const lifted=[
-  [1,-13,34,24,2],
-  [.1,-13,50,34,3],
-  [-4,-12,51,42,2.5],
-  [-6,-11,55,44,-1],
+  [2,-13,27,18,2],
+  [1,-14,49,30,3],
+  [-3,-13,49,38,4],
+  [-8,-12,57,37,-2],
   [30,37,41,17,125]
 ];
 const fold=[
@@ -997,8 +1117,8 @@ const point=[
   [7,-4,9,5,1], [2.4,18,46,29,2],[-3,22,57,36,-1],[-5,27,65,45,-2],[28,21,28,15,123]
 ];
 const trace=[
-  [6,-4,9,5,1], [1.8,7,34,17,2],
-  [-2.9,14,47,26,-1], [-6.4,22,56,36,-2], [33,19,25,14,119]
+  [6,-5,8,4,1], [2.5,6,29,18,3],
+  [-2.7,16,46,20,3], [-7,23,60,28,-3], [29,21,26,15,123]
 ];
 // Start lifting, reach full extension, begin folding. Times are relative
 // to separation. Only the two unladen fingers can move before zero.
@@ -1008,29 +1128,55 @@ const fingerTimes=[
 // For 16 degrees of barrel turn, the three pads travel about .24 rig
 // units tangentially. Fitted on each grip with no axial or radial slide.
 // Index, middle and thumb in the joint order used above.
-const rearTurn=[[.06,-1.24,1.25,1.16,-.11],[0,-1.08,1.12,1.02,0],[-.6,-.45,-1.15,-.93,-.16]];
-const centreTurn=[[.12,-1.11,1.19,1.12,.34],[.06,-1.05,1.2,.99,.28],[-.55,-.36,-1.11,-.86,-.11]];
-// Opening angles of index, middle finger and thumb as the raised
-// shoulders of Ronnie's heavy barrel pass between the pads. Fractions
-// follow the actual slide from the first catch to the rear ring.
-const shoulderGrip=[
-  [0,1.95,2.83,.32],[.05,2.33,2.74,.04],[.15,3.1,2.65,.39],
-  [.22,3.13,2.72,.56],[.32,3.14,2.68,.97],[.40,3.08,2.68,1.22],
-  [.56,2.89,2.61,1.2],[.65,2.21,2.03,1.17],[.73,1.78,2.02,1.02],
-  [.81,1.18,1.22,.7],[.88,.64,.48,.43],[.95,0,0,.04],
-  [.989,-.16,0,-.104],[1,0,0,0]
+const rearTurn=[
+  [[.09477,-.54909,1.2173,1.06245,-.35814],[.01849,.19832,.01669,-.08983,-.0384]],
+  [[-.00249,-.99515,.98927,1.13889,.00179],[.01595,.12293,.11539,.00819,-.06879]],
+  [[-.42882,-.96305,-.86358,-2.26427,-.2424],[.02126,-.02394,.1004,.08519,.02686]]
 ];
-function openGrip(goal,slide,weight){
+const centreTurn=[
+  [[.04666,-.70032,1.20153,1.2186,.21548],[-.01556,.16526,.08588,-.04125,-.03342]],
+  [[2.13644,-.16833,-.2467,3.20952,1.57379],[-.62098,-.0947,.425,-.52914,-.36582]],
+  [[-2.27698,-1.03954,-3.17025,.74346,3.75103],[.52018,-.17369,.35388,-.56731,-.98977]]
+];
+// Travel along the actual knurled surface, from the offered barrel
+// to the final grip. Each row is the distance travelled as a fraction,
+// then the small opening of the index, middle and thumb in degrees.
+// The two grips cross different rings. Ronnie's wider front shoulders
+// need room even as his fingers arrive on the exposed barrel.
+const rearSlide=[
+  [0,0,0,0],[.07,.506,.06,.862],[.145,.85,-.026,1.422],
+  [.25,.93,.164,2.014],[.33,1.135,.022,2.285],[.43,1.544,.065,2.298],
+  [.55,1.481,.011,2.141],[.68,.969,-.095,1.704],[.775,.665,-.156,1.298],
+  [.846,.448,-.158,.992],[.905,.156,-.067,.564],[.939,-.147,-.29,.347],
+  [.959,-.133,-.502,.257],[.979,-.203,-.457,.053],[1,0,0,0]
+];
+const centreSlide=[
+  [0,0,0,0],[.08,-.074,-.039,.945],[.16,.524,-.035,1.719],
+  [.277,.583,-.033,2.108],[.365,.348,-.302,2.106],[.46,.64,-.387,1.893],
+  [.59,.703,.146,1.903],[.74,.189,.136,1.149],[.85,.281,.004,.56],
+  [.94,.029,-.262,.149],[1,0,0,0]
+];
+// On the wider barrel the thumb rolls forward onto its shoulder
+// as the dart seats. The index stays on the rear ring.
+const shoulderThumb=[-7.53,-2.72,-2.9,-7.67,-18.57];
+const shoulderGrip=[
+  [0,1.95,2.83,.32],[.05,2.779,2.701,.657],[.15,3.387,2.667,2.072],
+  [.22,3.562,2.693,2.837],[.32,3.97,2.69,3.342],[.4,4.004,2.62,3.404],
+  [.51,3.962,2.601,3.221],[.56,3.84,2.543,3.089],[.65,3.333,2.093,2.646],
+  [.73,2.525,1.98,2.126],[.81,1.817,1.346,1.556],[.88,1.047,.588,1.166],
+  [.922,.59,.326,.798],[.95,.297,.067,.505],[.978,-.071,-.271,.136],
+  [.989,-.273,-.304,.057],[1,0,0,0]
+];
+function openGrip(goal,path,slide,weight=1){
   if(slide===1)return;
   let i=1;
-  while(shoulderGrip[i][0]<slide)i++;
-  const a=shoulderGrip[i-1],b=shoulderGrip[i],k=(slide-a[0])/(b[0]-a[0]);
+  while(path[i][0]<slide)i++;
+  const a=path[i-1],b=path[i],k=(slide-a[0])/(b[0]-a[0]);
   goal[0][1]-=weight*(a[1]+k*(b[1]-a[1]));
   goal[1][1]-=weight*(a[2]+k*(b[2]-a[2]));
   goal[4][1]+=weight*(a[3]+k*(b[3]-a[3]));
 }
 export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
-  const ease=x=>{const t=sat(x);return t*t*(3-2*t);};
   const settled=ease((clock-.058)/.087);
   const reach=held?0:.31*ease(reset/.75)*ease(Math.sqrt((1-reset)/.026));
   const loose=ease(clock/.031)*(1-reset);
@@ -1049,9 +1195,10 @@ export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
       const lift=ease((clock-start)/(peak-start)),rest=ease((clock-fall)/.022);
       const outer=i===2||i===3;
       const row=goal[i];
+      const forward=broad&&i===4?ease(1-reset/.17):0;
       if(held&&reset&&!outer)row.set(actions.receive[i]);
       for(let j=0;j<5;j++){
-        const turn=grip[i][j]*(1-lift)+lifted[i][j]*lift;
+        const turn=(grip[i][j]+forward*shoulderThumb[j])*(1-lift)+lifted[i][j]*lift;
         const q=turn+(fold[i][j]-turn)*rest;
         row[j]+=weight*(q-row[j]);
       }
@@ -1059,11 +1206,19 @@ export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
         // Keep the pads seated while the two unloaded fingers
         // separate slightly. Each action has its own resting curl.
         const w=weight*(1-lift)*curl;
-        const u=weight*(1-lift)*(spread+(ritual?.spread||0));
-        row[0]-=(i===2?2.7:5.2)*u;
-        row[1]+=(i===2?1.4:1)*w+(i===2?5:1)*u;
+        const s=spread+(ritual?.spread||0),u=weight*(1-lift)*s;
+        row[0]-=(i===2?2.7:6.2)*u;
+        row[1]+=(i===2?1.4:1)*w+(i===2?5:-1.8)*u;
         row[2]+=2*w-(i===2?19:32)*u;
         row[3]+=w-(i===2?15:21)*u;
+        // Drape the ring finger towards the point. Let the little
+        // finger hang higher, bending more at the last joint.
+        const hang=weight*(1-lift)*ease((.66-reset)/.45);
+        row[0]-=hang*(i===2?(direct?1.2:.25):1.4);
+        row[1]+=hang*(i===2?9+10*s:6+8*s);
+        row[2]+=hang*(i===2?4+4*s:11+3*s);
+        row[3]+=hang*(i===2?1:7);
+        if(i===3)row[4]+=1.2*hang;
       }
       // Rory drops the shoulder as the dart passes the knuckles.
       if(i<4)row[1]-=flick;
@@ -1073,11 +1228,9 @@ export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
       const scale=ritual.barrel/16;
       // Follow the radius of the machined rings. A straight tangent
       // alone opens a fine gap between each pad and the turning steel.
-      const close=.31*scale*scale+.09*ease(Math.abs(scale)/.36);
       for(let i=0;i<3;i++){
-        const row=goal[i===2?4:i];
-        for(let j=0;j<5;j++)row[j]+=scale*turns[i][j];
-        row[1]+=i===2?-.55*close:close;
+        const row=goal[i===2?4:i],[tangent,curve]=turns[i];
+        for(let j=0;j<5;j++)row[j]+=scale*(tangent[j]+scale*curve[j]);
       }
     }
     if(guide){
@@ -1090,12 +1243,15 @@ export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
     if(slide){
       goal[0][2]+=slide*(direct?1.43:.53);
       if(direct)goal[1][2]+=.73*slide;
-      goal[4][1]+=slide*(direct?.13:.5-.36*seated);
+      if(!broad)openGrip(goal,direct?centreSlide:rearSlide,seated);
     }
-    // The thumb and middle pad part slightly ahead of the index.
-    goal[4][1]+=.72*liftOff;
+    // Unload the pads in the first fraction of a millisecond. The
+    // centre grip leaves the index last. The rear grip leaves the middle.
+    goal[4][1]+=(broad?1.28:.72)*liftOff;
     goal[1][1]-=.93*liftOff;
-    if(broad&&reset)openGrip(goal,held?seated:0,held?1:ease((reset-.69)/.27));
+    if(direct)goal[0][1]-=.16*liftOff;
+    if(broad&&reset)openGrip(goal,shoulderGrip,held?seated:0,held?1:ease((reset-.69)/.27));
+    return held?.8+.2*seated:(1-ease(clock/.004))*weight;
   }
   arm.act(reach,0,0,0,0,0,0,loose*(1-settled),loose*settled,ease(reset/.67),
     curl,0,weight||guide||broad&&reset?roll:null);

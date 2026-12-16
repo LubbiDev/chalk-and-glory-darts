@@ -1,15 +1,15 @@
 // Des and Monty have independent portrait fits on the player animation
 // cage. The set's +X is towards the lens and +Z is screen left.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {group,sculpt,makeArm} from './players.mjs?v=124';
-import {modelFace} from './face.mjs?v=124';
-import {fitFor} from './fit.mjs?v=124';
-import {poseNormals} from './form.mjs?v=124';
-import {studioHem} from './drape.mjs?v=124';
-import {studioDress} from './tailor.mjs?v=124';
-import {sweep} from './groom.mjs?v=124';
-import {hair} from './booth-groom.mjs?v=124';
-import {boothFaces} from './booth-fits.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {group,sculpt,makeArm} from './players.mjs?v=148';
+import {modelFace} from './face.mjs?v=148';
+import {fitFor} from './fit.mjs?v=148';
+import {poseNormals} from './form.mjs?v=148';
+import {studioHem} from './drape.mjs?v=148';
+import {studioDress} from './tailor.mjs?v=148';
+import {sweep} from './groom.mjs?v=148';
+import {hair} from './booth-groom.mjs?v=148';
+import {boothFaces} from './booth-fits.mjs?v=148';
 
 const {cos,sin,PI}=Math;
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
@@ -353,6 +353,37 @@ function balance(body,arms,fit,dress){
   };
 }
 
+// Monty's mouth when the penny drops. Pin the centre of the seal,
+// lower both corners into the cheeks and roll the lower lip forward.
+// Build this field only if the shot calls for it. Reapply it from rest
+// after the neck solve so a seek can leave the shot on any frame.
+function lipRoll(point){
+  let field,active=false;
+  return (weight=0)=>{
+    if(!weight&&!active)return;
+    if(!field){
+      const rows=[];
+      for(let i=0;i<point.count;i++){
+        const x=point.getX(i),y=point.getY(i),w=Math.abs(point.getZ(i));
+        // Leave the nape solver exclusive control of the jaw hinge.
+        if(x<=16||y<=3.2||y>=21.2||w>=20)continue;
+        const band=(1-ease((Math.abs(y-12.2)-1)/8))*ease((x-16)/7);
+        const corner=ease((w-1.9)/11.2)*(1-ease((w-13.1)/6.9));
+        const roll=.59*(1-ease((y-8)/5))-.16*corner;
+        rows.push(i,x,y,band*roll,-2.95*band*corner);
+      }
+      field=new Float32Array(rows);
+    }
+    active=weight>0;
+    for(let j=0;j<field.length;j+=5){
+      point.setXY(field[j],field[j+1]+weight*field[j+3],field[j+2]+weight*field[j+4]);
+    }
+    const start=field[0],end=field[field.length-5];
+    point.addUpdateRange(3*start,3*(end+1-start));
+    point.needsUpdate=true;
+  };
+}
+
 // Fit the vowel opening to each lip line. At a sustained call the whole
 // mandible drops. A separate articulation control draws the corners in.
 function prepareVoice(rig,des){
@@ -394,6 +425,7 @@ function prepareVoice(rig,des){
   rig.bindSpeech?.();
   rig.arched={value:0};
   rig.press={value:0};
+  if(!des)rig.wince=lipRoll(point);
   const apply=material.onBeforeCompile;
   material.onBeforeCompile=shader=>{
     apply(shader);

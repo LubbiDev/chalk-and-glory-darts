@@ -1,5 +1,5 @@
-import {CAST} from './exhibition.mjs?v=124';
-import {BOT_PROFILES} from '../bots.mjs?v=124';
+import {CAST} from './exhibition.mjs?v=148';
+import {BOT_PROFILES} from '../bots.mjs?v=148';
 
 // Original performances. The spoken line and caption always use the
 // same string. The scoreboard carries the precise beds and arithmetic.
@@ -16,6 +16,13 @@ export const lines={
   missedNine:monty('miss','Oh, the ninth dart! I’d started getting out of my chair!'),
   seven:des('pressure','Seven treble twenties. How do you leave double twelve?'),
   twoLeft:monty('route','Treble nineteen! Single sixteen leaves sixty-five. With one dart, Des!'),
+  backTops:des('pressure','Mick needs tops for the match.'),
+  backSure:monty('call','Oh, he’ll be back.'),
+  backAsk:des('call','Will he?'),
+  backMatch:des('pressure','Stan for the match.'),
+  backBull:monty('roar','Oh, bullseye!'),
+  backTold:monty('roar','See? I told you he’d be back!'),
+  backHands:des('call','To shake hands.'),
   wireAim:des('pressure','Double sixteen for the match.'),
   wireClose:monty('miss','Oh, I thought that was in!'),
   wireBoth:des('call','You and Mick both.'),

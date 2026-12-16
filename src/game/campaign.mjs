@@ -1,10 +1,10 @@
 // A save has the tables on opening day + a compact list of results. All
 // draws, including other boards and events you miss, are replayable.
-import {withNumbers} from './scorecard.mjs?v=124';
-import {FORM} from '../bots.mjs?v=124';
-import {leagueSizes,programme} from './programme.mjs?v=124';
-import {cast,player,leagueCast,seasonCast,random,mix,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=124';
-import {makeRace,fieldFor,pointsList,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=124';
+import {withNumbers} from './scorecard.mjs?v=148';
+import {FORM} from '../bots.mjs?v=148';
+import {leagueSizes,programme} from './programme.mjs?v=148';
+import {cast,player,leagueCast,seasonCast,random,mix,balancedOpener,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=148';
+import {makeRace,fieldFor,pointsList,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=148';
 
 const tierOf=leagues=>leagues.findIndex(div=>div.includes(player));
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
@@ -12,13 +12,13 @@ const cleanForm=form=>Object.hasOwn(FORM,form)?form:'league';
 const validSeed=n=>valid(n)&&n<=4294967295;
 const max=4294967296;
 const cache=new WeakMap();
-const signature=t=>[t.seed,t.year,t.form,t.fieldVersion,t.castSize,t.log.length,t.partner,...t.squad].join('/');
+const signature=t=>[t.seed,t.year,t.form,t.fieldVersion,t.castSize,t.throwOrder,t.log.length,t.partner,...t.squad].join('/');
 
 export function newCampaign(form='league',rng=Math.random){
   const seed=Math.floor(rng()*max)>>>0;
   const level=cleanForm(form),leagues=startingTables(seed,level);
   const squad=mix(cast,seed+30).slice(0,3);
-  return {v:3,fieldVersion:2,castSize:cast.length,seed,form:level,year:1,division:0,partner:squad[0],squad,
+  return {v:3,fieldVersion:2,castSize:cast.length,throwOrder:1,seed,form:level,year:1,division:0,partner:squad[0],squad,
     leagues,invited:leagues[4].slice(0,8),log:[],history:[],trail:[]};
 }
 function startDate(t,s){
@@ -44,15 +44,27 @@ function playRound(t,s,played){
   if(a.event.kind==='night'&&a.event.number<=9)s.nights.push(...games);
   a.live=[];
 }
+function openingThrow(t,a,pair){
+  const e=a.event,n=a.rounds.length;
+  if(e.kind==='queue'||e.kind==='block')return pair[0]===player;
+  if(!e.index&&!n)return true;
+  if(t.throwOrder===1){
+    // The round robin already rotates home and away. Draw each knockout
+    // separately instead of letting the calendar's odd/even dates decide.
+    if(e.kind==='night')return e.number<=9?pair[0]===player:random(a.seed+3157)()<.5;
+    if(e.kind==='euro')return balancedOpener([1,2,3,4,5,6],e.number,t.seed+3181,n);
+    if(e.track==='qualifier')return balancedOpener(['playin','seaside','pub','last'],e.code,t.seed+3191,n);
+  }
+  return (a.seed+n)%2===0;
+}
 function ticket(t,s,pair){
   const a=s.active;
-  const {event:e,rounds,live}=a;
+  const {event:e,live}=a;
   const rule=eventRule(a,live.length),rival=pair.find(id=>id!==player);
   const {sets,legs}=seriesState(live,rule);
   const {game,start,headcount}=rule;
   const team=sideFor(a,player,headcount),opponents=sideFor(a,rival,headcount);
-  const opener=e.kind==='queue'||e.kind==='block'?pair[0]===player:
-    e.index===0&&!rounds.length||((a.seed+rounds.length)%2===0);
+  const opener=openingThrow(t,a,pair);
   const unit=rule.multi?'Game':'Leg';
   const round=[rule.title,rule.sets>1?'Set '+(sets[0]+sets[1]+1):null,
     rule.legs>1?unit+' '+(legs[0]+legs[1]+1):null].filter(Boolean).join(' · ');
@@ -175,6 +187,7 @@ export function readCampaign(raw){
     partner:raw.partner,squad:raw.squad.slice(),leagues:raw.leagues.map(row=>row.slice()),invited:raw.invited.slice(),log:[],history:[],trail:[]};
   // Older saves omit this key. Keep their draw model for the whole year.
   if(raw.fieldVersion===2)t.fieldVersion=2;
+  if(raw.throwOrder===1)t.throwOrder=1;
   if(raw.castSize!==undefined)t.castSize=raw.castSize;
   const codes=programme(t.year).map(e=>e.code);
   for(const recent of raw.trail){

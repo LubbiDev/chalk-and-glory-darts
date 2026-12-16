@@ -1,4 +1,4 @@
-import {medals,tiers,places,byId,shelves,award} from '../game/trophies.mjs?v=124';
+import {medals,tiers,places,byId,shelves,award} from '../game/trophies.mjs?v=148';
 const medal=id=>{
   const index=byId[id].art, col=index%4,row=(index%16)>>2;
   const x=index<16?[12.6,37.4,62.1,86.75]:[13.35,37.36,61.45,85.8];
@@ -95,7 +95,9 @@ export function createCabinet({mastery,audio,train,holdingResult=()=>false}){
     audio.playStreakChime(m.tier+1);
     const done=()=>{dismiss();showNext();};
     const result=document.querySelector('#levelup-banner.show[data-style=match]');
-    if(!result&&document.body.dataset.cast!=='match'){
+    // A Golden 44 trial can begin while a deferred medal is still on screen.
+    const sharedCoachSpace=document.body.dataset.level==='LEVEL_6'&&window.innerWidth<1.18*window.innerHeight;
+    if(!result&&document.body.dataset.cast!=='match'&&!sharedCoachSpace){
       timer=setTimeout(done,3400);return;
     }
     // Both the next aim and a late call from the commentary box can

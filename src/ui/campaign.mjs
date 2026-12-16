@@ -1,16 +1,16 @@
-import {headshot} from './portraits.mjs?v=124';
-import {routeStrip,diary,nextCut,playedMatches,tourFinishes} from './diary.mjs?v=124';
-import {tourDrill,exampleOut} from '../game/academy.mjs?v=124';
-import {programme,acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=124';
-import {cast,divisionTable,pools,roundLabel,knockoutName,seriesState} from '../game/draws.mjs?v=124';
-import {raceList,weeklyTable,pointsList,byPurse,movement,invites,slamRoutes} from '../game/race.mjs?v=124';
-import {canSelect,newCampaign,selectSide,withdraw} from '../game/campaign.mjs?v=124';
-import {position,tourState,nextYear,fixtureGame,groupTable,pairsFor,queueScores,newTour,calendar as shortDates,acts as shortActs} from '../game/season.mjs?v=124';
-import {rivalNotes} from '../game/rivalry.mjs?v=124';
-import {rivalById} from '../game/circuit.mjs?v=124';
-import {DIFFICULTY_PROFILES} from '../game/config.mjs?v=124';
-import {scoutStats} from '../game/scouts.mjs?v=124';
-import {partnerDouble,dateResult,entryStatus,qualification,consequences,tableBrief,matchScore,prizeText as money,shortName as short} from './bulletin.mjs?v=124';
+import {headshot} from './portraits.mjs?v=148';
+import {routeStrip,diary,nextCut,playedMatches,tourFinishes} from './diary.mjs?v=148';
+import {tourDrill,exampleOut} from '../game/academy.mjs?v=148';
+import {programme,acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=148';
+import {cast,divisionTable,pools,roundLabel,knockoutName,seriesState} from '../game/draws.mjs?v=148';
+import {raceList,weeklyTable,pointsList,byPurse,movement,invites,slamRoutes} from '../game/race.mjs?v=148';
+import {canSelect,newCampaign,selectSide,withdraw} from '../game/campaign.mjs?v=148';
+import {position,tourState,nextYear,fixtureGame,groupTable,pairsFor,queueScores,newTour,calendar as shortDates,acts as shortActs} from '../game/season.mjs?v=148';
+import {rivalNotes} from '../game/rivalry.mjs?v=148';
+import {rivalById} from '../game/circuit.mjs?v=148';
+import {DIFFICULTY_PROFILES} from '../game/config.mjs?v=148';
+import {scoutStats} from '../game/scouts.mjs?v=148';
+import {partnerDouble,dateResult,entryStatus,qualification,consequences,tableBrief,poolPrize,matchScore,prizeText as money,shortName as short} from './bulletin.mjs?v=148';
 
 const btn=(action,label,cls='',pressed,disabled=false)=>`<button type="button" class="${cls}" data-world="${action}"${pressed!=null?' aria-pressed="'+pressed+'"':''}${disabled?' disabled':''}>${label}</button>`;
 const go=(id,label,disabled)=>btn(id,label+' <b>›</b>','wt-go',null,disabled);
@@ -43,15 +43,16 @@ export function venueScene(e){
 const badge=e=>e.date+' &nbsp; / &nbsp; '+e.venue;
 function entryLine(s,e){
   if(e.kind==='block')return s?divisionNames[s.division]+' · '+pointsPerWin[s.division]+' world '+(s.division<3?'point':'points')+' per win':'18 matches a year · Two table points per win';
-  if(e.kind==='euro')return 'One European point per win · Top eight reach Dortmund';
+  if(e.kind==='euro')return 'One European point per win · '+e.points+' world points for the title';
   if(e.track==='pairs')return e.number?'World Pairs · Separate standings':'World title · Non-ranking';
+  if(slamRoutes.includes(e.code))return (e.points?e.points+' world points':'No world points')+' · Winner qualifies for the Grand Slam';
   if(e.kind==='night')return e.number<10?'Top eight make the knockouts':'Knockout · One match tonight';
   if(e.kind==='playoffs')return 'Winner takes the higher division';
   if(e.code==='world')return 'World title · 250 pts including the final';
   if(e.code==='final')return 'World title · 100 more points for the winner';
   if(e.points)return e.points+' world points for the winner';
   if(e.track==='qualifier')return 'Qualification · No world points';
-  return 'No world points · Prize money only';
+  return 'Prize money · No world points';
 }
 function choice(t,other,form,edition,difficulty){
   const find=v=>[t,other].find(r=>r?.v===v);
@@ -97,6 +98,11 @@ function meetings(s){
   return wins+losses?{wins,losses,last}:null;
 }
 function honoursAtStake(s,e){
+  if(!s.campaign&&e.kind==='world'){
+    const seed=s.active.entries.indexOf('you')+1;
+    const byes=seed<=2?'Two byes':seed<=4?'One bye':'No byes';
+    return 'Seed #'+seed+' · '+byes+' · '+e.merit+' pts for the title';
+  }
   if(!s.campaign)return e.merit?e.merit+' ranking points for the winner':'Prize money only · No ranking points';
   if(e.kind==='world'){
     const seed=s.book.last.seeds.indexOf('you')+1,left=4-s.active.rounds.length;
@@ -146,7 +152,7 @@ function pathThrough(s){
   if(kind==='queue'){
     const next=a.entries[n+2];
     const slot='Drawn '+(a.entries.indexOf('you')+1)+' of '+a.entries.length;
-    return [next?'Win to face '+name(next)+' from '+queueScores[n+1]:'One leg for the pot',slot+' · Prize money only'];
+    return [next?'Win to face '+name(next)+' from '+queueScores[n+1]:'One leg for the pot',slot+(s.campaign?' · No world points':' · Prize money only')];
   }
   if(['group','groups','swiss'].includes(kind)&&n<3){
     const swiss=kind==='swiss',index=swiss?0:Math.floor(a.entries.indexOf('you')/4);
@@ -154,7 +160,7 @@ function pathThrough(s){
     const place=rows.findIndex(r=>r.id==='you');
     const stage=swiss?'Swiss table':'Group '+'ABCD'[index];
     const progress=n?' · #'+(place+1)+' with '+rows[place].won+(rows[place].won===1?' win':' wins'):' · Three matches';
-    return [stage+progress,(swiss&&s.campaign?'Top four':'Top two')+' reach the '+(swiss&&!s.campaign?'final.':kind==='groups'?'quarter-finals.':'semi-finals.')];
+    return [stage+progress,poolPrize(s)||(swiss&&s.campaign?'Top four':'Top two')+' reach the '+(swiss&&!s.campaign?'final.':kind==='groups'?'quarter-finals.':'semi-finals.')];
   }
   const pairs=s.campaign?a.pairs:pairsFor(a);
   const i=pairs.findIndex(p=>p.includes('you'));
@@ -281,7 +287,8 @@ function wrapUp(t,s,checkout,visits,form){
 function rest(s,paused){
   const e=s.active.event;
   const cost=e.kind==='block'?'You’ll concede the remaining matches this weekend. They count as losses in the league.':
-    e.kind==='night'&&e.number<10?'You’ll concede this match. Your next league date stays in the diary.':
+    e.code==='n9'?'You’ll concede the last league match. Finish in the top eight and you still go to Rotterdam.':
+    e.kind==='night'&&e.number<9?'You’ll concede this match. Your next league date stays in the diary.':
     e.kind==='playoffs'?'You’ll concede the play-off and play in the lower division next year.':
     'You’ll concede the rest of this event. Any qualifying place you still need to win here goes to another player.';
   return `<section class="cg-opening cg-warning">${tag(badge(e))}<h2>Withdraw from<br>${e.title}?</h2>
@@ -321,7 +328,7 @@ function calendar(s,all,i,checkout,visit){
   else if(d?.entered)label='You · '+dateResult(s,d);
   else label=status||(d&&!change?dateResult(s,d):!d?e.gate:'');
   const detail=monthly?(e.merit?e.merit+' ranking points for the winner':'Non-ranking · Prize money only'):
-    [label,change||active&&status,d?result:gate&&!gate.booked?'':alternate?'Prize money only':entryLine(s,e)].filter(Boolean).join(' · ');
+    [label,change||(active||e.code==='slam'&&d?.entered)&&status,d?result:gate&&!gate.booked?'':alternate?'Prize money · No world points':entryLine(s,e)].filter(Boolean).join(' · ');
   const main=active?go('home','Match day'):d?go('draw','Results'):s?btn('home','Back to '+(s.next?'match':'season')):go('back','Choose tour');
   const ref=e.kind==='euro'||e.code==='dortmund'?'euro':e.kind==='pairs'?'pairs':e.track==='league'?'league':e.kind==='night'?'weekly':'world';
   return `<div class="cg-planner">
@@ -460,10 +467,10 @@ function top(t,s,page,back){
 }
 
 export function createCalendar({screen,mastery,audio,launch,players,practice,drill,tryVisit,refresh,leave,shortTour,saved,resume,clearSave}){
-  let page,edition,form,tier,tab,selected,chosen,previewDates,hasBack,fromShort,pending,viaDiary;
+  let page,edition,form,tier,tab,selected,chosen,previewDates,hasBack,fromShort,pending,viaDiary,fromDate;
   function begin(section='home',back=false,short=false){
     const t=mastery.data.tour;
-    hasBack=back;fromShort=short;viaDiary=false;
+    hasBack=back;fromShort=short;viaDiary=false;fromDate=null;
     edition=3;form=t?.form||mastery.data.rivalForm;
     page=!t||short?'choose':section;tab='league';tier=short?0:t?.division||0;previewDates=null;
     selected=t&&!short?Math.min(tourState(t).months.length,programme(t.year).length-1):0;
@@ -538,6 +545,18 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
     let focus;
     if(action==='players'||action==='opponent')return players(s?.next?.rival||'rory',t?.form);
     if(previewDates&&action!=='back'&&!/^(act|month)-\d+$/.test(action))return;
+    // Standings and results opened from a calendar card return to that
+    // card, even if the player changed tables or arrived via the diary.
+    const datePanels=()=>[screen,...screen.querySelectorAll('.cg-days,.cg-detail')];
+    if(fromDate&&(action==='back'||action==='calendar')){
+      const {focus,scroll}=fromDate;
+      fromDate=null;page='calendar';paint(focus);
+      datePanels().forEach((el,i)=>el.scrollTop=scroll[i]);
+      return;
+    }
+    if(page==='calendar'&&(action==='draw'||action.startsWith('rank-'))){
+      fromDate={focus:action,scroll:datePanels().map(el=>el.scrollTop)};
+    }else if(!action.startsWith('rank-')&&action!=='table')fromDate=null;
     if(action.startsWith('throw-')){
       const c=visits(t,s).find(row=>'throw-'+row.i===action);
       if(!c)return;
@@ -621,7 +640,7 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
   // Escape is one step back through the diary. Browsers can force a
   // native dialog close after repeated cancel events on the same modal.
   screen.addEventListener('keydown',ev=>{
-    if(screen.dataset.scene!=='world'||(!viaDiary&&page!=='diary'))return;
+    if(screen.dataset.scene!=='world'||(!viaDiary&&!fromDate&&page!=='diary'))return;
     if(ev.key!=='Escape'||ev.target.matches('select'))return;
     ev.preventDefault();
     if(!ev.repeat)handle('back');

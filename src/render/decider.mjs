@@ -1,12 +1,12 @@
 // The same three throws can be watched in real time or at fifth speed.
 // This scene only consumes the visit clock. It never rolls, aims or scores.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
 import { R_BOARD_EDGE,R_NUM_RING,R_OUTER_BULL,R_INNER_BULL,
-  R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT } from '../engine.mjs?v=124';
-import { makeSisalBoardTextures } from './textures.mjs?v=124';
-import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=124';
-import { followThrough } from '../game/film.mjs?v=124';
-import { pavilion,workshop } from './pavilion.mjs?v=124';
+  R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT } from '../engine.mjs?v=148';
+import { makeSisalBoardTextures } from './textures.mjs?v=148';
+import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=148';
+import { followThrough } from '../game/film.mjs?v=148';
+import { pavilion,workshop } from './pavilion.mjs?v=148';
 
 const v=(x,y,z)=>new T.Vector3(x,y,z),pi=Math.PI;
 
@@ -211,7 +211,10 @@ export function filmAngle(side,plan,actor,aspect,orbit,insets){
   }else if((side==='bed'||side==='target'||side==='wire')&&segment===1){
     // The TV lens frames the wedge and its number. Keep a little room
     // towards the flight even at the end of the slow optical push.
-    const i=side==='target'?plan.featured:Math.max(0,plan.throws.findLastIndex(s=>s.t>=travel-.128));
+    // A split view can open earlier than the match dart. Follow the
+    // current target without previewing the final change of bed.
+    const insetDart=plan.back?Math.min(plan.featured,plan.landed):plan.featured;
+    const i=side==='target'?insetDart:Math.max(0,plan.throws.findLastIndex(s=>s.t>=travel-.128));
     const s=plan.sights[i],lower=s.y<0,checkout=(plan.darts[i].aimed?.code||s.code)[0]==='D';
     const push=smooth((elapsed-travel+.16)/(at.at(-1)+.8));
     const inset=side==='target';

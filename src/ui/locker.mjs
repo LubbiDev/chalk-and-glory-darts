@@ -1,7 +1,7 @@
-import {boardCard,cycleBoard} from './venues.mjs?v=124';
-import {houseFor} from '../game/houses.mjs?v=124';
-import {maximumFileBytes} from '../game/locker.mjs?v=124';
-import {delivery} from '../game/delivery.mjs?v=124';
+import {boardCard,cycleBoard} from './venues.mjs?v=148';
+import {houseFor} from '../game/houses.mjs?v=148';
+import {maximumFileBytes} from '../game/locker.mjs?v=148';
+import {delivery} from '../game/delivery.mjs?v=148';
 
 const copy={
   local:'Saved in this browser. Export a copy before you move to another file, browser or device.',

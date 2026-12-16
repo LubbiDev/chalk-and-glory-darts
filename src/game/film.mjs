@@ -1,13 +1,13 @@
 // The live visit and the fifth-speed deciding dart share the same clock,
 // sights, handovers and scoring. An example landing never enters a match.
-import {visitPace} from './visit-pace.mjs?v=124';
-import {rivalEntry} from './entry.mjs?v=124';
-import {fitGroup} from './grouping.mjs?v=124';
-import {firstDart,turnBeat,rivalLaunch} from './actions.mjs?v=124';
-import {gapForShot} from './tactics.mjs?v=124';
-import {performer,dressVisit} from './exhibition.mjs?v=124';
-import {BOT_PROFILES,chooseBotAimBed} from '../bots.mjs?v=124';
-import {layoutVisitDartCoords,parseBedCode,resolveMatchDart,getRealOcheAdvice} from '../engine.mjs?v=124';
+import {visitPace} from './visit-pace.mjs?v=148';
+import {rivalEntry} from './entry.mjs?v=148';
+import {fitGroup} from './grouping.mjs?v=148';
+import {firstDart,turnBeat,rivalLaunch} from './actions.mjs?v=148';
+import {gapForShot} from './tactics.mjs?v=148';
+import {performer,dressVisit} from './exhibition.mjs?v=148';
+import {BOT_PROFILES,chooseBotAimBed} from '../bots.mjs?v=148';
+import {layoutVisitDartCoords,parseBedCode,resolveMatchDart,getRealOcheAdvice} from '../engine.mjs?v=148';
 
 const mark=t=>Math.round(t*1000)/1000;
 const visit=3.6;
@@ -64,6 +64,16 @@ export function reviewVisit(id){
 // leave. An inside miss in the film is never an instruction to miss.
 export function compareFinish(id,used,remaining,favourite){
   if(used!==1&&used!==2)return null;
+  if(id==='121'){
+    // The single is a safety net. Never prescribe it as the route.
+    if(used===1&&remaining===61)return {shown:['T11','D14'],other:['S11','BULL'],
+      text:'Stan aims at treble 11 for double 14. Single 11 still leaves the bull.'};
+    if(used===2&&[28,50].includes(remaining)){
+      const bull=remaining===50,code=bull?'BULL':'D14';
+      return {shown:[code],other:[code],text:bull?'Centre bull wins it. The outer bull scores 25.':'Double 14 wins it.'};
+    }
+    return null;
+  }
   // A player taking over Mick’s 104 sees his intended double, even
   // though the television camera recorded the dart outside its wire.
   const visit=id==='wire'?{bot:reviewVisit('flash').bot,
@@ -80,8 +90,9 @@ export function compareFinish(id,used,remaining,favourite){
 
 export function reviewPlan(tempo,id){
   const {darts,sights,bot,from,away}=reviewVisit(id)||reviewVisit('sal');
-  // Match Ronnie's measured first lift and quick following pair in rehearsal.
-  const pace=id==='riff'?visitPace(bot,tempo,darts.map(d=>({...d,landed:d.bed}))):null;
+  // Match Ronnie's first lift and Rhea's quick third dart to their
+  // live timing, including the time to collect each spare.
+  const pace=id==='riff'||id==='rhea'?visitPace(bot,tempo,darts.map(d=>({...d,landed:d.bed}))):null;
   const lead=pace?.[0].lead??firstDart(tempo),beat=turnBeat(tempo);
   const gaps=pace?pace.map(d=>d.beat):darts.map((dart,i)=>gapForShot(bot,beat,dart,i,sights.slice(0,i).map(s=>s.code)));
   const at=[0,gaps[1],gaps[1]+gaps[2]],travel=rivalLaunch(bot.id,tempo).delivery.duration;

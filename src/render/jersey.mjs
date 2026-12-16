@@ -1,6 +1,6 @@
 // Screen-printed match shirts in cloth coordinates. The fabric bends at the
 // placket, belt, pockets and seams and the entire print follows those folds.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
 const {PI,sin,cos}=Math;
 const indigo='#11234b',oat='#e7cfa2';
 const ink='#141723',gold='#fcc756',cream='#fff0d9';
@@ -151,7 +151,11 @@ export function printShirt(p){
       [-6,-1],[-4,1],[-3,0],[3,0],[5,-2],[6,2],[8,-6],[10,9.8],[12,-3.6],[14,2.2],
       [15,-1],[16,0],[19,0],[20,-1],[21,3],[23,-1.7],[24,0],[28,0],[29,-2],
       [31,2.6],[33,-3],[34,1],[36,0],[58,0]].map(([x,d])=>[x,32+d]);
-    path('#490b18',2.1,...trace);path('#e4272d',1.76,...trace);path('#ff4840',.43,...trace);
+    // The waveform fades at the side seams. Keep the bright edge fine
+    // so the black yarn still shows through under the front spot.
+    const signal=ctx.createLinearGradient(-47,0,47,0);
+    for(const [p,tone] of [[0,'#5a1021'],[.29,'#a8071d'],[.5,'#981125'],[.78,'#a20a1e'],[1,'#5a1021']])signal.addColorStop(p,tone);
+    path('#3d0b18',2.04,...trace);path(signal,1.55,...trace);path('#ea22329a',.42,...trace);
     // Negative space on the back, with a second signal across the yoke.
     for(const s of sides){
       for(let i=0;i<32;i++){
@@ -501,8 +505,8 @@ export function printShirt(p){
     }
   }else if(id==='eli'){
     for(const s of sides){
-      pin('#210f1a',s*15,19*s);
-      pin('#edb359',s*15,.81*s);pin('#edb359',s*33.7,.84*s);
+      rect('#210f1a',s*15,-7.1,19*s,119.1);
+      rect('#edb359',s*15,-7.1,.81*s,119.1);pin('#edb359',s*33.7,.84*s);
       for(const y of [39,86])laurel(24*s,y,s,'#edac41');
     }
   }else if(id==='ida'){
@@ -599,19 +603,6 @@ export function printShirt(p){
     ctx.setLineDash([.86,.56]);
     for(const d of [-.82,.82])flank('#fff8dc43',.29,s,edge.map(([x,y])=>[x+d,y]));
     ctx.setLineDash([]);
-  }
-  if(id==='stan'){
-    // The body of the Oxford shirt is visible through both armholes.
-    // Cut to the same curve as the raised ribbing on the sweater.
-    const lining=ctx.createLinearGradient(0,-6,0,37);
-    lining.addColorStop(0,'#dae5eb');lining.addColorStop(1,'#7f98b4');
-    for(const s of sides){
-      const edge=steps(74,u=>{
-        const [h,a]=vestArmhole(u,.5,s);
-        return [a*42,-h];
-      });
-      path(lining,0,...edge);path('#101d32aa',3.47,...edge);
-    }
   }
   // The back of the garment wraps at U=0. Stamp either side of that
   // seam and reverse the cut for left-handed players. The lettering
@@ -721,12 +712,12 @@ const sat=x=>Math.max(0,Math.min(1,x));
 const soft=(v,w=1)=>Math.exp(-Math.pow(v/w,2));
 const tint=(c,k)=>new T.Color(c).multiplyScalar(k);
 const steps=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
-export function sheet(part,color,rows,cols,point,flip=false){
+export function sheet(part,color,rows,cols,point,flip=false,topology=null){
   const pos=[],uv=[],finish=[],index=[],paint=[];
   for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
     const [x,y,z,u=0,v=0,style=0,shade=1]=point(i/rows,j/cols,i,j);
     pos.push(x,y,z);uv.push(u,v);finish.push(u,v,style);paint.push(shade);
-    if(i&&j){
+    if(!topology&&i&&j){
       const k=i*(cols+1)+j,a=k-cols-2,b=k-cols-1,d=k-1;
       if(flip)index.push(a,b,d,d,b,k);
       else index.push(a,d,b,b,d,k);
@@ -737,7 +728,7 @@ export function sheet(part,color,rows,cols,point,flip=false){
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   g.setAttribute('finish',new T.Float32BufferAttribute(finish,3));
   g.setAttribute('shade',new T.Float32BufferAttribute(paint,1));
-  g.setIndex(index);g.computeVertexNormals();part(g,color);
+  g.setIndex(topology||index);g.computeVertexNormals();part(g,color);
 }
 
 // A common shoulder-space section for the shirt, upper chest and throat.
@@ -762,13 +753,6 @@ const blend=(a,b,t)=>a+(b-a)*t;
 const ease=t=>{t=sat(t);return t*t*(3-2*t);};
 const sides=[-1,1];
 
-function vestArmhole(u,v,s){
-  const t=2*PI*u;
-  const h=-10.48+(25.32+4.29*(v-.5))*cos(t);
-  const turn=.68+.116*cos(t)+.111*(v-.5);
-  return [h,s*(PI*.5-turn*sin(t))];
-}
-
 // Drop, side vent or rib height, rib thickness and two yarn colours.
 // A zero thickness gives the shirt a turned edge with short side vents.
 const patterns={
@@ -778,8 +762,78 @@ const patterns={
 };
 export function coversBelt(id){return !!patterns[id];}
 
+// Each sleeve starts on an actual opening in the printed panel. Redistribute
+// the rectangular patch under each shoulder into nested oval rings. Reuse
+// its vertices, including the perimeter, so the grain and lighting continue
+// uninterrupted across the join. One pattern is shared by the cast.
+function setInPattern(){
+  const width=101,rows=70,points=[],faces=[],holes={},rays=[],binding={};
+  const centre=55,rx=9.19,ry=11.88,n=48;
+  for(let i=0;i<=rows;i++)for(let j=0;j<width;j++){
+    const k=i*width+j;
+    const col=j-(j<50?25:75);
+    if(!i||!j||i>38&&i<=69&&col> -14&&col<=15)continue;
+    const a=k-width-1,b=a+1,d=k-1;
+    faces.push(a,d,b,b,d,k);
+  }
+  for(const side of sides){
+    const mid=side===1?25:75,perimeter=[],inside=[];
+    for(let i=38;i<=69;i++)for(let j=mid-14;j<=mid+15;j++){
+      const k=i*width+j,x=j-mid,y=i-centre;
+      if(i===38||i===69||x===-14||x===15){
+        const phi=Math.atan2(x/rx,y/ry);
+        perimeter.push({k,phi:phi<0?phi+2*PI:phi,r:Math.hypot(x/rx,y/ry)});
+      }else inside.push(k);
+    }
+    perimeter.sort((a,b)=>a.phi-b.phi);
+    const rings=[];
+    // Carry the arm's twist gradually from the sewn edge into the upper
+    // arm. The relaxed support sleeve hangs with its seam further round.
+    const shift=side>0?-3:7;
+    const directions=new Map();
+    function point(phi,r){
+      const k=inside.pop();
+      const {u,v,strength,ray}=trace(side,phi,r);
+      if(!directions.has(phi)){
+        directions.set(phi,rays.length);
+        rays.push(ray);
+      }
+      points[k]=[u,v,r-1,directions.get(phi),strength];
+      return {k,phi};
+    }
+    for(const r of [1,1.024,1.047,1.077,1.12]){
+      rings.push(Array.from({length:n},(_,i)=>point(2*PI*i/n,r)));
+    }
+    holes[side]=Array.from({length:n},(_,i)=>rings[0][(i+n+shift)%n].k);
+    binding[side]=rings.slice(1).map(loop=>loop.map(vertex=>vertex.k));
+    for(let j=1;j<=5;j++)rings.push(perimeter.map(({phi,r})=>point(phi,blend(1.12,r,j/6))));
+    rings.push(perimeter);
+    // Walk both rings in angular order. Each inner edge and each outer
+    // edge has exactly one face in the strip, even at a corner.
+    for(let j=1;j<rings.length;j++){
+      const a=rings[j-1],b=rings[j];
+      for(let u=0,v=0;u<a.length||v<b.length;){
+        const l=a[u%a.length].k,m=b[v%b.length].k;
+        if(v===b.length||u<a.length&&(a[u+1]?.phi??2*PI)<=(b[v+1]?.phi??2*PI)){
+          faces.push(l,m,a[++u%a.length].k);
+        }else faces.push(l,m,b[++v%b.length].k);
+      }
+    }
+  }
+  function trace(side,phi,r){
+    const h=ry*cos(phi),w=rx*sin(phi),mid=side===1?25:75;
+    const wall=Math.min((h>0?14:17)/Math.abs(h),(w>0?15:14)/Math.abs(w));
+    const strength=1-ease((r-1)/Math.min(.67,wall-1));
+    const ray=[(centre+h)/rows,(mid+w)/(width-1),side,cos(phi),-side*sin(phi)];
+    return {u:(centre+h*r)/rows,v:(mid+w*r)/(width-1),strength,ray};
+  }
+  return {points,faces,holes,rays,trace,binding};
+}
+let sleevePattern;
+
 export function tailored(p,{part,oval,line,loop,box}){
   const {id,full,female,cloth,trim,has,fit}=p;
+  if(id==='sid')fit.badge=fit.sections(-18)[2]*sin(19.48/42);
   const cutHem=patterns[id],loose=cutHem?.[2]===0;
   const jumper=id==='stan',rib=!!cutHem&&!loose;
   const hooped=id==='big_dave';
@@ -815,10 +869,14 @@ export function tailored(p,{part,oval,line,loop,box}){
     id==='len'?3:id==='nora'?8:hooped?11.04:id==='brock'?6:matchCollar?7:9;
   const neckLine=11.35,vTop=bolt?10.01:upright?10.35:neckLine;
   const gap=hooped?.348:jumper?.461:id==='vera'?.439:id==='sal'?.499:zip?.395:formal?.477:tie?.18:bolt?.08:upright?.217:id==='sid'?.169:poloNeck?.195:.303;
+  const bound=poloNeck&&!sparkle;
+  const halfZip=id==='sid'||id==='ice';
+  const pendant=has('whistle')||has('chain')||id==='kit'||id==='ice';
   const width=fit.sections(vTop)[2]*sin(gap);
   const open=h=>{
     const t=sat((h+depth)/(vTop+depth));
-    return width*t**(formal?.96:poloNeck?.89:1.11);
+    const curl=bound?.042*sin(PI*t)*sin(PI*(t-.41)):0;
+    return width*(t**(formal?.96:poloNeck?.89:1.11)+curl);
   };
   const aperture=h=>Math.asin(sat(open(h)/fit.sections(h)[2]));
   const yoke=a=>vTop+7.11*ease((Math.abs(a)-gap)/1.52);
@@ -886,6 +944,14 @@ export function tailored(p,{part,oval,line,loop,box}){
     const rumple=hooped?grain+.06*underarm+.28*hang:
       easeAtWaist*waist+eased*(grain+.68*underarm+1.21*hang)+.77*tuck;
     let bump=lift+(1-.97*tape)*rumple+dart+contour;
+    if(id==='riff'){
+      // Keep the grip on the dial and let the panel below it hang
+      // straight to the belt. Catch it in the loop under the cuff.
+      const drop=ease((-y-14)/54)*ease((y+95)/27);
+      const chest=soft(y+11.95,10.32)*soft(a,1.06);
+      const loop=soft(a+1.55,.35)*ease((-y-69)/16);
+      bump+=drop*((c>0?11.9:5.8)*c*c+5*s*s-6.7*loop)-2.53*chest;
+    }
     if(frontLine&&y< -13&&y> -85&&u<1.51){
       const panel=ease((1.51-u)/.62)*ease((-y-13)/18)*ease((y+85)/17);
       const pitch=blend(frontLine[0],frontLine[1],(-y-20)/44);
@@ -903,7 +969,7 @@ export function tailored(p,{part,oval,line,loop,box}){
       const kick=soft(a+.49,.48)*roll(y+58+15*s-4.9*cos(3*a-.4),7.71);
       // The longer folds take over from the short underarm creases.
       const shortFolds=eased*(.61*underarm+1.14*hang)+.71*easeAtWaist*waist;
-      const draped=(stretch?1:1.17)*(.86*fall+.75*pleat+.93*gather+.97*kick);
+      const draped=(stretch?1:1.17)*(1.31*fall+.87*pleat+1.18*gather+1.11*kick);
       bump+=panel*(bridge+draped-shortFolds);
     }
     // The tape pulls the cut into a raised lip. Let the strain
@@ -922,6 +988,27 @@ export function tailored(p,{part,oval,line,loop,box}){
         const seam=ease((u-.27)/.28)*ease((1.43-u)/.36);
         bump+=seam*((bolt?.85:.56)*soft(peak-2.17,3.21)-.54*soft(peak,1.21)+.41*soft(peak+2.83,2.79));
       }
+    }
+    if(!formal&&!hooped&&y< -7&&y> -90){
+      // Long tension folds start below the armhole and release over
+      // the ribs. A narrow counterfold tucks into the side seam.
+      const load=ease((-y-7)/17)*ease((y+90)/27);
+      // A raised sleeve pulls the bias up towards the arm. On the
+      // relaxed side the same fold falls away towards the hip seam.
+      const front=ease((u-.117)/.49)*ease((1.72-u)/.63);
+      const lead=a>0;
+      const line=lead?y+57.3-29.63*u+2.64*sin(3.21*a+.47):
+        y+22.68+21.71*u+3.67*sin(2.83*u+.61);
+      const crease=roll(line,6.76)+.71*roll(line+11.86-3.1*s,5.69);
+      const rib=soft(u-.95,.41)*roll(line-8.14+2.91*s,4.69);
+      const outer=soft(u-1.48,.45)*soft(y+54,26);
+      const fall=roll(46*(u-1.28)+.17*(y+51)+3.21*s,5.52);
+      const scale=fit.heavy?.88:stretch?.94:1.04;
+      const rest=pocket?.78:hipSide<0&&!lead?.84:1;
+      // The armhole is already gathered. Fade the lower fold into
+      // the chest before it meets that seam, especially on loose cuts.
+      const shoulder=lead?1-.74*soft(u-.84,.42)*soft(y+28,14.6):1;
+      bump+=scale*load*(rest*front*shoulder*(1.98*crease+.84*rib)+1.26*outer*fall);
     }
     if(u>.21&&y< -16&&y> -94){
       // The tape keeps the centre straight while a shallow diagonal
@@ -1028,6 +1115,31 @@ export function tailored(p,{part,oval,line,loop,box}){
   // Run the panels from one lip of the V to the other via the back.
   // The two ends meet along the button stand, never down the spine.
   const cols=100;
+  const pattern=sleevePattern??=setInPattern();
+  const mark=(u,v)=>{
+    const h=blend(-96.9,neckLine,u)+(vTop-neckLine)*ease((u-.61)/.39);
+    const a0=aperture(h),theta=blend(a0,2*PI-a0,v);
+    const a=theta>PI?theta-2*PI:theta;
+    const y=h+(hem(a)+96.9)*(1-ease(u/.45))+(yoke(a)-vTop)*ease((u-.68)/.32);
+    return {h,a0,theta,a,y};
+  };
+  // Cut the shoulder to a slightly forward-pitched oval. The outer
+  // rows take up the difference between the flat pattern and the
+  // player's individual shoulder width, chest and back.
+  const openingOffset=([u,v,s,arc,front])=>{
+    const {y,a}=mark(u,v),[x,,z]=fabric(y,a);
+    const w=fit.sleeve;
+    const high=12.13-.61*front+.52*front*front+
+      ease((arc+.32)/1.16)*(.88+6.35*(w-.85));
+    const sx=-.53-2.46*arc+(19.23+.94*arc)*w*front;
+    const sy=high-(1-arc)*(17.86+5.19*(w-.85))-.54*front;
+    const pit=ease((-arc-.06)/.86);
+    const gather=(fit.heavy?.094:.053)*pit;
+    const sz=s*fit.shoulder*(.865+.027*arc*arc+.017*arc-.012*front+gather);
+    return [sx-x,sy-y,sz-z];
+  };
+  const offsets=pattern.rays.map(openingOffset);
+  let patternUV;
   const joinFront=(g,color)=>{
     // Keep separate print coordinates at the wrap, but share the
     // normal below the opening so the key light crosses it cleanly.
@@ -1039,7 +1151,11 @@ export function tailored(p,{part,oval,line,loop,box}){
       a.fromBufferAttribute(normal,i).add(b.fromBufferAttribute(normal,end)).normalize();
       normal.setXYZ(i,a.x,a.y,a.z);normal.setXYZ(end,a.x,a.y,a.z);
     }
-    return part(g,color);
+    if(jumper)patternUV=g.attributes.uv;
+    const start=part(g,color);
+    fit.armholes={start,points:pattern.points};
+    for(const side of sides)fit.armholes[side]=pattern.holes[side].map(k=>k+start);
+    return start;
   };
   // The stripes sag over the belly, then climb towards the lifted glass.
   const hoops=(y,a)=>{
@@ -1047,13 +1163,12 @@ export function tailored(p,{part,oval,line,loop,box}){
     const sag=6.21*soft(a+.14,1.23)-2.21*soft(Math.abs(a)-1.29,.51);
     return y+chest+sag*ease((-y+21)/52)+3.69*sin(2*a+.28)*soft(y+61,29);
   };
-  sheet(joinFront,'#ffffff',70,cols,(u,v)=>{
+  sheet(joinFront,'#ffffff',70,cols,(u,v,i,j)=>{
+    const oval=pattern.points[i*(cols+1)+j];
+    if(oval){u=oval[0];v=oval[1];}
     // Move only the upper rows when the neckline changes. The fit
     // of the waist and its clearance at the pickup remain unchanged.
-    const h=blend(-96.9,neckLine,u)+(vTop-neckLine)*ease((u-.61)/.39);
-    const a0=aperture(h),theta=blend(a0,2*PI-a0,v);
-    const a=theta>PI?theta-2*PI:theta;
-    const y=h+(hem(a)+96.9)*(1-ease(u/.45))+(yoke(a)-vTop)*ease((u-.68)/.32);
+    const {h,a0,theta,a,y}=mark(u,v);
     const ao=.97+.078*cos(a*4+y*.056)-.27*soft(Math.abs(a)-1.19,.36)*soft(y+26,23)
       -.25*soft(y-6,14)-.23*soft(y+100,3)+.043*cos(21*a+y*.06);
     const angle=Math.abs(a),facing=angle-a0;
@@ -1067,15 +1182,29 @@ export function tailored(p,{part,oval,line,loop,box}){
     const shade=cutHem?.18*soft(y-hem(a),3.7):0;
     const trap=soft(angle-1.18,.39)*soft(y+11,23);
     const underarm=soft(angle-1.32,.51)*soft(y+33,15);
-    const seam=1.-.24*trap-.18*underarm;
+    const turn=oval?oval[2]:1;
+    const press=.21*soft(turn,.031)-.12*soft(turn-.06,.028);
+    const seam=1.-.13*trap-.22*underarm-press;
     // Let the printed rows follow the folds. Keep checks aligned
     // at a pocket and leave the hooped cut on its own grain.
     const tug=(stiff?.42:.76)*soft(y+47,32)*soft(angle-.84,.73);
     const fall=4.38*sin(a+.22)-3.44*sin(3.1*a-.82);
     const weight=soft(y+65,24)*1.81*sin(5*a+.31);
     const slope=pocket?0:tug*(fall+weight)*ease((angle-.21)/.46)*ease((2.46-angle)/.46);
-    return [...fabric(y,a),.5+theta/(2*PI),(110+sample+(hooped?0:slope))/128,knitted?11:sparkle?9:8,Math.max(.19,seam*(ao-.19*edge-.132*shadow-shade-weltShade-.147*curl-seamShade))];
-  });
+    const pt=fabric(y,a);
+    if(oval){
+      const [dx,dy,dz]=offsets[oval[3]],k=oval[4];
+      pt[0]+=k*dx;pt[1]+=k*dy;pt[2]+=k*dz;
+      if(jumper){
+        // Raise the vest binding out of the shoulder panel itself.
+        // The pale stitch follows the same rings as the white sleeve.
+        const [,,s,arc,front]=pattern.rays[oval[3]];
+        const rib=.66*soft(oval[2]-.065,.043)*ease(oval[2]/.036);
+        pt[0]+=rib*front*.79;pt[1]+=rib*arc*.76;pt[2]+=rib*s*.86;
+      }
+    }
+    return [...pt,.5+theta/(2*PI),(110+sample+(hooped?0:slope))/128,knitted?11:sparkle?9:8,Math.max(.19,seam*(ao-.19*edge-.132*shadow-shade-weltShade-.147*curl-seamShade))];
+  },false,pattern.faces);
   // Trace in the flat pattern so the soft shadow stays on the cloth.
   // The atlas also feeds the sleeves. Keep these marks in the centre.
   const ctx=p.print?.image?.getContext?.('2d');
@@ -1199,11 +1328,13 @@ export function tailored(p,{part,oval,line,loop,box}){
     // Tuck the hidden side under the pressure fold. Leave the V
     // and the back of the neck in their original positions.
     const lining=fit.heavy?9.3*ease((a-.412)/.38)*ease((1.82-a)/.52)*ease((12-h)/12):0;
-    const insetSide=7.68*ease((Math.abs(a)-.389)/.622)*(1-ease((h-13.3)/5.1))+lining;
+    const insetSide=14.63*ease((Math.abs(a)-.389)/.622)*(1-ease((h-10.8)/6.17))+lining;
     // The lining must stay inside a deep V through the full breath
     // and shoulder turn, including the row below the slider.
     const lower=ease((-h-7)/12)*ease((-h-depth+6)/6);
-    const [x,,z]=fabric(h,a,(formal||zip?-2.11:-1.27)-insetSide-2.18*lower);
+    const turnIn=(bound||sportBand||upright||id==='vera')?1-ease((h-6.1)/11):0;
+    const chestEase=id==='sal'?3.14*ease((1.62-h)/9.8):id==='ezra'?.87*soft(h+8.94,4.9):0;
+    const [x,,z]=fabric(h,a,(formal||zip?-2.11:-1.27)-insetSide-2.18*lower-turnIn*1.39-chestEase);
     const inset=.92-.31*ease((h-17.6)/4);
     const [nx,,nz,,,,shade]=neckSection(fit,female,full,h,a,-inset);
     const turn=ease((h-7.96)/13.26);
@@ -1219,7 +1350,8 @@ export function tailored(p,{part,oval,line,loop,box}){
     const overlap=.19*soft(V+.19,2.43)+.16*soft(V+.23,4.28);
     const warmth=.18*soft(h-13.41,7.31)*soft(z,6.62);
     const ao=.629+.051*cords-.17*hollow+.096*clavicle-overlap-warmth;
-    const value=Math.max(.16,blend(ao,shade*.86,turn)*(1-shadow));
+    const lip=turnIn*front*soft(V+.68,2.19);
+    const value=Math.max(.142,blend(ao,shade*.86,turn)*(1-shadow)*(1-.44*lip));
     return [blend(x+form,nx,turn),h,blend(z,nz,turn),0,0,-2,value];
   };
   p.throat=(u,v)=>chest(blend(formal||zip?-4:-depth-2.6,26.54,u),(2*v-1)*PI);
@@ -1256,15 +1388,24 @@ export function tailored(p,{part,oval,line,loop,box}){
   // the two endpoints where the piping on the V turns up the neck.
   const frontRise=id==='sid'?-3.1:bolt?-.61:id==='rhea'?-1.38:id==='rory'?-3.21:id==='ice'?-.96:id==='remy'?-1.77:camp?-1.22:club?-1.48:poloNeck?-1.37:0;
   const rise=a=>21.62+frontRise*soft(Math.abs(a)-gap,club?.22:.69)+
-    3.66*ease((Math.abs(a)-gap)/1.48)+1.36*(1-cos(a));
-  const grain=a=>a+Math.sign(a)*(formal?-.19:tie?-.11:camp?.16:bolt?.129:upright?.168:poloNeck?.364:.034)*(1-ease((Math.abs(a)-gap)/1.48));
+    3.66*ease((Math.abs(a)-gap)/1.48)+1.36*(1-cos(a))
+    -(formal||tie?1.01*soft(Math.abs(a)-gap,.124):id==='sid'?1.62*soft(a-1.12,.53):0);
+  const grain=a=>{
+    const near=Math.abs(a)-gap;
+    const pitch=formal?-.19:tie?-.11:camp?.16:bolt?.129:upright?.168:poloNeck?.364:.034;
+    return a+Math.sign(a)*(pitch*(1-ease(near/1.48))+(formal||tie?.058*soft(near,.11):0));
+  };
   const angleAt=v=>{
     const a=blend(gap,2*PI-gap,v);
     return a>PI?a-2*PI:a;
   };
   function stand(a,u,d=0){
     const base=yoke(a),top=rise(a);
-    const [x,,z]=fabric(base,a),[tx,,tz]=neckSection(fit,female,full,top,grain(a),1.07);
+    // Leave a finger of ease around the back of the turning neck.
+    // On the front the two ends of the band sit close to the shirt.
+    const easeBack=ease((Math.abs(a)-.612)/1.06);
+    const rim=1.07+1.28*easeBack+(id==='sid'?1.17*soft(a-1.22,.44):0);
+    const [x,,z]=fabric(base,a),[tx,,tz]=neckSection(fit,female,full,top,grain(a),rim);
     const throat=soft(Math.abs(a)-gap,.49);
     const rollOut=sin(u*PI);
     const softRib=(.56+.41*throat)*rollOut+.41*u*throat-.096*sin(3*u*PI);
@@ -1289,19 +1430,22 @@ export function tailored(p,{part,oval,line,loop,box}){
       const a=angle(v),dist=Math.abs(a)-start;
       const side=ease(dist/1.76),sway=1-ease(dist/1.31);
       const bottom=yoke(a),seat=bottom-.43*ease(dist/.29);
-      const top=(button?21.42:20.38)+3.99*side+.73*(1-cos(a))-1.27*soft(dist,.19);
+      const top=(button?21.42:19.84)+4.72*side+.73*(1-cos(a))-1.47*soft(dist,.254);
       const end=a+Math.sign(a)*((button?.435:.479)-start)*sway;
       const [x,,z]=fabric(bottom,a,.29),[tx,,tz]=neckSection(fit,female,full,top,end,2.71);
       const t=u+u*(1-u)*(.77*side-.18*sway);
-      const curl=.623*sin(PI*u)-.143*sin(3*PI*u)+.23*soft(u-.94,.113);
+      const curl=.79*sin(PI*u)-.24*sin(3*PI*u)+.53*soft(u-.94,.113);
       const facing=soft(dist-.19,.21)*sin(PI*u);
-      const out=d+curl+.09*sin(11*a-.28)*sin(u*PI)+.43*facing;
+      const roll=.81*soft(dist-.52,.23)*sin(u*PI)*sin(a*5.3-1.14*u);
+      const pitch=u-.41-.17*sin(3.7*a-.46);
+      const pinch=soft(dist-.37,.39)*(.68*soft(pitch-.16,.21)-.54*soft(pitch,.129));
+      const out=d+curl+(.15*sin(11*a-.28)+pinch)*sin(u*PI)+1.04*facing+roll;
       const tilt=blend(a,end,t),corner=soft(dist,.21)*u**5*1.31;
       return [blend(x,tx,t)+out*cos(tilt)-corner*sin(tilt)*Math.sign(a),blend(seat,top,u),
         blend(z,tz,t)+out*sin(tilt)+corner*cos(tilt)*Math.sign(a)];
     };
     sheet(part,face,12,100,(u,v)=>{
-      const ao=.95+.12*sin(PI*u)-.41*soft(u-.085,.083)-.32*soft(u-.69,.077);
+      const ao=.88+.12*sin(PI*u)-.46*soft(u-.085,.083)-.32*soft(u-.69,.077);
       return [...knit(u,v),v*neck*11.77,u,28,ao];
     });
     // Return the raised lip into a second layer of dyed jersey.
@@ -1344,10 +1488,12 @@ export function tailored(p,{part,oval,line,loop,box}){
         const q=(u-.75)*4,v=t*blend(tapeWidth,.0116,q);
         return knit(q,s>0?v:1-v,d);
       };
-      sheet(part,inside,36,6,(u,v)=>{
+      sheet(part,tint(inside,.63),36,6,(u,v)=>{
         const [x,h,z]=seam(u,0,.82*(cos(PI*v)-1));
         const turn=ease((u-.944)/.056);
-        return [x,h+.82*turn*sin(PI*v),z-s*.27*sin(v*PI)*(1-turn),u*34,v*3,26,.94-.67*v];
+        const fold=ease((u-.32)/.31)*(1-ease((u-.73)/.24));
+        const room=Math.min(Math.abs(z)*.77,.27+.81*fold);
+        return [x,h+.82*turn*sin(PI*v),z-s*room*sin(v*PI)*(1-turn),u*34,v*3,26.25,.94-.67*v];
       },s>0);
       // The facing turns the corner below the rolled top edge.
       // Carry a raised cord around the bend and into the rib stripe.
@@ -1370,13 +1516,13 @@ export function tailored(p,{part,oval,line,loop,box}){
     });
     // Back the two front edges. The far leaf is visible through the
     // opening when the throw comes out of the camera.
-    sheet(part,tint(lapel,.52),8,100,(u,v)=>[...band(u,v,-.09),v*94,u*9,26,.63-.18*u],true);
+    sheet(part,tint(lapel,.52),4,100,(u,v)=>[...band(u,v,-.32),v*94,u*9,26.25,.63-.18*u],true);
     // Fold the lining into the neck. Leave no opening above the nape,
     // even with the camera looking over the throwing shoulder.
     sheet(part,tint(lapel,.62),4,100,(u,v)=>{
       const [x,h,z]=band(1,v),a=grain(angleAt(v));
-      const seal=1.03+2.87*ease(Math.min(v,1-v)*27);
-      return [x-seal*u*cos(a),h-.67*seal*u,z-seal*u*sin(a),v*94,u*4,26,.81-.47*u];
+      const seal=1.03+4.25*ease(Math.min(v,1-v)*25);
+      return [x-seal*u*cos(a),h-.67*seal*u,z-seal*u*sin(a),v*94,u*4,26.25,.63-.41*u];
     });
   }
   const tip=clock?.36:zip?3.86:tie?8.67:jumper?3.61:2.14;
@@ -1423,7 +1569,7 @@ export function tailored(p,{part,oval,line,loop,box}){
     if(formal&&!tie){
       const drop=tip-.2;
       sheet(part,tint(inset,1.21),19,7,(u,v)=>{
-        const h=blend(-depth-.89,drop,u);
+        const h=blend(-depth-.89,drop+(jumper?.41:0),u);
         const width=jumper?5.79:3.83;
         const shade=jumper?.84+.13*sin(v*PI)-.23*soft(v-.81,.071):.91;
         return [...at(h,(v-.5)*width,.32+.42*sin(v*PI)-1.63*ease((4.14-h-depth)/5)),h+depth,v,27,shade];
@@ -1449,14 +1595,24 @@ export function tailored(p,{part,oval,line,loop,box}){
       const h=seam-11.44*v*mitre;
       const facingWidth=upright?bindWidth*(.48+.52*ease(u/.37)):id==='sal'?2.91+(bindWidth-2.91)*ease(u/.58):bindWidth;
       const a=s*(aperture(seam)+facingWidth*v*(1-mitre)/fit.sections(h)[2]);
-      const lip=.43+.59*sin(PI*v)+d-.58*ease((v-.76)/.24);
+      const crease=bound?sin(u*PI)*(.36+.39*soft(u-.64-.17*s,.204)):0;
+      const lip=.43+.59*sin(PI*v)+d-.58*ease((v-.76)/.24)+crease*(1-.81*v);
       return fabric(h,a,lip);
     };
     const turn=(u,v,d=0)=>{
       const a=s*(gap+bindWidth*v/fit.sections(vTop)[2]);
       const lip=.43+.59*sin(PI*v)+d-.58*ease((v-.76)/.24);
-      const cap=upright?.49*ease((u-.83)/.17)*ease(v/.15):formal||tie?1.42*ease((u-.64)/.36):0;
-      return stand(a,u,lip-cap-(upright?.42:.16)*ease((u-.77)/.23));
+      const cap=upright?.49*ease((u-.83)/.17)*ease(v/.15):formal||tie?.76*ease((u-.64)/.36):
+        (id==='sal'?1.21:.63)*ease((u-.71)/.29);
+      const pt=stand(a,u,lip-cap-(upright?.42:.16)*ease((u-.77)/.23));
+      if(jumper){
+        // The dark vest binding turns under the Oxford collar,
+        // just behind the stitched edge of the shirt.
+        const inset=ease((u-.66)/.34);
+        pt[1]-=.61*inset;
+        pt[2]+=.81*s*inset;
+      }
+      return pt;
     };
     const facing=(u,v)=>{
       // Sample the corner exactly. The lower 22 rows follow the V.
@@ -1476,7 +1632,7 @@ export function tailored(p,{part,oval,line,loop,box}){
         const relief=soft(u-.854,.037);
         const y=-37.44+46*u+v*(5.21*sin(u*PI)-9.82*distance-1.16*relief);
         const a=s*(.024+.393*distance+v*(.011+.24*sin(u*PI)+.13*distance-.051*relief));
-        const lift=1.32+.31*v+1.02*sin(PI*v)+.72*(1-u)-4.1*ease((u-.741)/.259);
+        const lift=1.32+.31*v+1.02*sin(PI*v)+.72*(1-u)-2.26*ease((u-.741)/.259);
         return [...fabric(y,a,lift+d),u*55,v,27,.83+.16*sin(PI*v)+.22*v-.23*v*relief];
       };
       sheet(part,'#16295c',36,9,(u,v)=>notch(u,v),s<0);
@@ -1492,18 +1648,28 @@ export function tailored(p,{part,oval,line,loop,box}){
     // When seen in profile there is room to see behind a high lapel.
     // Both halves share the same row where the placket meets the band.
     const returnTape=([x,h,z],a,v,tuck)=>{
-      const y=h-v*(.145+.53*tuck);
+      const y=h-v*(.145+.53*tuck+(bound?.97:jumper?.46:0)*tuck**3);
       const [tx,,tz]=chest(y,a);
       const curve=sin(PI*v);
+      if(bound){
+        // Roll the facing into the opening, then sink it behind the
+        // lining. The inside of each tape takes a little more cloth
+        // at its wide end where the cut turns up into the collar.
+        const room=Math.min(1,Math.abs(z)*.97)*(1-ease((h-7.12)/11.98));
+        const lip=room*curve*((halfZip?.66:.51)+.076*s);
+        const back=ease((v-.63)/.37);
+        return [blend(x,tx-1.34,v)-.11*curve,y,blend(z-lip*s,tz-.37*s,back)];
+      }
       return [blend(x,tx-1.34,v)-.36*curve,y,blend(z,tz-.37*s,v)+.69*curve*s];
     };
-    sheet(part,tint(edgeColor,.56),23,5,(u,v)=>{
+    const tape=bound?tint(lapel,.62).lerp(tint(trimTone,.23),.124):tint(edgeColor,.56);
+    sheet(part,tape,22,7,(u,v)=>{
       const a=s*aperture(blend(-depth,vTop,u));
-      return [...returnTape(binding(u,0),a,v,0),0,0,0,.81-.54*v];
+      return [...returnTape(binding(u,0),a,v,0),u*(vTop+depth),v*5,bound?26.25:0,.81-.54*v+.22*soft(v-.27,.14)];
     },s>0);
     // Sew the facing to the stand. Stop the piping at the turn of the leaf.
     const outer=u=>u<=.75?binding(u/.75,.031,.04):turn(4*u-3,.031,.04);
-    if(!formal)tube(welt,id==='sal'?.66:upright?.51:.24,25,outer);
+    if(!formal)tube(welt,id==='sal'?.66:upright?.51:.24,25,t=>outer(id==='sal'?.82*t:t));
     if(upright){
       // A narrow outer roll stands proud of its inset stitching.
       const seam=t=>t<.68?binding(t/.68,.842,.12):turn((t-.68)/.32,.842,.19);
@@ -1515,17 +1681,17 @@ export function tailored(p,{part,oval,line,loop,box}){
     }
     const lining=(u,v)=>{
       const a=blend(s*gap,grain(s*gap),u);
-      return [...returnTape(turn(u,0),a,v,ease(u/.89)),u*15,v*7,26,.77-.56*v+.18*soft(v-.12,.1)];
+      return [...returnTape(turn(u,0),a,v,ease(u/.89)),u*15,v*7,bound?26.25:26,.77-.56*v+.18*soft(v-.12,.1)];
     };
-    sheet(part,tint(lapel,1.18),12,5,lining,s>0);
-    sheet(part,tint(lapel,.78),12,5,lining,s<0);
+    sheet(part,bound?tape:tint(lapel,1.18),12,7,lining,s>0);
+    sheet(part,bound?tape:tint(lapel,.78),12,7,lining,s<0);
     if(clock){
       const notch=(u,v)=>{
         const w=u**.92;
         const relief=soft(u-.741,.025);
         const y=-depth+(depth+16.92)*u+v*(1.43*sin(PI*u)-6.48*w-2.29*relief);
         const a=s*(.004+u**1.29*.477+.132*u**6+v*(.007+.15*sin(u*PI)+.277*w-.126*relief));
-        return [...fabric(y,a,1.76+.31*v+.96*sin(PI*v)+.34*(1-u)-3.44*ease((u-.779)/.221)),u*37,v,27,
+        return [...fabric(y,a,1.76+.31*v+.96*sin(PI*v)+.34*(1-u)-2.77*ease((u-.779)/.221)),u*37,v,27,
           .74+.26*sin(PI*v)+.23*v-.27*relief*v];
       };
       sheet(part,tint(cloth,1.29),48,9,notch,s<0);
@@ -1534,6 +1700,27 @@ export function tailored(p,{part,oval,line,loop,box}){
       tube('#e4bc7a',.29,48,t=>notch(t,.94));
       tube('#e4bc7a',.29,33,t=>notch(t,.044));
     }
+  }
+  // A separate underlap backs the fastening at the foot of the V.
+  // Leave the deep open camp collars, medals and pendants clear.
+  if(bound&&!camp&&!pendant&&!has('medals')&&!has('scarf')){
+    const colour=halfZip?tint(ink,1.14):tint(cloth,.36).lerp(tint(lapel,.27),.29);
+    const length=(vTop+depth)*(halfZip?.311:club?.204:.179);
+    const lap=(u,v)=>{
+      const w=2*v-1;
+      const top=length*(1+.16*w*w+.181*w);
+      const h=-depth-.21+top*u;
+      const z=w*(open(h)+.66);
+      const roll=.28*soft(u-.91,.106)-.18*soft(u-.75,.14);
+      const inset=-.82-.76*ease((Math.abs(w)-.48)/.52)-.21*w+.24*sin(v*PI);
+      const shade=.71+.18*soft(u-.94,.095)-.42*soft(w-1,.44)-.31*soft(w+1,.41);
+      return [...at(h,z,inset+roll),v*8,u,27,shade];
+    };
+    sheet(part,colour,11,12,lap);
+    sheet(part,tint(colour,.59),3,12,(u,v)=>{
+      const [x,h,z]=lap(1,v);
+      return [x-2.4*u,h+.26*sin(PI*u)-.41*u,z,v*8,u,26.25,.93-.51*u];
+    });
   }
   if(upright&&!sportBand){
     // Fold the bound crest over onto the lining. A narrow strip of
@@ -1558,15 +1745,25 @@ export function tailored(p,{part,oval,line,loop,box}){
   }else if(!sportBand){
     // Frame Ada's yellow panels and leave the waistcoat lapels on show.
     const cut={
-      rory:[.86,1.133],sid:[1.46,1.15],ada:[-.76,1.33],tess:[.346,1.25],
+      rory:[.86,1.133],sid:[-2.83,1.141],ada:[-.76,1.33],tess:[.346,1.25],
       joy:[-1.74,1.36],raf:[-.81,1.37],eli:[.12,1.04],
       vito:[-4.16,1.35],brock:[-1.33,1.145],len:[4.11,1.06],nervy_nigel:[-2.22,.84],
-      pip:[-3.26,1.16],nora:[.81,1.23],reg:[1.13,1.19],ice:[1.43,1.21]
+      pip:[-3.26,1.16],nora:[.81,1.23],reg:[1.13,1.19],ice:[-.84,1.23]
     };
     const pressed={dot:[1.86,.78],gauge:[.45,.644],stan:[2.4,.84],treble_hunter:[1.74,.735],
       steady_eddie:club,pat:club,silk:[2.92,.96],lex:[2.6,.98]}[id];
     const [tipY,spread]=pressed||club||camp||cut[id]||(sport?[4.14,1.07]:tie?[1.38,.75]:[-1.12,1.04]);
     const tipAngle=Math.asin(sat(fit.neck*spread/fit.sections(tipY)[2]));
+    const radius=pressed?.43:.5,rows=16,spans=cols;
+    const softFall=pressed?.42:club?.61:camp?.74:1;
+    const scarf=has('scarf');
+    // A bias-cut leaf rolls back over the stand. The pinched end
+    // near the throat relaxes into a broader roll at the shoulder.
+    const crown=(u,v)=>{
+      const a=2*Math.min(v,1-v);
+      return u-.69-.131*ease(a/.26)-.064*sin(a*19+.45*Math.sign(.5-v))*soft(a,.28);
+    };
+    const turnWidth=v=>1.11+.79*ease(Math.min(v,1-v)*17);
     // Cut a long round fall from the nape to the points, with a
     // returning edge at the top of the stand. The fold springs outward
     // at the shoulder rather than tracing the neckline of the tee.
@@ -1577,22 +1774,41 @@ export function tailored(p,{part,oval,line,loop,box}){
       const angle=s*blend(tipAngle,PI,phase);
       const point=1-ease(dist/.49);
       const shoulder=1-Math.pow(1-sat(dist/(pressed?.46:.51)),pressed?2.52:camp?1.61:2.09);
-      const hemY=blend(tipY,yoke(angle)-1.7+1.21*turn,shoulder);
+      // The point lies lower than the outside break, curving back
+      // over the clavicle. The throwing side takes up more cloth.
+      const outside=soft(dist-.142,.114);
+      const corner=soft(dist-.061,.071);
+      const sweep=camp?0:soft(dist,.082)-.69*soft(dist-.184,.081);
+      const lower=(1.47*outside-.56*s*point+.83*corner*s-(.68-.36*s)*sweep)*softFall;
+      const hemY=blend(tipY,yoke(angle)-1.7+1.21*turn,shoulder)-lower;
       const base=hemY+(club&&!pressed?1.67*(1-Math.sqrt(1-sat(1-dist/.078)**2)):0);
       const top=rise(a);
       const arc=blend(angle,a,u);
       const y=blend(base,top,u);
-      if(trace)return [y,arc];
       const [bx,,bz]=fabric(base,angle);
       const [tx,,tz]=stand(a,1);
       const roll=sin(u*PI);
       const rim=soft(u-.928,.11);
       const bridge=(clock?4.39:formal?1.32:id==='vera'?2.61:tie?.49:0)*point*(1-u);
-      const flare=(.6+.31*point)+1.22*roll+.74*rim+bridge;
-      const tuck=.98*point*roll;
-      const x=blend(bx,tx,u)+tuck*cos(arc);
-      const z=blend(bz,tz,u)+(.24*point-1.41*turn)*s*roll;
-      const h=y+roll*1.61-.14*point*roll;
+      const ridge=crown(u,v);
+      const seam=soft(dist-.068-.114*u,.066);
+      const under=soft(ridge+.27,.168),high=soft(ridge,.161);
+      const curl=soft(dist,.052)*soft(u-.43-.096*s,.29);
+      const bend=soft(dist-.05-.14*u,.069)*soft(u-.61,.33);
+      const bridle=1.51*high-.66*under+1.31*seam*roll+.79*curl+.74*bend;
+      const relief=(1.18+.39*s)*point*soft(u-.013,.197);
+      const bias=.82*outside*soft(u-.24,.29)-.41*seam*soft(u-.28,.16);
+      const shoulderPad=camp&&fit.heavy?(hooped?3.36:2.54)*soft(dist-.326,.181)*soft(u,.227):0;
+      const returnFold=softFall*(.74*point+relief+bias+bridle)+shoulderPad;
+      const flare=(1.16+.36*point)+1.05*roll+.81*rim+bridge+returnFold;
+      const tuck=point*roll*(.91+.53*softFall);
+      const trimRoom=id==='sal'?soft(dist,.142)*soft(u-.664,.273)*ease((1-u)/.218):0;
+      const x=blend(bx,tx,u)+tuck*cos(arc)+5.16*trimRoom;
+      const edge=(1.68*curl-1.37*corner+.81*point*high)*softFall;
+      const z=blend(bz,tz,u)+((.24*point-1.41*turn+edge)*roll-2.42*trimRoom)*s;
+      const release=softFall*point*soft(u-.42,.34)*roll;
+      const h=y+roll*(1.04+.36*high-.57*under)+release*(.64-.76*s)+.64*shoulderPad;
+      if(trace)return [h,arc];
       const seat=yoke(arc),r=(h-seat)/(rise(arc)-seat);
       const [sx,,sz]=stand(arc,sat(r));
       const [fx,,fz]=fabric(h,arc);
@@ -1602,38 +1818,65 @@ export function tailored(p,{part,oval,line,loop,box}){
       // Ease out to the surface under this point. A hard max leaves
       // a visible kink where the shoulder meets the undercollar.
       const push=gapX*cos(arc)+gapZ*sin(arc);
-      const lift=flare+d+.5*(push+Math.sqrt(push*push+.75));
-      const handle=ease((u-.78)/.22)*(1-ease(dist/.177))*(formal||tie?.46:1);
-      const land=blend(lift,.33+.88*d,handle);
-      return [x+land*cos(arc),h,z+land*sin(arc)];
+      let lift=flare+d+.5*(push+Math.sqrt(push*push+.75));
+      // Reg's silk band presses the fold against its stand. Take up
+      // the slack gradually above the points, keeping both plies.
+      if(scarf)lift-=.74*ease((h-seat+5.2)/5.5)*Math.max(0,lift-d-push-2.54);
+      // Turn the underside right into the top seam of the stand.
+      // All three layers land on the same arc, including at the nape.
+      const handle=ease((u-.694)/.306);
+      const land=blend(lift,turnWidth(v)*(1+d/(2*radius)),handle);
+      const spring=id==='sal'?4.94*soft(dist-.025,.113)*soft(u-.666,.271)*ease((1-u)/.13):0;
+      return [x+land*cos(arc)+spring,h,z+land*sin(arc)];
     };
 
     // Turn the rim underneath on a half circle. Fade the radius at
     // each mitre so the front, lining and returns share the same edge.
     for(const side of [0,1]){
-      shadeBelow(t=>leaf(0,side?1-t*.21:t*.21,0,true),.74,.87);
-      shadeBelow(t=>leaf(t,side,0,true),.52,.68);
+      shadeBelow(t=>leaf(0,side?1-t*.21:t*.21,0,true),camp?.93:1.21,1.04);
+      shadeBelow(t=>leaf(t,side,0,true),1.07,.9);
+      // The pocket of cloth between the stand and the leaf is
+      // sheltered from the broad fill, even in a front-on view.
+      if(ctx){
+        ctx.save();
+        ctx.beginPath();ctx.rect(-36.5,-18,73,84);ctx.clip();
+        ctx.beginPath();
+        const mark=(u,v)=>{
+          const [h,a]=leaf(u,side?1-v:v,0,true);
+          ctx.lineTo(a*42,-(hooped?hoops(h,a):h)+.61);
+        };
+        for(let i=0;i<=16;i++)mark(i/16,0);
+        mark(1,.224);
+        for(let i=16;i>=0;i--)mark(0,.224*i/16);
+        ctx.globalCompositeOperation='multiply';
+        ctx.fillStyle='#100e24';ctx.globalAlpha=camp?.13:.24;ctx.fill();
+        ctx.restore();
+      }
     }
-    const radius=pressed?.47:.386,rows=16,spans=cols;
     const under=q=>radius*(cos(PI*q)-1);
     const round=(q,t,n)=>radius*sin(PI*q)*ease(n*Math.min(t,1-t));
     const satin=sparkle||id==='dino'||id==='silk';
     const rugby=id==='brock';
     sheet(part,lapel,rows,spans,(u,v)=>{
-      const breakLine=jumper?.22*soft(u-.67,.116)*soft(Math.min(v,1-v)-.094,.081):0;
-      const shade=.79+.19*sin(PI*u)-.17*u+.24*soft(u-.91,.11)-breakLine
-        -.22*soft(u-.093,.036)+.04*soft(u-.22,.087)-.13*soft(u-.51,.16);
-      return [...leaf(u,v),v*133,satin?u*14:u,satin?25:rugby?28:27,shade];
+      const fold=crown(u,v),side=Math.min(v,1-v);
+      const lap=soft(2*side-.127-.071*u,.072)*sin(PI*u);
+      // The narrow trough sits under the rolled edge. Run its
+      // highlight into the mitre without bleaching the lapel.
+      const shade=.76+.11*sin(PI*u)-.16*u+.21*soft(fold,.137)+.11*lap
+        -.16*soft(u-.093,.044)+.08*soft(u-.22,.087)-.19*soft(fold+.232,.131)
+        -.23*soft(u-1,.071)-.11*soft(side,.014);
+      return [...leaf(u,v),v*133,satin?u*14:-u,satin?25:rugby?28:27,shade];
     });
     sheet(part,tint(lapel,.49),rows,spans,(u,v)=>leaf(u,v,under(1)),true);
     for(const end of [0,1]){
       sheet(part,tint(lapel,end?.9:.7),4,spans,(q,v)=>{
         const [x,y,z]=leaf(end,v,under(q));
-        return [x,y+(end?1:-1)*round(q,v,44),z];
+        const lift=end?.43*turnWidth(v)/radius:-1;
+        return [x,y+lift*round(q,v,44),z,v*133,q*2,26,.89-.51*q];
       },end===0);
       sheet(part,tint(lapel,.78),rows,4,(u,q)=>{
         const [x,y,z]=leaf(u,end,under(q));
-        return [x,y,z+(end?1:-1)*round(q,u,rows)];
+        return [x,y,z+(end?1:-1)*round(q,u,rows),u*22,q*2,26,.79-.43*q];
       },end===0);
     }
     if(rugby||hooped){
@@ -1721,21 +1964,44 @@ export function tailored(p,{part,oval,line,loop,box}){
       for(const v of [.04,.96])tube(gold,.33,45,t=>cord(t,v,.23));
     }
   }
-  if(knitted||jumper||id==='treble_hunter'){
-    // A single closed rib binding goes behind the arm, follows the
-    // shoulder cap, then turns under at the bottom of the armhole.
+  if(jumper&&ctx){
+    // Follow the rings of the seam, including the sag in the print.
+    // These are the same vertices as the raised rib. Keep both edges
+    // of the blue stitch on the vest when the shoulder comes forward.
+    const lining=ctx.createLinearGradient(0,-6,0,37);
+    lining.addColorStop(0,'#dae5eb');lining.addColorStop(1,'#7f98b4');
+    ctx.save();
+    for(const s of sides){
+      const loops=pattern.binding[s],tones=[lining,'#0b152b','#79baf3','#0b152b'];
+      for(let j=loops.length-1;j>=0;j--){
+        ctx.beginPath();
+        for(const i of loops[j]){
+          const u=patternUV.getX(i);
+          ctx.lineTo((u-(u>1?1.5:.5))*84*PI,110-patternUV.getY(i)*128);
+        }
+        ctx.closePath();
+        ctx.fillStyle=tones[j];ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  if(knitted||id==='treble_hunter'){
+    // Bind the sweater to its own opening. The undershirt, print,
+    // raised rib and piping all follow the same fitted oval.
     for(const s of sides){
       const arm=(u,v)=>{
-        const t=2*PI*u;
-        const h=-13.72+(28.79+4.29*(v-.5))*cos(t);
-        const turn=.76+.13*cos(t)+.12*(v-.5);
-        const a=s*(PI*.5-turn*sin(t));
-        const fold=.18+1.02*sin(PI*v);
-        const surface=jumper?fabric(...vestArmhole(u,v,s),fold):fabric(h,a,fold);
-        return [...surface,u*169,v,knitted?28:27,.82+.19*sin(PI*v)];
+        const phi=-s*2*PI*u,arc=cos(phi),front=sin(2*PI*u);
+        const band=1.17-.072*arc+.053*front*front+.031*ease(-arc);
+        const r=band+(v-.5)*(.132-.017*arc);
+        const line=pattern.trace(s,phi,r);
+        const {y,a}=mark(line.u,line.v);
+        const [x,,z]=fabric(y,a);
+        const [dx,dy,dz]=openingOffset(line.ray);
+        const k=line.strength,fold=.12+1.19*sin(PI*v);
+        return [x+k*dx+fold*front*.79,y+k*dy+fold*arc*.76,
+          z+k*dz+fold*s*.86,u*169,v,knitted?28:27,.83+.17*sin(PI*v)];
       };
-      sheet(part,jumper?'#0b152b':tint(cloth,1.13),99,7,arm,s<0);
-      if(jumper)tube('#79baf3',.59,45,t=>arm(t,.54));
+      sheet(part,tint(cloth,1.13),99,7,(u,v)=>arm(u,v),s<0);
     }
   }
   if(knitted){
@@ -1926,17 +2192,17 @@ export function tailored(p,{part,oval,line,loop,box}){
           // Flatten the arched centre and both gold edges against the
           // shirt before the ribbon reaches the rounded collar point.
           const flat=ease((y+6.42)/6.84);
-          const lift=blend(index?.64:1.72,.17,flat)+.37*sin(PI*v)*(1-.75*flat);
-          const d=lift-2.38*ease((y-5.2)/7.58);
+          const lift=blend(index?1.19:1.98,.81,flat)+.37*sin(PI*v)*(1-.75*flat);
+          const d=lift+.14*soft(y-7.42,3.31);
           return [...fabric(y,theta+width,d),u*(12.78-h),v,27,.91+.18*sin(PI*v)];
         };
         sheet(part,'#115755',26,6,ribbon);
         for(const v of [.091,.909])tube('#dfb868',.21,17,t=>ribbon(t,v));
       }
-      const top=(u,v)=>fabric(h+v,a+(u-.5)*.147,1.39+(index?.47:1.57));
+      const top=(u,v)=>fabric(h+v,a+(u-.5)*.147,1.74+(index?.47:1.57));
       tube(gold,.66,5,t=>top(t,0));
       const scale=index?1.14:1.24,centre=h-8.31*scale;
-      const [x,y,z]=fabric(centre,a,index?2.58:4.1);
+      const [x,y,z]=fabric(centre,a,4.76);
       const slope=(fabric(centre+6,a)[0]-fabric(centre-6,a)[0])/12;
       const c=cos(a),s=sin(a),b=Math.atan(slope);
       const coin=(r,t,d)=>{
@@ -1945,7 +2211,7 @@ export function tailored(p,{part,oval,line,loop,box}){
         return [x+c*lift-s*r*sin(t),y-d*sin(b)+r*cos(t)*cos(b),z+s*lift+c*r*sin(t)];
       };
       for(const v of [-1,1])line(gold,.62,top(.5+.19*v,-.22),coin(6.97,.19*v,.7));
-      const rim=[[.02,-1.28,.64],[6.45,-1.28,.67],[7.02,-.68,.87],[7.12,.38,.84],
+      const rim=[[.02,-.82,.64],[6.45,-.82,.67],[7.02,-.38,.87],[7.12,.38,.84],
         [6.77,1.23,1.02],[6.19,1.48,1.1],[5.73,.74,.76],[.02,.68,.91]];
       sheet(part,gold,7,28,(u,v,i)=>{
         const [r,d,l]=rim[i];
@@ -1963,15 +2229,26 @@ export function tailored(p,{part,oval,line,loop,box}){
     const whistle=has('whistle'),frost=id==='ice',sal=id==='sal';
     const n=sal?2:1;
     for(let i=0;i<n;i++){
-      const drop=whistle?36.8:sal?2.44+i*10.41:frost?2.41:17.49;
+      const drop=whistle?36.8:sal?2.44+i*10.41:frost?Math.min(2.41,depth-13.42):17.49;
       const atLink=(t,offset=0)=>{
         const u=2*t-1,w=Math.abs(u);
-        const h=blend(-drop,14.89,w**(whistle?1.39:sal?1.75:1.84));
-        // Len's cord slips behind the tip. Give Sal's upper links
-        // room under the fold without disturbing the lower drape.
-        const a=u*((whistle?.47:frost?.379:.445)+(i-1)*(sal?.048:0));
-        const tuck=whistle?.63*ease((h-1.04)/4.31):sal?.97*ease((h-9)/4.63):0;
-        const d=.71+1.37*soft(a,.148)-1.37*ease((h-(frost?12.69:9.77))/(frost?2.2:4.1))-tuck;
+        // Follow the stand round the shoulder so Len's whistle cord
+        // continues under both points even from the side of the stage.
+        const wrap=whistle?w**16:0;
+        const h=blend(-drop,14.89,w**(whistle?1.39:sal?1.75:1.84))+8*wrap;
+        const slip=frost?.146*w*w*ease((w-.29)/.684):whistle?.132*w**6+0.49*wrap:0;
+        const a=u*((whistle?.47:frost?.379:.445)+(i-1)*(sal?.048:0)+slip);
+        const centre=1.37*soft(a,.148);
+        // The short run at the neck tucks between the leaf and
+        // the stand. Give each bead room on the sloping chest.
+        let d;
+        if(sal)d=.71+centre-1.37*ease((h-9.77)/4.1)-.97*ease((h-9)/4.63);
+        else{
+          const dy=(fabric(h+1.5,a)[0]-fabric(h-1.5,a)[0])/3;
+          const lift=frost?.71+1.61*soft(h-4.64,3.32)+.69*soft(h-8.91,4.46):
+            .47+(whistle?.96:1.09)*Math.sqrt(1+dy*dy);
+          d=blend(lift+centre,whistle?1.4:.79,ease((h-10.37)/4.39));
+        }
         if(h<=yoke(a))return fabric(h,a,d+offset);
         return stand(a,(h-yoke(a))/(rise(a)-yoke(a)),d+offset);
       };
@@ -1980,13 +2257,52 @@ export function tailored(p,{part,oval,line,loop,box}){
         // sets link spacing, including where the collar turns back.
         const path=new T.CatmullRomCurve3(steps(37,t=>new T.Vector3(...atLink(t,2.58-5.81*ease((Math.abs(2*t-1)-.568)/.19)))));
         const count=Math.round(path.getLength()/4.14);
+        // Follow the outer face of the tape around both shoulders.
+        // The upper links fit into the fold beneath the collar leaf.
+        const seat=(h,z)=>{
+          const [x]=at(Math.min(h,vTop),z);
+          if(h<=vTop)return x;
+          const a=Math.sign(z)*gap;
+          return x+stand(a,sat((h-vTop)/(rise(a)-vTop)))[0]-stand(a,0)[0];
+        };
+        const support=(h,z)=>new T.Vector3(1,(seat(h-1.5,z)-seat(h+1.5,z))/3,
+          (seat(h,z-1.5)-seat(h,z+1.5))/3);
+        for(const pt of path.points){
+          const turn=ease((pt.y-5)/8.29);
+          pt.z+=Math.sign(pt.z)*(6.61-1.87*i)*turn;
+          const normal=support(pt.y,pt.z);
+          const x=seat(pt.y,pt.z)+1.44+normal.length()*(3.57-1.96*turn);
+          const side=ease((Math.abs(pt.z)-1.81)/9.52);
+          const rest=.94*soft(pt.y+11.1,3.91)*ease((Math.abs(pt.z)-.31)/3.43);
+          pt.x=blend(pt.x,x,side)+rest-.53*soft(pt.z,3.81)*soft(pt.y+11.92,3.36);
+        }
+        path.updateArcLengths();
         for(let j=1;j<count;j++){
-          const u=j/count,tangent=path.getTangentAt(u),normal=new T.Vector3(1,0,0);
-          const cross=normal.cross(tangent).normalize().applyAxisAngle(tangent,j%2?.72:-.72);
+          const u=j/count,tangent=path.getTangentAt(u),point=path.getPointAt(u);
+          // Round the neck before slipping beneath the collar
+          // fold. Keep the lower links fixed beneath Sal's hand.
+          const under=ease((point.y-5.74)/6.61);
+          const normal=support(point.y,point.z);
+          const flat=ease((Math.abs(point.z)-.18)/3.86);
+          normal.y*=flat;
+          normal.z*=flat;
+          const angle=.72-.41*under;
+          const cross=normal.cross(tangent).normalize().applyAxisAngle(tangent,j%2?angle:-angle);
           const matrix=new T.Matrix4().makeBasis(tangent,cross,new T.Vector3().crossVectors(tangent,cross));
-          matrix.setPosition(path.getPointAt(u));
-          const link=new T.TorusGeometry(2.53,1.21,7,16).scale(1.37,1.11,1);
-          part(link.applyMatrix4(matrix),j%2?gold:'#d88f2c');
+          matrix.setPosition(point);
+          const taper=1-.26*under;
+          const link=new T.TorusGeometry(2.53,1.21,7,16).scale(1.37,1.11*taper,taper);
+          link.applyMatrix4(matrix);
+          if(under>0){
+            // The sloping edge of each lapel shades the metal below it.
+            const pos=link.attributes.position,shade=new Float32Array(pos.count);
+            for(let k=0;k<pos.count;k++){
+              const edge=pos.getY(k)+Math.abs(pos.getZ(k));
+              shade[k]=1-.89*ease((edge-17.9)/12.3);
+            }
+            link.setAttribute('shade',new T.BufferAttribute(shade,1));
+          }
+          part(link,j%2?gold:'#d88f2c');
         }
         continue;
       }
@@ -1998,9 +2314,9 @@ export function tailored(p,{part,oval,line,loop,box}){
       }
       const [cx,cy,cz]=atLink(.5,.08);
       const len=whistle?5.73:frost?5.14:3.31;
-      const [x,y,z]=fabric(-drop-len,0,whistle?3.96:frost?3.16:2.83);
+      const [x,y,z]=fabric(-drop-len,0,whistle?5.34:frost?3.16:3.31);
       const metal=frost?'#e3ffff':gold;
-      line(metal,.42,[cx,cy,cz],[(cx+x)*.5+.24,cy-.9,(cz+z)*.5],[x,y+len*.54,z]);
+      line(metal,.42,[cx,cy,cz],[(cx+x)*.5+.24,cy-.9,(cz+z)*.5],[x,y+(frost?0:len*.54),z]);
       if(frost){
         // A jewelled six-pointed snowflake suspended from the chain.
         for(let j=0;j<6;j++){
@@ -2167,17 +2483,23 @@ export function tailored(p,{part,oval,line,loop,box}){
     sheet(part,lime,16,72,wrap);
     for(const top of [0,1])sheet(part,shade,3,72,(u,v)=>{
       const [x,h,z]=wrap(top,v);
-      return [x-5.82*u*cos(PI*(2*v-1)),h-(top?.58:2.47)*u,z-5.82*u*sin(PI*(2*v-1))];
+      // Turn the silk inwards, into the shade around the neck.
+      const drop=top?.58+1.19*ease(u):2.47;
+      return [x-5.82*u*cos(PI*(2*v-1)),h-drop*u,z-5.82*u*sin(PI*(2*v-1)),v*99,u*6,25,.91-.61*ease(u)];
     },top===0);
     tube(shade,.43,47,v=>wrap(0,v));tube('#d4da6d',.31,47,v=>wrap(1,v));
     for(const s of sides){
       const tail=(u,v)=>{
         const h=14.11-u*(s===1?44.53:27.44)+u*(10.67*Math.hypot(v-.52,.06)-.83+4.37*(v-.5));
-        const centre=.111+s*u*(s===1?.36:.29)+.09*sin(u*3.76);
-        const w=.133+.046*u;
+        // The long tail crosses in front of the short one. Both gather
+        // at the knot before the edges can relax against the shirt.
+        const centre=.111+(s===1?.31*u:-.29*u+.09*sin(u*3.76));
+        const w=.133+.046*u-.079*(1-ease(u/.29));
         const a=centre+(v-.5)*w*2;
         const ripple=sin(3*PI*v+u*1.97-.79*sin(u*PI));
-        const lift=1.54+(1-u)**2*4.8+1.22*ripple+.61*sin(PI*u)+1.21*soft(h+7,4)+1.04*u**5;
+        const layer=s===1?(4.21-1.42*ease(u/.34))*(1-ease((u-.296)/.378)):2.11*(1-ease((u-.03)/.23));
+        const lift=layer+1.54+(1-u)**2*4.8+(.34+.88*ease(u/.28))*ripple
+          +.61*sin(PI*u)+1.21*soft(h+7,4)+1.04*u**5;
         return [...fabric(h,a,lift),u*39,v*12,25,.81+.32*ripple-.29*soft(u-.09,.13)];
       };
       sheet(part,lime,24,18,tail,true);

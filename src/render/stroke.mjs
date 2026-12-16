@@ -1,9 +1,9 @@
 // Side-camera kinematics in the plane of the oche. Angles are absolute
 // inclinations from horizontal, in degrees. Time zero is separation. The
 // tangents on either side of that frame are deliberately identical.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {seat,pitch} from './hand.mjs?v=124';
-import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {seat,pitch,steel} from './hand.mjs?v=148';
+import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=148';
 
 const rad=Math.PI/180;
 const sat=x=>Math.min(1,Math.max(0,x));
@@ -261,9 +261,23 @@ export function delivery(spine,lead,style,draw,time,trajectory){
   }
   // Turn the palm in around the barrel while drawing back. Solve
   // for the wrist again so the point still travels on the sight line.
-  const roll=-(.41-.009*style.roll)*ease((time+.595)/.218)*(1-ease((time+.185)/.16));
-  if(roll){
+  const address=ease((time+.526)/.261);
+  const roll=-(.41-.009*style.roll)*ease((time+.595)/.218)*(1-ease((time+.185)/.16))
+    -4*rad*address*(1-ease((time+.148)/.106));
+  const loaded=address*(1-ease((time+.058)/.045));
+  if(roll||loaded){
     const centre=point(pose);
+    if(loaded){
+      // Keep the rear flight clear of the face. Tip the raised point
+      // towards the bed about that flight, easing out during the drive.
+      const axis=pickup.clone().applyQuaternion(pose.wrist);
+      const high=Math.max(0,Math.asin(axis.y)/rad-13);
+      const lift=high<6?high*high/12:high-3;
+      const reach=style.shortDraw?.73:style.type==='lob'?.87:1;
+      pose.wrist.premultiply(Q(0,0,-.75*lift*reach*loaded));
+      const next=pickup.clone().applyQuaternion(pose.wrist);
+      centre.addScaledVector(next.sub(axis),33*steel);
+    }
     pose.wrist.multiply(new T.Quaternion().setFromAxisAngle(pickup,roll));
     aimAt(pose,centre.sub(V(...seat).applyQuaternion(pose.wrist)));
   }
@@ -315,10 +329,12 @@ function cradle(x,z,dx,dz,h,roll){
 // Roll onto the same pickup spot while the other hand comes up to aim.
 const feedLine=[[2.25,.27],[2.15,.28],[2.05,.26],[1.98,.236],[1.97,.206],
   [2.02,.216],[2.115,.245],[2.226,.30],[2.33,.34],[2.568,.362],[2.798,.402]];
-export function spareSeat(t){
+// Hold a constant depth through the roll so the thumb stays on the stem,
+// clear of the wider grip rings, including when play stops for a checkout.
+export function spareSeat(t,depth=8.45){
   const n=Math.min(9,Math.floor(t*10));
   const lerp=i=>feedLine[n][i]+(t*10-n)*(feedLine[n+1][i]-feedLine[n][i]);
-  return cradle(24.91+8.3*t,lerp(0),.51+.04*t,lerp(1),7.95+.5*t,53+t*33);
+  return cradle(24.91+8.3*t,lerp(0),.51+.04*t,lerp(1),depth,53+t*33);
 }
 export const slots=[spareSeat(0),spareSeat(1)];
 const show=Q(-7,-51,-6);
@@ -462,7 +478,7 @@ export function exchange(lead,free,rack,{type,carrier,height,count,willTake,wave
   free.offer(offer,slack,count===0?ease((.75-reset)/.68):0,fall,taken&&count===1?feed:0,last);
   for(const [j,dart] of rack.entries()){
     dart.visible=j<count;
-    const slot=j===1?slots[1]:spareSeat(last);
+    const slot=j===1?slots[1]:last===0?slots[0]:last===1?slots[1]:spareSeat(last);
     dart.position.copy(slot.seat);
     dart.quaternion.copy(slot.pose);
   }

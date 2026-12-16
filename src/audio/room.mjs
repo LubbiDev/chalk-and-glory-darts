@@ -83,22 +83,131 @@ function tableClaps(ctx){
   });
 }
 
+// One close handclap. A short puff before contact, then the base of
+// the palm, two groups of fingers and a small return off the table.
+function palm(ctx,hand){
+  return material(ctx,'applause-'+hand,.193,(x,s,noise)=>{
+    const {exp,sin,abs,min}=Math;
+    const cup=2*sin((1083+134*hand+201*noise())*Math.PI/s);
+    const fingers=.0053+.0021*noise(),tips=.011+.003*noise();
+    const edge=1.00+.34*noise(),quick=1+.34*noise();
+    let low=0,mid=0,body=0,high=0,ring=0,heel=0,air=0,bass=0,soft=0;
+    for(let i=0;i<x.length;i++){
+      const t=i/s-.025,n=noise();
+      mid+=.69*(n-mid);low+=.27*(n-low);body+=.071*(n-body);
+      if(t<0){x[i]=.077*(low-body)*(1+t*40);continue}
+      const shape=t>.037?0:exp(-t*626*quick)+.8*exp(-abs(t-fingers)*1353)+.4*exp(-abs(t-tips)*677);
+      const strike=(mid-low)*shape;
+      high+=cup*ring;ring+=cup*(strike-high-.43*ring);
+      bass+=.18*heel;heel+=.18*((low-body)*shape-bass-.36*heel);
+      const slap=edge*(.34*strike+.24*(n-mid)*shape)+.934*ring+.79*heel;
+      const seat=i-282;
+      air+=.046*slap*slap-.00159*air;
+      const cloth=(.226*(low-body)+.227*(mid-low))*exp(-t*87);
+      const sample=slap+cloth+.26*(low-body)*Math.sqrt(air)+.091*(mid-body)*Math.sqrt(air)+.12*x[seat]-.058*x[seat-97];
+      soft+=.49*(sample-soft);
+      x[i]=Math.tanh(.53*sample+1.37*soft)*min(1,t*2024,(x.length-1-i)/606);
+    }
+  },3341+hand*9143);
+}
+
+// A few listeners start at different times and gradually slow down.
+// Reuse their hand shapes at slightly different speeds and pressures.
+function frontHands(ctx,people,take){
+  return material(ctx,'hands-'+people+'-'+take,2.65,(x,s,noise)=>{
+    for(let j=0;j<people;j++){
+      const period=.317+.054*noise(),level=.71+.13*noise();
+      const first=(j+2*take)%6;
+      let time=j?.124+.073*noise()+.058*j:.014;
+      for(let k=0;time<2.41;k++){
+        const hand=palm(ctx,(first+(k%3===0?1:0))%6).getChannelData(0);
+        const speed=1+.082*noise(),pressure=level*(.86+.24*noise())*(k===1?1.14:1-k*.021);
+        const start=Math.round(time*s);
+        for(let i=0,n=0;n<hand.length-1;i++,n+=speed){
+          const sample=n|0;
+          x[start+i]+=pressure*(hand[sample]+(n-sample)*(hand[sample+1]-hand[sample]));
+        }
+        time+=period*(1+.12*noise()+.018*k);
+      }
+    }
+  },8715+take*3421+people*6211);
+}
+
+const tableSize=kit=>kit==='local'?2:kit==='pub'?3:4;
+
+// Prime at most one small row per idle callback when the player first
+// steps up. These are only buffers. Nothing here schedules a sound.
+export function prepareTable(ctx,kit){
+  if(kit==='stage'||!globalThis.requestIdleCallback)return;
+  const people=tableSize(kit);
+  if(cache.get(ctx)?.has('hands-'+people+'-2'))return;
+  let take=0;
+  const fill=()=>{
+    if(ctx.state==='closed')return;
+    frontHands(ctx,people,take++);
+    if(take<3)globalThis.requestIdleCallback(fill);
+  };
+  globalThis.requestIdleCallback(fill);
+}
+
+// The pub can hear a neighbour starting the applause. A county match
+// has another row behind them, while stage boards use their own stands.
+function tableVisit(ctx,bus,kit,terrace,hands,cue,take){
+  const pub=kit==='pub',quiet=kit==='local',county=kit==='county'||kit==='club';
+  const rate=[.97,1.035,.958,1.006][take%4],side=take%2?.36:-.27;
+  if(cue==='miss'||cue==='retry'||cue==='bust'){
+    // Small groups shift, quieten down or take a breath at different
+    // times. A quick second try does not get the same gasp again.
+    const retry=cue==='retry',bust=cue==='bust';
+    const span=bust?1.16:retry?.62:.91;
+    const pick=retry?[3.25,5.41,5.93,2.68,3.71][take%5]:bust?4.78:2.52;
+    const scale=county?.149:pub?.091:.053;
+    play(ctx,terrace,bus,{start:pick,length:span,time:.147,rate:rate*(bust?.92:1),
+      level:scale*(retry?.44:1),pan:side*.51,attack:retry?.17:.083,fade:span*.54});
+    if(!retry||take%2===0)play(ctx,filmFoley(ctx,'breath'),bus,{
+      time:.112+.03*(take%3),level:bust?.35:.28,rate:rate*(retry?1.29:.94),pan:side});
+    return;
+  }
+  const chance=cue==='chance',peak=cue==='maximum',finish=peak||cue==='finish';
+  const scale=county?.71:pub?.48:.28;
+  const lift=county?.71:pub?.554:.36;
+  const rise=finish?1.81+scale:chance?1.75:1.16;
+  // Keep the stir of the room when two trebles land. On the third
+  // dart the release takes this whole send down before the board.
+  play(ctx,terrace,bus,{start:finish?7.10:14.45+.19*(take%4),length:rise,
+    time:finish?.126:.108,rate,pan:-side*.71,
+    level:finish?(peak?.66:.382)*lift:(chance?.34:.21)*scale,
+    attack:finish?.096:.201,fade:rise*.51});
+  if(cue==='single')return;
+  const people=tableSize(kit);
+  const length=peak?2.51:finish?2.06:chance?.83+.43*scale:1.13+.41*scale;
+  const level=peak?.797:finish?.67:chance?.393:.403;
+  play(ctx,frontHands(ctx,people,take%3),bus,{
+    length,rate:1/rate,pan:side,time:(finish?.093:.158)+.019*(take%3),
+    level:level*(county?.71:quiet?.86:.936),fade:length*(peak?.28:.46)});
+  if(!quiet||!terrace||peak)play(ctx,hands,bus,{
+    start:finish?4.3+1.31*(take%4):16.51+.39*(take%4),length,
+    rate:rate*.97,pan:-side*.66,time:peak?.553:finish?.276:.308,level:finish?(peak?.59:.48)*lift:.174*scale,
+    attack:peak?.344:.095,fade:length*(peak?.35:.48)});
+}
+
 // Table hands arrive separately from the far stand. A local room is
 // close enough to hear individual claps. On stage a larger group answers
 // after the front rail. Follow the board's actual room, including the club
 // and the open marquee, without reading the bed, score or game RNG.
-export function playVisitCrowd(ctx,bus,room,terrace,hands,cue,take){
+export function playVisitCrowd(ctx,bus,room,terrace,hands,cue,take,atTable=false){
   const [kit,,decay]=room;
   const size=kit==='local'?.10:kit==='pub'?.21:kit==='club'?.42:Math.min(1,decay/680);
   const side=take%2?.23:-.19;
   const rate=[.98,1.012,.948,1.04][take%4];
   if(!terrace&&!hands){
-    if(cue==='finish'||cue==='visit'){
+    if(cue==='finish'||cue==='visit'||cue==='maximum'){
       play(ctx,tableClaps(ctx),bus,{time:.147,rate,pan:side,level:cue==='finish'?.82:.48,
         length:cue==='finish'?1.48:1.05,attack:.065,fade:.43});
     }
     return;
   }
+  if(atTable&&kit!=='stage'&&cue!=='handover')return tableVisit(ctx,bus,kit,terrace,hands,cue,take);
   if(cue==='handover'){
     // The stand shifts as the next player walks up. No applause or
     // score cue. Small rooms already have their own close pub chatter.
@@ -110,6 +219,17 @@ export function playVisitCrowd(ctx,bus,room,terrace,hands,cue,take){
     // Both breaths fall away in pitch. A second try gets a shorter,
     // more distant intake. Leave the metal and the first heartbeat clear.
     const retry=cue==='retry',bust=cue==='bust';
+    // On successive missed doubles, let different groups respond. Stay
+    // on the two existing falling reactions and away from the applause.
+    if(atTable&&retry){
+      const [start,span,level]=[
+        [5.26,.86,.087],[2.53,1.06,.116],[3.07,.77,.055],
+        [4.87,.98,.109],[2.74,.94,.086],[5.64,.72,.064]
+      ][take%6];
+      play(ctx,terrace,bus,{start,length:span,time:.132+.038*(take%3),
+        rate:rate*.981,pan:side,level:level*size,attack:.134,fade:span*.57});
+      return;
+    }
     const second=bust||take%2===0;
     const span=(bust?1.15:retry?.61:.83)+size*(bust?.78:.49);
     play(ctx,terrace,bus,{start:(second?4.72:2.43)+.058*(take%3),length:span,

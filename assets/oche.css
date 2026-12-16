@@ -1863,6 +1863,26 @@
   .touch-aim-pill.with-lens canvas {width:62px;height:62px;flex:none;border-radius:50%;border:1px solid #ffdda4}
   .touch-aim-pill.with-lens b{font:800 17px/1 var(--club-face);letter-spacing:.02em}
   .touch-aim-pill.with-lens .sub{font:700 12px/1.2 var(--club-body,sans-serif);margin-top:4px;color:#acdfcf}
+  .touch-aim-pill .aim-mark{display:none}
+  .touch-aim-pill.with-lens.zoomable{width:176px}
+  .touch-aim-pill.with-lens.zoomable .sub::before{content:"Hold to zoom";display:block}
+  .touch-aim-pill.with-lens.fine{
+    width:238px;max-width:calc(100vw - 12px);gap:12px;
+    border-radius:64px 14px 14px 64px;padding:4px 8px 4px 4px;
+    background:linear-gradient(110deg,#154636,#041c1b 75%);border-color:#f6d49b
+  }
+  .touch-aim-pill.with-lens.fine canvas{width:98px;height:98px}
+  .touch-aim-pill.with-lens.fine b{font-size:21px}
+  .touch-aim-pill.fine .aim-mark{
+    display:flex;align-items:center;gap:5px;margin:6px 0 7px;
+    font:800 13px/1.1 var(--club-body,sans-serif);color:#ffda89
+  }
+  .touch-aim-pill.fine .aim-mark::before{content:"";background:#ffcd5b;width:8px;height:8px;border-radius:50%}
+  .touch-aim-pill.with-lens.fine .sub{font-size:13px}
+  .touch-aim-pill.fine .sub::before{content:"Slide to adjust";display:block}
+  .touch-aim-pill.fine.compact-sight canvas{width:78px;height:78px}
+  .touch-aim-pill.fine.compact-sight b{font-size:18px}
+  .touch-aim-pill.fine.compact-sight .aim-mark{margin:3px 0}
   .touch-aim-pill.cancel { border-color: rgba(198, 72, 62, 0.8); color: #f6b2ab; }
 
   /* Non-blocking Welcome Quick-Start & Level-Up Banners */

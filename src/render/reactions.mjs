@@ -1,9 +1,9 @@
 // Each row is the rival winning, the rival conceding, and their timing.
 // The call comes after a dart has counted. No predicted results reach here.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {exchange} from './stroke.mjs?v=124';
-import {entranceGrip,turnDown} from './entrances.mjs?v=124';
-import {palmAt} from './keepsakes.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {exchange} from './stroke.mjs?v=148';
+import {entranceGrip,turnDown} from './entrances.mjs?v=148';
+import {palmAt} from './keepsakes.mjs?v=148';
 
 const book={
   riff:['levelDown','fadeOut',1.08],
@@ -38,6 +38,8 @@ const grips={
 };
 // Room beneath the heel of the hand for a raised collar or placket.
 const chestEase={reg:13,eli:13,frank:10.7};
+// Leave room for the thumb as the loose hand settles against the shirt.
+const hipEase={reg:.86,silk:.45,dot:1.6,brock:1.27,ezra:.82,flo:2.2,alf:3,treble_hunter:6.25};
 const {sin,PI}=Math;
 const ease=v=>{const x=Math.max(0,Math.min(1,v));return x*x*(3-2*x);};
 const bell=(x,a,d)=>sin(PI*ease((x-a)/d));
@@ -154,7 +156,8 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     const side=11+Math.max(0,belt-shoulder+3)*.6;
     const tuck=.6*(shoulder+side-32)**2/width;
     const follow=28*pitch+A.side*(2.4-35*sway)+1.7*kick;
-    arm(A,[hipDepth-tuck+2.3+follow,-76+breath*.7,side],[-.42,1.17,-.41],'loose',start,.98);
+    const ease=rivalWon&&A===L?hipEase[p.id]||0:0;
+    arm(A,[hipDepth-tuck+2.3+follow+ease,-76+breath*.7,side],[-.42,1.17,-.41],'loose',start,.98);
   }
   function chest(A,g='flat'){
     if(carry&&A===L)return liftSpares(57+room,-32+4*liftBeat,-7,[-.16,-1.14,.27],start,.62,.13);
@@ -480,7 +483,10 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     case 'bounce':{
       // Rory catches the first shout low, then springs back off it.
       const spring=bell(t,.64,.91);
-      arm(R,[58,9+51*spring,56],[.13,.86,1.04+.31*spring],'fist',hold,1.41);
+      // Catch the beat with a half-open hand. The fist closes on
+      // the upward accent and lets go as the shoulder settles.
+      arm(R,[58,9+51*spring,56],[.13,.86,1.04+.31*spring],null,hold,1.41);
+      R.act(.18*(1-spring),.52+.48*spring);
       arm(L,[63,-31+25*kick-9*spring,30],[.07,.86,.43],'open',hold,1.15);
       bodyTurn+=.26*beat;pitch+=.158*spring-.1*kick;
       tilt+=.26*spring-.18*kick;roll=.23*beat;

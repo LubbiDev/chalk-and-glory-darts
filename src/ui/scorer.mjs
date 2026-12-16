@@ -1,4 +1,4 @@
-import { buildCroupierSnap } from '../engine.mjs?v=124';
+import { buildCroupierSnap } from '../engine.mjs?v=148';
 
 // In the second shift the marker has to distinguish a checkout from a
 // bogey. Keep the entire range through 179 manual, including near misses.
@@ -16,6 +16,32 @@ export function canAutoCall(state){
 }
 export function acceptsEntry(state,expected){
   return canAutoCall(state)&&Number.isInteger(expected)&&state.numInput===String(expected);
+}
+
+// Base this on entered digits and public pad width alone. The marker
+// has a separate bust and finish contract. Never hint at an answer.
+export function entryGuide(state,columns){
+  if(!state.challenge||state.challenge.kind==='chalker'||state.ghostMode||state.numDeltaText)
+    return {note:'',call:'CALL',edit:'⌫'};
+  const text=state.numInput||'';
+  if(!text)return {note:state.autoCall?'Correct answers go straight in':'',call:'CALL',edit:'⌫'};
+  const note=text.length>=columns?'Full · Edit or Call':'Edit or Call to submit';
+  return {note,call:'Call '+text,edit:'⌫ Edit'};
+}
+
+export function createEntryGuide(panel){
+  const words=panel.querySelector('#np-guide');
+  const edit=panel.querySelector('[data-k="BACK"]');
+  const call=panel.querySelectorAll('[data-k="ENTER"],#cp-call-btn');
+  return (state,columns,equation)=>{
+    const {note,call:label,edit:back}=entryGuide(state,columns);
+    const help=equation||panel.classList.contains('chalkpad-active')?'':note;
+    if(words.textContent!==help)words.textContent=help;
+    if(edit.textContent!==back)edit.textContent=back;
+    for(const button of call)if(button.textContent!==label)button.textContent=label;
+    panel.toggleAttribute('data-entry',back!=='⌫');
+    return !!help;
+  };
 }
 
 // Only the final submission instruction changes. Keep the raw question
@@ -98,8 +124,6 @@ export function renderScoreCall(state,equation,currentRival){
   display.classList.toggle('long-call',call.equation.length>17);
   document.getElementById('scoring-for').textContent=call.title;
   document.getElementById('np-title-lbl').textContent='Match scorer';
-  const pad=document.getElementById('np-chalkpad-btn');
-  pad.textContent=pad.classList.contains('on')?'Keys':'Chalk pad';
   return call.equation;
 }
 

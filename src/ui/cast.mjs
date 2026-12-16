@@ -1,12 +1,12 @@
-import { markerMethod } from './chalker.mjs?v=124';
-import { onTour, scoringVisit } from './scorer.mjs?v=124';
-import { visitSaying } from '../game/lingo.mjs?v=124';
-import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=124';
-import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=124';
-import { mastery } from '../game/mastery.mjs?v=124';
-import { audio, formatRichPubText } from '../audio/mix.mjs?v=124';
-import { trevClips, clipEdits } from '../audio/voices.mjs?v=124';
-import { TREV_IMG_URI } from './trev-portrait.mjs?v=124';
+import { markerMethod } from './chalker.mjs?v=148';
+import { onTour, scoringVisit } from './scorer.mjs?v=148';
+import { visitSaying } from '../game/lingo.mjs?v=148';
+import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=148';
+import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=148';
+import { mastery } from '../game/mastery.mjs?v=148';
+import { audio, formatRichPubText } from '../audio/mix.mjs?v=148';
+import { trevClips, clipEdits } from '../audio/voices.mjs?v=148';
+import { TREV_IMG_URI, castPortraitUrl } from './trev-portrait.mjs?v=148';
 
 const _castDeps = {
   getState: () => ({}),
@@ -20,6 +20,7 @@ const _castDeps = {
   claimPlayerControl: () => {},
   startKevBoardDemo: () => {},
   isAimActive: () => false,
+  isLearningRep: () => false,
   inAssessment: () => false,
 };
 const _state = () => _castDeps.getState();
@@ -37,7 +38,7 @@ const TREV_STAGE_QUOTES = {
   LEVEL_3: { clipId: 'kev_demo_croupier_0', text: "Never add three darts one by one! First lock the 2-dart anchors: T20+S20 is 80, T19+S19 is 76, T18+S18 is 72!" },
   LEVEL_4: { clipId: 'kev_lesson_l4', text: "Never borrow digits in your head! For big subtractions, work out what's left to 100, drop 100 off your score, then add the carry-over back!" },
   LEVEL_5: { clipId: 'kev_below60_d20', text: "Want Tops from below 60? Just read how far above 40 you are! 57 is 17 above 40, so Single 17 then Tops. And when you need Single 20 on 52, 56, or 60, aim high above the treble wire so you can't bust!" },
-  LEVEL_6: { clipId: 'kev_lesson_l6_g44', text: "Level 6 is the Golden 44: forty-four two-dart finishes from 60 to 110! Knock out 5 rule-breakers first, then 3 dead-easy patterns do the rest!" },
+  LEVEL_6: { clipId: 'kev_lesson_l6_g44', text: "Level 6 is the Golden 44: forty-four two-dart finishes from 60 to 110!" },
   LEVEL_7: { clipId: 'kev_demo_r4043_0', text: "Rule of 40 for Treble 20: drop the leading 1 and add 40! On 147: 47 plus 40 is 87 — straight to T17, D18!" },
   LEVEL_8: { clipId: 'kev_lesson_l8_tactics', text: "Boss prep before 501! Three pro habits: count your darts left in hand, dodge stray-wire traps on 101 to 109, and steer clear of the 7 bogeys!" },
   LEVEL_9: { clipId: 'stage_9', text: "Final Level nine, Championship five-oh-one! Chalk every visit, watch your Board IQ, and hit Deep Breath when the knees knock on a winning double!" },
@@ -185,23 +186,15 @@ export const TREV_DECKS = {
     { cid: 'bev_voice_streak', who: 'bev', txt: "Look at you flying now! Even my gin's rattling on the table — keep that streak rolling, love!" },
   ],
   kev_praise: [
-    { cid: 'kev_praise_1', who: 'kev', txt: "Textbook maths! Cleanest route on the board — I'm putting that one straight in my notebook!" },
-    { cid: 'kev_praise_2', who: 'kev', txt: "Bang on! Fast recall keeps your throw rhythm locked in — Dad, take notes!" },
-    { cid: 'kev_stats_memorise', who: 'kev', txt: "Fun stat for ya: players who memorise their doubles and trebles cold spend way less time calculating and hit way more winning doubles — tell Dad I said so!" },
+    { cid: 'kev_praise_2', who: 'kev', txt: "Bang on! Fast recall keeps your throw rhythm locked in! Dad, take notes!" },
   ],
   kev_g44: [
-    { cid: 'kev_g44_glint', who: 'kev', txt: "Ooh, that's one of the Golden 44! Memorise those 44 two-dart routes and your checkout percentage shoots right up — zero hesitation, zero wasted darts!" },
-    { cid: 'kev_praise_1', who: 'kev', txt: "Textbook maths! Cleanest route on the board — I'm putting that one straight in my notebook!" },
-    { cid: 'kev_praise_2', who: 'kev', txt: "Bang on! Fast recall keeps your throw rhythm locked in — Dad, take notes!" },
+    { cid: 'kev_praise_1', who: 'kev', txt: "Textbook maths! Cleanest route on the board, I'm putting that one straight in my notebook!" },
+    { cid: 'kev_praise_2', who: 'kev', txt: "Bang on! Fast recall keeps your throw rhythm locked in! Dad, take notes!" },
   ],
 };
 
 
-function castPortraitUrl(who, expr = 'neutral') {
-  const safeWho = (who === 'bev' || who === 'kev') ? who : 'trev';
-  const safeExpr = (expr === 'proud' || expr === 'tease' || expr === 'hype') ? expr : 'neutral';
-  return `./assets/cast/${safeWho}_${safeExpr}.webp?v=124`;
-}
 function moodToExpression(mood = '', who = 'trev', clipId = null) {
   const m = String(mood || '').toLowerCase();
   const cid = String(clipId || '').toLowerCase();
@@ -326,7 +319,7 @@ export class CoachTrev {
       audio.stopVoice();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       this._setTalking(false);
-    } else if (announce) {
+    } else if (announce && !_state().kevDemoActive && !_state().theaterOpen) {
       this.say("Alright mate, Trev's loud and clear — let's put some arrows in the board!", {
         mood: 'cheer', holdMs: 1500, speak: true, allowInGhost: true, clipId: 'voice_on',
       });
@@ -398,6 +391,11 @@ export class CoachTrev {
     return s;
   }
   _setTalking(on) {
+    if (!on && this.landingRead) {
+      const { expired } = this.landingRead;
+      this.landingRead = null;
+      if (expired) this.clearRoutingNotice();
+    }
     this.elStage.classList.toggle('talking', !!on);
     if (this.elTheaterImg) this.elTheaterImg.classList.toggle('talking', !!on);
     const deckImg = document.querySelector('#theater-deck .theater-slide-img');
@@ -443,8 +441,27 @@ export class CoachTrev {
         if (onClipEnded) onClipEnded();
         return;
       }
+      const source = clipEdits[clipId];
+      const passage = source?.passages && Object.values(source.passages).find(p => p.caption === text);
+      if (source?.passages && !passage && text !== source.full) { onClipEnded?.(); return; }
+      const cue = passage || source;
+      // Both a first play and a replay must use the same words, including
+      // when a lesson opens outside a match. Never substitute a full take.
+      if (cue?.lesson && text !== cue.caption) { onClipEnded?.(); return; }
+      let isCurrent = null;
+      if (_state().kevDemoActive || cue?.lesson || clipId === 'kev_praise_1' || clipId === 'kev_downstairs_roast') {
+        const { theaterCtx, kevDemo, challenge } = _state();
+        const beat = kevDemo?.lastBeatIdx;
+        isCurrent = () => {
+          const s = _state();
+          return this.voiceOn && this.voiceMode === 'cockney' && !s.theaterClosing &&
+            s.theaterCtx === theaterCtx && s.kevDemo === kevDemo &&
+            (kevDemo?.demo && !kevDemo.demo.perBeatAudio || s.kevDemo?.lastBeatIdx === beat) &&
+            s.challenge === challenge && (!passage || !s.busy);
+        };
+      }
       trevClips.play(clipId, {
-        forceReplay,live,
+        forceReplay: forceReplay || !!cue?.lesson, live: live || !!cue?.lesson, isCurrent, passage,
         onAudioMeta,
         onStart: () => { this.followVoice(); },
         onEnd: () => { this._setTalking(false); if (onClipEnded) onClipEnded(); },
@@ -499,7 +516,7 @@ export class CoachTrev {
         }
         // Open a pending reaction first. Opening the coaching team
         // alone should not spend a method assist on a clean visit.
-        if(compactCoach()&&this.elStage.classList.contains('m-coach-unread'))this.elStage.click();
+        if(this.readingLanding || compactCoach() && this.elStage.classList.contains('m-coach-unread'))this.elStage.click();
         else{
           if(compactCoach())document.body.classList.add('m-coach-peek');
           this.famTabBtns.find(tab=>tab.dataset.char==='trev').click();
@@ -552,7 +569,9 @@ export class CoachTrev {
       }
       this.bubbleHidden = false;
       this.elBubble.classList.remove('hidden');
-      this.onTapped();
+      // The chip becomes a full portrait when the pad closes. A tap
+      // during that change still asks to read the line on the air.
+      if (!this.readingLanding) this.onTapped();
     });
     this.famTabBtns.forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -934,7 +953,7 @@ export class CoachTrev {
     const activeTip = this.getKevMethodTipForChallenge(ch);
     if (activeTip) {
       ch.usedMethodAssist = true;
-      this.say(activeTip.txt, { speaker: 'kev', mood: 'cheer', holdMs: 3600, forceOpen: true, speak: !!activeTip.clipId, allowInGhost: true, clipId: activeTip.clipId, demoId: activeTip.demoId || null });
+      this.say(activeTip.txt, { calculation: true, speaker: 'kev', mood: 'cheer', holdMs: 3600, forceOpen: true, speak: !!activeTip.clipId, allowInGhost: true, clipId: activeTip.clipId, demoId: activeTip.demoId || null });
       return;
     }
     this.say("Check the chalkboard cue and tap Watch Kev whenever you want a live board walkthrough!", {
@@ -1051,7 +1070,7 @@ export class CoachTrev {
     if(!edit?.caption)return;
     this.say(edit.caption,{holdMs:Math.max(2100,edit.duration*1000+320),...opts,clipId:id,shortRead:true});
   }
-  say(text, { shortRead = false, speaker = null, mood = '', holdMs = 0, actions = [], speak = true, forceOpen = false, allowInGhost = false, clipId = null, demoId = null, fromExchange = false, onClipEnded = null, onAudioMeta = null } = {}) {
+  say(text, { shortRead = false, calculation = false, speaker = null, mood = '', holdMs = 0, actions = [], speak = true, forceOpen = false, allowInGhost = false, clipId = null, demoId = null, fromExchange = false, onClipEnded = null, onAudioMeta = null } = {}) {
     const live=['match501','countdown301'].includes(_state().challenge?.kind);
     // The next speaker answers the whole line, even at the match board.
     const take=(shortRead||(live&&!fromExchange))&&clipId&&clipEdits[clipId]?.caption;
@@ -1060,11 +1079,19 @@ export class CoachTrev {
     // cancel a studio line or replace its matching subtitle.
     if(live&&speak&&!forceOpen&&!fromExchange&&!actions?.length&&!demoId&&
       (this.bar?.active||audio.voiceSrc||this.browserSpeaking))return;
+    this.landingRead = null;
+    // A sum belongs to one call. Give its spoken line the same protection
+    // as a landing while a quick player moves to the next question.
+    const sum = calculation && document.body.classList.contains('numpad-open');
+    const landing = sum || (live && !fromExchange && !actions?.length && !demoId);
     this.elBubble?.removeAttribute('data-route-review');
-    if(live&&!fromExchange&&!actions?.length&&!demoId)this.elBubble?.setAttribute('data-landing','');
+    if(landing)this.elBubble?.setAttribute('data-landing',sum?'calculation':'');
     else this.elBubble?.removeAttribute('data-landing');
     if (!fromExchange) this.cancelExchange();
     const who = this.inferSpeaker(speaker, clipId);
+    // Kev can answer a recent line from his dad on this same question.
+    if (who !== 'kev') this.dadLine = who === 'trev' && speak && !_state().ghostMode && _state().challenge
+      ? { question: _state().challenge, until: performance.now() + 15000 } : null;
     this.setSpeaker(who);
     if (forceOpen) this.bubbleHidden = false;
     if (!this.bubbleHidden) this.elBubble.classList.remove('hidden');
@@ -1103,8 +1130,9 @@ export class CoachTrev {
       const counting = document.body.classList.contains('numpad-open');
       // Keep the landing visible during a score call. Trev still speaks
       // and the glowing avatar opens the full line, including the beds.
-      const reaction = counting && _state().challenge?.kind === 'match501'
-        && who === 'trev' && !allActions.length && !fromExchange;
+      const card = _state().challenge;
+      const reaction = counting && !allActions.length && !fromExchange &&
+        ((card?.kind === 'match501' && who === 'trev') || card?.treble);
       if (forceOpen && counting && !reaction) {
         document.body.classList.add('m-coach-peek');
         this.elStage.classList.remove('m-coach-unread');
@@ -1130,7 +1158,7 @@ export class CoachTrev {
     };
     if (!this.bubbleHidden && !this.elBubble.classList.contains('hidden') && !_state().tutorialActive && !_state().kevDemoActive) {
       const autoMs = isMobileChipActive
-        ? 3800
+        ? Math.max(3800, clipEdits[clipId]?.passages || clipId === 'kev_downstairs_roast' ? holdMs : 0)
         : allActions.length > 0
           ? Math.max(11000, (holdMs || 4000) + 6000)
           : Math.max(6800, (holdMs || 3200) + 3400);
@@ -1142,6 +1170,8 @@ export class CoachTrev {
       if (this.bar?.active && !fromExchange && !forceOpen && !targetDemoId && !allActions.length) return;
       this.bar?.stop();
       this.speakNow(text, clipId, onClipEnded, onAudioMeta, { speaker: who, live:!!take });
+      if (landing && this.voiceOn && audio.enabled && (this.voiceMode === 'browser' ? this.browserSpeaking : clipId))
+        this.landingRead = { request: trevClips.latestReqId };
     }
   }
   followVoice(){
@@ -1217,7 +1247,7 @@ export class CoachTrev {
   }
   sayDeck(deckKey, { textOverride = null, ...opts } = {}) {
     const item = this.pickFresh(deckKey);
-    if (!item) return;
+    if (!item || (item.cid === 'kev_praise_2' && this.elText?.textContent === item.txt)) return;
     this.say(textOverride || item.txt, { speaker: item.who || null, ...opts, clipId: item.cid });
   }
 
@@ -1301,10 +1331,11 @@ export class CoachTrev {
 
   onAltRouteHandover(tradeoff, { force = false } = {}) {
     if (!tradeoff || _state().ghostMode) return false;
-    // Live arithmetic belongs to this shot. The full two-voice lesson
-    // is longer than a visit and cannot read a custom route verbatim.
-    if(_state().challenge?.kind==='match501')
+    const ch = _state().challenge;
+    if(ch?.kind==='match501')
       return this.onKevRoutingInterjection({msg:tradeoff.kevLine},{allowDemo:false});
+    // A saved leave can pass the drill without the player checking out.
+    if (!ch?.finishedRoute || ch.recoveryDart || ch.checkoutSaying || !tradeoff.comparison) return false;
     const now = Date.now();
     const key = `${tradeoff.reasonKey}:${tradeoff.chosenLabel}:${tradeoff.proLabel}`;
     if (!force && this._lastAltKey === key && now - (this._lastAltAt || 0) < 8000) return false;
@@ -1316,23 +1347,28 @@ export class CoachTrev {
       {
         who: 'trev',
         mood: 'toast',
-        holdMs: 3600,
+        holdMs: 2400,
         clipId: 'trev_alt_handover',
-        txt: "Fair play mate, still gets the job done — Kev, tell 'em why the pros prefer the other route!",
-      },
-      {
-        who: 'kev',
-        mood: 'cheer',
-        holdMs: 5600,
-        clipId: tradeoff.clipId || 'kev_alt_single_miss',
-        txt: tradeoff.kevLine,
+        txt: clipEdits.trev_alt_handover.caption,
       },
     ], { tag: 'alt_handover' });
-    this._altHandoverUntil = Date.now() + 14000;
+    this._altHandoverUntil = now + 2600;
     return true;
   }
 
+  get readingLanding() {
+    return !!this.landingRead && this.landingRead.request === trevClips.latestReqId && this.voiceOn && audio.enabled;
+  }
+  clearCalculation() {
+    if (this.elBubble?.getAttribute('data-landing') === 'calculation') this.clearRoutingNotice();
+  }
   clearRoutingNotice() {
+    // A throw or a new visit can precede the last word. Keep its subtitle
+    // and the compact coach button until this read finishes or is replaced.
+    if (this.readingLanding) {
+      this.landingRead.expired = true;
+      return;
+    }
     if(!this.elBubble?.hasAttribute('data-route-review')&&!this.elBubble?.hasAttribute('data-landing'))return;
     this.elBubble.removeAttribute('data-route-review');
     this.elBubble.removeAttribute('data-landing');
@@ -1392,7 +1428,8 @@ export class CoachTrev {
 
   onMaximum() {
     if (!this._canFireLore('maximum', 12000)) return false;
-    return this.bar?.play('maximum') || false;
+    const liveVisit=['match501','countdown301'].includes(_state().challenge?.kind);
+    return this.bar?.play('maximum',{liveVisit}) || false;
   }
 
   onCantSpake() {
@@ -1513,20 +1550,37 @@ export class CoachTrev {
     }
     if (this.speaker === 'kev') {
       const chLive = _state().challenge;
+      const s = _state();
+      if (s.kevDemoActive || s.theaterOpen) return;
       const liveTip = chLive ? this.getKevMethodTipForChallenge(chLive) : null;
       if (liveTip && this.clickCount % 2 === 1) {
         chLive.usedMethodAssist = true;
-        this.say(liveTip.txt, { speaker: 'kev', mood: 'cheer', holdMs: 3200, forceOpen: true, speak: !!liveTip.clipId, allowInGhost: true, clipId: liveTip.clipId, demoId: liveTip.demoId || null });
+        this.say(liveTip.txt, { calculation: true, speaker: 'kev', mood: 'cheer', holdMs: 3200, forceOpen: true, speak: !!liveTip.clipId, allowInGhost: true, clipId: liveTip.clipId, demoId: liveTip.demoId || null });
         return;
       }
-      const kevQuips = [
-        { mood: 'proud',   clipId: 'kev_praise_1',       txt: "Textbook maths! Cleanest route on the board — I'm putting that one straight in my notebook!" },
-        { mood: 'hype',    clipId: 'kev_praise_2',       txt: "Bang on! Fast recall keeps your throw rhythm locked in — Dad, take notes!" },
-        { mood: 'neutral', clipId: 'kev_stats_memorise', txt: "Fun stat for ya: players who memorise their doubles and trebles cold spend way less time calculating and hit way more winning doubles!" },
-        { mood: 'hype',    clipId: 'kev_g44_glint',      txt: "Ooh, memorise the Golden 44 two-dart routes and your checkout percentage shoots right up!" },
-      ];
-      const q = kevQuips[this.clickCount % kevQuips.length];
-      this.say(q.txt, { speaker: 'kev', mood: q.mood, holdMs: 3200, forceOpen: true, speak: true, allowInGhost: true, clipId: q.clipId });
+      // No extra voice over a turn, a caller, or a running countdown.
+      if (s.busy || s.advanceTimerId || s.ghostMode || this.bar?.active || this.browserSpeaking ||
+          audio.voiceSrc || _castDeps.isAimActive() || (!s.bellChimed && !_castDeps.isLearningRep())) return;
+      if (this.clickCount % 4 === 0 && chLive && this.dadLine?.question === chLive &&
+          performance.now() < this.dadLine.until) {
+        this.dadLine = null;
+        this.say("Dad, your first two darts are usually in single five and the surround.", {
+          speaker: 'kev', mood: 'tease', holdMs: 4400, forceOpen: true, speak: true, clipId: 'kev_downstairs_roast',
+        });
+        return;
+      }
+      // A quiet tap must not praise an answer the player hasn't given.
+      // Keep the longer reminder for the darts-in-hand exercise.
+      const now = performance.now();
+      if (!chLive || this.kevTap?.question === chLive || now < this.kevTap?.until ||
+          chLive.kind === 'match501' || chLive.kind === 'countdown301') return;
+      const count = chLive.kind === 'sods' && chLive.item?.darts > 0;
+      const clipId = count ? 'kev_tip_sods' : 'kev_reply_mum_regulars';
+      const cue = clipEdits[clipId].passages[count ? 'darts' : 'back'];
+      this.kevTap = { question: chLive, until: now + 16000 };
+      this.say(cue.caption, {
+        speaker: 'kev', mood: 'neutral', holdMs: cue.duration * 1000 + 500, forceOpen: true, speak: true, clipId,
+      });
       return;
     }
     const ch = _state().challenge;
@@ -1540,7 +1594,7 @@ export class CoachTrev {
       const kevTip = this.canUseKev() ? this.getKevMethodTipForChallenge(ch) : null;
       if (kevTip) {
         ch.usedMethodAssist = true;
-        this.say(kevTip.txt, { speaker: 'kev', mood: 'cheer', holdMs: 3400, forceOpen: true, speak: false, allowInGhost: true, demoId: kevTip.demoId || null });
+        this.say(kevTip.txt, { calculation: true, speaker: 'kev', mood: 'cheer', holdMs: 3400, forceOpen: true, speak: false, allowInGhost: true, demoId: kevTip.demoId || null });
         return;
       }
       if (ch.kind === 'match501') {
@@ -1640,7 +1694,7 @@ export class CoachTrev {
             onClick: () => { _castDeps.claimPlayerControl(); _castDeps.startKevBoardDemo(demoId); },
           });
         }
-        this.say(kevMethodTip.txt, { speaker: 'kev', mood: 'cheer', holdMs: 3600, forceOpen: true, speak: false, demoId, actions });
+        this.say(kevMethodTip.txt, { calculation: true, speaker: 'kev', mood: 'cheer', holdMs: 3600, forceOpen: true, speak: false, demoId, actions });
         return;
       }
     }
@@ -1648,13 +1702,14 @@ export class CoachTrev {
     const m = this.pickFresh(single?'locate':'miss');
     // The live score ribbon carries the explanation. Keep the bubble
     // faithful to the recorded line when both are on screen.
-    const displayTxt = r&&!single ? `${m.txt} (${r})` : m.txt;
+    const worked = ch?.visualHintShown && (ch.treble || ch.kind === 'double_val' || ch.kind === 'treble_val');
+    const displayTxt = r&&!single&&!worked ? `${m.txt} (${r})` : m.txt;
     const speakNow = this._canFireRoutineChatter(6200);
-    this.say(displayTxt, { speaker: 'trev', mood: 'wince', holdMs: 1200, speak: speakNow, clipId: speakNow ? m.cid : null });
+    this.say(displayTxt, { calculation: worked, speaker: 'trev', mood: 'wince', holdMs: 1200, speak: speakNow, clipId: speakNow ? m.cid : null });
   }
 
   onBellTimeout() {
-    if (_state().ghostMode) return;
+    if (_state().ghostMode || _castDeps.inAssessment()) return;
     this.missStreak = (this.missStreak || 0) + 1;
     this.recent.push({ ok: false, fast: false, bell: true });
     if (this.recent.length > 6) this.recent.shift();
@@ -1663,14 +1718,17 @@ export class CoachTrev {
     // the caller and keep the existing pace advice and Kev method help.
     const tour=onTour(_state());
     if(tour&&_state().challenge.phase==='mark_rival')return;
-    if (!tour && this.missStreak >= 3 && this.canUseBev()) {
+    const allowMethod = _state().hintMode !== 'blind';
+    if (!tour && allowMethod && this.missStreak >= 3 && this.canUseBev()) {
       this.say("Honestly, if I can count a round of gins at closing time, you can nail this bed, sweetheart! Deep breath, look at the yellow cue, and go again!", { speaker: 'bev', mood: 'cheer', holdMs: 3200, speak: true, clipId: 'bev_voice_scold_3' });
       return;
     }
-    const kevTip = this.canUseKev() ? this.getKevMethodTipForChallenge(_state().challenge) : null;
+    // The bell costs the time bonus. Keep a blind answer independent.
+    const kevTip = allowMethod && this.canUseKev()
+      ? this.getKevMethodTipForChallenge(_state().challenge) : null;
     if (kevTip && Math.random() < 0.65) {
       _state().challenge.usedMethodAssist = true;
-      this.say(kevTip.txt, { speaker: 'kev', mood: 'cheer', holdMs: 3400, forceOpen: true, speak: false, demoId: kevTip.demoId || null });
+      this.say(kevTip.txt, { calculation: true, speaker: 'kev', mood: 'cheer', holdMs: 3400, forceOpen: true, speak: false, demoId: kevTip.demoId || null });
       return;
     }
     if(tour)return;
@@ -1686,6 +1744,8 @@ export class CoachTrev {
     const fast = ms <= targetMs * 0.65 && !_state().usedHint;
     this.recent.push({ ok: true, fast, bell: false });
     if (this.recent.length > 6) this.recent.shift();
+    // Keep the result in the pace history without cutting off a checkout.
+    if (ch?.checkoutSaying) return;
 
     const streak = mastery.data.streak;
 
@@ -1728,7 +1788,9 @@ export class CoachTrev {
       const sc = ch.score || (ch.item && ch.item.score);
       const isRule25Score = sc >= 61 && sc <= 70;
       if (Math.random() < 0.65 || !this.canUseBev()) {
-        this.sayDeck('kev_g44', { mood: 'cheer', holdMs: 2800, speak: true });
+        // A rim-number question and a rescued leave can both pass without a checkout.
+        const chart = ch.kind === 'g44' && ch.finishedRoute && ch.finishedRoute === ch.item?.route?.join(' ');
+        this.sayDeck(chart ? 'kev_g44' : 'kev_praise', { mood: 'cheer', holdMs: 2800, speak: true });
       } else if (isRule25Score && Math.random() < 0.5) {
         this.say("Listen to my little boffin, love — muttering Rule of 25 into his Frosties! Gets his brains from my side; Trevor takes his shoes off to count past ten!", { speaker: 'bev', mood: 'cheer', holdMs: 4200, speak: true, clipId: 'bev_voice_kev_frosties' });
       } else {
@@ -1738,18 +1800,18 @@ export class CoachTrev {
     }
     if (ch && ch.kind === 'board_audit') {
       if (!this._canFireRoutineChatter(6500)) return;
-      this.say("Brilliant board management! Dodging those stray-wire splash traps on 101–109 statistically saves you an entire extra visit!", { speaker: 'kev', mood: 'cheer', holdMs: 2800, speak: true, clipId: 'kev_trap_dodge' });
+      this.quickRead('kev_trap_dodge', { speaker: 'kev', mood: 'cheer', holdMs: 2800, speak: true });
       return;
     }
     if (ch && ch.kind === 'bogey') {
-      if (!this._canFireRoutineChatter(6500)) return;
-      this.say("Textbook maths! Cleanest bogey dodge on the board — I'm putting that one straight in my notebook!", { speaker: 'kev', mood: 'proud', holdMs: 2600, speak: true, clipId: 'kev_praise_1' });
+      if (!ch.chosenCover || ch.chosenCover !== ch.item?.cover || !this._canFireRoutineChatter(6500)) return;
+      this.say("Textbook maths! Cleanest route on the board, I'm putting that one straight in my notebook!", { speaker: 'kev', mood: 'proud', holdMs: 5200, speak: true, clipId: 'kev_praise_1' });
       return;
     }
     if (ch && (ch.kind === 'tonplus' || ch.kind === 'gauntlet170')) {
       if (!this._canFireRoutineChatter(6500)) return;
       if (Math.random() < 0.50) {
-        this.say("Bang on! Fast recall keeps your throw rhythm locked in — Dad, take notes!", { speaker: 'kev', mood: 'proud', holdMs: 2400, speak: true, clipId: 'kev_praise_2' });
+        this.sayDeck('kev_praise', { mood: 'proud', holdMs: 2400, speak: true });
       } else {
         this.sayDeck('tonplus', { speaker: 'trev', mood: 'cheer', holdMs: 2200, speak: true });
       }

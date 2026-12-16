@@ -1,7 +1,7 @@
 // Pose-space cloth correctives. The joint and the fingertips are solved
 // first. Move the seam, underlying chest and bias folds together, leaving
 // all the original hand and flight anchors alone.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
 const {abs,sin,cos}=Math;
 function ramp(t){return t<0?0:t>1?1:t*t*(3-2*t);}
 const g=(x,w)=>Math.exp(-((x/w)**2));
@@ -10,11 +10,24 @@ export function shoulder(upper,fit,side,spread=1,cuff=0){
   const body=upper.parent;
   const {position:pos,normal}=body.geometry.attributes;
   const motion=new T.Vector3(),axis=new T.Vector3();
-  const weights=[];
+  const weights=[],pins=[],roll=[],carried=[];
+  const holes=fit.armholes;
+  // When Ronnie folds his arms, the heel of his hand tucks in the
+  // front panel. The leather cuff takes up the slack just below.
+  const palm=side<0&&fit.foldArms?[]:null;
+  function tuck(y,z){
+    const heel=7.7*g(y+49-.16*(z-18),14.8)*g(z-18,25);
+    const wrist=3.6*g(y+61,13.6)*g(z+3,31);
+    return (heel+wrist)*ramp((-y-19)/19)*ramp((y+91)/17);
+  }
+
   // The rest weights are shared by the top cloth, its rolled edges, seam
   // tape and any pocket sewn onto it. A diagonal dart bunches when the
   // shoulder travels forward and smooths as the arm comes back down.
   const start=fit.shoulder*.39,span=fit.shoulder*.451;
+  const base=fit.shoulder*.213,neck=fit.shoulder*.381;
+  const tape=fit.shoulder*.17;
+  const finish=body.geometry.attributes.finish;
   // A pair of bias folds cross the upper front. The longer of the two
   // reaches back to the waist when the arm is raised. Solve the slope
   // once so the normal follows the printed panel.
@@ -32,75 +45,194 @@ export function shoulder(upper,fit,side,spread=1,cuff=0){
     }
     if(x<=8)return 0;
     const d=w-.7*fit.shoulder;
+    // The bias runs in opposite directions on either side of the
+    // opening. The throwing sleeve pulls the front up. The jersey
+    // trapped beneath the other elbow turns down over the ribs.
+    const lead=side>0,thick=fit.heavy||spread>1;
+    const upper=lead?y+31.6-.76*d+.0042*d*d:y+25.94+.49*d+.0087*d*d;
+    const lower=upper+(lead?11.81-.15*d:9.71+.29*d);
+    const fall=lead?32.17:25.68;
+    const wide=thick?1.24:fit.athletic?1.08:1;
+    // On the resting side the elbow pins two short gathers against
+    // the printed front. They fan open as they turn under the sleeve.
+    const pitch=(q,k)=>lead?g(q+3.14*wide,5.31*wide)-k*g(q-1.58*wide,3.42*wide):
+      g(q-2.06*wide,5.25*wide)-k*g(q+1.39*wide,3.48*wide);
+    const high=lead?0:.51*pitch(y+16.4+.17*d,.65)*g(y+18.63,11.6);
+    const pullUp=pitch(upper,.93)+.84*pitch(lower,.83)+high;
+    const held=g(d+6,fit.shoulder*.43)*g(y+fall,28.2);
+    const front=held*ramp((x-7)/16)*ramp((w-tape)/11.62)*ramp((-y-6)/13)*ramp((y+63)/18);
+    const printed=fit.foldArms&&lead?1-.97*g(w-21,16)*g(y+16.4,17.1):1;
+    const drape=front*pullUp*printed*(lead?(thick?2.09:1.54):thick?2.81:2.52);
     const bias=y+35-.92*d+.011*d*d;
     const pleat=y+47-1.33*d+.011*d*d;
-    const mask=g(d,fit.shoulder*.31)*ramp((x-8)/19)*ramp((w-start)/9);
+    const mask=g(d,fit.shoulder*.42)*ramp((x-8)/16)*ramp((w-start)/9);
     // A thick cotton jersey takes a wider crease. Spread the pull
     // over several rows so it holds its silhouette as the elbow lifts.
     const top=1.58*g((bias+2.4)/spread,5.18)-1.36*g((bias-1.79)/spread,3.19);
     const low=1.82*g((pleat+3)/spread,5.62)-1.37*g((pleat-1.74)/spread,3.92);
     // Carry a diagonal pull from the front of the armhole towards
     // the collar. Stop before the neck, placket and shoulder seam.
-    const press=y+13.71+.59*d-.018*d*d;
-    const crest=g(press+2.68,5.71)-.79*g(press-1.82,3.68);
-    const fold=(fit.athletic?1.47:fit.heavy?1.06:1.23)*g(y+13.41,15.41)*crest;
-    const pull=g(y+34,25)*top+g(y+46,24)*ramp((y+69)/9)*low+fold;
-    if(!fit.easyFront||y>=-10)return mask*pull;
+    const press=y+13.71+.39*d-.013*d*d;
+    const crest=g(press+3.31,7.63)-.67*g(press-2.67,5.94);
+    // A lifted elbow draws the fabric tight across the outer chest.
+    // Don't leave a pointed projection at the end of a short fold.
+    const tight=lead?g(d-1,fit.shoulder*.31):.36;
+    const fold=(1.02-.88*tight)*g(y+13.41,15.41)*crest;
+    const smooth=tight*g(y+16.3,8.9)*(fit.athletic?.84:.41)*printed;
+    const ribs=y+26-.53*d;
+    const bridge=g(d+3,fit.shoulder*.31)*ramp((-y-8)/9);
+    const tension=bridge*(1.72*g(ribs+3.91,5.33)-1.28*g(ribs-1.72,3.84));
+    const pull=1.04*g(y+34,25)*top+1.14*g(y+46,24)*ramp((y+69)/9)*low+fold-smooth+.76*tension;
+    const release=1-(lead?.48:.79)*held*printed;
     // The looser panel turns in one soft fold inside the armhole.
     // Keep the seam at the shoulder and the pressure at the cuff.
-    const lift=g(bias+3.6,7.14)-.66*g(bias-2.66,4.86);
-    const tuck=g(pleat+4.8,7.36)-.54*g(pleat-2.74,5.72);
-    const wide=ramp((y+69)/17)*(1.21*lift+.82*tuck*g(d-4,11.3));
-    return mask*(pull+(wide-pull)*ramp((-y-10)/14));
+    let biasCut=pull;
+    if(fit.easyFront&&y< -10){
+      const lift=g(bias+3.6,7.14)-.66*g(bias-2.66,4.86);
+      const tuck=g(pleat+4.8,7.36)-.54*g(pleat-2.74,5.72);
+      const loose=ramp((y+69)/17)*(1.21*lift+.82*tuck*g(d-4,11.3));
+      biasCut+=(loose-pull)*ramp((-y-10)/14);
+    }
+    const gathers=drape+release*mask*biasCut;
+    if(!lead){
+      // Thick embroidery bridges the hollow under the badge. The
+      // heavy striped knit also lies flat next to its button stand.
+      const badge=fit.badge?.97*g(w-fit.badge,21.7)*g(y+20.61,18.7):0;
+      const cotton=spread>1?.93*g(w-17,19.7)*g(y+21.6,16.1):0;
+      return gathers*(1-badge-cotton);
+    }
+    // Across the stretched front the three small gathers flatten
+    // into one wider pull from the bottom of the armhole.
+    const taut=g(d-.113*fit.shoulder,fit.shoulder*.32)*g(y+30.13,17.7)*ramp((x-8)/13)*ramp((w-tape)/12);
+    const sweep=.57*g(y+21.6-.41*d,11.5)-.11*g(y+36.6-.43*d,7.7);
+    return gathers+.83*taut*(sweep-gathers);
   }
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),h=pos.getY(i),z=pos.getZ(i),w=z*side;
-    if(h< -69||w<=start)continue;
-    const top=ramp((h+64)/56)*ramp((w-start)/span);
-    const support=ramp((w-start)/span)*g(h+5,25);
+    const ring=holes?.points[i-holes.start];
+    const release=ring?ramp(ring[2]/.27):1;
+    if(palm&&x>5&&h< -19&&h> -91){
+      const k=release*ramp((x-5)/23);
+      palm.push(i,k*tuck(h,z),k*(tuck(h+1,z)-tuck(h-1,z))*.5,k*(tuck(h,z+1)-tuck(h,z-1))*.5);
+    }
+    if(h< -69||w<0||w===0&&side<0)continue;
+    const collar=fit.collar&&release&&h>7&&h<33&&x*x+z*z<(fit.neck+14)**2&&finish.getZ(i)>-1.5;
+    if(w<=tape&&!collar)continue;
+    // The outer collar point rides up with the clavicle. Leave its
+    // inner roll, the neck and skin free to move with the head.
+    const yoke=holes&&h> -13&&h<23&&finish.getZ(i)>-1.5?
+      ramp((w-base)/neck)*g(h-6,10.87)*ramp((h+13)/8)*ramp((23-h)/6):0;
+    const front=!fit.studio&&x>8&&h< -6&&h> -63;
+    const arm=w>tape&&(w>start||yoke||front);
+    if(collar){
+      const r=Math.sqrt(x*x+z*z),side=Math.max(0,(r-fit.neck-2)/12);
+      const edge=release*(1-ramp(side)),t=(h-7)/19,margin=Math.max(0,1.21-t);
+      const fall=t*t*(2-t),bow=7.49*t*t*margin*margin;
+      const dh=t*(4-3*t)/19,db=14.98*t*margin*(1.21-2*t)/19;
+      const fade=side>0?-.5*release*side*(1-side)/r:0;
+      if(arm)carried.push(roll.length);
+      roll.push(i,x,h,z,normal.getX(i),normal.getY(i),normal.getZ(i),
+        edge,fall,bow,dh,db,fade);
+    }
+    if(!arm)continue;
+    const slope=ramp((w-start)/span);
+    const top=ramp((h+64)/56)*slope+.41*yoke*(1-slope);
+    const support=slope*g(h+5,25)+.46*yoke*(1-slope);
     const nx=normal.getX(i),ny=normal.getY(i),nz=normal.getZ(i);
+    if(!release){
+      pins.push(i,x,h,z,top);
+      continue;
+    }
     if(fit.studio){
       const dx=h+36-(w-28)*.86;
       const chest=g(w-32,9.6)*g(h+32,26)*ramp((x-7)/19);
       const bias=chest*(g(dx,4.8)-.78*g(dx-4.7,3.11)+.6*g(dx+13,4.4)-.51*g(dx+8,3.6));
-      weights.push(i,x,h,z,top,bias,support,nx,ny,nz,0,0);
+      weights.push(i,x,h,z,top,bias,support,nx,ny,nz,0,0,1);
     }else{
       // Across the two front folds, a narrow slope makes each row
       // catch its own glint. Average the normal over the width of a
       // crease, tapering back to the fine seam at the shoulder.
-      const half=x>8?.5+5*ramp((-h-9)/16):.5;
+      const half=x>8?.5+(side>0?2.9:1.91)*ramp((-h-9)/16):.5;
       const dh=(pulls(x,h+half,w)-pulls(x,h-half,w))/(2*half);
       const dw=(pulls(x,h,w+half)-pulls(x,h,w-half))/(2*half);
-      weights.push(i,x,h,z,top,pulls(x,h,w),support,nx,ny,nz,dh,dw);
+      weights.push(i,x,h,z,top,pulls(x,h,w),support,nx,ny,nz,dh,dw,release);
     }
   }
   const cloth=new Float32Array(weights);
+  const band=new Float32Array(roll),up=new T.Vector3();
+  const depth=ramp((33.1-fit.chin)/1.59);
+  // The back of the stand keeps its shape. The folded edge at the
+  // front gives under a lowered jaw and turns out over the shoulder.
+  // Move the stand, binding, leaf and tucked lining by the same field.
+  function settle(head){
+    up.set(0,1,0).applyQuaternion(head);
+    const turn=1.23*ramp((abs(head.y)-.19)/.34);
+    for(let j=0;j<band.length;j+=13){
+      const i=band[j],x=band[j+1],y=band[j+2],z=band[j+3];
+      const nx=band[j+4],ny=band[j+5],nz=band[j+6];
+      const edge=band[j+7],fall=band[j+8],bow=band[j+9];
+      // Round the onset so the highlight can travel over the turn.
+      const load=up.x*x+up.z*z+.37;
+      const slope=Math.min(1,Math.max(0,.5*load));
+      const pressure=slope*(load-slope);
+      const loadY=.27+1.13*depth+turn+.89*pressure;
+      const stop=Math.min(1,Math.max(0,.5*(loadY-9.11)));
+      const drop=loadY-stop*(loadY-9.11-stop);
+      const out=.052+.041*depth+.009*pressure;
+      const flex=.011*pressure;
+      const spread=fall*out+bow*flex;
+      const k=1+edge*spread;
+      pos.setXYZ(i,x*k,y-edge*fall*drop,z*k);
+      const radial=nx*x+nz*z;
+      const pitch=edge*slope*(fall*(1-stop)*.89*ny-(.009*fall+.011*bow)*radial);
+      const lift=edge*(band[j+10]*(ny*drop-out*radial)-band[j+11]*flex*radial);
+      const rim=band[j+12]*(ny*drop*fall-spread*radial);
+      normal.setXYZ(i,nx+pitch*up.x+rim*x,ny+lift,nz+pitch*up.z+rim*z);
+    }
+    pos.needsUpdate=normal.needsUpdate=true;
+  }
+  if(band.length)fit.collar.push(settle);
   pos.setUsage(T.DynamicDrawUsage);normal.setUsage(T.DynamicDrawUsage);
   function vector(){
     axis.set(1,0,0).applyQuaternion(upper.quaternion);
     const up=ramp((axis.y+.993)/1.29);
     const out=ramp((axis.x+.127)/1.031);
     const shrug=(upper.position.y+1)*.57;
-    return motion.set(3.83*out-.8*up,up*4.76+out*1.14+shrug,
+    motion.set(3.83*out-.8*up,up*4.76+out*1.14+shrug,
       side*(-1.16*out+.56*up));
+    // The arm and waist passes run in the opposite order on a
+    // celebration. Both start the seam at the same shoulder pose,
+    // independent of the previous frame, even on a reverse seek.
+    for(let j=0;j<pins.length;j+=5){
+      const t=pins[j+4];
+      pos.setXYZ(pins[j],pins[j+1]+motion.x*t,pins[j+2]+motion.y*t,pins[j+3]+motion.z*t);
+    }
+    return motion;
   }
   function press(lumbar=false){
     const {x:move,y:lift,z:slide}=vector();
     const strain=.177*move+.108*lift;
-    const stretch=fit.studio?strain:.31+.99*strain;
+    const draw=fit.studio?strain:.53+.91*strain;
+    const held=side<0&&!fit.studio?.91+.36*strain:draw;
     const pressure=cuff?(cuff>42?10.6:12.62)*ramp((axis.x-.39)/.29):0;
     const clear=17.41*fit.sleeve;
-    for(let j=0;j<cloth.length;j+=12){
-      const i=cloth[j],low=lumbar&&cloth[j+2]< -1;
+    for(let j=0;j<cloth.length;j+=13){
+      const i=cloth[j],low=lumbar&&cloth[j+2]< -1,release=cloth[j+12];
       // The pelvis pass has just reset the lower half in player rigs.
       // The studio actors always start from their rest coordinates.
-      const x=low?pos.getX(i):cloth[j+1],y=low?pos.getY(i):cloth[j+2],z=low?pos.getZ(i):cloth[j+3];
-      const w=cloth[j+4],wrinkle=cloth[j+5]*stretch;
+      let x=cloth[j+1],y=cloth[j+2],z=cloth[j+3];
+      if(low){
+        x+=release*(pos.getX(i)-x);
+        y+=release*(pos.getY(i)-y);
+        z+=release*(pos.getZ(i)-z);
+      }
+      const stretch=x>8&&y< -6?held:draw;
+      const w=cloth[j+4],wrinkle=cloth[j+5]*stretch*release;
       pos.setXYZ(i,x+move*w+wrinkle,y+lift*w+(fit.studio?0:.28*wrinkle),z+slide*w+side*wrinkle*.24);
       const nx=low?normal.getX(i):cloth[j+7];
       const ny=low?normal.getY(i):cloth[j+8],nz=low?normal.getZ(i):cloth[j+9];
       const roll=(nx*move+ny*lift+nz*slide)*cloth[j+6];
-      const slope=stretch*(nx+.24*side*nz);
+      const slope=release*stretch*(nx+.24*side*nz);
       normal.setXYZ(i,nx,ny-.014*roll-slope*cloth[j+10],nz-side*(.043*roll+slope*cloth[j+11]));
       // When a fuller chest meets the inside of the raised sleeve,
       // the jersey gives under the arm. Carry the printed panel,
@@ -110,16 +242,41 @@ export function shoulder(upper,fit,side,spread=1,cuff=0){
         const along=X*axis.x+Y*axis.y+Z*axis.z;
         const dy=Y-along*axis.y,dz=Z-along*axis.z,dx=X-along*axis.x;
         const r=Math.sqrt(dx*dx+dy*dy+dz*dz);
-        const u=(clear+9.6-r)/16;
+        // Pressure spreads as it travels down from the sleeve.
+        // Keep the fitted upper chest clear of the turning neck.
+        const reach=(-y+.6*(z-.5*fit.shoulder)-12)/16;
+        const width=16+14*ramp(reach);
+        const u=1+(clear-6.4-r)/width;
         if(u<=0)continue;
-        const load=pressure*ramp((9-y)/13)*ramp((y+54)/16)*ramp((x-9)/12)*ramp((along-cuff+24)/18);
+        const load=release*pressure*ramp((9-y)/13)*ramp((y+54)/16)*ramp((x-9)/12)*ramp((along-cuff+24)/18);
         const shift=load*ramp(u);
-        // Roll the normal with the radial slope of the fold.
-        const angle=u<1?-.375*u*(1-u)*load*(.91*nx+.41*nz)/r:0;
         pos.setX(i,X-.91*shift);
         pos.setZ(i,pos.getZ(i)-.41*shift);
-        normal.setY(i,normal.getY(i)+angle*dy);
-        normal.setZ(i,normal.getZ(i)+angle*dz);
+        // Roll the normal with the radial slope of the fold.
+        if(u>=1)continue;
+        const angle=-6*u*(1-u)*load*(.91*nx+.41*nz)/width;
+        const fall=reach>0&&reach<1?5.25*reach*(1-reach)*(1-u):0;
+        normal.setY(i,normal.getY(i)+angle*(dy/r+fall));
+        normal.setZ(i,normal.getZ(i)+angle*(dz/r-.6*fall));
+      }
+    }
+    // Save the part of the collar that rides on this shoulder.
+    // A second camera may settle it again without a new arm pose.
+    for(const j of carried){
+      const i=band[j];
+      band[j+1]=pos.getX(i);band[j+2]=pos.getY(i);band[j+3]=pos.getZ(i);
+      band[j+4]=normal.getX(i);band[j+5]=normal.getY(i);band[j+6]=normal.getZ(i);
+    }
+    if(palm&&lumbar){
+      // The elbow turns in as the wrist folds across. It stays wide
+      // when he raises the same hand to cup his ear.
+      // Apply to the fresh pelvis pass so reverse seeks cannot accumulate.
+      const cross=ramp((axis.x-.55)/.115)*ramp((axis.z+.34)/.13);
+      if(cross)for(let j=0;j<palm.length;j+=4){
+        const i=palm[j],scale=cross*normal.getX(i);
+        pos.setX(i,pos.getX(i)-cross*palm[j+1]);
+        normal.setY(i,normal.getY(i)+scale*palm[j+2]);
+        normal.setZ(i,normal.getZ(i)+scale*palm[j+3]);
       }
     }
     pos.needsUpdate=normal.needsUpdate=true;
@@ -160,7 +317,12 @@ export function creaseField(x,cs,sn,which,side){
     const tuck=roll(shift,4.29,-1.21)*ramp(.6+.56*cs);
     const sail=roll(x-22.8+17.64*cs+.74*lateral,6.29,1.04)*ramp(.78+.24*lateral);
     const rest=.041*tuck+.038*sail;
-    const press=.057*roll(x-16.3+.67*cs+9.18*lateral,5.71,-1.24)*ramp(.6-.71*lateral)+.039*tuck;
+    // The short side of the raised sleeve gathers against the seam.
+    // Let a shallow counterfold open over the top of the biceps.
+    const gather=roll(x-19.7+11.2*lateral+4.6*cs,4.71,-1.21)*ramp(.34-.69*cs);
+    const arm=roll(x-24.63-7.64*cs+6.4*lateral,5.54,1.15)*ramp(.64+.48*cs);
+    const press=.057*roll(x-16.3+.67*cs+9.18*lateral,5.71,-1.24)*ramp(.6-.71*lateral)
+      +.039*tuck+.064*gather+.039*arm;
     const blend=ramp((52-x)/13);
     return [(hang+rest)*blend,(high+press-rest-hang)*blend];
   }

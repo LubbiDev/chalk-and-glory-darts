@@ -1,7 +1,7 @@
 // A rehearsal is deliberately local. No challenge, timer, score or save
 // is advanced by changing a dart or answering the untimed quick call.
 import { bedToXY, bedValue, SECTORS, SECTOR_INDEX, R_BOARD_EDGE,
-  R_INNER_BULL,R_DOUBLE_IN,R_DOUBLE_OUT,R_TREBLE_IN,R_TREBLE_OUT,R_OUTER_BULL } from '../engine.mjs?v=124';
+  R_INNER_BULL,R_DOUBLE_IN,R_DOUBLE_OUT,R_TREBLE_IN,R_TREBLE_OUT,R_OUTER_BULL } from '../engine.mjs?v=148';
 
 // Each record describes a target, its calculation and one coaching point.
 // A miss replaces an intended target. It never counts as an extra throw.

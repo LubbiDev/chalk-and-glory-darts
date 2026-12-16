@@ -1,5 +1,6 @@
-import {BOARD_MM,R_BOARD_EDGE} from '../engine.mjs?v=124';
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import {BOARD_MM,R_BOARD_EDGE} from '../engine.mjs?v=148';
+import {poseStudyDart} from './geometry.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
 const vec=(...a)=>new T.Vector3(...a);
 
 // Share only the actual game's geometry, materials and environment.
@@ -62,8 +63,8 @@ export function miniStudio({renderer,scene,boardFace,mergedWireMesh,numbers,buil
   const target=new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace,samples:Math.min(2,renderer.capabilities.maxSamples)});
   const data=new Uint8Array(w*h*4);
   const camera=new T.OrthographicCamera(-1,1,.75,-.75,.1,9);
-  function read(ctx,shots=[],lens=camera){
-    surface.forEach(node=>{node.visible=!!shots.length;});
+  function read(ctx,shots=[],lens=camera,unmarked=false){
+    surface.forEach((node,i)=>{node.visible=unmarked?i<2:!!shots.length;});
     contact.forEach((pin,i)=>{
       if(!shots[i])pin.set(500,500);
       else pin.set(shots[i].x/BOARD_MM,shots[i].y/BOARD_MM);
@@ -91,4 +92,82 @@ export function miniStudio({renderer,scene,boardFace,mergedWireMesh,numbers,buil
     stage.clear();
   }
   return {stage,camera,read,dispose};
+}
+
+// Expose just the face at the scoring radius, without the peripheral
+// number ring. For this lesson the rim itself is a selectable control.
+export function studyBoard(options,edge){
+  if(!options)return;
+  const board=document.createElement('canvas');
+  board.width=board.height=1024;
+  const view=miniStudio(options,board);
+  if(!view)return;
+  try{
+    const lens=view.camera;
+    Object.assign(lens,{left:-edge,right:edge,top:edge,bottom:-edge});
+    lens.position.set(0,0,5);
+    lens.updateProjectionMatrix();lens.updateMatrixWorld();
+    if(view.read(board.getContext('2d'),[],lens,true))return board;
+  }finally{view.dispose();}
+}
+
+// A portrait of the player's actual set, seen from the front. Each new
+// landing uses one small off-screen exposure. Cursor moves, ring changes
+// and the impact animation reuse it. Never add a dart to the live scene.
+export function studyArrows({renderer,scene,buildDartMesh}={}){
+  if(!renderer?.capabilities?.isWebGL2||!scene||!buildDartMesh)return;
+  const side=384,half=.79;
+  const rig=new T.Scene();
+  rig.environment=scene.environment;
+  for(const light of scene.children){
+    if(!light.isLight)continue;
+    const lamp=light.clone();
+    lamp.castShadow=false;rig.add(lamp);
+    if(lamp.target)rig.add(lamp.target);
+  }
+  const mesh=buildDartMesh();
+  rig.add(mesh);
+  const lens=new T.OrthographicCamera(-half,half,half,-half,.1,4.5);
+  const target=new T.WebGLRenderTarget(side,side,{colorSpace:T.SRGBColorSpace,samples:Math.min(2,renderer.capabilities.maxSamples)});
+  const raw=new Uint8Array(side*side*4);
+  const faces=new Array(3);
+  function expose(i,pose){
+    const {x,y,dx,dy,roll}=pose;
+    const key=[x,y,dx,dy,roll].join(',');
+    if(faces[i]?.key===key)return faces[i];
+    const gl=renderer.getContext();
+    if(gl.isContextLost()||renderer.xr?.isPresenting||renderer.getRenderTarget()!==null)return;
+    poseStudyDart(mesh,pose);
+    lens.position.set(x,y,4.5);
+    lens.updateMatrixWorld();
+    const colour=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha();
+    try{
+      renderer.setRenderTarget(target);
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)return;
+      renderer.setClearColor(0,0);
+      renderer.render(rig,lens);
+      renderer.readRenderTargetPixels(target,0,0,side,side,raw);
+    }finally{
+      renderer.setRenderTarget(null);
+      renderer.setClearColor(colour,alpha);
+    }
+    if(gl.isContextLost())return;
+    const canvas=faces[i]?.canvas||document.createElement('canvas');
+    canvas.width=canvas.height=side;
+    const g=canvas.getContext('2d'),image=g.createImageData(side,side);
+    let opaque=false;
+    for(let j=0;j<side;j++){
+      const row=raw.subarray(j*side*4,(j+1)*side*4);
+      for(let k=3;k<row.length;k+=4)if(row[k]===255){opaque=true;break;}
+      image.data.set(row,(side-j-1)*side*4);
+    }
+    if(!opaque)return;
+    g.putImageData(image,0,0);
+    return faces[i]={key,canvas,half};
+  }
+  function dispose(){
+    for(const frame of faces)if(frame)frame.canvas.width=frame.canvas.height=1;
+    faces.length=0;target.dispose();rig.clear();
+  }
+  return {expose,dispose};
 }

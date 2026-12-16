@@ -1,5 +1,12 @@
 // Controller navigation only. Polling, input ownership and repeat live at
 // the caller. Menu actions go through the same controls as a keyboard user.
+// A few lesson dialogs contain a playing surface alongside the buttons.
+// Only its active native modal can claim the sticks. Closing a dialog
+// releases its input binding with it.
+const boards=new WeakMap();
+export function bindPadBoard(dialog,handle){boards.set(dialog,handle);}
+export const padBoardFor=dialog=>boards.get(dialog);
+
 const control='button,summary,select,input:is([type=checkbox],[type=radio],[type=range]),[role=button][tabindex]';
 const layers=[
   '#board-retry','#daily-result-backdrop.open','#chalker-modal-backdrop.open',

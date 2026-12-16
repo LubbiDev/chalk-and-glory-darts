@@ -1,9 +1,9 @@
-import {playsFor} from '../game/exhibition.mjs?v=124';
-import {filmBox} from './call-film.mjs?v=124';
-import {finalBroadcast} from './perfect.mjs?v=124';
-import {refreshSpeakers} from './speaker.mjs?v=124';
-import {finishSheet} from './film-study.mjs?v=124';
-import {reviewPlan,reviewClock,followThrough} from '../game/film.mjs?v=124';
+import {playsFor} from '../game/exhibition.mjs?v=148';
+import {filmBox} from './call-film.mjs?v=148';
+import {finalBroadcast} from './perfect.mjs?v=148';
+import {refreshSpeakers} from './speaker.mjs?v=148';
+import {finishSheet} from './film-study.mjs?v=148';
+import {reviewPlan,reviewClock,followThrough} from '../game/film.mjs?v=148';
 
 const names=['Director','Full','Oche','Player','Board','Detail','Front','Side','Reverse'];
 const button=(key,label,content=label)=>`<button type="button" data-cut="${key}" aria-label="${label}">${content}</button>`;
@@ -132,7 +132,7 @@ export function openReview(rival,tempo,audio,film,still,texture,playFrom,story){
       frame&&cam.value==='director'?frame.lens:cam.value;
     // The match camera has room for the release and the double
     // together in landscape. Portrait keeps the full-width cut.
-    const finalWire=story?.wire&&lens==='bed'&&frame.bed===frame.p.featured&&cam.value==='director';
+    const finalWire=(story?.wire||story?.back)&&lens==='bed'&&frame.bed===frame.p.featured&&cam.value==='director';
     if((lens==='close'||finalWire)&&renderSize[0]>=1.46&&screen.clientWidth>=700)lens='split';
     el.classList.toggle('pr-split',lens==='split');
     if(frame)feed.cut(frame.p.bot);
@@ -144,7 +144,8 @@ export function openReview(rival,tempo,audio,film,still,texture,playFrom,story){
     const cutaway=box?.paint(seconds,playing&&rate===1,cam.value==='director',renderSize[1]);
     // Carry the previous public visit across the cut to the next player.
     const stands=frame&&{seconds,frame,previous:story.plans[frame.index-1]};
-    const {angle,dist,returnView}=cutaway?{angle:0,dist:550}:feed.scout(local,...renderSize,lens,orbit,insets,reduced,frame?.p,!playing,stands);
+    const clock=lens==='respect'?frame.p.reaction+Math.min(seconds-story.respect,2.5):local;
+    const {angle,dist,returnView}=cutaway?{angle:0,dist:550}:feed.scout(clock,...renderSize,lens,orbit,insets,reduced,frame?.p,!playing,stands);
     el.classList.toggle('player-left',returnView==='right'||player&&feed.left);
     if((screen.dataset.returnView||'')!==(returnView||'')){
       if(returnView)screen.dataset.returnView=returnView;
@@ -380,7 +381,7 @@ export function openReview(rival,tempo,audio,film,still,texture,playFrom,story){
   observer.observe(screen);
   toggle.focus({preventScroll:true});
   (async()=>{
-    const source=await film(scene,plan.bot,story?.players[1]);
+    const source=await film(scene,story?.players[0]||plan.bot,story?.players[1]);
     if(!el.open){source?.release?.();return;}
     if(!source)throw Error('No preview');
     await box?.prepare();

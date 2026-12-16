@@ -183,3 +183,69 @@ body.left-handed .view-side{transform-box:fill-box;transform-origin:center;trans
   body.phone-landscape:not(.left-handed) .view-walk .view-side{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}
   body.phone-landscape.left-handed .view-walk .view-side{transform:none}
 }
+
+/* Give the three utility links space for a thumb on a phone. */
+#foyer .cl-help>button :is(svg,small){display:none}
+#foyer .cl-help:has(#foyer-loading:not([hidden]))>button{display:none}
+#foyer[data-compact] .cl-help{
+  display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0;
+}
+#foyer[data-compact] .cl-help>button:not([hidden]){
+  display:flex;align-items:center;justify-content:center;gap:.38em;
+  color:#e1e6d9;font-size:clamp(12px,3.46vw,15px);white-space:nowrap;min-height:clamp(36px,7.75dvh,44px);
+}
+#foyer[data-compact] .cl-help>button svg{
+  display:block;width:1.32em;height:1.32em;stroke:#f2c475;fill:none;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+#foyer #club-guide{
+  width:min(92vw,370px);max-height:90dvh;box-sizing:border-box;
+  margin:auto;padding:0 16px 6px;color:var(--club-ivory);
+  background:#061b17;border:1px solid #bd995c;border-radius:5px;
+  box-shadow:0 12px 52px #000b;
+}
+#club-guide::backdrop{background:#000807bd}
+#club-guide header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:0 -16px;padding:6px 6px 6px 16px;border-bottom:1px solid #ffda8844;
+  background:linear-gradient(90deg,#0b1b15,transparent 65%,#030e0bd4),url(matchroom/club.webp) 70% 44%/cover;
+}
+#club-guide h2{margin:0;font:400 24px Anton;text-transform:uppercase;transform:skew(-6deg);text-shadow:1px 2px 6px #000}
+#foyer #club-guide header button{width:44px;height:44px;font:500 27px/1 var(--club-text);color:#ffdf96}
+#foyer #club-guide [data-room]{
+  position:relative;display:block;text-align:left;color:var(--club-ivory);
+  font-size:16px;line-height:1.2;width:100%;padding:9px 14px 9px 0;
+}
+#club-guide [data-room]+[data-room]{border-top:1px solid #fff5d129}
+#foyer #club-guide [data-room]:after{
+  content:"";position:absolute;right:3px;top:43%;width:.42em;height:.42em;
+  color:var(--club-gold);border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);
+}
+#foyer #club-guide [data-room] span{display:none}
+#foyer #club-guide [data-room] b{display:inline;color:var(--club-gold)}
+#club-guide small{display:block;color:#bfdbca;font:600 13px/1.35 var(--club-text);margin-top:3px}
+
+/* The first lesson has the only gold call to action. Make room for two
+   readable lines per tile on a phone. A live fixture keeps its own tags. */
+#foyer[data-compact][data-first] .tour-tiles button{justify-content:end}
+#foyer[data-compact][data-first] .tile-tag,
+#foyer[data-compact][data-first] [data-room=career] small{display:none}
+#foyer[data-compact][data-first] #home-progress{
+  display:block;order:1;text-transform:none;color:inherit;letter-spacing:0;
+  margin:0;padding:0;font:700 1em/1.2 var(--club-text);
+}
+#foyer[data-compact][data-first] #home-progress,
+#foyer[data-compact][data-first] .tour-tiles button small{margin-top:.24em;font-size:clamp(11px,9.6cqi,2dvh)}
+@media(orientation:portrait){
+  #foyer[data-compact][data-first] .tour-tiles button{padding-bottom:3vw}
+  #foyer[data-compact][data-first] .tour-tiles button:after{
+    background:linear-gradient(0deg,#01100df5 7%,#020c0b88 48%,transparent 80%),linear-gradient(97deg,#03141255,transparent)
+  }
+  #foyer[data-compact][data-first] #home-start{min-height:44px;font-size:clamp(16px,4.9vw,23px)}
+  #foyer[data-compact][data-first] #foyer-call>span{font-size:clamp(12px,3.65vw,17px)}
+}
+@media(orientation:landscape){
+  #foyer[data-compact][data-first] #home-progress,
+  #foyer[data-compact][data-first] .tour-tiles button small{margin-top:.14em;font-size:clamp(11px,3.1dvh,14px)}
+  #foyer[data-compact][data-first] .tour-tiles button{padding-block:1.45dvh 2.2dvh}
+}

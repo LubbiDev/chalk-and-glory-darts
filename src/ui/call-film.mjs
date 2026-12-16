@@ -1,9 +1,9 @@
 // The film owns its own playhead. A cue can only speak while its
 // picture is playing in real time. Scrubbing still shows the caption
 // and the matching mouth shape without starting a voice.
-import {articulation,createCommentarySound,recordedCalls} from '../audio/broadcast.mjs?v=124';
-import {createBooth} from '../render/booth.mjs?v=124';
-import {refreshSpeakers} from './speaker.mjs?v=124';
+import {articulation,createCommentarySound,recordedCalls} from '../audio/broadcast.mjs?v=148';
+import {createBooth} from '../render/booth.mjs?v=148';
+import {refreshSpeakers} from './speaker.mjs?v=148';
 
 export function filmBox(root,film,audio,reduced){
   if(film.commentary==='off')return null;
@@ -107,14 +107,14 @@ export function filmBox(root,film,audio,reduced){
     const c=calls.findLast(item=>seconds>=item.start);
     const t=c?seconds-c.start:0;
     const take=say(c,t,playing);
-    const inBox=ready&&director&&((seconds>=press+.55&&seconds<press+1.37)||
-      (seconds>=strike+1.55&&seconds<finish.end+finish.cheer));
+    const inBox=ready&&director&&c&&(film.back?seconds>=film.booth:
+      (seconds>=press+.55&&seconds<press+1.37)||(seconds>=strike+1.55&&seconds<finish.end+finish.cheer));
     let visible=false;
     if(inBox){
       const clock=live===c?sound.clock():null;
       const pos=clock!==null&&Math.abs(t-clock)<.095?clock:t;
       const w=Math.min(width,1536);
-      const id=c.id==='legNine'?'nine':c.id==='reply'?'reply':'setup';
+      const id=film.back?c.id:c.id==='legNine'?'nine':c.id==='reply'?'reply':'setup';
       // Silent cuts follow the script. A recorded pause stays a pause, even on a seek.
       const mouth=take?(take.mouth[Math.floor(pos*60)]||0):articulation(c.line,pos,c.span);
       visible=!!studio.frame({width:w,height:Math.round(w*9/16),speaker:c.speaker,beat:c.beat,

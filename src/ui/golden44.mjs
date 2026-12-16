@@ -1,10 +1,14 @@
 // One board, two darts. The chart is a memory aid, not a restricted
 // checkout table. Practice, spaced recall and actual tests stay separate.
+import {castPortraitUrl} from './trev-portrait.mjs?v=148';
 import { GOLDEN_44,G44_BY_SCORE,GOLDEN_44_FAMILIES,gradeGolden44Exam,
-  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=124';
-import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=124';
-import { chapters,doubleFor,legalPairs,pictureThis,spill,newRound,settleRound,currentCard,
-  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=124';
+  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=148';
+import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=148';
+import { chapters,doubleFor,legalPairs,pictureThis,routeNudge,spill,newRound,settleRound,currentCard,
+  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=148';
+
+import {lastDartDeck,markLastDart,returnsDue,playLeave} from '../game/last-dart.mjs?v=148';
+import {openPlayMiss,lessonPins} from './play-miss.mjs?v=148';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,attr='')=>`<button type="button" data-rb="${action}" ${attr}>${label}</button>`;
@@ -150,7 +154,7 @@ function routePane(score,index,hidden,missed){
     <div class="rb-tip" aria-live="polite">${idea}</div>
     ${note}
     <div class="rb-buttons">${button('fog',hidden?'Show route':'Hide route','id="g44-toggle-fog"') }
-    ${hidden?'':watch}</div>
+    ${hidden?'':missed&&mis?button('last','Play One dart left ›'):watch}</div>
   </section>`};
 }
 
@@ -213,17 +217,22 @@ const laneDots=(round,card)=>round.picks.map((score,i)=>{
   return `<li class="${cls}" aria-label="Finish ${i+1}, ${!hit?'unplayed':hit.clean?'clean':'review'}">${hit?(hit.clean?'✓':'↻'):i+1}</li>`;
 }).join('');
 const choices=[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
-const hintText=(card,first)=>{
-  const score=card.score;
-  const route=G44_BY_SCORE[score].route;
-  if(card.kind==='leave')return `Take ${bedValue(spill(score,route).bed)} away from ${score}.`;
-  if(first){
-    const left=score-bedValue(first),finisher=doubleFor(left);
-    if(finisher)return `${bedLabel(first)} scores ${bedValue(first)}. That leaves ${left}. Aim for ${finisher==='BULL'?'the bull':finisher}.`;
+const helpFor=(score,first,slip,reveal)=>{
+  if(slip){
+    const n=bedValue(slip.bed);
+    const text=reveal?`${slip.bed} scores ${n}. ${score} − ${n} = ${slip.left} left.`:
+      `${slip.bed} scores ${n}. Take 20 off ${score}${n<20?', then add '+(20-n)+' back':''}.`;
+    return {text};
   }
-  return `Kev’s pick is ${routeName(route)}. ${pictureThis(score,route)}`;
+  if(!reveal)return {text:routeNudge(score,first)};
+  const pair=first?[first,doubleFor(score-bedValue(first))]:G44_BY_SCORE[score].route;
+  const text=first?`${score} − ${bedValue(first)} = ${bedValue(pair[1])}. Finish on ${pair[1]==='BULL'?'the bull':pair[1]}.`:
+    `Try ${routeName(pair)}. ${pair.map(bedValue).join(' + ')} = ${score}.`;
+  return {pair,text};
 };
-const slates=([a,b])=>[a,b].map((c,i)=>`<b class="${c?'hit':''}"><small>Dart ${i+1}</small>${c?bedLabel(c):'?'}</b>`).join('');
+const slates=(beds,guide)=>beds.map((bed,i)=>!bed&&guide?
+  `<b class="suggested"><small>Try ${i?'next':'first'}</small>${bedLabel(guide[i])}</b>`:
+  `<b class="${bed?'hit':''}"><small>Dart ${i+1}</small>${bed?bedLabel(bed):'?'}</b>`).join('');
 function entryPad(first,tag,leave){
   if(leave!=null){
     return `<div class="rb-entry">
@@ -233,7 +242,7 @@ function entryPad(first,tag,leave){
     </div>`;
   }
   return `<div class="rb-rings" role="group" aria-label="First ring">
-    ${first?button('undo','‹ First dart')+'<b>Pick the double</b>':
+    ${first?button('undo','‹ First dart')+'<b>Double or bull</b>':
       [['T','Treble'],['D','Double'],['S','Single']].map(([r,l])=>button('ring',l,`data-ring="${r}" aria-pressed="${tag===r}"`)).join('')}
   </div>
   <div class="rb-numbers" role="group" aria-label="${first?'Choose the last dart':'Choose the first dart'}">
@@ -265,10 +274,10 @@ function coach(row,round){
 
 // A short leg against Kev’s marker. The player selects a ring, then the
 // bed itself. We never narrow the choices using the correct arithmetic.
-function play(session,context,book,scope,back){
+function play(session,context,book,selection,back,extra){
   const {listen,replace,body,signal}=session;
-  const round=newRound(book,{family:scope});
-  let first='',second='',tag='T',helped=false,leave='',feedback=null,summary=false,digits='';
+  const round=newRound(book,selection);
+  let first='',second='',tag='T',helped=false,reveal=false,leave='',feedback=null,summary=false,digits='';
   function paint(focus=''){
     const card=feedback||currentCard(round);
     if(!card||summary)return;
@@ -277,12 +286,14 @@ function play(session,context,book,scope,back){
     const league=card.kind==='return'?'Second chance':bonus?'Single miss':`Finish ${Math.min(round.picks.length,round.results.length+(feedback?0:1))} of ${round.picks.length}`;
     const copy=bonus?`You hit ${slip.bed}. One dart left. What’s left to score?`:
       first?'Pick the double or bull that wins the leg.':'Choose your first bed. Leave a finish for the last dart.';
-    const chosen=feedback?.pair||[];
-    const pins=feedback?(bonus?[slip.bed]:chosen):bonus?[slip.bed]:first?[first]:[];
+    const ask=!helped?button('hint','Ask Kev · counts as help','class="rb-ask"'):
+      reveal?'':button('show',bonus?'Show the answer':first?'Show the last dart':'Show the route','class="rb-ask" aria-describedby="rb-cue"');
+    const cue=helped&&!feedback?helpFor(q,first,slip,reveal):{text:copy};
+    const pins=bonus?[slip.bed]:feedback?.pair||cue.pair||(first?[first]:[]);
     const eq=bonus?(feedback?`<b>${slip.bed}</b><i>→</i><b>${slip.left} left</b>`:''):
-      feedback?equation(chosen):'';
+      feedback?equation(feedback.pair):'';
     const show=feedback&&!bonus&&!feedback.ok?`<p class="rb-your">You tried ${bedLabel(first)}${second?' → '+bedLabel(second):''}</p>`:'';
-    const kev=feedback?.clean?'./assets/cast/kev_proud.webp':feedback?.ok?'./assets/cast/kev_hype.webp':'./assets/cast/kev_neutral.webp';
+    const kev=castPortraitUrl('kev',feedback?.clean?'proud':feedback?.ok?'hype':'neutral');
     const screen=`<section class="rb-play" data-state="${feedback?'answer':'call'}">
       <div class="rb-lead"><small>${league}</small><ol class="rb-lights" aria-label="First answers">${laneDots(round,card)}</ol>
       ${button('end','End · Chart','aria-label="End round and open the chart"')}</div>
@@ -292,16 +303,16 @@ function play(session,context,book,scope,back){
             <div><small>${bonus?'Started on':'You need'}</small><strong>${q}</strong></div>
             ${mini(pins)}
           </div>
-          ${eq?`<div class="rb-equation">${eq}</div>`:!bonus?`<div class="rb-slots" aria-live="polite">${slates([first,second])}</div>`:''}
+          ${eq?`<div class="rb-equation">${eq}</div>`:!bonus?`<div class="rb-slots" aria-live="polite">${slates([first,second],cue.pair)}</div>`:''}
           ${show}
-          ${feedback?'':`<p aria-live="polite">${helped?hintText(card,first):copy}</p>${!helped?button('hint','Ask Kev · counts as help','class="rb-ask"'):''}`}
+          ${feedback?'':`<p id="rb-cue" class="${helped?'rb-help':''}" tabindex="-1" aria-live="polite">${cue.text}</p>${ask}`}
         </div>
         <div class="rb-pad">
           ${feedback?`<div class="rb-result" role="status">
             <div class="rb-response"><img src="${kev}" alt="Kev"><div><small>${bonus?'Quick count':feedback.clean?'Clean finish':feedback.ok?'With help':'Have another look'}</small>
             <h3>${reward(feedback,round)}</h3></div></div>
             <p>${feedback.explanation}</p>
-            <i>${feedback.ok?coach(feedback,round):feedback.kind==='pair'?'This finish comes back after two more calls.':'You can practise this finish again.'}</i>
+            <i>${feedback.kind==='pair'&&!feedback.clean?'This finish comes back after two more calls.':feedback.ok?coach(feedback,round):'You can practise this finish again.'}</i>
             ${button('next',round.done?'See results ›':'Next call ›',primary)}
           </div>`:entryPad(first,tag,bonus?leave:null)}
         </div>
@@ -323,6 +334,7 @@ function play(session,context,book,scope,back){
       <div class="rb-finals">${round.results.map(r=>button('study',`<b>${r.score}</b><span>${routeName(r.pair)}</span><small>${r.clean?'✓ First':r.assisted?'Hint':'Review'}</small>`,`data-score="${r.score}"`)).join('')}</div>
       <div class="rb-buttons">${button('again','Play another ›',primary)}${button('end','Back to chart')}
       ${missed.length?button('retry','Try on the board') : ''}</div>
+      ${button('last','One dart left · 3 bonus visits ›')}
     </section>`,'[data-rb="again"]');
   }
   function answer(){
@@ -336,7 +348,7 @@ function play(session,context,book,scope,back){
       first=code;
       // Never ask for a second bed if the first makes a finish impossible.
       if(!doubleFor(currentCard(round).score-bedValue(first)))return answer();
-      tag='D';paint('[data-bed="D20"]');
+      tag='D';reveal=false;paint('[data-bed="D20"]');
     }
     else{second=code;answer();}
   }
@@ -344,7 +356,8 @@ function play(session,context,book,scope,back){
     digits='';
     if(id==='end')return back();
     if(summary){
-      if(id==='again')return back(null,'again');
+      if(id==='last')return extra({recent:round.picks.concat(round.practice.filter(r=>r.kind==='leave').map(r=>r.score))});
+      if(id==='again')return back(null,'again',null,round.picks.filter(n=>n!==feedback.score).concat(feedback.score));
       if(id==='study'){
         const row=round.results.find(r=>r.score===+btn.dataset.score);
         return back(row.score,'study',row.pair);
@@ -355,16 +368,22 @@ function play(session,context,book,scope,back){
     if(feedback){
       if(id!=='next')return;
       if(round.done)return finish();
-      first=second=leave='';tag='T';helped=false;feedback=null;paint();return;
+      first=second=leave='';tag='T';helped=reveal=false;feedback=null;paint();return;
     }
-    if(id==='hint'){helped=true;paint();return;}
+    if(id==='hint'){helped=true;paint('[data-rb="show"]');return;}
+    if(id==='show'){
+      // Bring the suggested bed into view without choosing it for them.
+      const card=currentCard(round);
+      if(!first&&card.kind!=='leave')tag=G44_BY_SCORE[card.score].route[0][0];
+      reveal=true;paint('#rb-cue');return;
+    }
     if(currentCard(round).kind==='leave'){
       if(id==='call'&&leave)return answer();
       if(id==='erase')leave=leave.slice(0,-1);
       else if(/^\d$/.test(id)&&leave.length<3)leave=leave==='0'?id:leave+id;
       paint();return;
     }
-    if(id==='undo'){first='';tag='T';paint();}
+    if(id==='undo'){first='';tag='T';reveal=false;paint();}
     if(id==='ring'&&!first){tag=btn.dataset.ring;paint('[data-ring="'+tag+'"]');}
     if(id==='bed')pick(btn.dataset.bed);
   }
@@ -399,12 +418,64 @@ function play(session,context,book,scope,back){
   paint();
 }
 
+// This board is an optional extra after the chart or Kev's five. The
+// latest first calls survive an early exit. They never count as checkouts.
+function oneLeft(context,book,selection,back){
+  const deck=lastDartDeck(book,selection);
+  function complete(rows,restore=-1){
+    const summary=mount('One dart left',context.onClose);
+    const clean=rows.filter(c=>c.clean).length;
+    const result=row=>row.excellent?
+      row.outcome==='checkout'?bedLabel(row.chosen)+' wins':row.chosen+' for '+bedLabel(row.next):
+      row.slip.end?bedLabel(row.slip.end)+' wins':row.slip.aim+' for '+bedLabel(row.slip.next);
+    function line(row,i){
+      const feedback=row.clean?'✓ First':row.helped?'Clue':row.excellent?'Miscall':'Review';
+      const name=row.hit+' → '+result(row);
+      const chart=button('case',`<b>${row.score}</b><span>${name}</span><small>${feedback}</small>`,
+        `data-case="${i}" aria-label="Review ${row.score} on the chart. ${name}. ${feedback}"`);
+      if(!context.onThrow)return chart;
+      const {q,route}=playLeave(row),target=bedLabel(route[0]);
+      const action=button('throw','Throw '+target,
+        `data-throw="${i}" aria-label="Practise ${target} from ${q[0]} with ${q[1]===1?'one dart':'three darts'}"`);
+      return `<div class="rb-leave">${chart}${action}</div>`;
+    }
+    const note=clean===rows.length?'Three good darts. Three correct calls. All first time.':
+      'Get the dart and the call right first time. Misses and clues come back for practice.';
+    summary.replace(`<section class="rb-section rb-finish rb-last">
+      <div class="rb-verdict"><small>Three visits · First calls</small><h3>${clean} / ${rows.length}</h3>
+      <p>${note}</p></div><h4>${rows.every(c=>c.excellent)?'Your routes':'Suggested routes'}</h4>
+      <div class="rb-finals">${rows.map(line).join('')}</div>
+      <div class="rb-buttons">${button('another','Three more ›',primary)}${button('chart','Back to chart')}</div>
+    </section>`,restore<0?'[data-rb=another]':'[data-throw="'+restore+'"]');
+    summary.listen((id,btn)=>{
+      if(id==='throw'&&context.onThrow){
+        const i=+btn.dataset.throw,exercise=playLeave(rows[i]);
+        summary.accept(context.onThrow,{...exercise,fromCalls:true,
+          pins:exercise.previous?lessonPins(deck[i]):[],
+          back:()=>complete(rows,i)});
+        return;
+      }
+      if(id==='another')return oneLeft(context,book,{recent:deck.map(c=>c.score)},back);
+      if(id==='case')return back(rows[+btn.dataset.case]);
+      if(id==='chart')return back();
+    });
+  }
+  openPlayMiss({stage:'LEVEL_6',board:context.board,studio:context.studio,
+    last:{deck,clue:context.onStudy,complete},
+    onResult:row=>{
+      context.onStudy?.(row.score);
+      markLastDart(book,row);
+      context.mastery?.save();
+    }
+  });
+}
+
 export function openGolden44WallChart(context={}){
   const {mastery,board,activeStampId,onStartExam,onWatchDemo,onSelectStamp,
     onOpenSlate,onOpenFlash,onClose}=context;
   const book=mastery?.data?.practiceBook||readPracticeBook();
   let view=context.view||'chart',selected=G44_BY_SCORE[context.score]?context.score:60;
-  let hidden=false,missed=false,scope=null;
+  let hidden=false,missed=false,selection={},shown,shownLeave;
   let index=Math.max(0,legalPairs(selected).findIndex(pair=>pair[0]===context.firstBed));
   let session;
   function open(){
@@ -417,6 +488,16 @@ export function openGolden44WallChart(context={}){
     const stats=mastery?.getG44ExamStats?.()||{};
     const progress=scheduleSummary(book);
     const review=progress.due?numbered(progress.due,'score')+' due':'Five finishes · no clock';
+    function extra(options){
+      return oneLeft(context,book,options,row=>{
+        view='chart';hidden=false;missed=!!row;
+        if(row){
+          selected=row.score;
+          index=Math.max(0,legalPairs(selected).findIndex(p=>p[0]===row.aim));
+        }
+        open();
+      });
+    }
     const tabs=['chart','stamps','tests'];
     function render(focus='',keep=false){
       const route=routePane(selected,index,hidden,missed);
@@ -430,25 +511,34 @@ export function openGolden44WallChart(context={}){
       ${view==='chart'?`<div class="rb-today"><div><strong>Kev’s round</strong>
         <span>${review}. Misses come back. Any legal checkout counts.</span></div>
         ${!hidden&&selected!==99?button('focus','Practise '+chapters[getGolden44FamilyId(selected)][0]+' ›','data-group="'+getGolden44FamilyId(selected)+'"'):''}
-        <small>${progress.played} / 44 tried</small></div>`:''}`,focus,keep);
+        <small>${progress.played} / 44 tried</small></div>
+        <div class="rb-today rb-extra"><div><strong>One dart left</strong><span>Pick your last dart. Call game shot or the double it would leave.</span></div>
+        ${button('last','Play 3 visits ›')}<small>${returnsDue(book)} due</small></div>`:''}`,focus,keep);
       if(view==='chart'){
-        if(!hidden&&selected!==99)context.onStudy?.(selected);
+        if(!hidden&&selected!==99){
+          shown=selected;
+          shownLeave=missed?spill(selected,legalPairs(selected)[index])?.left:null;
+          context.onStudy?.(selected);
+        }
         mark(body.querySelector('canvas'),board,route.codes);
       }
     }
     if(view==='play'){
-      play(session,context,book,scope,(score,action,pair)=>{
+      play(session,context,book,selection,(score,action,pair,recent)=>{
         view=action==='again'?'play':'chart';
+        if(action==='again')selection={family:selection.family,recent};
         if(score)selected=score;
         index=pair?Math.max(0,legalPairs(selected).findIndex(p=>p[0]===pair[0])):0;
         missed=hidden=false;
         open();
-      });
+      },extra);
       return;
     }
     listen((id,b)=>{
+      const recent=shown?[shown]:[];
+      if(id==='last')return extra(shownLeave?{avoid:shown,avoidLeave:shownLeave}:{recent});
       if(id==='play'||id==='focus'){
-        scope=id==='focus'?b.dataset.group:null;
+        selection={family:id==='focus'?b.dataset.group:null,recent};
         view='play';open();return;
       }
       if(tabs.includes(id)){view=id;render('[data-rb="'+id+'"]');return;}
@@ -474,7 +564,10 @@ export function openGolden44WallChart(context={}){
       index=Number(e.target.value)||0;missed=false;
       render('[data-rb-choice]');
     },{signal});
+    const launch=view==='last';
+    if(launch)view='chart';
     render();
+    if(launch)extra();
   }
   open();
 }

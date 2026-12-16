@@ -1,26 +1,27 @@
-import {headshot} from './portraits.mjs?v=124';
-import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=124';
-import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=124';
-import { academyScout, scoutStats } from '../game/scouts.mjs?v=124';
-import { shortName, sideName, nextPartner } from './bulletin.mjs?v=124';
-import { scoringVisit } from './scorer.mjs?v=124';
-import { cricketPanel } from './festival.mjs?v=124';
-import {phoneHint} from './view-tip.mjs?v=124';
-import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=124';
-import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=124';
-import { reviewVisit } from '../game/film.mjs?v=124';
-import { openForm } from './form-book.mjs?v=124';
-import { average,percent } from '../game/scorecard.mjs?v=124';
-import { legReport } from '../game/review.mjs?v=124';
-import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=124';
+import {headshot} from './portraits.mjs?v=148';
+import {publicThrowScore,visitTurn} from '../game/routine.mjs?v=148';
+import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=148';
+import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=148';
+import { academyScout, scoutStats } from '../game/scouts.mjs?v=148';
+import { shortName, sideName, nextPartner } from './bulletin.mjs?v=148';
+import { scoringVisit } from './scorer.mjs?v=148';
+import { cricketPanel } from './festival.mjs?v=148';
+import {phoneHint} from './view-tip.mjs?v=148';
+import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=148';
+import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=148';
+import { reviewVisit } from '../game/film.mjs?v=148';
+import { openForm } from './form-book.mjs?v=148';
+import { average,percent } from '../game/scorecard.mjs?v=148';
+import { legReport } from '../game/review.mjs?v=148';
+import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=148';
 // A single route through the same ladder, trial and rival selections used by
 // the pause menu. Stage locks and progress always come from the save engine.
-import { BOT_PROFILES, FORM } from '../bots.mjs?v=124';
+import { BOT_PROFILES, FORM } from '../bots.mjs?v=148';
 import {
-  MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, SECTORS, SECTOR_INDEX,
+  MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, R_BOARD_EDGE, SECTORS, SECTOR_INDEX,
   matchTask, resolveMatchDart, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart, getRealOcheAdvice, isBogeyWatchScore, getBogeyCoverInfo,
   R_INNER_BULL, getNeighborSectors, xyToSectorNumber, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT
-} from '../engine.mjs?v=124';
+} from '../engine.mjs?v=148';
 
 export const stations = [
   ['LEVEL_0','Meet the board','Find the numbers, read the rings and finish on a double.'],
@@ -168,25 +169,42 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
     const progress = mastery.isStagePlaced(id) ? 'Placed' : stars ? 'Cleared' : id.startsWith('CHALKER') ? 'One leg' : id==='LEVEL_9'?'Five rivals':
       stamps ? mastery.getStageStampProgress(id).stampsEarned+' / '+stamps.length+' stamps' : pips===8?'Trial ready':pips+' / 8 pips';
     const matchIntro=locked&&id==='LEVEL_9';
-    const gameLabel=miniGame?.label(id);
-    const practice=gameLabel&&stationPractice(mastery.data.practiceBook,id,locked);
+    const book=mastery.data.practiceBook, now=Date.now();
+    const drills=stations.map(([stage])=>{
+      const label=miniGame?.label(stage);
+      return {label,due:label?practiceQueue(book,stage,now).length:0};
+    });
+    const gameLabel=drills[index].label;
+    const practice=gameLabel&&stationPractice(book,id,locked,now);
     const hasPro=chapter===3&&mastery.isChallengeUnlocked('pro_ev');
     const other=hasPro?['masterclass','Pro EV drill']:['test','Skill check'];
     const helper=gameLabel?btn(other[0],other[1]+' ›','cl-guide cl-secondary'):'';
-    const warm=gameLabel?'<button type="button" data-club="mini" class="cl-outline cl-mini"'+
-      (practice?' aria-describedby="cl-result cl-cue"':'')+'>'+gameLabel+'</button>':btn(...other,'cl-outline');
+    const practiseFirst=gameLabel&&locked&&!matchIntro;
+    const warm=gameLabel?'<button type="button" data-club="mini" class="cl-mini '+(practiseFirst?'cl-go':'cl-outline')+'"'+
+      (practice?' aria-describedby="cl-result cl-cue"':'')+'>'+gameLabel+(practiseFirst?' <b>›</b>':'')+'</button>':btn(...other,'cl-outline');
     const label = matchIntro ? 'Play friendly' : locked ? 'View '+level(task.prereqStageId) : id==='LEVEL_9' ? 'Choose rival' :
       id.startsWith('CHALKER')?'Start shift':(stars?'Play again':pips?'Continue':'Play '+level(id));
+    const actions=practiseFirst?warm+btn('start',label,'cl-outline'):btn('start',label+' <b>›</b>','cl-go')+warm;
     return '<section class="cl-hero"><div class="cl-caption">Chapter 0'+(chapter+1)+' &nbsp; / &nbsp; '+groups[chapter]+'</div>'+
       '<h1>'+name+'</h1>'+(practice?
         '<p class="cl-practice"><strong>'+gameLabel+' · <span id="cl-result">'+practice.result+'</span></strong> '+
         '<span id="cl-cue">'+practice.cue+'</span></p>':'<p>'+desc+'</p>')+
       '<div class="cl-detail'+(gameLabel?' has-mini':'')+'">'+(matchIntro ? btn('prerequisite','★ Stars from Level 4 ›','cl-requirement'):locked ? lock+' '+task.reason:mark(stars)+' <span>'+progress+'</span>')+'<span class="cl-helps">'+btn('guide','How to play ›','cl-guide')+helper+'</span></div>'+
-      '<div class="cl-act">'+btn('start',label+' <b>›</b>','cl-go')+warm+btn('practice','My practice','cl-outline')+'</div></section>'+
-      '<section class="cl-ladder"><div class="cl-rail">'+groups.map((name,i)=>btn('chapter'+i,'<em>0'+(i+1)+'</em> '+name,'',chapter===i)).join('')+'</div>'+
+      '<div class="cl-act">'+actions+btn('practice','My practice','cl-outline')+'</div></section>'+
+      '<section class="cl-ladder"><div class="cl-rail">'+groups.map((name,i)=>{
+        const due=drills.slice(i*3,i*3+3).reduce((n,d)=>n+d.due,0);
+        const badge=due?'<span class="cl-due" aria-label="'+due+' due">'+due+'</span>':'';
+        return btn('chapter'+i,'<em>0'+(i+1)+'</em> '+name+badge,'',chapter===i);
+      }).join('')+'</div>'+
       '<div class="cl-pass">'+stations.slice(chapter*3,chapter*3+3).map(([sid,n],i)=>{
-        const open = mastery.isStageUnlocked(sid);
-        return btn('station'+(chapter*3+i),'<small>'+level(sid)+'</small><strong>'+n+'</strong>'+(open?mark(mastery.getStars(sid)):sid==='LEVEL_9'?'<span class="cl-open">Friendly</span>':lock),'',index===chapter*3+i);
+        const at=chapter*3+i,{label,due}=drills[at];
+        const status=mastery.isStageUnlocked(sid)?mark(mastery.getStars(sid)):sid==='LEVEL_9'?'<span class="cl-open">Friendly</span>':lock;
+        const lesson=btn('station'+at,'<small>'+level(sid)+'</small><strong>'+n+'</strong>'+status,'',index===at);
+        if(!label)return lesson;
+        const action=due?'Review':'Practice';
+        return '<div class="cl-stop">'+lesson+'<button type="button" class="cl-drill'+(due?' cl-review':'')+
+          '" data-club="drill'+at+'" aria-label="'+action+' · '+label+(due?' · '+due+' due':'')+'">'+
+          '<span>'+action+' <b aria-hidden="true">›</b></span>'+(due?'<span>'+due+' due</span>':'')+'</button></div>';
       }).join('')+'</div></section>';
   }
   function restricted() {
@@ -218,16 +236,18 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
     const data=mastery.data, r=performer(guest), scores=cupRecord(data,r.id), count=scalps(data);
     screen.style.setProperty('--billing',r.colour);
     const out=reviewVisit(r.id).from;
-    const film=btn('watchFinish','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 19 12 8 19Z"/></svg> <span>Watch film <small>'+out+' finish</small></span>','act-film');
-    const nine=btn('watchNine','<strong>9</strong> <span>Perfect leg<small>Watch &amp; play</small></span>','act-film act-nine');
-    const wire=btn('watchWire','<strong>16</strong> <span>Same double<small>Watch &amp; play</small></span>','act-film act-wire');
-    return '<section class="billboard"><div class="act-print"><img src="'+r.portrait+'" alt=""><div class="act-films" role="group" aria-label="Watch a film">'+nine+wire+film+'</div></div>'+
-      '<div class="act-copy"><div class="cl-caption">Showtime &nbsp; / &nbsp; '+(count===8?'Cup champion':'Exhibition Cup · '+count+' of 8 beaten')+'</div>'+
+    const clip=(key,title,n,image='')=>btn('watch'+key,
+      image+'<span>'+title+' <small><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0 10 5 1 10Z"/></svg>'+n+' finish</small></span>','act-film');
+    const films='<nav class="act-films" aria-label="Watch a film and play the finish">'+
+      clip('Finish','Watch film',out,'<img src="'+r.portrait+'" alt="">')+
+      clip('Nine','Perfect leg',141)+clip('Wire','Same double',104)+clip('Back','He’ll be back',121)+'</nav>';
+    return '<section class="billboard"><div class="act-print"><img src="'+r.portrait+'" alt=""></div>'+
+      '<div class="act-copy"><div class="cl-caption"><span>Showtime &nbsp; / &nbsp; </span>'+(count===8?'Cup champion':'Exhibition Cup · '+count+' of 8 beaten')+'</div>'+
       '<h1>'+r.name+'</h1><div class="act-id">'+r.tier+' &nbsp; / &nbsp; '+scores.wins+'W · '+scores.losses+'L'+(scores.best?' &nbsp; / &nbsp; Best '+scores.best+' darts':'')+'</div>'+
       '<blockquote>“'+(callback(data.ledger,r.id)||r.quote)+'”</blockquote><p>'+r.strategy+'</p>'+
       '<div class="cl-act">'+btn('exhibit','Cup<span> leg</span> · 301 <b>›</b>','cl-go')+btn('pressure','Pressure legs','cl-outline')+btn('directory','All '+rivalCount+' players','cl-outline')+'</div></div></section>'+
       '<nav class="bill-list" aria-label="Choose exhibition opponent">'+BILL.map(x=>btn('guest'+x.id,
-      headshot(x)+'<b>'+x.short+'</b>'+(cupRecord(data,x.id).wins?'<i aria-label="Beaten">★</i>':''),'',guest===x.id)).join('')+'</nav>';
+      headshot(x)+'<b>'+x.short+'</b>'+(cupRecord(data,x.id).wins?'<i aria-label="Beaten">★</i>':''),'',guest===x.id)).join('')+'</nav>'+films;
   }
   function walk() {
     const r = performer(rival)||BOT_PROFILES[rival];
@@ -288,8 +308,8 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       players(null,mastery.data.rivalForm,{pressureBoard:true});
       return;
     }
-    if(id==='watchNine'||id==='watchWire'){
-      players('flash',mastery.data.rivalForm,{watchFinish:id==='watchNine'?'nine':'wire',scoring});
+    if(id==='watchNine'||id==='watchWire'||id==='watchBack'){
+      players('flash',mastery.data.rivalForm,{watchFinish:id==='watchNine'?'nine':id==='watchBack'?'121':'wire',scoring});
       return;
     }
     if(id==='watchFinish'){
@@ -322,14 +342,17 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       launch(null,{masterclass:true});
       return;
     }
-    if (id==='mini') {
+    if (id==='mini'||id.startsWith('drill')) {
+      const shortcut=id!=='mini';
+      if(shortcut)choose(Number(id.slice(5)));
       const stage=stations[index][0];
-      // Go straight to the question before the chart can give it away.
-      const due=stage==='LEVEL_6'&&practiceQueue(mastery.data.practiceBook,stage).length;
+      // The row starts a round. Keep the chart available on the full
+      // station, but never show a due answer before asking for it.
+      const play=stage==='LEVEL_6'&&(shortcut||practiceQueue(mastery.data.practiceBook,stage).length);
       return miniGame?.open(stage,()=>{
         if(!screen.open||page!=='career'||stations[index][0]!==stage)return;
-        render();screen.querySelector('[data-club="mini"]')?.focus({preventScroll:true});
-      },due?{view:'play'}:{});
+        render();screen.querySelector('[data-club="'+id+'"]')?.focus({preventScroll:true});
+      },play?{view:'play'}:{});
     }
     if (id==='practice') {
       const focus=Object.values(mastery.data.notebook).some(row=>row.missed || row.due?.at<=Date.now());
@@ -367,7 +390,11 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
     if(page==='walk')return;
     e.preventDefault();
     const step = e.key==='ArrowRight'?1:-1;
-    if(page==='career') choose(index+step);
+    if(page==='career'){
+      const drill=e.target.dataset.club?.startsWith('drill');
+      choose((drill?Number(e.target.dataset.club.slice(5)):index)+step);
+      if(drill)return screen.querySelector('[data-club="drill'+index+'"]')?.focus({preventScroll:true});
+    }
     else if(page==='events'){
       if(category==='night')night=nights[(nights.findIndex(n=>n.id===night)+nights.length+step)%nights.length].id;
       else category=category==='cup'?'league':'cup';
@@ -389,12 +416,12 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       players(id,mastery.data.rivalForm,{pressureBoard:true,scoring});
     },
     watch(id){
-      const feature=id==='nine'||id==='wire'?id:null;
+      const feature=['nine','wire','121'].includes(id)?id:null;
       if(feature)id='flash';
       if(!reviewVisit(id)||screen.open)return;
       const onBill=BILL.some(r=>r.id===id);
       this.show('show',mastery.data.lastStage,onBill?{act:id}:undefined);
-      const door=screen.querySelector(feature==='nine'?'[data-club=watchNine]':feature==='wire'?'[data-club=watchWire]':onBill?'[data-club=watchFinish]':'[data-club=directory]');
+      const door=screen.querySelector(feature==='nine'?'[data-club=watchNine]':feature==='wire'?'[data-club=watchWire]':feature==='121'?'[data-club=watchBack]':onBill?'[data-club=watchFinish]':'[data-club=directory]');
       door?.focus({preventScroll:true});
       players(id,mastery.data.rivalForm,{watchFinish:feature||true,scoring});
     },
@@ -452,7 +479,18 @@ function chosenOut(score,darts,bed,prize){
 // The prompt is about the dart still in hand. Only offer an example
 // on a public score. The bridge and the marking pad own their own tasks.
 export function throwPrompt(score,darts,opened,auto,fav,recovery=false,prize='leg',screened=null){
+  // A blind finish must not disclose the exception at fifty.
+  if(opened&&!fav&&score===50)return darts===1?'Last dart. Find the out.':darts+' darts left. Find the out.';
   const choice=screened?.selected;
+  if(opened&&fav&&darts===3&&score>110&&score<=170&&isCheckoutable3Dart(score)){
+    if(selectable.test(choice))return chosenOut(score,3,choice,prize);
+    const goal=score+' for the '+prize+'.';
+    if(screened?.opponent&&isCheckoutable1Dart(screened.waiting)){
+      const bed=screened.waiting===40?'tops':screened.waiting===50?'the bull':outBed(screened.waiting);
+      return screened.opponent+' wants '+bed+'. '+goal;
+    }
+    return goal+' Pick your opener.';
+  }
   if(opened && fav && score>=2 && score<=110 && [1,2,3].includes(darts) && selectable.test(choice)){
     return chosenOut(score,darts,choice,prize);
   }
@@ -540,7 +578,7 @@ export function matchView(ch, m, rival, format) {
   const turn = !!ch.onOche && !['oche_prep','mark_rival'].includes(ch.phase);
   const marking = !auto&&ch.phase==='mark_rival';
   const away = (turn&&!ch.teamMate) || marking;
-  const visible=auto?Number.isFinite(ch.liveRem):!ch.noPeekFdi&&ch.liveRem<=189&&ch.darts.length<3;
+  const visible=publicThrowScore(ch,auto);
   const score = ch.phase==='throw' && !away && visible && !ch.bust
     ? ch.liveRem : m.playerScore;
   // A recovery question starts immediately before the miss. Keep the
@@ -587,6 +625,28 @@ export function seriesScore(match,format){
     match.doubleIn?'Double in & out':'Double out';
   return {columns,goal};
 }
+// Only a player's current turn can advertise a waiting opponent.
+// Never infer a score from the bot's hidden reply or a pending call.
+export function atTheBoard(state){
+  if(state.hintMode==='blind'||visitTurn(state)!=='ready')return null;
+  const {challenge:c,match501:m}=state;
+  const score=m.rivalScore,auto=m.event?.kind==='friendly'&&m.event.scoring==='auto';
+  const line=!Number.isInteger(score)||score<2||score>170||m.doubleIn&&!m.rivalIsIn?''
+    :isCheckoutable1Dart(score)?score===50?'On bull':'On D'+score/2
+    :isCheckoutable3Dart(score)?'On a finish':'';
+  const home=publicThrowScore(c,auto)?c.liveRem:null;
+  const chance=!!home&&m.playerIsIn&&isCheckoutable1Dart(home);
+  // The desk calls the running visit. Use the change on the scoreboard
+  // so a single before the opening double never counts. When players
+  // keep their own score, let them do this sum before it's displayed.
+  const last=auto&&m.review?.at(-1);
+  const scored=c.startScore-home;
+  const confirmed=last&&c.darts.length&&home>1&&m.playerIsIn&&
+    last.left===4-c.darts.length&&last.hit===c.darts.at(-1)&&
+    last.after===home&&!last.bust&&Number.isInteger(scored)&&
+    scored>=0&&scored<=60*c.darts.length;
+  return {line,chance,visit:confirmed?scored:null};
+}
 const scorePanel = globalThis.document?.getElementById('tv-score');
 const report = globalThis.document?.getElementById('tv-results');
 let lastFrame = '';
@@ -599,7 +659,7 @@ export function updateBroadcast(state, rival) {
   const kind = visible && ch.kind==='match501' ? 'match' : visible && ch.kind==='countdown301' ? 'countdown' : '';
   if (!kind && !lastFrame) return;
   const m=state.match501;
-  const frame = kind && [kind, m.event?.index,m.event?.scoring, ch.actor, m.festival?.kind,m.festival?.visit.length,ch.bust, ch.banter, m.visitNum, state.matchFormat,state.matchGame,rival.id, ch.phase, ch.darts?.join(),ch.onOche?.join(),ch.countAway,ch.awayLive,ch.rivalVisitDarts?.join(),ch.startScore,ch.liveRem,ch.missPromptFrom,ch.replySaved,ch.rivalMarked,ch.noPeekFdi?.sum,m.playerScore,m.rivalScore,m.legNum,m.finished,m.playerIsIn,m.rivalIsIn,m.rivalFlow,m.legsYou,m.legsRival,state.leg301.visitsDone].join('|');
+  const frame = kind && [kind, state.busy,state.dartsLeft,state.hintMode,m.event?.index,m.event?.scoring, ch.actor, m.festival?.kind,m.festival?.visit.length,ch.bust, ch.banter, m.visitNum, state.matchFormat,state.matchGame,rival.id, ch.phase, ch.darts?.join(),ch.onOche?.join(),ch.countAway,ch.awayLive,ch.rivalVisitDarts?.join(),ch.startScore,ch.liveRem,ch.missPromptFrom,ch.replySaved,ch.rivalMarked,ch.noPeekFdi?.sum,m.playerScore,m.rivalScore,m.legNum,m.finished,m.playerIsIn,m.rivalIsIn,m.rivalFlow,m.legsYou,m.legsRival,state.leg301.visitsDone].join('|');
   if (frame===lastFrame) return;
   lastFrame=frame;
   const quip=document.getElementById('tv-quip');
@@ -620,6 +680,7 @@ export function updateBroadcast(state, rival) {
   const turn=ch.onOche && !['mark_rival','oche_prep'].includes(ch.phase);
   if (turn) document.body.dataset.tvThrow='rival';
   else if (ch.phase==='throw' && !ch.noPeekFdi) document.body.dataset.tvThrow='player';
+  const live=duel?atTheBoard(state):null;
   const tray = [0,1,2].map(i=>'<i class="'+(shots?.[i]?'hit':'')+'">'+(shots?.[i]||'–')+'</i>').join('');
   const {columns,goal}=duel?seriesScore(m,state.matchFormat):{columns:[],goal:'Countdown'};
   const who=(pair&&ch.teamMate?ch.actor:duel?'You':'From');
@@ -633,7 +694,7 @@ export function updateBroadcast(state, rival) {
       (ch.liveRem>189 || shots.length===3)));
   const showingStart=unmarked || ch.phase==='miss_check' || ((ch.phase==='chalk_visit'||ch.phase==='chalk_rem') && home===ch.startScore);
   const first=showingStart&&duel?'From':summer?'Points':pair?squad?'Home':'Our pair':duel?m.doubleIn&&!m.playerIsIn?'Double in':'To go':'Chalk';
-  const caption=duel&&scoringVisit(state)
+  const caption=live?.visit!=null?'This visit · '+live.visit:duel&&scoringVisit(state)
     ?leg.replace(/(Set|Leg) (\d+)/g,'$1&nbsp;$2')+' &nbsp; / &nbsp; Visit&nbsp;'+(ch.phase==='mark_rival'?m.rivalRows?.length||1:m.visitNum)
     :counting&&turn?'From '+awayScore+' &nbsp; / &nbsp; Count '+name:unmarked ? (duel?'Visit '+m.visitNum:leg)+' &nbsp; / &nbsp; Pending' : leg+' &nbsp; / &nbsp; '+status;
   const span=(name,label,i)=>{
@@ -642,10 +703,14 @@ export function updateBroadcast(state, rival) {
   };
   const cell=i=>columns.map(c=>`<em>${c.score[i]}</em>`).join('');
   const title=`<div class="tv-target"><u>${goal}</u>${columns.map(c=>`<em>${c.title}</em>`).join('')}<em>${summer?'Pts':showingStart||counting?'From':duel?'Left':'Chalk'}</em></div>`;
+  const picture=live&&rival.portrait&&columns.length===0?headshot(rival):'';
+  scorePanel.toggleAttribute('data-threat',!!live?.line);
+  scorePanel.toggleAttribute('data-out',!!live?.chance);
+  scorePanel.toggleAttribute('data-sum',live?.visit!=null);
   scorePanel.innerHTML=title+
     `<div class="tv-home">${span(who,first,0)}${cell(0)}<b${showingStart?' aria-label="'+(ch.phase==='miss_check'?'Before this dart, ':'Visit started on ')+home+', score pending"':''}>${home}</b></div>`+
     `<div class="tv-centre"><small>${caption}</small><div>${tray}</div></div>`+
-    `<div class="tv-away"><b${counting?' aria-label="Visit started on '+awayScore+', score pending"':''}>${awayScore}</b>${cell(1)}${span(name,tag,1)}</div>`;
+    `<div class="tv-away"><b${counting?' aria-label="Visit started on '+awayScore+', score pending"':''}>${awayScore}</b>${cell(1)}${picture}${span(name,live?.line||tag,1)}</div>`;
   scorePanel.toggleAttribute('data-pending',unmarked);
   // The tray refreshes on impact, even while the turn clock is paused.
   // Keep the space reserved until a new throw or question owns the clock.
@@ -673,12 +738,23 @@ export function finishLine(m,ch,won) {
   // Credit the visit's score, not every bed thrown before doubling in.
   return {total:total>0&&total<=170?total:sum,beds,label:'out'};
 }
+// A friendly challenge opens on two starting scores. At the finish
+// show the live position of the thrower who did not get back in.
+export function closingLine(m,won,rival){
+  const day=m.event;
+  if(!day?.situation&&!day?.filmLeg)return day?.round;
+  const rest=won?m.rivalScore:m.playerScore;
+  if(!Number.isInteger(rest)||rest<2)return 'Single leg';
+  return (won?rival.short:'You')+' had '+rest+' left';
+}
 export function presentResult(el, opts, state) {
   const m = state.match501;
   const match=opts.rival && m.finished && state.challenge?.kind==='match501';
   const assisted=match&&m.festival&&Number.isInteger(m.chalkAssisted)?m.chalkAssisted:0;
   const style=match?'match':opts.award?'award':'note';
   el.dataset.style=style;
+  const pressure=match&&opts.pressure;
+  el.toggleAttribute('data-pressure',!!pressure);
   el.classList.remove('report-open');
   el.querySelector('.act-last')?.remove();
   el.querySelector('.leg-insight')?.remove();
@@ -698,7 +774,7 @@ export function presentResult(el, opts, state) {
       if(opts.complete) heading='Cup champion';
     }
     if(m.event){
-      strap=m.event.title+' &nbsp; / &nbsp; '+m.event.round;
+      strap=m.event.title+' &nbsp; / &nbsp; '+closingLine(m,won,r);
       heading=opts.headline||heading;
     }
     const tour=m.event?.kind==='tour';
@@ -719,7 +795,9 @@ export function presentResult(el, opts, state) {
     const t=m.scorecard?.totals||m;
     const label=m.scorecard?'Darts · '+m.scorecard.cards.length+' legs':
       m.event?.rule?.multi?'Game darts':m.event?.rule?.legs>1?'Leg darts':'Your darts';
-    stats=[[label,t.dartsThrown],['3-dart avg',average(t.totalScored,t.dartsThrown)],['Doubles',t.doubleHits+'/'+t.doubleAttempts],['Chalk',pct(t.chalkOk,t.chalkAttempts)],['Routes',pct(t.auditGood,t.auditTotal)]];
+    stats=[[label,t.dartsThrown],['3-dart avg',average(t.totalScored,t.dartsThrown)],['Doubles',t.doubleHits+'/'+t.doubleAttempts]];
+    if(t.chalkAttempts)stats.push(['Chalk',pct(t.chalkOk,t.chalkAttempts)]);
+    if(t.auditTotal)stats.push(['Routes',pct(t.auditGood,t.auditTotal)]);
     if(m.festival){
       const [me,them]=m.festival.sides;
       const closed=side=>side.marks.filter(n=>n===3).length;
@@ -741,12 +819,26 @@ export function presentResult(el, opts, state) {
     const summary=legReport(m.review,m.chalkAttempts,m.chalkOk,assisted);
     const note=document.createElement('aside');
     note.className='leg-insight';
-    note.innerHTML='<b>'+(m.scorecard?'Last leg · ':'')+summary.hits+' / '+m.review.length+' on target</b><span>'+summary.focus+'</span>';
+    if(pressure?.math){
+      const label=document.createElement('b'),out=document.createElement('span');
+      label.textContent=pressure.who;
+      out.textContent=pressure.math;
+      note.append(label,out);
+    }else note.innerHTML='<b>'+(m.scorecard?'Last leg · ':'')+summary.hits+' / '+m.review.length+' on target</b><span>'+summary.focus+'</span>';
     report.after(note);
   }
   if(opts.news){
     const q=document.createElement('div');q.className='act-last';
-    if(m.event?.kind==='tour'&&opts.news.includes(' / ')){
+    if(pressure){
+      const progress=document.createElement('b'),track=document.createElement('i'),record=document.createElement('span');
+      progress.textContent=pressure.beaten+' / '+pressure.field+' beaten';
+      track.setAttribute('aria-hidden','true');
+      track.style.setProperty('--total',pressure.field);
+      track.style.setProperty('--beaten',pressure.beaten);
+      record.textContent=opts.news;
+      q.classList.toggle('new-win',pressure.first);
+      q.append(progress,track,record);
+    }else if(m.event?.kind==='tour'&&opts.news.includes(' / ')){
       q.classList.add('tour-news');
       for(const item of opts.news.split(' / ')){
         const part=document.createElement('span');
@@ -783,7 +875,7 @@ export function presentResult(el, opts, state) {
 // Small, optional recall checks in the lesson itself. Deliberately independent
 // of the timed practice queue, hints, earned stars and difficulty adjustment.
 export const recall = [
-  ['Which ring doubles 16?', ['Inner thin','Outer thin'],1,'The outside ring doubles 16 to 32.'],
+  ['Which ring doubles 20?', ['Inner thin','Outer thin'],1,'Double 20 scores 40.'],
   ['One dart for 36?', ['D18','D16'],0,'Half of 36 is 18. Double 18 wins.'],
   ['How much is treble 19?', ['47','57'],1,'Three twenties less three gives 57.'],
   ['T20 + S19 + S1?', ['79','80'],1,'Pair 19 and 1 for 20. Add 60.'],
@@ -794,44 +886,62 @@ export const recall = [
   ['Which is a three-dart out?', ['169','170'],1,'Two treble 20s and the bull make 170.'],
   ['40 left. S20 leaves…', ['D10','D20'],0,'Single 20 leaves 20, so switch to double 10.'],
 ];
-// Close-up of the lower left of the live board, one SVG unit per mm.
-// The labels and the actual beds share the same two keyboard controls.
+// The opening example and the first real question both use the top of 20.
+// One SVG unit is a board mm. Either the label or the bed answers the question.
+const firstFace={x:82,y:218,w:304,h:166};
 function ringQuestion(question) {
-  const sector=SECTOR_INDEX[16];
-  const at=(i,r)=>{
-    const angle=i*2*Math.PI/SECTORS.length;
-    return [(199+Math.sin(angle)*r/BOARD_MM).toFixed(1),(-29-Math.cos(angle)*r/BOARD_MM).toFixed(1)];
-  };
-  const radii=[R_OUTER_BULL,R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT];
-  const wedges=SECTORS.map((n,i)=>{
-    if (Math.abs(i-sector)>3) return '';
-    const beds=radii.slice(1).map((r,k)=>{
-      const inner=radii[k], outerArc=r/BOARD_MM, innerArc=inner/BOARD_MM;
-      const fill=k%2 ? i%2?'#128344':'#c72522' : i%2?'#edd7b2':'#181615';
-      return `<path fill="${fill}" d="M${at(i-.5,r)} A${outerArc} ${outerArc} 0 0 1 ${at(i+.5,r)}
-        L${at(i+.5,inner)} A${innerArc} ${innerArc} 0 0 0 ${at(i-.5,inner)}Z"/>`;
-    }).join('');
-    const [x,y]=at(i,(n===16?200:195)*BOARD_MM);
-    return `<g opacity="${n===16?1:.69}">${beds}<text x="${x}" y="${y}" fill="#fff3cc">${n}</text></g>`;
-  }).join('');
-  const points=[at(sector,(R_TREBLE_IN+R_TREBLE_OUT)/2),at(sector,(R_DOUBLE_IN+R_DOUBLE_OUT)/2)];
-  const buttons=points.map(([x,y],i)=>`
-    <button type="button" data-answer="${i}" style="--x:${100*x/304}%;--y:${100*y/144}%">
-      ${i?'Outer':'Inner'} ring
-      <span class="tv-ring-hit" aria-hidden="true"><b>${bedValue(i?'D16':'T16')}</b></span>
-    </button>`).join('');
+  const {x,y,w,h}=firstFace;
+  const bands=[R_DOUBLE_IN+R_DOUBLE_OUT,R_TREBLE_IN+R_TREBLE_OUT];
+  const buttons=bands.map((diameter,i)=>{
+    const offset=100*(y-diameter/(2*BOARD_MM))/h;
+    return `<button type="button" style="--band:${offset}%" data-answer="${1-i}">
+      ${i?'Inner':'Outer'} ring<span class="tv-ring-hit" aria-hidden="true"></span>
+    </button>`;
+  });
   return `<div class="tv-recall tv-rings" data-recall="0">
     <strong>${question}</strong>
-    <figure aria-label="16 sits below 8 and above 7. Both thin rings are green.">
-      <svg viewBox="0 0 304 144" aria-hidden="true">
-        <g stroke="#f6e6c7" stroke-width=".94">${wedges}</g>
-        <path d="M${points[0]} H159 L166 36 H204 M${points[1]} H93 L133 108 H204" fill="none"/>
+    <figure aria-label="20 is at the top, between 5 and 1. Both thin strips are red.">
+      <canvas width="${w*3}" height="${h*3}" aria-hidden="true"></canvas>
+      <svg viewBox="0 0 ${w} ${h}" aria-hidden="true" preserveAspectRatio="none">
+        ${[-1,0,1].map(i=>{
+          const [dx,dy]=rulePoint(i,194);
+          return `<text x="${x+dx}" y="${y+dy}">${SECTORS[(20+i)%20]}</text>`;
+        }).join('')}
+        ${bands.map(d=>{
+          const v=y-d/(2*BOARD_MM);
+          return `<g class="first-band"><path d="M${x+4} ${v} H186"/><circle cx="${x}" cy="${v}" r="3.1"/></g>`;
+        }).join('')}
       </svg>
-      ${buttons}
+      ${buttons.join('')}
     </figure>
-    <p role="status" aria-live="polite">Outer ring doubles. Inner ring trebles.</p>
+    <p role="status" aria-live="polite">Look for the red strip nearest the 20.</p>
   </div>`;
 }
+
+function drawFirstFace(canvas,texture){
+  const {x,y,w,h}=firstFace;
+  const c=canvas.getContext('2d'),edge=R_BOARD_EDGE/BOARD_MM;
+  c.scale(canvas.width/w,canvas.height/h);
+  c.translate(x,y);
+  c.fillStyle='#111311';c.fillRect(-x,-y,w,h);
+  c.save();
+  c.beginPath();c.arc(0,0,R_DOUBLE_OUT/BOARD_MM,0,Math.PI*2);c.clip();
+  c.drawImage(texture,-edge,-edge,edge*2,edge*2);
+  c.restore();
+  // Brushed wires on the actual crop, with the neighbouring wedges subdued.
+  c.strokeStyle='#e9dabc';c.lineWidth=1.2;
+  for(let i=-3;i<=4;i++){
+    const d=ruleBed(i,R_OUTER_BULL/BOARD_MM,R_DOUBLE_OUT/BOARD_MM);
+    const path=new Path2D(d);
+    if(i){c.fillStyle='#09130f66';c.fill(path);}
+    c.stroke(path);
+  }
+  for(const r of [R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT]){
+    c.beginPath();c.arc(0,0,r/BOARD_MM,0,Math.PI*2);c.stroke();
+  }
+  c.beginPath();c.arc(0,0,213,0,Math.PI*2);c.strokeStyle='#b39055';c.stroke();
+}
+
 export function recallCard(id) {
   if (!/^LEVEL_[0-9]$/.test(id)) return '';
   const n=Number(id.slice(-1)), [question,choices]=recall[n];
@@ -847,16 +957,13 @@ export function answerRecall(button, audio) {
   // A practice card can give a method for a retry without choosing
   // the other answer for the player. Never award points here.
   const retry=!right&&root.dataset.retry;
-  const line=retry ? retry : rings ? (right?'Double 16 = 32. Spot on!':'Treble 16 = 48. Try the outer ring.') :
+  const line=retry ? retry : rings ? (right?'Spot on! Double 20 scores 40.':'Treble 20 scores 60. Try the outer ring.') :
     right?'Spot on. '+explanation:'It’s '+choices[correct]+'. '+explanation;
   for (const card of document.querySelectorAll('[data-recall="'+root.dataset.recall+'"]')) {
     for (const b of card.querySelectorAll('[data-answer]')) {
       const selected=b.dataset.answer===button.dataset.answer;
       if ((rings||retry) && !selected) delete b.dataset.grade;
       else b.dataset.grade=Number(b.dataset.answer)===correct?'correct':right?'':'wrong';
-      if (rings && b===button) {
-        for (const flash of b.querySelector('.tv-ring-hit b').getAnimations()) flash.currentTime=0;
-      }
     }
     card.querySelector('p').textContent=line;
   }
@@ -939,10 +1046,11 @@ function finishStudy(k) {
   </svg>`;
 }
 
-// Both views share local selections, including when a player rotates the phone.
-// No state, hints or progress from the assessed board enter these examples.
-export function illustrateBoardRules(theater,cards) {
-  const views=['.theater-slide-card','.t-card'].map(selector=>theater.querySelectorAll(selector));
+// A single deck keeps each choice on rotation, without touching practice.
+export function illustrateBoardRules(theater,ctx,texture,move) {
+  const deck=theater.querySelector('#theater-deck'),pages=theater.querySelector('#theater-pager');
+  const cards=ctx.lesson.cards,views=deck.querySelectorAll('.theater-slide-card');
+  drawFirstFace(deck.querySelector('.tv-rings canvas'),texture);
   const data=[
     {key:'rings',choices:['Single','Double','Treble'],start:1,
       copy:'Wide beds score once. The thin outer ring doubles the number. The inner one trebles it.', draw:ringStudy},
@@ -953,7 +1061,7 @@ export function illustrateBoardRules(theater,cards) {
       bust:'No double scores one. The visit ends and you go back to 17.'}
   ];
   data.forEach((rule,i)=>{
-    const pair=views.map(v=>v[i]);
+    const el=views[i];
     const buttons=rule.choices?
       rule.choices.map((label,j)=>`<button type="button" data-pick="${j}">${label}</button>`).join(''):
       `<button type="button" data-step="-1" aria-label="Move anticlockwise">‹</button><b aria-hidden="true"></b><button type="button" data-step="1" aria-label="Move clockwise">›</button>`;
@@ -961,37 +1069,75 @@ export function illustrateBoardRules(theater,cards) {
     const paint=n=>{
       chosen=n;
       const art=rule.draw(chosen);
-      for(const el of pair){
-        el.querySelector('figure').innerHTML=art;
-        el.querySelector('p').textContent=chosen&&rule.bust?rule.bust:rule.copy;
-        for(const b of el.querySelectorAll('[data-pick]'))b.setAttribute('aria-pressed',String(Number(b.dataset.pick)===chosen));
-        if(!rule.choices){
-          const [l,r]=getNeighborSectors(chosen);
-          el.querySelector('b').innerHTML=`${l} <em>${chosen}</em> ${r}`;
-        }
+      el.querySelector('figure').innerHTML=art;
+      el.querySelector('p').textContent=chosen&&rule.bust?rule.bust:rule.copy;
+      for(const b of el.querySelectorAll('[data-pick]'))b.setAttribute('aria-pressed',String(Number(b.dataset.pick)===chosen));
+      if(!rule.choices){
+        const [l,r]=getNeighborSectors(chosen);
+        el.querySelector('b').innerHTML=`${l} <em>${chosen}</em> ${r}`;
       }
     };
-    for(const el of pair){
-      el.innerHTML=`<div class="tv-rule" data-rule="${rule.key}">
-        <h3><small>0${i+1}</small> ${cards[i].title}</h3><p></p>
-        <figure aria-live="polite" aria-atomic="true"></figure><div class="tr-buttons">${buttons}</div>
-      </div>`;
-      el.addEventListener('click',e=>{
-        const b=e.target.closest('button');
-        if(e.target.hasAttribute('data-bed'))return paint(Number(e.target.dataset.bed));
-        if(b?.hasAttribute('data-pick'))paint(Number(b.dataset.pick));
-        else if(b?.hasAttribute('data-step'))paint(SECTORS[(SECTOR_INDEX[chosen]+Number(b.dataset.step)+SECTORS.length)%SECTORS.length]);
-        else if(!rule.choices){
-          const svg=e.target.closest('svg');
-          if(!svg)return;
-          const pointer=svg.createSVGPoint();
-          pointer.x=e.clientX;pointer.y=e.clientY;
-          const p=pointer.matrixTransform(svg.getScreenCTM().inverse());
-          const sector=xyToSectorNumber(p.x*BOARD_MM,-p.y*BOARD_MM);
-          if(sector)paint(sector);
-        }
-      });
-    }
+    el.innerHTML=`<div class="tv-rule" data-rule="${rule.key}">
+      <h3><small>0${i+1}</small> ${cards[i].title}</h3><p></p>
+      <figure aria-live="polite" aria-atomic="true"></figure><div class="tr-buttons">${buttons}</div>
+    </div>`;
+    el.addEventListener('click',e=>{
+      const b=e.target.closest('button');
+      if(e.target.hasAttribute('data-bed'))return paint(Number(e.target.dataset.bed));
+      if(b?.hasAttribute('data-pick'))paint(Number(b.dataset.pick));
+      else if(b?.hasAttribute('data-step'))paint(SECTORS[(SECTOR_INDEX[chosen]+Number(b.dataset.step)+SECTORS.length)%SECTORS.length]);
+      else if(!rule.choices){
+        const svg=e.target.closest('svg');
+        if(!svg)return;
+        const pointer=svg.createSVGPoint();
+        pointer.x=e.clientX;pointer.y=e.clientY;
+        const p=pointer.matrixTransform(svg.getScreenCTM().inverse());
+        const sector=xyToSectorNumber(p.x*BOARD_MM,-p.y*BOARD_MM);
+        if(sector)paint(sector);
+      }
+    });
     paint(chosen);
   });
+  const topics=['Quiz','Rings','Numbers','Finish'];
+  pages.innerHTML=topics.map((name,i)=>
+    `<button type="button" data-tslide="${i}">${name}</button>`).join('')+
+    '<button type="button" data-tmact="next" aria-label="Next illustration">›</button>';
+  const last=pages.lastElementChild;
+  const controls=new AbortController();
+  pages.setAttribute('role','group');
+  theater.tabIndex=-1;
+  function sync(){
+    const idx=ctx.slideIdx;
+    for(const [i,page] of Array.from(deck.children).entries()){
+      if(i!==idx&&page.contains(document.activeElement))pages.children[idx].focus({preventScroll:true});
+      page.inert=i!==idx;
+      pages.children[i].setAttribute('aria-current',i===idx?'page':'false');
+    }
+    last.disabled=idx===topics.length-1;
+  }
+  pages.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(b)move(b===last?ctx.slideIdx+1:Number(b.dataset.tslide));
+  },{signal:controls.signal});
+  theater.addEventListener('keydown',e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.key==='Tab'){
+      const list=[...theater.querySelectorAll('button:enabled')].filter(b=>b.offsetWidth&&!b.closest('[inert]'));
+      const i=list.indexOf(document.activeElement);
+      if(i<0||(e.shiftKey?i===0:i===list.length-1)){
+        e.preventDefault();list[e.shiftKey?list.length-1:0].focus();
+      }
+    }
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();e.stopPropagation();
+      move(ctx.slideIdx+(e.key==='ArrowLeft'?-1:1));
+      pages.children[ctx.slideIdx].focus({preventScroll:true});
+    }
+  },{signal:controls.signal});
+  return {sync,destroy(){
+    controls.abort();
+    theater.removeAttribute('tabindex');
+    pages.removeAttribute('role');
+    pages.replaceChildren();deck.replaceChildren();
+  }};
 }

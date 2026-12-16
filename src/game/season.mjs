@@ -1,14 +1,14 @@
 // The tour is a sequence of actual legs. A season seed and the player's
 // results reconstruct the draw. Reopening a save cannot reroll a table.
-import { withNumbers } from './scorecard.mjs?v=124';
-import { atForm, BOT_IDS, FORM, simulateBotMatchVisit } from '../bots.mjs?v=124';
-import { CAST, dressVisit } from './exhibition.mjs?v=124';
-import { rivalById } from './circuit.mjs?v=124';
+import { withNumbers } from './scorecard.mjs?v=148';
+import { atForm, BOT_IDS, FORM, simulateBotMatchVisit } from '../bots.mjs?v=148';
+import { CAST, dressVisit } from './exhibition.mjs?v=148';
+import { rivalById } from './circuit.mjs?v=148';
 
-import {leagueCast,seasonCast} from './draws.mjs?v=124';
-import {programme} from './programme.mjs?v=124';
-import {pointsList,movement} from './race.mjs?v=124';
-import {campaignState,readCampaign,recordCampaignLeg,selectSide,nextCampaign} from './campaign.mjs?v=124';
+import {leagueCast,seasonCast,balancedOpener} from './draws.mjs?v=148';
+import {programme} from './programme.mjs?v=148';
+import {pointsList,movement} from './race.mjs?v=148';
+import {campaignState,readCampaign,recordCampaignLeg,selectSide,nextCampaign} from './campaign.mjs?v=148';
 
 // End-of-visit calls are always part of Tour x01. The two optional
 // drills are deliberately independent of Academy and Match Night.
@@ -85,7 +85,7 @@ function shuffle(field,seed){
 function yearSeed(tour,offset){return (tour.seed+Math.imul(2371,tour.year)+Math.imul(64901,offset))>>>0;}
 export function newTour(form='league',rng=Math.random){
   const seed=Math.floor(rng()*4294967296);
-  return {v:2,fieldVersion:2,castSize:roster.length,castSeed:seed,form:Object.hasOwn(FORM,form)?form:'league',year:1,division:0,seed,log:[],history:[],partner:null};
+  return {v:2,fieldVersion:2,castSize:roster.length,throwOrder:1,castSeed:seed,form:Object.hasOwn(FORM,form)?form:'league',year:1,division:0,seed,log:[],history:[],partner:null};
 }
 export function tourBot(id,form){
   const bot=rivalById(id);
@@ -204,19 +204,20 @@ export function pairsFor(a){
   const alive=event.kind==='draw'?shuffle(winners,a.seed+n+71):winners;
   return alive.length<2?[]:Array.from({length:alive.length/2},(_,i)=>alive.slice(2*i,2*i+2));
 }
-function rules(a){
-  const n=a.rounds.length, {kind,game}=a.event,world=kind==='world';
+export function shortRule(event,n){
+  const {kind,game}=event,world=kind==='world';
   const last=world||kind==='swiss'?3:kind==='group'?4:2;
   const final=n===last;
   const sets=world&&final?2:1;
   const legs=kind==='sprint'||(kind==='double'||world)&&final?2:1;
   const mode=kind==='queue'?String(queueScores[n]):kind==='mix'?['301','301di','501'][n]:final&&(kind==='swiss'||kind==='draw'||kind==='group')?'501':game;
   const title=kind==='queue'?'Leg '+(n+1)+' of 7':
-    !a.event.merit?kind==='sprint'?'First to two':'Invitational':
+    !event.merit?kind==='sprint'?'First to two':'Invitational':
     (kind==='swiss'||kind==='group')&&n<3?(kind==='swiss'?'Swiss ':'Group ')+(n+1):
       ['Final','Semi-final','Quarter-final','Play-in'][last-n];
   return {title,sets,legs,game:mode,start:mode==='301di'?301:Number(mode)||0};
 }
+const rules=a=>shortRule(a.event,a.rounds.length);
 export function series(live,rule){
   const sets=[0,0],legs=[0,0];let won=null;
   for(const row of live){
@@ -231,9 +232,9 @@ export function series(live,rule){
 
 
 function bots(players,rule,form,rng,fieldVersion){
-  // Short Tour reconstructs unplayed boards dart by dart. Reuse the
-  // old target selection on those boards for an existing season only.
-  const profiles=players.map(id=>({...tourBot(id,form),originalBoard:fieldVersion!==2}));
+  // Short Tour reconstructs the other boards dart by dart. Both published
+  // draws predate the new setups. Live fixtures use the current routes.
+  const profiles=players.map(id=>({...tourBot(id,form),classicSetup:true,classicScatter:true,originalBoard:fieldVersion!==2}));
   const start=rule.start,di=rule.game==='301di';
   const live=[],darts=[0,0],scored=[0,0];
   let result;
@@ -254,14 +255,21 @@ function bots(players,rule,form,rng,fieldVersion){
     }
     result=series(live,rule);
   }while(result.won===null);
-  return {players,won:result.won,darts,scored,legs:live.length};
+  return {game:{players,won:result.won,darts,scored,legs:live.length},sets:result.sets};
 }
 function advanceRound(t,s,personal){
   const a=s.active,rule=rules(a),rng=rand(a.seed+a.rounds.length*97+1);
   const games=pairsFor(a).map(players=>{
-    if(!players.includes(you))return bots(players,rule,t.form,rng,t.fieldVersion);
+    // A six-leg world final can be 2–0 or 2–1 in sets. Keep the actual
+    // result alongside the draw, without changing any archived game row.
+    if(!players.includes(you)){
+      const {game,sets}=bots(players,rule,t.form,rng,t.fieldVersion);
+      if(rule.sets>1)a.finalSets=sets;
+      return game;
+    }
     const i=players.indexOf(you);
     const order=(one,two)=>i?[two,one]:[one,two];
+    if(rule.sets>1)a.finalSets=order(...series(a.live,rule).sets);
     const total=k=>a.live.reduce((n,r)=>n+r[k],0);
     return {players,won:personal===0?i:1-i,darts:order(total('darts'),total('awayDarts')),
       scored:order(total('score'),total('other')),legs:a.live.length};
@@ -291,7 +299,9 @@ function completeEvent(t,s){
     }
     awards[id]={points,purse,won,played:matches.length};
   }
-  s.months.push({index:event.index,champion,team,win,awards,rounds:a.rounds,rank:position(s),field:a.entries});
+  const result={index:event.index,champion,team,win,awards,rounds:a.rounds,rank:position(s),field:a.entries};
+  if(a.finalSets)result.finalSets=a.finalSets;
+  s.months.push(result);
   s.active=null;
 }
 function ready(t,s){
@@ -304,15 +314,27 @@ function ready(t,s){
     advanceRound(t,s,null);
   }
 }
+function openingThrow(t,a,pair){
+  const {kind,index}=a.event,n=a.rounds.length;
+  if(kind==='queue')return pair[0]===you;
+  if(!index&&!n)return true;
+  // Earlier years keep their fixture order right through December.
+  if(t.throwOrder===1){
+    const ranked=['draw','swiss','double','mix'],guest=['sprint','pairs','cricket','quad'];
+    if(ranked.includes(kind))return balancedOpener(ranked,kind,t.seed+3203,n);
+    if(guest.includes(kind))return balancedOpener(guest,kind,t.seed+3209,n);
+  }
+  return (a.seed+n)%2===0;
+}
 function ticket(t,s){
   const a=s.active;
   if(!a)return null;
-  const {event,rounds,live,partner}=a;
+  const {event,live,partner}=a;
   const pair=pairsFor(a).find(p=>p.includes(you));
   const rule=rules(a),rival=pair.find(id=>id!==you);
   const {sets,legs}=series(live,rule);
   const round=rule.title+(rule.legs===2?' · '+(rule.sets===2?'Set '+(sets[0]+sets[1]+1)+' · ':'')+'Leg '+(legs[0]+legs[1]+1):'');
-  const opener=event.kind==='queue'?pair[0]===you:event.index===0&&rounds.length===0?true:(a.seed+rounds.length)%2===0;
+  const opener=openingThrow(t,a,pair);
   return {kind:'tour',month:event.index,id:t.seed,year:t.year,index:s.index,
     rival,first:live.length%2?!opener:opener,game:rule.game,mood:event.mood,form:t.form,
     from:rule.start,away:rule.start,title:event.title,partner,other:a.other,sets,legs,
@@ -324,7 +346,7 @@ function append(t,s,r){
   if(won!==null){advanceRound(t,s,won);ready(t,s);}
 }
 const cache=new WeakMap();
-const seasonKey=t=>[t.seed,t.castSeed,t.year,t.form,t.fieldVersion,t.castSize,t.openYear,t.secondOpenYear,t.log.length,t.partner,t.division].join('/');
+const seasonKey=t=>[t.seed,t.castSeed,t.year,t.form,t.fieldVersion,t.castSize,t.throwOrder,t.openYear,t.secondOpenYear,t.log.length,t.partner,t.division].join('/');
 export function tourState(t){
   if(t?.v===3)return campaignState(t);
   if(!t)return null;
@@ -389,6 +411,7 @@ export function readTour(raw){
   if(!eligible)return null;
   const t={v:2,castSeed:raw.castSeed,seed:raw.seed,form:raw.form,year:raw.year,division:raw.division,log:[],history:[],partner:eligible.includes(raw.partner)?raw.partner:null};
   if(raw.fieldVersion===2)t.fieldVersion=2;
+  if(raw.throwOrder===1)t.throwOrder=1;
   if(raw.castSize!==undefined)t.castSize=raw.castSize;
   if(raw.openYear!==undefined){
     if(!whole(raw.openYear)||raw.openYear<2||raw.openYear>t.year||eligible.length<=leagueCast.length)return null;

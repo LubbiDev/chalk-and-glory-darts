@@ -1,6 +1,6 @@
-import { bedValue, resolve501Dart, parseBedCode, getRealOcheAdvice, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart } from '../engine.mjs?v=124';
+import { bedValue, resolve501Dart, parseBedCode, getRealOcheAdvice, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart } from '../engine.mjs?v=148';
 
-import { readForm } from './form-book.mjs?v=124';
+import { readForm } from './form-book.mjs?v=148';
 
 const day=86400000;
 export const skills=['visit','leave','finish'];
@@ -151,11 +151,12 @@ export function tryBed([start,left],beds) {
 
 // One physical visit from a completed checkout question. A miss can rule
 // out a finish, but any unused darts still count towards the next leave.
-export function finishVisit([start,darts],route,hits){
+// In a part-played visit, a bust also takes the earlier darts off.
+export function finishVisit([start,darts],route,hits,visitStart=start){
   let rem=start,left=darts;
   for(const code of hits){
     const bed=parseBedCode(code);
-    const result=resolve501Dart(rem,start,bed);
+    const result=resolve501Dart(rem,visitStart,bed);
     rem=result.newRem;
     left--;
     if(result.isWin)return {rem,left,done:true,won:true};

@@ -1,7 +1,7 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {mergeStaticGeometries} from './geometry.mjs?v=124';
-import {getSafe2DContext,registerProceduralTexture} from './textures.mjs?v=124';
-import {marker} from './marker.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {mergeStaticGeometries} from './geometry.mjs?v=148';
+import {getSafe2DContext,registerProceduralTexture} from './textures.mjs?v=148';
+import {marker} from './marker.mjs?v=148';
 
 const pi=Math.PI,TAU=2*pi;
 const vec=(...p)=>new T.Vector3(...p);
@@ -84,7 +84,7 @@ function drawFlock(p,house){
  for(let j=0;j<144;j++){
    p.rotate(TAU/144);
    if(j%36>=8&&j%36<29){
-    p.strokeStyle=live?foil+(j%4?'64':'bd'):j%4?'#d1494392':'#f29769cc';
+    p.strokeStyle=live?foil+(j%4?'33':'9b'):j%4?'#d1494392':'#f29769cc';
     p.lineWidth=j%4?.94:3;
     p.beginPath();p.moveTo(0,-471);p.lineTo(0,j%4?-459:-447);p.stroke();
    }
@@ -98,20 +98,24 @@ function drawFlock(p,house){
    // Flocked rubber curves away from the board. Catch overhead banks
    // on the raised roll, leaving the cutout tight around the steel.
    const edge=p.createRadialGradient(0,0,358,0,0,507);
-   for(const [stop,ink] of [[0,'#0b0515c2'],[.06,'#1a061754'],[.11,'#ffc8af35'],[.17,'#00000000'],
-       [.77,'#00000000'],[.87,'#ffd6c02a'],[.93,'#1b06126c'],[1,'#09060ccc']])edge.addColorStop(stop,ink);
+   for(const [stop,ink] of [[0,'#070416e8'],[.114,'#120318ce'],[.125,'#230b1566'],
+       [.148,'#f7d5bf49'],[.175,'#ffdcc119'],[.28,'#f9ac9900'],[.62,'#00000000'],
+       [.755,'#1c051024'],[.82,'#ffdec523'],[.865,'#fff0d445'],[.896,'#18102839'],[.94,'#19091bb5'],[1,'#060611eb']])edge.addColorStop(stop,ink);
    p.fillStyle=edge;p.fillRect(-512,-512,1024,1024);
    p.save();
    const wash=p.createLinearGradient(0,-490,0,490);
-   wash.addColorStop(0,'#ffd5b429');wash.addColorStop(.54,'#00000000');wash.addColorStop(1,'#19051a64');
+   wash.addColorStop(0,'#ffd5b42d');wash.addColorStop(.52,'#00000000');wash.addColorStop(1,'#19051a8f');
    p.fillStyle=wash;p.fillRect(-512,-512,1024,1024);
    for(const sign of [-1,1]){
-     p.save();p.scale(sign,1);p.translate(266,-313);p.rotate(.69);p.scale(1,.34);
+     p.save();p.scale(sign,1);p.translate(270,-319);p.rotate(.69);p.scale(1,.39);
      const shine=p.createRadialGradient(0,0,0,0,0,190);
-     shine.addColorStop(0,'#fff1c533');shine.addColorStop(1,'#fff2dd00');
+     shine.addColorStop(0,sign<0?'#fff1c53c':'#cfe2ff44');shine.addColorStop(1,'#fff2dd00');
      p.fillStyle=shine;p.fillRect(-190,-190,380,380);p.restore();
    }
    p.restore();
+   // A lower bank grazes the rounded shoulder of the matte foam.
+   beam(p,-355,235,179,'#251114',1.2,.9);
+   beam(p,368,232,227,'#11171c',1.14,-.97);
  }
  const crest=new Path2D(dies[house]||dies.palace);
  p.fillStyle=live?foil:'#f1c26f';
@@ -119,7 +123,10 @@ function drawFlock(p,house){
   if(live){
    const a=pi/4+i*pi/2;
    p.save();p.translate(423*Math.cos(a),423*Math.sin(a));
-   p.fill(crest,'evenodd');p.restore();continue;
+   // The die compresses the pile around the pressed foil.
+   p.lineJoin='round';p.lineWidth=2.5;p.strokeStyle='#15051769';p.stroke(crest);
+   p.translate(0,1.8);p.fillStyle='#fff4dd84';p.fill(crest,'evenodd');
+   p.translate(0,-2.4);p.fillStyle=foil;p.fill(crest,'evenodd');p.restore();continue;
   }
   // Keep the film's larger surround clear of duplicate lettering when
   // the phone camera frames both the cloth and the printed board.
@@ -131,7 +138,7 @@ function drawFlock(p,house){
   }
  }
  p.restore();beam(p,390,27,658,live?'#241208':'#380d01',1.4,.07);
- weave(p,1024,1024,live?21:22);
+ weave(p,1024,1024,live?15:22);
 }
 function surround(g){
  const c=panel(1024,1024);
@@ -140,6 +147,7 @@ function surround(g){
  mesh.position.z=-4.61;g.add(mesh);
  return c.map;
 }
+const filmBill=visit=>visit.eventName||(visit.opponent?'WORLD FINAL':'CHECKOUT');
 function paintWall(p,name){
  p.fillStyle='#08131a';p.fillRect(0,0,1024,2048);
  for(const dir of [-1,1]){
@@ -178,7 +186,7 @@ function paintWall(p,name){
   }
   p.restore();
  }
- p.font='700 36px "Barlow Condensed"';p.letterSpacing='14px';p.fillStyle='#d6af72';p.fillText(name==='WORLD FINAL'?'THE':'DECIDER',512,1217);
+ p.font='700 36px "Barlow Condensed"';p.letterSpacing='14px';p.fillStyle='#d6af72';p.fillText(name==='MATCH NIGHT'?'DECIDER':'THE',512,1217);
  p.font='400 87px Anton';p.letterSpacing='2px';p.fillStyle='#f3e4c4';p.fillText(name,512,1320,590);
  p.letterSpacing='0px';p.fillStyle='#eab260';p.font='400 103px Anton';p.fillText('C&G',512,1460);
  p.strokeStyle='#eab260';p.lineWidth=3;
@@ -190,40 +198,57 @@ function paintWall(p,name){
 function scorer(g,x,onLeft=false){
  const {p,face,map}=panel(512,1024);
  face(g,x,-78,1.23,101,202);
+ const paint=filmPanel(p,onLeft);
+ return (visit,n)=>{if(paint(visit,n))map.needsUpdate=true;};
+}
+
+// The camera can hold the three darts while their owner walks back.
+// Only read public impacts, including on a rewind or a call-along pause.
+const rings={S:'SINGLE',D:'DOUBLE',T:'TREBLE','25':'OUTER'};
+export function filmPanel(p,onLeft){
  let last;
  return function draw(visit,n){
-  const key=[visit.eventName,visit.bot.id,visit.from,visit.away,visit.opponent,visit.setLine,visit.legs,n,visit.darts[n-1]?.left].join('/');
-  if(last===key)return;
-  last=key;
+  const hits=visit.darts.slice(0,n);
+  const left=hits.at(-1)?.left??visit.from,won=left===0;
+  const name=filmBill(visit);
   const h=visit.bot.short.toUpperCase();
-  const won=n>0&&visit.darts[n-1]?.left===0;
-  const [a,b]=visit.legs||[1,1];
+  const line=won?visit.winningLine||'GAME SHOT':visit.setLine||'ONE VISIT';
+  const key=[name,h,visit.from,visit.away,visit.opponent,visit.legs,visit.who,line,left,...hits.map(d=>d.bed.code)].join('/');
+  if(last===key)return false;
+  last=key;
   p.fillStyle='#081418';p.fillRect(0,0,512,1024);
   p.textAlign='center';p.textBaseline='middle';
   const txt=(s,f,y,c='#f1eee4',x=256,w=470)=>{p.font=f;p.fillStyle=c;p.fillText(s,x,y,w)};
   p.fillStyle='#edc477';p.fillRect(0,0,512,119);
-  txt(onLeft?'AT THE OCHE':(visit.eventName||'WORLD FINAL'),'400 69px Anton',63,'#141417');
-  txt(won?(visit.winningLine||'SETS    •    3–2'):(visit.setLine||'SET  5    •    2–2'),'800 38px "Barlow Condensed"',180,'#fae2b2');
+  txt(onLeft?'THIS VISIT':name,'400 69px Anton',63,'#141417');
   if(onLeft){
-    txt(won?'GAME SHOT':h,'750 86px "Barlow Condensed"',289,'#40dbcc');
+    txt(won?visit.from+' OUT':n===3?(visit.from-left)+' SCORED':'FROM '+visit.from,'800 54px "Barlow Condensed"',180,'#fae2b2');
+    txt(h,'750 86px "Barlow Condensed"',289,'#40dbcc');
     for(let k=0;k<3;k++){
-      const y=426+169*k,bed=visit.darts[k]?.bed;
+      const y=426+169*k,bed=hits[k]?.bed;
       p.fillStyle=k<n?'#143135':'#101f24';p.fillRect(28,y-71,456,146);
-      txt(String(k+1),'750 59px "Barlow Condensed"',y,'#82a6a5',79);
-      txt(k<n?bed.code:'–','400 94px Anton',y+4,k<n?'#f5e9d3':'#80a7a7',297,305);
+      txt(String(k+1),'750 59px "Barlow Condensed"',y,'#82a6a5',68);
+      // T20 in a narrow typeface reads as 120 from the collection shot.
+      if(bed&&rings[bed.ring]){
+        txt(rings[bed.ring],'800 74px "Barlow Condensed"',y,'#89e2d7',211,200);
+        txt(bed.sector,'400 94px Anton',y+4,'#f5e9d3',397,132);
+      }else txt(bed?.code||'–','400 94px Anton',y+4,bed?'#f5e9d3':'#80a7a7',284,320);
     }
+    txt(won?'GAME SHOT':left+' LEFT','400 76px Anton',941,'#ffd389');
   }else{
+   txt(line,'800 38px "Barlow Condensed"',180,'#fae2b2');
    for(let j=0;j<2;j++){
     const y=236+316*j;
     p.fillStyle=j?'#1a2930':'#0f4a47';p.fillRect(0,y,512,310);
-    txt(j?(visit.opponent||'YOU'):h,'700 69px "Barlow Condensed"',y+63,'#eff2ea',256,436);
-    txt(j?visit.away:n?visit.darts[n-1].left:visit.from,'400 176px Anton',y+204,j?'#c5c8c8':'#ffedbb');
+    txt(j?(visit.opponent||'OPPONENT'):h,'700 69px "Barlow Condensed"',y+63,'#eff2ea',256,436);
+    txt(j?visit.away:left,'400 176px Anton',y+204,j?'#c5c8c8':'#ffedbb');
    }
+   const {legs,who}=visit;
+   txt(legs?'LEGS   '+(legs[who]+Number(won))+' – '+legs[1-who]:'POINTS LEFT','400 69px Anton',941,'#ffd389');
   }
-  txt((a+Number(won))+'    —    '+b,'400 86px Anton',941,'#ffd389');
   p.fillStyle='#0920253d';
   for(let j=0;j<1024;j+=5)p.fillRect(0,j,512,1);
-  map.needsUpdate=true;
+  return true;
  }
 }
 
@@ -306,7 +331,7 @@ export function pavilion(g){
  const updateMarker=fitMarker(wall.geometry);
  return (visit,n)=>{
   // One reusable cloth per viewing room, changed only at the next bill.
-  const name=visit.eventName||'WORLD FINAL';
+  const name=filmBill(visit);
   if(name!==event){
    event=name;
    paintWall(cloth.p,name);
@@ -410,9 +435,17 @@ function matchCloth(p,key){
    }
    p.save();p.scale(s,1);
    if(county){
-     p.fillStyle='#0f203a';p.fillRect(468,-512,44,1024);
+     // A folded hem holds the braiding proud of the field. The nap
+     // picks up the two lamps most where the cloth turns over the edge.
+     const fold=p.createLinearGradient(397,0,512,0);
+     for(const [at,ink] of [[0,'#12285200'],[.48,'#05132e64'],[.56,'#718a9e5a'],
+       [.60,'#10101db8'],[.71,'#0e1e38'],[.86,'#263646'],[.96,'#08162c'],[1,'#01061a']])fold.addColorStop(at,ink);
+     p.fillStyle=fold;p.fillRect(397,-512,115,1024);
      p.fillStyle=thread;p.fillRect(477,-512,5,1024);
      p.fillStyle='#bd4c41';p.fillRect(485,-512,11,1024);
+     const tape=p.createLinearGradient(475,0,500,0);
+     tape.addColorStop(0,'#170d275f');tape.addColorStop(.51,'#ffeac736');tape.addColorStop(1,'#0d071c8a');
+     p.fillStyle=tape;p.fillRect(475,-512,25,1024);
      p.strokeStyle='#b1c3c987';p.lineWidth=1.8;p.setLineDash([7,5]);
      p.beginPath();p.moveTo(0,-465);p.lineTo(465,-465);p.lineTo(465,465);p.lineTo(0,465);p.stroke();
      // Diffuse pool on the cloth, with a dark seat for the bracket.
@@ -425,7 +458,8 @@ function matchCloth(p,key){
  }
  const felt=p.createRadialGradient(0,0,361,0,0,509);
  for(const [at,tone] of county?
-   [[0,'#050810'],[.13,'#112037'],[.18,'#172432'],[.22,'#00031880'],[.38,'#09192700']]:
+   [[0,'#020510'],[.14,'#080e20'],[.20,'#0d2139'],[.22,'#355977'],
+     [.238,'#0a1832'],[.257,'#000318a7'],[.43,'#09192700']]:
    [[0,'#030805'],[.14,'#163229'],[.45,'#2d5042'],[.72,'#517964'],[.79,'#5f836e'],[.88,'#223531'],[.98,'#0a1010']])felt.addColorStop(at,tone);
  p.fillStyle=felt;p.beginPath();p.arc(0,0,511,0,TAU);p.fill();
  if(county){
@@ -445,11 +479,17 @@ function matchCloth(p,key){
    for(const s of [-1,1]){
      p.save();p.translate(s*333,307);
      const crest=new Path2D('M-33-32Q0-42 33-32V-3Q31 27 0 44Q-31 27-33-3Z');
+     p.save();p.translate(0,3.3);p.lineWidth=8;p.strokeStyle='#040819a8';p.stroke(crest);p.restore();
+     p.save();p.translate(0,-1.8);p.lineWidth=5;p.strokeStyle='#fff1cc87';p.stroke(crest);p.restore();
      p.fillStyle='#193954';p.fill(crest);p.strokeStyle=thread;p.lineWidth=3.6;p.stroke(crest);
      p.clip(crest);p.fillStyle='#eec581';
      p.fill(new Path2D('M-34 22 0-4 34 22 34 8 0-17-34 8Z'));
      p.fillStyle='#ce4138';p.fill(new Path2D('M-34 41 0 15 34 41 34 26 0 0-34 26Z'));
      p.fillStyle=thread;
+     // Short diagonal threads on a satin shield.
+     p.beginPath();p.lineWidth=.93;p.strokeStyle='#fff3c550';
+     for(let i=-70;i<70;i+=3){p.moveTo(i-22,-40);p.lineTo(i+22,48);}
+     p.stroke();
      for(const x of [-17,0,17]){p.save();p.translate(x,-25);p.fill(new Path2D('M0-6 4 0 0 6-4 0Z'));p.restore();}
      p.restore();
    }
@@ -459,7 +499,7 @@ function matchCloth(p,key){
      p.fillStyle='#95968765';p.fillRect(3,-503,1.6,140);
    }
  }
- p.restore();weave(p,1024,1024,county?21:27);
+ p.restore();weave(p,1024,1024,county?13:27);
 }
 
 function curtains(p,key){

@@ -306,7 +306,7 @@ export const STAGE_BRIEFING_CARDS = {
     goal: 'Work back from the double, check the single and practise the safe wedges on 46 and 48.',
     html: `<strong>Acts 1–2 (Setup singles &amp; safe wedges):</strong><br/>
       &bull; Subtract the value of the target double. For <code>D16</code> take off 32, for <code>D18</code> take off 36 and for <code>D20</code> take off 40. Check the single scores 1–20.<br/>
-      &bull; <strong>50 Playbook &amp; Safe Wedges:</strong> <code>50 (2-3d) &rarr; T10 D10</code> · <code>46 &rarr; 10/6</code> · <code>48 &rarr; 16/8</code> · NEVER aim <code>25</code> on <code>41/45/49</code>!<br/>
+      &bull; <strong>50 Playbook &amp; Safe Wedges:</strong> <code>50 (2-3d) &rarr; T10 D10</code> · <code>46 &rarr; 10/6</code> · <code>48 &rarr; 16/8</code> · On <code>41/45/49</code>, aiming for <code>25</code> risks a bust if you hit bull.<br/>
       <strong>Act 3 (All Below-60 Cold):</strong> Full unguided Below-60 mix across every pub double (D20, D16, D18, D14, D12, D10, D8 &amp; D4) before your Pub Trial!`,
   },
   LEVEL_6: {

@@ -1,8 +1,8 @@
 // Bed selection uses only visible scores and the darts already on the board.
 // A route has to stay open after the chosen dart. A missed treble is a new
 // calculation, never permission to continue subtracting the planned route.
-import {bedValue,isCheckoutable1Dart as one,isCheckoutable2Dart as two,isCheckoutable3Dart as three,
-  G44_BY_SCORE,TON_PLUS_BY_SCORE,BOARD_AUDIT_101_109,getOneDartSetup62to70} from '../engine.mjs?v=124';
+import {bedValue,isCheckoutable1Dart as one,isCheckoutable2Dart as two,isCheckoutable3Dart as three,canLeaveFinish,
+  G44_BY_SCORE,TON_PLUS_BY_SCORE,BOARD_AUDIT_101_109,getOneDartSetup62to70} from '../engine.mjs?v=148';
 
 const beds=['T20','T19','T18','T17','T16','T15','T14','T13','T12','T11','BULL','25',
   ...Array.from({length:20},(_,i)=>'S'+(20-i)),
@@ -139,15 +139,135 @@ function scoringBed(bot,rem,rival,p){
     default:return bot.firstBed||'T20';
   }
 }
+// Kit changes scoring lanes with his flights but keeps coming back to
+// D16. Older replies and draws used his base player's tops-first list.
+const kitDoubles=[32,40,36,16,8];
+function setupDoubles(bot){
+  return bot.id==='kit'&&!bot.originalBoard&&!bot.classicSetup?kitDoubles:bot.favoriteDoubles;
+}
 function commonLeave(bot,rem){
   if(!bot.originalBoard&&bot.id==='nora'&&rem>40)return 'S'+(rem-40);
-  for(const dbl of bot.favoriteDoubles)if(rem-dbl>=1&&rem-dbl<=20)return 'S'+(rem-dbl);
+  for(const dbl of setupDoubles(bot))if(rem-dbl>=1&&rem-dbl<=20)return 'S'+(rem-dbl);
   // Low odd scores where the usual doubles have fallen away.
   if(rem<40)return 'S'+(rem-(rem>=5?4:2));
   return null;
 }
 function alternate(code){
   return code==='BULL'?25:code==='25'?50:+code.slice(1);
+}
+
+// Look as far as the end of the next visit. From 290 with two in hand
+// T19 leaves 233, out of range even with a perfect last dart.
+const big=['T20','T19','T18','T17','T16'];
+function prepareReturn(bot,rem,left,rival,prior,normal){
+  if(rem>230){
+    if(!canLeaveFinish(rem,left))return normal;
+    // From 249, even a single 19 keeps a path open via 230. A single
+    // 20 leaves 229. From 308 with three the same test favours 18.
+    const next=score=>canLeaveFinish(rem-score,left-1);
+    // With time to spare, keep a personal line that can still get there.
+    // Marge can start on 19 from 301, but must move up from 350.
+    if(!three(rival)&&next(bedValue(normal)))return normal;
+    const lanes=[normal,...big,'BULL'].filter(c=>next(bedValue(c)));
+    return lanes.find(c=>next(alternate(c)))||lanes[0];
+  }
+  // Remy's next visit uses the other plan, even when the switch occurs
+  // between the setup single and the double it leaves.
+  const doubles=bot.id==='remy'?(bot.visitNumber%2?[32,16,8,40,20]:[40,20,32,16]):setupDoubles(bot);
+  if(left>1){
+    // Once the visit cannot win, the methodical players work back from
+    // their next opening double. The scoring specialists keep the marker.
+    if(left!==2||normal==='BULL'||rem-doubles[0]>120||
+      three(rival)&&rem-bedValue(normal)<=60||
+      !['dot','brock','ida','pat','pip','nell','stan','lex','ada','len','nora','reg','sid','remy'].includes(bot.id))return normal;
+    for(const first of [normal,...big]){
+      const rest=rem-bedValue(first);
+      if(!two(rest)||two(rem-alternate(normal))&&!two(rem-alternate(first)))continue;
+      const last=guestAim(bot,rest,1,rival,[...prior,first]);
+      if(rest-bedValue(last)===doubles[0])return first;
+    }
+    return normal;
+  }
+  if(rem<=60)return bot.id==='remy'?commonLeave({...bot,favoriteDoubles:doubles},rem):normal;
+  const likesBull=['sal','pearl','ezra','ivy'].includes(bot.id)||bot.id==='ice'&&one(rival);
+  if(rem>100){
+    // Keep a shorter return when it costs no single cover. A player
+    // who fancies the bull can leave it directly from 101/104/107/110.
+    if(likesBull&&two(rem))return options[1][rem][0];
+    if(three(rem)&&!two(rem-bedValue(normal))){
+      return big.find(c=>two(rem-bedValue(c))&&three(rem-alternate(c)))||normal;
+    }
+    return normal;
+  }
+  if(rem===61||rem===99)return normal;
+  // With no dart to finish, D16 is a much better leave than D7.
+  // Inside it leaves D8. Inside D7 leaves seven and another setup.
+  const clean=options[1][rem].filter(c=>{
+    const rest=rem-bedValue(c);
+    return rest>=8&&rest%4===0&&(c.startsWith('T')&&+c.slice(1)>=8||
+      c==='25'&&rem===65||c==='BULL'&&(likesBull||bot.id==='zap'));
+  });
+  if(bot.id==='zap'&&clean.includes('BULL'))return 'BULL';
+  for(const n of doubles){
+    const first=clean.find(c=>rem-bedValue(c)===n);
+    if(first)return first;
+  }
+  return clean.includes(normal)?normal:clean[0]||normal;
+}
+
+// Work out the actual second choice after each plausible opener. A player
+// who wants tops should not switch to a route that *could* leave tops if
+// their own next dart would go elsewhere. No landing is assumed in play.
+const openers=[];
+for(let from=101;from<=170;from++){
+  const audit=BOARD_AUDIT_101_109.find(a=>a.score===from);
+  const lanes=big.filter(c=>options[2][from].includes(c)&&
+    (audit?audit.winners.includes(c):!TON_PLUS_BY_SCORE[from]?.traps?.[c]));
+  const covered=lanes.filter(c=>two(from-alternate(c)));
+  openers[from]=covered.length?covered:lanes;
+}
+function openTon(bot,rem,rival,lane,normal){
+  const {id}=bot,pressed=three(rival);
+  const bull=['sal','ezra','pearl','zap'].includes(id)||id==='ice'&&one(rival)||id==='flo'&&pressed;
+  // 25 leaves 100, 107 or 110. A single in the twenties on 132 or
+  // 135 cannot leave a two-dart finish.
+  if(bull&&[125,132,135].includes(rem))return 'BULL';
+  let paths=openers[rem].map(first=>{
+    const after=rem-bedValue(first);
+    const next=guestAim(bot,after,2,rival,[first]);
+    const leave=after-bedValue(next);
+    return {first,next,dbl:leave||after,safe:!leave||one(after-alternate(next))};
+  });
+  if(paths.length<2)return paths[0]?.first||normal;
+  // Under pressure, prefer a big single, a direct dart for the leg or
+  // a treble whose single still leaves a shot. Vera always checks this.
+  if(pressed||id==='vera'){
+    const safe=paths.filter(p=>p.safe);
+    if(safe.length)paths=safe;
+  }
+  const pick=test=>paths.find(test)?.first;
+  const home=pick(p=>p.first===lane);
+  const favourite=pick(p=>p.dbl===2*Number(bot.favDouble.slice(1)));
+  const repeat=pick(p=>p.first===p.next);
+  const centre=pick(p=>p.dbl===50);
+  switch(id){
+    case 'sal':case 'ezra':return centre||home||paths[0].first;
+    case 'pearl':case 'zap':return pick(p=>p.next==='BULL')||home||paths[0].first;
+    case 'ice':if(one(rival)&&centre)return centre;break;
+    case 'kit':case 'marge':case 'dino':case 'silk':case 'remy':
+      if(home)return home;break;
+    case 'joy':case 'basil':if(lane==='T19'&&home)return home;break;
+    case 'gauge':case 'len':case 'frank':case 'riff':case 'eli':case 'mo':
+      if(repeat)return repeat;break;
+    case 'flash':case 'rhea':case 'vito':case 'gus':case 'raf':case 'alf':
+      if(home)return home;break;
+    case 'chip':{
+      const pair=pick(p=>p.next==='D20'&&p.dbl>=32);
+      if(pair)return pair;
+      break;
+    }
+  }
+  return favourite||home||pick(p=>p.first===normal)||paths[0].first;
 }
 function setUp(bot,rem,left,bed){
   if(rem<=60)return commonLeave(bot,rem);
@@ -173,6 +293,7 @@ function setUp(bot,rem,left,bed){
 }
 export function guestAim(bot,rem,left,rival,prior=[]){
   const id=bot.id;
+  const current=!bot.originalBoard&&!bot.classicSetup;
   if(rem===50){
     // With one dart and a rival needing all three, Vic backs himself
     // to get another visit on D16. A risky public choice, never a forced miss.
@@ -184,12 +305,15 @@ export function guestAim(bot,rem,left,rival,prior=[]){
   if(left>=2&&id==='sal'){
     if(rem>=51&&rem<=70)return 'S'+(rem-50);
     if(rem===75)return '25';
-    if(rem>=80&&rem<=110&&(rem-50)%3===0)return 'T'+((rem-50)/3);
+    if(rem>=80&&rem<=110&&(rem-50)%3===0&&(!current||left===2||rem<=100))return 'T'+((rem-50)/3);
   }
   if(id==='chip'&&left>=2&&rem>=72&&rem<=80&&rem%2===0)return 'D20';
   if(one(rem)){
     if(id==='chip'&&prior.at(-1)==='D20')return 'D'+(rem/2);
-    if(left>=2 && bot.smartSplit && !(id==='brock'&&rem===rival) && [6,10,14,18,22,26,30,34,38].includes(rem)){
+    // Brock protects a lead. Once caught he wants the direct shot,
+    // even if an inside miss means another single before a double.
+    const caught=id==='brock'&&(current?rival<=rem:rival===rem);
+    if(left>=2 && bot.smartSplit && !caught && [6,10,14,18,22,26,30,34,38].includes(rem)){
       return 'S'+(rem-[32,16,8,4].find(n=>n<rem));
     }
     return 'D'+(rem/2);
@@ -202,11 +326,13 @@ export function guestAim(bot,rem,left,rival,prior=[]){
       const leave=signatureLeave(bot.id,rem,left,normal);
       if(leave)return leave;
     }
-    return normal;
+    return current?prepareReturn(bot,rem,left,rival,prior,normal):normal;
   }
   const routes=options[left-1][rem];
   const mark=favouriteRoutes[id]?.[rem];
-  if(mark&&routes.includes(mark))return mark;
+  // T17 on 101 is essential with two darts. With a third in hand,
+  // prefer a wedge whose neighbouring singles don't leave a dead 99.
+  if(mark&&routes.includes(mark)&&(!current||left===2||rem<101||rem>109||openers[rem].includes(mark)))return mark;
   if(id==='zap'&&one(rem-50)&&routes.includes('BULL'))return 'BULL';
   if(rem<=60)return commonLeave(bot,rem);
   const golden=G44_BY_SCORE[rem]?.route?.[0];
@@ -216,6 +342,7 @@ export function guestAim(bot,rem,left,rival,prior=[]){
   }
   const pro=rem>100&&left===3?(TON_PLUS_BY_SCORE[rem]?.open?.[0]||BOARD_AUDIT_101_109.find(item=>item.score===rem)?.best):null;
   const picks=[pro,golden,preferred,...routes].filter(c=>routes.includes(c));
+  if(current&&left===3&&rem>100)return openTon(bot,rem,rival,preferred,picks[0]);
   if(id==='vera'&&left===3){
     const covered=picks.find(c=>two(rem-alternate(c)));
     if(covered)return covered;
@@ -252,7 +379,10 @@ export function guestSpread(bot,rem,rival,aim,match,prior){
     case 'chip':return match?(rem<=4?1.27:last==='D20'?.73:1):1;
     case 'rory':return aim==='T19'&&['S1','S5','T1','T5'].includes(last)?.76:scoring&&rival-rem>=100?1.24:1;
     case 'mo':return scoring&&last?(last.slice(1)===aim.slice(1)?.84:rem>170?1.19:1):1;
-    case 'nell':return aim==='D12'&&prior.join(' ')==='T20 T18'?.72:scoring&&!prior.length&&rival-rem>=100?1.23:1;
+    case 'nell':
+      if(aim==='D12'&&prior.join(' ')==='T20 T18')return .72;
+      if(!bot.classicScatter&&bot.visitNumber===1&&rem>170&&last==='S20'&&aim==='T18')return .90;
+      return scoring&&!prior.length&&rival-rem>=100?1.23:1;
     case 'marge':return scoring&&prior.length===2&&prior.every(p=>p.endsWith('19'))&&aim==='T20'?.72:
       scoring&&last&&!last.endsWith('19')?1.22:1;
     case 'brock':return scoring&&rival-rem>=100?1.23:match&&rival===rem?.85:1;
@@ -290,6 +420,7 @@ export function guestSpread(bot,rem,rival,aim,match,prior){
     case 'stan':return rival<=50?.82:match&&!last&&rival-rem>=80?1.29:1;
     case 'ivy':{
       if(aim==='BULL'&&last==='S11')return .72;
+      if(!bot.classicScatter&&rem>230&&prior.length===1&&last==='S19'&&aim==='T20')return .92;
       // The prior score and two darts on the board tell us that the
       // intended 11 didn't land. A later turn starts fresh.
       return prior.length===2&&previous===61&&last!=='S11'?1.27:1;

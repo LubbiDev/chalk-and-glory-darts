@@ -1,8 +1,8 @@
-import {createFoyer} from './foyer.mjs?v=124';
-import {recallPhase} from '../game/transfer.mjs?v=124';
-import {scalps,rivalCount} from '../game/exhibition.mjs?v=124';
-import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=124';
-import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=124';
+import {createFoyer} from './foyer.mjs?v=148';
+import {recallPhase} from '../game/transfer.mjs?v=148';
+import {scalps,rivalCount} from '../game/exhibition.mjs?v=148';
+import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=148';
+import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=148';
 
 const byId = id => document.getElementById(id);
 const button = (action, text, style = '') => '<button class="'+style+'" data-room="'+action+'">'+text+'</button>';
@@ -22,13 +22,14 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
     previousFrame = { h:r.height, y:r.y + r.height/2, w:r.width, x:r.x + r.width/2 };
   }
   new ResizeObserver(frame).observe(boardWindow);
+  const progress=byId('home-progress'),catalogue=progress.textContent;
   function record() {
     const stats = mastery.data.lastOrders || {};
     const stars=mastery.totalStars(), wins=scalps(mastery.data);
     const recalls=Object.values(mastery.data.notebook).filter(r=>r.due?.at<=Date.now()).length;
     const check=mastery.data.checks;
     const waiting=check.base&&!check.week&&recallPhase(check).ready;
-    byId('home-progress').textContent=recalls||waiting?'Recall ready':stars?stars+' ★ earned':'Start here';
+    progress.textContent=recalls||waiting?'Recall ready':stars?stars+' ★ earned':catalogue;
     byId('home-cup').textContent=wins?wins+' / 8 in Cup':rivalCount+' rivals & Cup';
     byId('club-record').textContent = stats.played ? stats.wins+(stats.wins === 1 ? ' win' : ' wins')+'  ·  '+stats.played+(stats.played === 1 ? ' match' : ' matches') : 'Two-dart finishes';
   }

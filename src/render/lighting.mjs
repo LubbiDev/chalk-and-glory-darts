@@ -1,4 +1,4 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=124';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
 
 /**
  * Stage 2.5 Venue Mood definitions & Procedural Pub PMREM Lighting Controller.

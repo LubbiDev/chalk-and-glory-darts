@@ -1,8 +1,8 @@
 // The fourth visit in The perfect leg. The board supplies the real
 // impact poses again on every seek. Keep the lane meshes in place and
 // solve the two arms against them, then pull the same darts out.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {spareSeat} from './stroke.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {spareSeat} from './stroke.mjs?v=148';
 
 const v=(...args)=>new T.Vector3(...args);
 const x=v(1,0,0),q=()=>new T.Quaternion();
@@ -21,7 +21,7 @@ function basis(axis,across){
 // Build a frame at the stems, 8.2 units behind the barrel centres.
 // For the pair the line between shafts fixes the roll. Use the middle
 // of the index pad, turned ten degrees to seat both stems at once.
-function grip(darts,side){
+function grip(darts,side,tops){
   const pair=side<0;
   const a=darts[0],b=darts.at(-1);
   const u=x.clone().applyQuaternion(a.getWorldQuaternion(q()));
@@ -30,19 +30,23 @@ function grip(darts,side){
   const centre=start.clone().lerp(end,.5);
   const line=u.clone().lerp(w,.5).normalize();
   const along=pair?start.addScaledVector(u,-8.2).sub(end).addScaledVector(w,8.2):v(0,.697,-.717);
-  const {seat,pose}=spareSeat(pair?.75:.56);
+  // Reach a little higher on the planted shafts than on a spare in hand.
+  const pinch=pair?.75:.56;
+  const {seat,pose}=spareSeat(pinch,7.95+.5*pinch);
   const local=x.clone().applyQuaternion(pose);
   local.z*=-side;
   seat.z*=-side;
   const palm=basis(line,along);
   if(pair){
-    palm.multiply(q().setFromAxisAngle(x,-.175));
-    seat.add(v(-.71,.24,.155));
+    // The two at tops are closer and splay apart above the wire.
+    // Set them across the pads a fraction nearer the thumb.
+    palm.multiply(q().setFromAxisAngle(x,tops?-.1714:-.175));
+    seat.add(tops?v(-.625,.043,.041):v(-.71,.24,.155));
   }
   palm.multiply(basis(local,x).invert());
   return {line,palm,wrist:centre.sub(seat.applyQuaternion(palm))};
 }
-function take(arm,darts,phase){
+function take(arm,darts,phase,tops){
   const {upper,fore,hand,side}=arm,body=upper.parent;
   const pair=side<0;
   // The higher hand closes first. Leave the points planted for an
@@ -52,15 +56,19 @@ function take(arm,darts,phase){
   const close=ease((phase-hold+.075)/.075);
   const meet=ease((phase-hold+.145)/.097);
   const draw=ease((phase-hold-.012)/.15);
-  const lower=ease((phase-hold-.106)/(pair?.394:.466));
+  const under=tops&&!pair;
+  const lower=ease((phase-hold-(under?.065:.106))/(pair?.394:.466));
   if(!rise){
     arm.flex();
     return;
   }
-  const {line,palm,wrist}=grip(darts,side);
+  const {line,palm,wrist}=grip(darts,side,tops);
   // Approach with the thumb underneath. Leave room for the flights
   // between the fingertips before the pinch closes.
   const target=wrist.clone().addScaledVector(v(-16,0,5.7*meet*side).applyQuaternion(palm),1-meet).addScaledVector(line,-19*draw);
+  // Clear the treble underneath the rising left thumb as soon as
+  // the point is free of the sisal.
+  if(under)target.y-=6*ease((phase-.406)/.064)*(1-lower);
   const from=body.worldToLocal(hand.getWorldPosition(v())).sub(upper.position);
   // The incoming wrist position is the walking pose, centred eleven
   // units ahead of the shoulder. Retain part of that swing on exit.
@@ -103,7 +111,7 @@ function take(arm,darts,phase){
     d.quaternion.copy(d.parent.getWorldQuaternion(q())).invert().multiply(orientation);
   }
 }
-export function collect(lead,free,darts,phase){
-  take(lead,darts.slice(0,1),phase);
-  take(free,darts.slice(1),phase);
+export function collect(lead,free,darts,phase,tops=false){
+  take(lead,darts.slice(0,1),phase,tops);
+  take(free,darts.slice(1),phase,tops);
 }

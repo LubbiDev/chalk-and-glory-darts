@@ -1,6 +1,6 @@
 // Last Orders. Each deal starts after a missed treble. The player has two
 // darts and can use ANY legal out, including a bull or two doubles.
-import { bedValue, isCheckoutable1Dart, parseBedCode, resolve501Dart, getRealOcheAdvice } from '../engine.mjs?v=124';
+import { bedValue, isCheckoutable1Dart, parseBedCode, resolve501Dart, getRealOcheAdvice } from '../engine.mjs?v=148';
 
 const rounds = [
   [[64,16], [60,20], [72,16], [68,20], [52,12]],

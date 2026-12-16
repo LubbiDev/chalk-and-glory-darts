@@ -1,7 +1,7 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {replyHold} from '../game/calls.mjs?v=124';
-import {mix,sat} from './form.mjs?v=124';
-import {deskY,nib} from './booth-set.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {replyHold} from '../game/calls.mjs?v=148';
+import {mix,sat} from './form.mjs?v=148';
+import {deskY,nib} from './booth-set.mjs?v=148';
 
 const {sin}=Math;
 const smooth=x=>{const k=sat(x);return k*k*(3-2*k);};
@@ -487,14 +487,170 @@ function speech(id,line,t,mouth,round,press,reduced,voiced){
   return {jaw,round:vowel,press:closure,dental:dental*loud};
 }
 
-function character(actor,active,beat,t,seconds,talk,reduced,id,continuing,duet){
-  const {des,side,root,spine,head,rig,arms}=actor;
-  const offset=des?0:1.7;
-  const p={height:0,slide:0,turn:0,pitch:0,roll:0,lean:0,glance:0,gaze:0,
+function seatedPose(){
+  return {height:0,slide:0,turn:0,pitch:0,roll:0,lean:0,glance:0,gaze:0,
     brow:0,squint:0,gasp:0,corners:.04,smirk:0,round:0,press:0,listen:0,point:0,
     mark:0,adjust:0,fist:0,grab:0,pump:0,offer:0,palm:0,shrug:0,down:0,
     write:0,stroke:0,lift:0,row:0,squeeze:0,forward:0,swing:0,arc:0,drop:0,
     lower:0,tick:0,trail:0};
+}
+
+// The last two lines of the 121 film share a take. Use seconds relative
+// to Des's first consonant, including the holds at either end. The
+// audience should see Monty lose his defence, then see him get the joke.
+const comebackLead=1.98; // 14.073 to 16.053 on the film clock
+const comebackTail=1.563; // through the last 603 ms of room sound
+
+function lastWord(p,t,des){
+  if(des){
+    // Eyes first. Leave the pencil suspended and let just one eyebrow
+    // go up as Monty gets to the word "back".
+    const look=rise(t,-1.02,-.897);
+    const turn=rise(t,-.947,-.463);
+    const doubt=rise(t,-.766,-.338);
+    const take=pulse(t,-.532,-.317,-.128);
+    const tell=hold(t,-.124,.243,.555,.935);
+    const hands=pulse(t,.303,.537,.836);
+    const follow=hold(t,.598,.893,1.073,1.386);
+    const soften=rise(t,1.277,1.53);
+    p.slide=7.1+2.9*turn;
+    p.lean=.107-.15*turn+.131*tell+.041*hands;
+    p.height=1.3+1.1*turn-1.83*hands;
+    p.turn=-.116+.648*turn+.062*tell;
+    p.roll=.016-.144*doubt-.023*take+.069*tell;
+    p.pitch=-.088+.076*turn+.041*take-.083*hands-.016*tell-.056*follow;
+    p.glance=.959*look;
+    p.gaze=-.061+.131*look+.04*hands-.292*follow;
+    p.blink=pulse(t,-1.133,-1.086,-.983);
+    p.squint=.067+.133*doubt-.11*tell+.036*soften;
+    p.brow=-.147+.417*doubt-.166*tell+.122*take+.126*hands;
+    p.arch=.051+1.567*doubt-.319*tell-.057*follow-.691*soften;
+    p.lower=.671-.52*turn+.092*tell;
+    p.tick=.13*take+.16*hands;
+    p.mark=.17*tell;
+    p.corners=-.11-.16*doubt+.363*soften;
+    p.smirk=.058+.091*doubt+.298*soften;
+    p.press=.43+.175*doubt-.313*soften;
+  }else{
+    // Offer the result as proof. The palm stays out through "shake".
+    // Let the smile fail before the blink. His eyes find Des again
+    // before the chin comes up and the grin breaks through.
+    const show=hold(t,-1.47,-1.051,.352,.971);
+    const ask=hold(t,-1.103,-.662,.467,.916);
+    const look=hold(t,-1.174,-1.063,.518,.683);
+    const nod=pulse(t,-.799,-.602,-.417);
+    const boast=hold(t,-.738,-.336,.274,.55);
+    const hit=pulse(t,.351,.574,.85);
+    const lose=rise(t,.461,.702);
+    const swallow=hold(t,.583,.897,1.035,1.293);
+    const admit=rise(t,.995,1.323);
+    // The audience gets Des's last word. Monty concedes the joke
+    // with one raised cheek and a small breath through closed lips.
+    const grin=rise(t,1.132,1.519);
+    const catchUp=rise(t,.979,1.108);
+    const chuckle=.4*pulse(t,1.21,1.392,1.574);
+    p.offer=.917*hold(t,-1.47,-1.051,.427,1.078);
+    p.arc=.18*show+.47*nod+.21*boast;
+    p.shrug=.32*show+.37*boast+.27*nod;
+    p.slide=8.8+4.4*ask-2.1*lose+2.8*admit;
+    p.lean=.079-.177*ask+.179*nod+.173*swallow-.106*admit+.111*chuckle;
+    p.height=4.1*show+2.7*boast-3.4*nod-4.7*lose+2.95*grin-2.53*chuckle;
+    p.turn=.021+.426*ask+.357*admit;
+    p.roll=.12*show-.192*ask+.126*hit+.064*swallow-.102*admit;
+    p.pitch=.045*show-.077*boast-.135*nod+.061*hit-.174*swallow+.019*admit-.081*chuckle;
+    p.glance=.973*look+.94*catchUp;
+    p.gaze=.027-.143*look+.094*nod-.397*hold(t,.556,.764,.979,1.092)+.067*chuckle;
+    p.blink=pulse(t,.653,.706,.815);
+    p.squint=.031+.089*boast+.087*swallow+.166*grin+.064*chuckle;
+    p.brow=.712*show+.32*boast-.31*nod+.697*hit+.21*lose+.31*swallow+.421*admit;
+    p.arch=-.42*ask+.68*swallow-.59*grin;
+    p.corners=.257*show+.482*boast-.204*(lose-admit)+.535*grin;
+    p.wince=hold(t,.429,.809,1.043,1.278);
+    p.smirk=-.214*ask+.051*swallow-.553*admit+.091*grin;
+    p.press=.079+.27*swallow+.108*lose-.141*admit;
+    p.round=.068*swallow;
+    p.gasp=.228*rise(t,-.417,-.302)*boast+.117*hit+.009*grin+.012*chuckle;
+  }
+}
+
+// Key the mouth to the short vowels of this exchange. The two b's
+// have separate lip contacts with a brief opening between them.
+// The reply has a long sh, a short stop, then the open a in "hands".
+function lastSyllables(t,des){
+  if(des){
+    const to=pulse(t,-.016,.048,.128);
+    const sh=hold(t,.059,.108,.151,.211);
+    const shake=hold(t,.139,.217,.266,.37);
+    const hands=hold(t,.369,.514,.562,.749);
+    const end=hold(t,.623,.731,.796,.892);
+    return {speak:hold(t,-.114,-.014,.811,.961),
+      jaw:.342*to+.134*sh+.495*shake+.594*hands+.112*end,
+      round:.51*to+.372*sh+.073*hands,press:.19*end};
+  }
+  const see=hold(t,-1.932,-1.822,-1.651,-1.499);
+  const i=pulse(t,-1.462,-1.388,-1.312);
+  const told=hold(t,-1.297,-1.192,-1.078,-.965);
+  const you=pulse(t,-1.009,-.899,-.825);
+  const he=pulse(t,-.897,-.791,-.733);
+  const be=pulse(t,-.716,-.671,-.623);
+  const back=hold(t,-.621,-.534,-.474,-.32);
+  const seal=pulse(t,-.783,-.727,-.684)+pulse(t,-.667,-.619,-.573);
+  return {speak:hold(t,-comebackLead,-1.912,-.414,-.297),
+    jaw:.411*see+.377*i+.732*told+.419*you+.336*he+.256*be+.826*back,
+    round:.72*told+.853*you,press:seal};
+}
+
+function comeback(cast,camera,t){
+  const phase=sat((t+comebackLead)/(comebackLead+comebackTail));
+  const push=rise(t,-1.48,.964);
+  const ease=rise(t,.912,1.483);
+  camera.fov=18.4-.47*push;
+  camera.position.set(559-14*push,54,4.1-5.8*ease);
+  camera.lookAt(0,28.6+.98*push,5.8-5.1*ease);
+  if(cast[1].seat){
+    cast[1].seat.position.set(-61,5,-85);
+    cast[1].seat.rotation.y=-.11;
+  }
+  for(const actor of cast){
+    const {des,side,root,spine,head,rig,arms}=actor;
+    const p=seatedPose();
+    lastWord(p,t,des);
+    const {speak,jaw,round,press}=lastSyllables(t,des);
+    const breath=sin(2.917*t+(des?.6:-1.17));
+    const lean=.094+.81*p.lean+.009*breath;
+    const swivel=.134+(des?.32:.268)*p.turn;
+    root.position.set(p.forward,(des?-2:3)+p.height+.8*breath,side*((des?94:81)-p.slide));
+    spine.rotation.set(side*(.018+.22*p.roll),side*swivel,-lean,'YXZ');
+    head.rotation.set(side*(p.roll+.01*breath),side*(.224+p.turn-swivel),
+      lean+.016+p.pitch+.009*breath-.033*jaw,'YXZ');
+    const seal=mix(p.press,press,speak);
+    const vowel=mix(p.round,round,speak);
+    rig.press.value=seal;
+    rig.arched.value=p.arch;
+    rig.animate(p.squint+(1-p.squint)*p.blink,p.brow+.109*jaw,vowel,
+      .127*(1-p.glance)-side*.481*p.glance,p.gaze-.084,
+      mix(p.gasp,jaw,speak),p.corners*(1-.76*vowel)-.17*seal-.092*jaw,p.smirk);
+    rig.nape();
+    rig.wince?.(p.wince);
+    p.rest=1.6*breath;
+    for(const arm of arms){
+      const outer=side===arm.side;
+      // The watch hand rests on the scorecard. Curl just the open
+      // hand as it falls, leaving the other fingertips planted.
+      p.wrist=!des&&outer ? .49 : .078+.018*breath;
+      p.squeeze=!des&&!outer ? .221*pulse(t,.497,.731,.938) : 0;
+      gesture(actor,p,arm,outer);
+    }
+    // Keep the open shirt off the chest at the top of the shrug.
+    const swell=des?breath:.73+.28*breath;
+    actor.wardrobe?.(p.height,lean,p.roll,swell,phase,'call',false);
+  }
+}
+
+function character(actor,active,beat,t,seconds,talk,reduced,id,continuing,duet){
+  const {des,side,root,spine,head,rig,arms}=actor;
+  const offset=des?0:1.7;
+  const p=seatedPose();
   const beat1=pulse(t,0,.117,.27),beat2=pulse(t,.461,.63,.77);
   const inhale=sin(2.76*seconds+offset);
   const jaw=active?talk.jaw:0;
@@ -704,11 +860,15 @@ function character(actor,active,beat,t,seconds,talk,reduced,id,continuing,duet){
     round,iris,p.gaze-.076+.022*rhythm+.12*stage,open,
     p.corners*(1-.81*round)-.22*press+(active?.17*talk.dental-.154*jaw:0),p.smirk);
   rig.nape();
+  rig.wince?.(0);
   for(const arm of arms)gesture(actor,p,arm,side===arm.side);
   actor.wardrobe?.(p.height,lean,p.roll,breath,t,beat,reduced);
 }
 
 export function direct(cast,camera,speaker,beat,time,duration,mouth,reduced,id='',continuing=false,line='',round,press,voiced=true,riseAt=0){
+  if(!reduced&&(id==='backTold'||id==='backHands')){
+    return comeback(cast,camera,id==='backTold'?time-comebackLead:time);
+  }
   const span=Math.max(.15,duration);
   const answer=beat==='reply',nine=beat==='nine',roar=beat==='roar';
   const duet=reduced||typeof id!=='string'?null:id==='biro'||id.startsWith('ink')?scorecard:

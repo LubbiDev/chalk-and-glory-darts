@@ -434,3 +434,88 @@ body.phone-landscape #move-card.compare small{font-size:clamp(12px,1.9vw,14px)}
 @media (max-height:370px){
   body.phone-landscape #move-card.compare{top:50%;max-height:97dvh;overflow:auto}
 }
+
+/* Compare a hit and the neighbouring bed on the same line. The card
+   trades its question for two rows without moving the player's aim. */
+#visit-card .visit-lines{display:grid;font:650 .94em/1.16 var(--club-text);gap:3px}
+#visit-card .visit-lines>div{
+  display:flex;align-items:baseline;gap:.54em;padding:.42em .52em;
+  background:#041418aa;border-left:2px solid #7ca19e;color:#d4e8e4
+}
+#visit-card .visit-lines b{font:800 1.15em/1 var(--club-face);color:white;white-space:nowrap}
+#visit-card .visit-lines span{margin-left:auto;text-align:right;text-wrap:balance}
+#visit-card .visit-lines em{font-style:normal;white-space:nowrap;color:#f3d494}
+#visit-card .visit-lines :is([data-play="win"],[data-play="double"],[data-play="finish"]){
+  border-color:#7ff7be;color:#9dffcf
+}
+#visit-card .visit-lines :is([data-play="bust"],[data-play="bogey"]){border-color:#ff9270;color:#ffbb9d}
+@media(max-height:450px){
+  #visit-card .visit-lines{font-size:.9em}
+  #visit-card .visit-lines>div{padding:.23em .42em}
+}
+
+/* A waiting opponent and a visible score are part of the broadcast.
+   Only automatic scoring shows a running visit total. */
+#tv-score .tv-away img{display:none}
+body.match-desk #tv-score .tv-away img{
+  display:block;order:-2;object-fit:contain;align-self:end;
+  width:min(20cqi,6.85vh);height:clamp(43px,6.85vh,82px);margin:0 0 0 2%;
+}
+body.match-desk #tv-score .tv-away:has(img) span{padding-left:2%;gap:.06em}
+body.match-desk #tv-score[data-threat][data-columns="0"] .tv-away small{
+  display:block;font:800 clamp(10px,4cqi,16px)/1.15 var(--club-text);letter-spacing:.055em;color:#ffdbb8;
+}
+body.match-desk #tv-score[data-threat] .tv-away{
+  background:linear-gradient(101deg,#622a32,#251d27);box-shadow:inset 4px 0 #ec917f;
+}
+body.match-desk #tv-score[data-threat] .tv-away b{background:#512933;color:#ffdebd}
+body.match-desk #tv-score[data-sum] .tv-centre small{
+  font:700 clamp(13px,5.25cqi,21px)/1.05 var(--club-text);
+  font-variant-numeric:tabular-nums;letter-spacing:.055em;color:#aff7dc
+}
+body:is(.phone-landscape,.throw-lane) #tv-score[data-sum] .tv-centre small{
+  font:800 clamp(10px,2.92vw,13px)/1.06 var(--club-text);
+  font-variant-numeric:tabular-nums;letter-spacing:.025em;color:#aff7dc
+}
+body.phone-landscape:not([data-booth]) #tv-score[data-threat] .tv-away b{background:#58303a;color:#ffdebd}
+body.phone-landscape:not([data-booth]) #tv-score[data-threat] .tv-away{background:#401f27}
+body.phone-landscape:not([data-booth]) #tv-score[data-threat][data-columns="0"] .tv-away span{
+  display:flex;align-items:center;justify-content:space-between;gap:.15em;padding-right:5%;
+}
+body.phone-landscape:not([data-booth]) #tv-score[data-threat][data-columns="0"] .tv-away span small{
+  display:block;color:#ffdbb8;font:800 10px/1 var(--club-text);letter-spacing:0;text-transform:uppercase;
+}
+body.phone-landscape:not([data-booth]) #tv-score[data-threat][data-columns="0"] .tv-away span{
+  font-size:clamp(13px,2.08vw,22px)
+}
+@media(max-width:758px){
+  body.phone-landscape:not([data-booth]) #tv-score[data-threat][data-columns="0"] .tv-away span small{display:none}
+}
+body.match-desk #tv-score[data-out]~.prompt-main #prompt-task{color:#a7fddd}
+body.throw-lane #tv-score[data-threat] .tv-away small{color:#ffdeab}
+body.throw-lane #tv-score[data-out]~.prompt-main #prompt-task{color:#a7fddd}
+
+/* A close look at the new point and the darts still in hand share
+   the same shelf. Give any spoken explanation first refusal. */
+body.throw-lane:not(.m-coach-peek):not(:has(#trev-bubble:not(.hidden),#air-live:not([hidden]))) #optic.optic-between:not([hidden]){
+  left:calc(var(--panel-left) + var(--pad-width)*.19);width:min(32vw,calc(var(--pad-height) - 76px));
+  bottom:calc(var(--pad-inset) + var(--pad-height)*.5 + 23px);
+  transform:translate(-50%,50%);z-index:19
+}
+body.throw-lane:not(.m-coach-peek):not(:has(#trev-bubble:not(.hidden),#air-live:not([hidden]))):has(#optic.optic-between:not([hidden])) #hand-darts-fan{
+  height:auto;max-height:95%;width:62%;margin-left:34%
+}
+body.throw-lane:not(.m-coach-peek):not(:has(#trev-bubble:not(.hidden),#air-live:not([hidden]))):has(#optic.optic-between:not([hidden])) #hand-darts-fan i{max-width:90%}
+body.throw-lane:not(.m-coach-peek):not(:has(#trev-bubble:not(.hidden),#air-live:not([hidden]))):has(#optic.optic-between:not([hidden])) #hand-darts-fan:has(i:nth-child(2).spent) i:first-child{top:34%}
+body.throw-lane:not(.m-coach-peek):not(:has(#trev-bubble:not(.hidden),#air-live:not([hidden]))):has(#optic.optic-between:not([hidden])) #hand-darts-fan:has(i:nth-child(2):not(.spent)) i:nth-child(-n+2){translate:0 44%}
+body.phone-landscape #optic.optic-between:not([hidden]) canvas{width:min(100%,28dvh)}
+body.phone-landscape #optic.optic-between>div:first-child span{display:none}
+body.phone-landscape #optic.optic-between .optic-feel{
+  display:flex;justify-content:center;align-items:baseline;gap:.34em;flex-wrap:wrap;
+  text-transform:none;font-size:clamp(12px,3.4dvh,14px);text-wrap:balance
+}
+body.phone-landscape #optic.optic-between .optic-feel span{
+  display:inline;font-weight:600;letter-spacing:0;color:#c2d4cf
+}
+body.phone-landscape #optic.optic-between .optic-feel em{font-size:inherit}
+body.phone-landscape #optic.optic-between.optic-distance .optic-feel span{order:1;text-transform:lowercase}

@@ -1,7 +1,7 @@
 // Studio outfits. The shirt, lapel, welt, facing, lining and knit
 // borders are separate panels of one mesh. Positive X faces the desk.
-import {sheet,neckSection} from './jersey.mjs?v=124';
-import {studioSlacks} from './trousers.mjs?v=124';
+import {sheet,neckSection} from './jersey.mjs?v=148';
+import {studioSlacks} from './trousers.mjs?v=148';
 
 const {min,max,abs,cos,sin,PI}=Math;
 const g=(x,w)=>Math.exp(-((x/w)**2));

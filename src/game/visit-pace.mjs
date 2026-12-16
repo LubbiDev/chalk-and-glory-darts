@@ -1,8 +1,8 @@
 // Live release cues in seconds. Keep the fixed film and review clocks separate.
 // Intake, second dart and third dart are different parts of a player's routine.
 // Take the time back on the same line. The arm and the flight run at full speed.
-import {actionFor,firstDart,turnBeat} from './actions.mjs?v=124';
-import {gapForShot} from './tactics.mjs?v=124';
+import {actionFor,firstDart,turnBeat} from './actions.mjs?v=148';
+import {gapForShot} from './tactics.mjs?v=148';
 
 const rhythm={
   fast:  [.116,-.019,-.080],
@@ -13,7 +13,7 @@ const rhythm={
   lob:   [.115,-.094,-.019],
   push:  [.053,-.027,-.071]
 };
-const even=new Set(['riff','steady_eddie','stan','tess','ice']);
+const even=new Set(['riff','steady_eddie','stan','tess','ice','ida']);
 const roadie=[.314,-.061,-.102];
 const ms=n=>Math.round(n*1000)/1000;
 const sector=code=>code==='BULL'||code==='25'?'25':code.slice(1);
@@ -49,8 +49,11 @@ export function visitPace(bot,tempo,shots,{visit=bot.visitNumber||1,lastScore,mi
     const swing=change?(quick?(isMatchDart?.158:.23):steady?.048:.109):0;
     // Ronnie sets the first dart, then carries two through almost
     // together. A change of end costs him only a short look.
-    const spacing=id==='riff'?base+shape[i]+(change?.062:0):
+    let spacing=id==='riff'?base+shape[i]+(change?.062:0):
       gap+(steady||change?0:shape[i])+swing+(reset?.309:0);
+    // Rhea sights the first T20 before following it in. Only a second
+    // T20 releases that pause. Her fastest handover stays untouched.
+    if(id==='rhea'&&prior[0]==='T20'&&(i===1||hit!=='T20'))spacing=Math.max(spacing,base+.14);
     // Leave 600 ms from collection to release even for a 375 ms flight.
     const floor=Math.max(1.13,.375+.094+.188*tempo+.601);
     const beat=reduced?ms(Math.min(1.36,base)):

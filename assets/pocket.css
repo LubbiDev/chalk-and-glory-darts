@@ -177,6 +177,17 @@ body.phone-landscape .hud-top:has(#intro-skip-btn.visible) :is(#pip-row,.timer-r
 body.phone-landscape[data-drill=marking] #visit-dart-pills .vdp-lbl,
 body.phone-landscape[data-drill=marking] #visit-dart-pills:not(:has(.vdp-chip + .vdp-chip + .vdp-chip)){display:none}
 body.phone-landscape[data-drill=marking] #visit-dart-pills .vdp-chip{padding-inline:4px}
+/* Untimed practice uses the clock row for the pip rule and optional help. */
+.timer-row:has(.practice-cue) .timer-track{display:none}
+#timer-sec.practice-cue{width:100%;font:650 13.5px/1.15 var(--club-text);text-align:center;text-wrap:balance}
+body.treble-visit :is(#dart-icons,#visit-dart-pills .vdp-mult){display:none}
+/* Leave room for “3 × T18 =” while a slip notice uses the two lines already in the cabinet display. */
+body.cabinet-view.treble-visit #numpad-display.delta{padding-block:3px}
+body.cabinet-view.treble-visit #numpad-display.delta #np-eq{min-width:10ch}
+body.cabinet-view.treble-visit #numpad-display.delta #np-val{white-space:normal;text-wrap:balance;line-height:1.15}
+@media(max-width:360px),(max-height:360px){
+  body.treble-visit #visit-dart-pills{display:none}
+}
 body.phone-landscape[data-cast=countdown] #land-mini-slate,
 body.phone-landscape.numpad-open[data-cast=countdown] #tv-score .tv-away{display:none}
 body.phone-landscape:not([data-level=LEVEL_9],.in-clinic,.in-lab) .hud-bottom{width:auto}
@@ -721,6 +732,14 @@ body.phone-landscape.in-clinic .hud-bottom #feedback-strip .fb-inline-cta{
   width:100%;font:700 15px/1 var(--club-face);min-height:36px;border-radius:3px;
 }
 
+@media (max-width:959px){
+  /* Pulse the brass, leaving the touch target stationary. */
+  #pip-row.trial-ready:has(.stamp-dot) #trial-btn{min-height:36px;animation-name:trialPulse}
+}
+@media (max-width:780px) and (orientation:portrait){
+  /* Cover the frame between opening the coach and pausing the award. */
+  body[data-level=LEVEL_6]:has(#trev-bubble:not(.hidden)) > #trophy-pop:not([data-lesson]){visibility:hidden}
+}
 /* Let the stage and the three controls share one line. The practice pips,
    multiplier and Trial action then fit on the line below, even at 100% Flow. */
 @media (orientation:portrait) and (max-width:560px){
@@ -872,3 +891,128 @@ body.phone-landscape #delivery button{font-size:clamp(12px,1.68vw,17px)}
   body.phone-landscape #aim-gauge-panel #delivery{margin-inline:calc(-1 * var(--gutter))}
   body.phone-landscape #aim-gauge-panel #aim-oche-pad #aim-oche-pause-line span{font-size:12px}
 }
+/* Keep the command where the thrower can see it. The travel area never
+   moves. The flight buttons reserve one line for the active instruction. */
+#aim-gauge-panel.oche-mode #delivery{container-type:inline-size}
+#aim-gauge-panel.oche-mode .aim-top{min-width:0}
+body.aim-open #aim-gauge-panel.oche-mode #aim-target-lbl{
+  flex:1 1 auto;min-width:0;max-width:none;letter-spacing:.025em;
+}
+#aim-gauge-panel.oche-mode #aim-live-bed{
+  white-space:nowrap;text-align:center;letter-spacing:.035em;flex:0 0 auto;
+  font-family:var(--club-face);font-variant-numeric:tabular-nums
+}
+body.aim-open:not(.cabinet-view):not(.phone-landscape) #aim-gauge-panel.oche-mode #aim-live-bed{
+  font-size:clamp(13px,3.75vw,16px);line-height:1.08;padding:2px 7px
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad{
+  border:1px solid #b6f4e34f;border-radius:5px;
+  box-shadow:inset 0 3px 10px #0006;
+  background:
+    radial-gradient(ellipse at 50% 4%,#1d54594f,transparent 74%),
+    repeating-linear-gradient(to right,#92d7ce0a 0 1px,transparent 1px 5%),
+    repeating-linear-gradient(#92d7ce09 0 1px,transparent 1px 18px),#031518;
+  transition:none;
+}
+#aim-oche-pad .grip-gate{
+  background:linear-gradient(#69f5d633 20%,#65dfb71a);border-color:#87e8c87d;
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.on-line .grip-gate{background:#69ffc640;border-color:#bafde0}
+#aim-gauge-panel.oche-mode #aim-oche-pad .aim-oche-side{
+  border:1px solid #adc5c238;border-radius:3px;
+  font:700 clamp(13px,1.8vh,17px)/1 var(--club-face);
+  min-width:1.4em;text-align:center;padding:2px 3px;color:#c7d7d0;background:#092327
+}
+#aim-gauge-panel #aim-oche-pad .aim-oche-hint{
+  text-shadow:none;font:800 clamp(13px,1.87vh,17px)/1.38 var(--club-text);text-transform:none;
+  bottom:4%;background:transparent;color:#fff7e2;letter-spacing:.005em;text-wrap:balance;
+}
+#aim-gauge-panel #aim-oche-pad.on-line .aim-oche-hint{color:#a7fcdc}
+#aim-gauge-panel #aim-oche-pad:not(.paused,.closed,.on-line) #aim-oche-puck{
+  color:#05211e;background:linear-gradient(#ffebba,#ffc36b);
+  border:2px solid #fff7d9;box-shadow:0 0 0 2px #05171ced,0 4px 10px #02070866
+}
+body.oche-pulling #aim-gauge-panel #draw-card{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#ffda8f;border-radius:4px;isolation:isolate;gap:11px;
+  pointer-events:none;text-align:center;
+  background:linear-gradient(94deg,#163b39,#0d282b);
+}
+#aim-gauge-panel #draw-card #draw-cue{
+  font:700 clamp(13px,4.3cqw,17px)/1 var(--club-face);
+  letter-spacing:.06em;text-transform:uppercase;color:inherit;
+  padding-right:11px;border-right:1px solid #acc2b76e;white-space:nowrap;
+}
+#aim-gauge-panel #draw-card #aim-oche-hint{
+  position:static;display:block;visibility:visible;text-transform:none;
+  font:800 clamp(13.5px,4.4cqw,19px)/1.32 var(--club-text);color:#fffff2;
+  text-shadow:none;background:transparent;max-width:100%;padding:0 3px;letter-spacing:0;
+  white-space:normal;transform:none;text-wrap:balance;
+}
+body.oche-pulling #aim-gauge-panel #draw-card[data-phase=now]{
+  background:#87f8cd;color:#02201b
+}
+#aim-gauge-panel #draw-card[data-phase=now] :is(#aim-oche-hint,#draw-cue){
+  color:#02201b;border-color:#34685e80;
+}
+body.oche-pulling #aim-gauge-panel #draw-card[data-phase=late]{
+  background:#4b2322;color:#ffbcab
+}
+#aim-gauge-panel #draw-card[data-phase=flight] #draw-cue{display:none}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused .release-gate{
+  background:#64e0b239;border-color:#8cebc39f;
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time{border-color:#9bffcd;box-shadow:inset 0 0 24px #40edb453}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time .release-gate{background:#54fabb94}
+#aim-gauge-panel.oche-mode #aim-oche-pad.closed .release-gate{
+  background:#b2ccca0e;border-color:#97b5ae47;box-shadow:none
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.closed{border-color:#ff968370}
+#aim-gauge-panel.oche-mode #aim-oche-pad.closed #aim-oche-puck{background:#ae5a50;border-color:#ffd4c5}
+#aim-gauge-panel.oche-mode #aim-oche-pad.closed #aim-oche-puck:before{background:#f1a18e}
+body.oche-pulling #aim-gauge-panel .aim-actions::after{font:700 clamp(12px,1.8vh,16px)/1.1 var(--club-text);color:#c0d2ce;letter-spacing:0}
+@container (max-width:285px){
+  #aim-gauge-panel #draw-card #draw-cue{display:none}
+  #aim-gauge-panel #draw-card #aim-oche-hint{font-size:clamp(13px,6.6cqw,16px);line-height:1.32}
+}
+@container (max-width:193px){
+  #aim-gauge-panel #draw-card #aim-oche-hint{font:700 clamp(14px,9.5cqw,17px)/1.04 var(--club-face)}
+}
+body.phone-landscape #aim-gauge-panel #aim-oche-pad #aim-oche-hint{
+  font:700 clamp(13px,1.8vw,16px)/1.14 var(--club-face);padding:0;bottom:4%;
+}
+body.aim-open.phone-landscape #aim-gauge-panel #aim-target-lbl[data-short]{
+  flex:1 0 auto;white-space:nowrap
+}
+body.aim-open.phone-landscape #aim-gauge-panel #aim-live-bed{
+  font-size:clamp(12px,1.82vw,17px);line-height:1.1;padding:2px 5px;
+}
+
+/* The scoring point is the middle of the marker. Make that line visible
+   on both sides of a thumb, even during a steer into a neighbouring bed. */
+#aim-gauge-panel.oche-mode #aim-oche-pad:is(.paused,.closed) .aim-oche-side{visibility:hidden}
+#aim-gauge-panel.oche-mode #aim-oche-pad:not(.paused,.closed) #aim-oche-puck::after{
+  content:"";position:absolute;top:calc(100% + 4px);width:2px;height:10px;
+  background:#ffda8f;border-radius:2px;box-shadow:0 0 0 1.5px #041316bd
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.on-line #aim-oche-puck::after{
+  background:#b0ffe4
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused #aim-oche-puck{
+  width:34px;height:8px;border:2px solid #ffda8f;border-radius:10px;
+  background:#854f13;box-shadow:0 0 0 2px #001015,0 3px 8px #00101588
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused #aim-oche-puck:before{content:none}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused:after{
+  position:absolute;content:"";top:var(--marker-y);height:2px;left:0;right:0;
+  transform:translateY(-50%);background:#fff7d1;pointer-events:none;
+  box-shadow:0 -1px #081a19,0 1px #081a19;
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time #aim-oche-puck{
+  background:#166a54;border-color:#e0ffef;box-shadow:0 0 0 2px #0e493e
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time:after{background:white}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.closed #aim-oche-puck{
+  border-color:#ffac96;background:#984638
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.closed:after{background:#f7ad92}

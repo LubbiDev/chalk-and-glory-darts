@@ -1,9 +1,9 @@
-import {rivalById} from '../game/circuit.mjs?v=124';
-import {nextAct,scalps} from '../game/exhibition.mjs?v=124';
-import {eventFor,fixtureGame,tourState} from '../game/season.mjs?v=124';
-import {stations,rooms,homeRival} from './club.mjs?v=124';
-import {savedVisit} from './interval.mjs?v=124';
-import {venueScene} from './campaign.mjs?v=124';
+import {rivalById} from '../game/circuit.mjs?v=148';
+import {nextAct,scalps} from '../game/exhibition.mjs?v=148';
+import {eventFor,fixtureGame,tourState} from '../game/season.mjs?v=148';
+import {stations,rooms,homeRival} from './club.mjs?v=148';
+import {savedVisit} from './interval.mjs?v=148';
+import {venueScene} from './campaign.mjs?v=148';
 
 const leagueName=(q,e)=>[e.date||e.month,e.venue||'World Tour'].join('  /  ');
 const rivalName=r=>r.name.replaceAll('"','');
@@ -71,12 +71,44 @@ function feature(mode,mastery){
     score:'301  ·  501  ·  Double In',copy:'Start at 301 or pick another game. Mark your own score or let us count.'};
 }
 
+// Reuse the same controls on rotation so the open book can return
+// keyboard focus to its original row.
+function arrangeHelp(lobby){
+  const trigger=lobby.querySelector('#help-trigger'),guide=lobby.querySelector('#club-guide');
+  const tools=[...lobby.querySelectorAll('.cl-help button[data-room]')];
+  const links=tools.filter(b=>b.matches('[data-room=tour],[data-room=lingo],[data-room=test]'));
+  const compact=matchMedia('(max-width:700px), (max-height:520px) and (orientation:landscape)');
+  function arrange(){
+    if(trigger.hidden!==compact.matches)return;
+    const active=document.activeElement;
+    const above=active.closest('dialog[open]:not(#club-guide)');
+    if(above){above.addEventListener('close',arrange,{once:true});return;}
+    const fromGuide=guide.contains(active)||active===trigger;
+    if(guide.open)guide.close();
+    trigger.hidden=!compact.matches;
+    lobby.toggleAttribute('data-compact',compact.matches);
+    if(compact.matches)guide.append(...links);
+    else guide.after(...tools);
+    const restore=compact.matches&&links.includes(active)?trigger:tools.includes(active)?active:fromGuide?links[0]:null;
+    restore?.focus({preventScroll:true});
+  }
+  trigger.addEventListener('click',()=>{trigger.focus({preventScroll:true});guide.showModal();});
+  guide.addEventListener('click',e=>{
+    const button=e.target.closest('button');
+    if(button?.dataset.room==='lingo')button.focus({preventScroll:true});
+    else if(button)guide.close();
+  });
+  compact.addEventListener('change',arrange);
+  arrange();
+}
+
 export function createFoyer({lobby,mastery,intervals,portrait,reduce}){
   const select=q=>lobby.querySelector(q);
   const next=select('#club-next'),venue=select('#club-venue'),lens=select('#club-lens');
   const nav=select('.tour-tiles'),call=select('#home-start'),last=select('#last-leg');
   const subtitle=select('#foyer-call>span'),logo=select('.glory-wordmark');
   const tiles=Array.from(nav.querySelectorAll('button'));
+  arrangeHelp(lobby);
   const match=select('[data-room=match]');
   let opening,preview='',timer,player=0,job=0;
   const visible=()=>!lobby.hidden&&!document.hidden&&!document.querySelector('dialog[open]');
@@ -117,6 +149,8 @@ export function createFoyer({lobby,mastery,intervals,portrait,reduce}){
     const tab=mode||home;
     const data=card?interrupted(tab,card):mode?feature(mode,mastery):q?fixture(q):null;
     const resume=!!recent;
+    const first=!resume&&!q&&!trained;
+    lobby.toggleAttribute('data-first',first);
     opening=resume?'resume':q?'season':stage==='LEVEL_9'?'career':'lesson';
     lobby.toggleAttribute('data-feature',!!data);
     lobby.toggleAttribute('data-browse',!!mode);
@@ -127,7 +161,7 @@ export function createFoyer({lobby,mastery,intervals,portrait,reduce}){
       if(image.getAttribute('src')!==rv.portrait)image.src=rv.portrait;
     }
     const tile=tiles.find(b=>b.dataset.room===tab);
-    for(const b of tiles)b.toggleAttribute('data-current',b===tile);
+    for(const b of tiles)b.toggleAttribute('data-current',b===tile&&(!first||!!mode));
     lobby.style.setProperty('--pick',getComputedStyle(tile).getPropertyValue('--tile'));
     logo.hidden=!!data;next.hidden=!data;
     call.hidden=resume||!!mode;

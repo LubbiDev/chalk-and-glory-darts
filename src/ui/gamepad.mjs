@@ -1,12 +1,12 @@
-import {readPad,padDirection,stickSector,stickThrow} from '../game/pad-input.mjs?v=124';
-import {createPadNav} from './pad-nav.mjs?v=124';
+import {readPad,padDirection,stickSector,stickThrow} from '../game/pad-input.mjs?v=148';
+import {createPadNav,padBoardFor} from './pad-nav.mjs?v=148';
 
 // Buttons are edge-triggered. A held button, a lost connection or a
 // menu transition cannot carry a throw into the next dart. The host owns
 // the actual throw, physics and score. This module only reads intent.
 export function createPadControls(host){
   const nav=createPadNav();
-  let active=false,index=null,probeAt=0,alive=false,previous=[],locked=false;
+  let active=false,index=null,probeAt=0,scanUntil=0,alive=false,previous=[],locked=false;
   let last=null,repeat=0,sector=null,draw=null,lastTime=0;
   const neutral=new Set(),rest=new Set();
   const reset=()=>{
@@ -28,7 +28,10 @@ export function createPadControls(host){
     host.meter(null);
   }
   window.addEventListener('blur',forget);
-  window.addEventListener('gamepadconnected',()=>{probeAt=0;});
+  // A connection notice can precede the first readable sample. Watch
+  // the next second for neutral instead of missing it while throttled.
+  // Never treat reconnecting with a button down as a fresh press.
+  window.addEventListener('gamepadconnected',()=>{probeAt=0;scanUntil=null;});
   window.addEventListener('gamepaddisconnected',e=>{
     neutral.delete(e.gamepad.index);
     if(index===e.gamepad.index)forget();
@@ -38,7 +41,8 @@ export function createPadControls(host){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)forget();});
   function pick(now){
     if(!alive&&now<probeAt)return;
-    probeAt=now+1000;
+    if(scanUntil===null)scanUntil=now+1000;
+    probeAt=now<scanUntil?0:now+1000;
     let pads;
     try{pads=navigator.getGamepads?.();}
     catch{/* Permissions Policy can block the API in an embedded game. */}
@@ -108,13 +112,28 @@ export function createPadControls(host){
       }else host.trim(b[14]?-1:b[15]?1:0,now);
       return;
     }
-    const direction=padDirection(input,!!top);
+    const board=top&&padBoardFor(top);
+    const direction=padDirection(input,!!top&&!board);
     const edge=direction!==last;
     const pulse=direction&&(edge||now>=repeat);
     if(pulse)repeat=now+(edge?385:148);
     last=direction;
     if(pressed(3)&&(!top||top.id==='foyer'||top.id==='drawer-backdrop')){
       host.guide();locked=true;return;
+    }
+    if(board){
+      nav.clear();
+      const next=stickSector(x,y,sector);
+      const aim=pulse?direction:next!==sector?next:null;
+      sector=next;
+      if(pressed(1))nav.act('back');
+      else if(pressed(2))board('help');
+      else if(pressed(3))board('switch');
+      else if(pressed(4)||pressed(5))board(pressed(4)?'previous':'next');
+      else if(aim!==null)board('aim',aim);
+      else if(pressed(0))board('play');
+      if(top!==nav.foreground()){locked=true;last=sector=null;}
+      return;
     }
     if(top){
       sector=null;

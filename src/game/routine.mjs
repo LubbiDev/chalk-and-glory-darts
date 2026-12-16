@@ -1,4 +1,5 @@
-import {resolveMatchDart} from '../engine.mjs?v=124';
+import {bedValue,resolveMatchDart,canLeaveFinish,getRealOcheAdvice,isCheckoutable1Dart,
+  isCheckoutable2Dart,isCheckoutable3Dart} from '../engine.mjs?v=148';
 
 // The line comes from the previous action, never the scatter or where
 // the next dart will land. A different target needs a fresh sight picture.
@@ -30,16 +31,26 @@ export function routineNote({back,lie,streak,repeat}){
   return '';
 }
 
+// Share the score strip's visibility rule. While a player is chalking
+// a high visit the planner can only repeat the score it started from.
+export function publicThrowScore(c,auto){
+  return auto?Number.isFinite(c.liveRem):!c.noPeekFdi&&c.liveRem<=189&&c.darts.length<3;
+}
+
 // Both sides can think at the same time. A pending visit must never
 // read the opponent's pre-rolled result or an unmarked subtraction.
 export function visitTurn(state) {
   const {challenge:c,match501:m}=state;
   if(c?.kind!=='match501'||m?.finished||!m||m.event?.partner||m.festival||c.teamMate||c.festival||
-     state.chalkerMatch||state.inTrial||state.ghostMode||state.spectator?.active||state.kevDemoActive||
+     state.chalkerMatch||state.inTrial||state.g44Exam?.active||state.dailyRun||state.stage==='CALIBRATION'||
+     state.ghostMode||state.spectator?.active||state.kevDemoActive||
      c.isIntroDemo||state.clinicActive||state.tutorialActive||!state.useAimGauge||
      ['mark_rival','oche_prep'].includes(c.phase))return '';
   if (c.onOche) return 'waiting';
-  return c.phase==='throw'&&!state.busy&&!c.bust&&!c.noPeekFdi&&!c.darts?.length?'ready':'';
+  if(c.phase!=='throw'||state.busy||c.bust||c.noPeekFdi||c.replySaved||c.inFlight)return '';
+  const played=c.darts?.length||0;
+  if(played && (played>=3||state.dartsLeft!==3-played||!Number.isInteger(c.liveRem)||c.liveRem<2))return '';
+  return 'ready';
 }
 
 export function visitHeader(state) {
@@ -47,10 +58,17 @@ export function visitHeader(state) {
   if(!turn)return null;
   const {challenge:c,match501:m}=state;
   const waiting=turn==='waiting',counting=waiting&&c.countAway;
-  return {waiting,score:m.playerScore,
+  const friendly=m.event?.kind==='friendly',auto=friendly&&m.event.scoring==='auto';
+  const played=waiting?0:c.darts?.length||0;
+  const from=!!played&&!publicThrowScore(c,auto);
+  const score=played&&!from?c.liveRem:m.playerScore;
+  // Only friendlies can ask for a route comparison. A self-marked visit
+  // can compare finish vs setup, but cannot ask for either subtraction.
+  const study=friendly&&!from&&state.hintMode!=='blind'&&(auto||score<=189);
+  return {waiting,score,from,visitStart:m.playerScore,darts:3-played,
     away:waiting?(counting?c.rivalFrom:(c.awayLive??c.rivalFrom)):m.rivalScore,
     counting:!!counting,needsDouble:!!(m.doubleIn&&!m.playerIsIn),
-    guided:m.event?.kind==='friendly'&&m.event.scoring==='auto'};
+    guided:study&&auto,study,fav:state.favDouble};
 }
 
 export const openers=Object.freeze(['BULL','25',...['T','D','S'].flatMap(ring=>
@@ -59,14 +77,99 @@ export function permittedOpener(bed,needsDouble) {
   return openers.includes(bed)&&(!needsDouble||bed==='BULL'||bed[0]==='D');
 }
 
-export function rehearse({score,needsDouble,guided},bed) {
+export function rehearse({score,needsDouble,guided,visitStart=score},bed) {
   if(!permittedOpener(bed,needsDouble))return null;
   // One natural alternative, including an accidental treble on the single.
   const other=bed==='BULL'?'25':bed==='25'?'BULL':(bed[0]==='S'?'T':'S')+bed.slice(1);
   function outcome(code){
     if(!guided)return {code};
-    const res=resolveMatchDart(score,code,{doubleIn:needsDouble,isIn:!needsDouble});
+    const res=resolveMatchDart(score,code,{doubleIn:needsDouble,isIn:!needsDouble,visitStartScore:visitStart});
     return {code,left:res.newScore,status:res.status};
   }
   return [outcome(bed),outcome(other)];
+}
+
+// Only an automatic friendly may suggest a route. The full selector
+// still lets the player test any bed. Nothing is selected for them.
+export function planTargets(h){
+  if(h.needsDouble)return ['D20','D16','D12','BULL'];
+  const high=['T20','T19','T18','BULL'];
+  if(!h.guided||h.from||!canLeaveFinish(h.score,h.darts))return high;
+  const {score,darts}=h;
+  const win=isCheckoutable1Dart(score)?(score===50?'BULL':'D'+score/2):null;
+  if(win&&darts===1)return [win];
+  const {route,alts}=getRealOcheAdvice(score,darts,h.fav);
+  // If a direct double is awkward, compare a single to a favourite.
+  // Prefer different leaves to four ways of scoring the same points.
+  const setup=[bedValue(h.fav||'D20'),32,40,36,24,20,16,8,4,50].map(n=>score-n);
+  const singles=setup.filter(n=>n>=1&&n<=20).map(n=>'S'+n);
+  const trebles=setup.filter(n=>n>=3&&n<=60&&n%3===0).map(n=>'T'+n/3);
+  const pair=score>=72&&score<=80&&score%2===0?'D20':null;
+  const options=[win,route[0],...alts.map(a=>a[0]),pair,...singles,...trebles,...high,...openers];
+  // On 101 with two darts only T17 keeps the finish alive. With three,
+  // T20 leaves 41 and two darts. With one, both are reasonable setups.
+  const direct=isCheckoutable2Dart(score)&&(darts!==3||score<=100);
+  const possible=direct?isCheckoutable1Dart:
+    isCheckoutable3Dart(score)?isCheckoutable2Dart:left=>canLeaveFinish(left,darts-1);
+  const picks=new Map();
+  for(const bed of options){
+    if(!permittedOpener(bed,false))continue;
+    const left=score-bedValue(bed);
+    if(bed!==win){
+      if((score<=40&&bed[0]!=='S')||(bed==='25'&&score<50)||(left===2&&score!==3))continue;
+      const setupOnly=darts===1&&bed===route[0]&&isCheckoutable2Dart(left);
+      if(!setupOnly&&!possible(left))continue;
+    }
+    if(!picks.has(left))picks.set(left,bed);
+    if(picks.size===4)break;
+  }
+  return [...picks.values()];
+}
+
+function finishName(n){
+  return n===50?'Bull':'D'+n/2;
+}
+
+function routeLine(h,item){
+  const {code,left,status}=item;
+  const darts=h.darts-1;
+  // Even the DOM of a self-marked comparison must omit the answers.
+  const result=(kind,detail)=>({code,kind,detail,
+    points:h.guided&&status!=='checkout'&&status!=='not_in'?left:null});
+  if(status==='checkout')return result('win','Game shot');
+  if(status==='bust')return result('bust',h.guided?'Bust · back to':'Bust');
+  if(status==='not_in')return result('out','Still need a double');
+  if(isCheckoutable1Dart(left)){
+    if(!h.guided)return result('double',darts?'One dart to win':'One-dart out next visit');
+    return result('double',finishName(left)+(darts?' to win':' next visit'));
+  }
+  if(darts===2&&isCheckoutable2Dart(left)){
+    if(h.guided){
+      const pair=getRealOcheAdvice(left,2,h.fav).route;
+      if(pair.length===2)return result('finish',pair.map(x=>x==='BULL'?'Bull':x).join(' → '));
+    }
+    return result('finish','Finish in two');
+  }
+  if(!darts){
+    if(left<=170&&!isCheckoutable3Dart(left))return result('bogey','Bogey · no out in 3');
+    if(isCheckoutable3Dart(left))return result('next','Finish next visit');
+    return result('score','Keep scoring');
+  }
+  if(h.guided&&darts===1&&left<=110){
+    const next=getRealOcheAdvice(left,1,h.fav).route[0];
+    const set=resolveMatchDart(left,next);
+    if(!set.bust&&isCheckoutable1Dart(set.newScore))
+      return result('setup',(next==='BULL'?'Bull':next)+' sets up '+finishName(set.newScore));
+  }
+  if(!canLeaveFinish(left,darts))return result('score','Keep scoring');
+  return result('setup','Set up next visit');
+}
+
+// The second line is the other bed on the same wire. At a double the
+// outside wire matters too. It uses a dart and leaves the same score.
+export function readPlan(h,bed){
+  if(!h?.study||h.from||![1,2,3].includes(h.darts)||!permittedOpener(bed,h.needsDouble))return null;
+  const scenarios=rehearse({...h,guided:true},bed);
+  if(bed[0]==='D')scenarios.push({code:'MISS',left:h.score,status:h.needsDouble?'not_in':'score'});
+  return scenarios.map(item=>routeLine(h,item));
 }

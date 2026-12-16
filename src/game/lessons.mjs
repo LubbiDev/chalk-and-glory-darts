@@ -16,11 +16,11 @@ export const lessons = {
     check:['You have 24 left. Pick the double.','D6','D12','24 ÷ 2 = 12. D6 would score only 12.']
   },
   LEVEL_2: {
-    title:'Triple the number', goal:'Read the inner coloured ring. Enter its value or find the treble worth the points shown.',
+    title:'Triple the number', goal:'Pick the thin inner ring for the points shown. On the keypad, total every dart. Three in the same treble score nine times the number.',
     steps:[['S19','Start with one','Find 19 on the rim. The wide bed scores 19.'],
       ['D19','Double it','Two lots of 19 make 38. Use this as a stepping stone.'],
-      ['T19','Add one more','38 + 19 = 57. For the reverse question, divide 57 by 3 to find 19.']],
-    check:['What does T18 score?','54','36','18 + 18 + 18 = 54. Two lots of 18 would give 36.']
+      ['T19','Add one more','38 + 19 = 57. Divide 57 by 3 to find 19. Two darts in T19 score 114. Three score 171.']],
+    check:['One dart in T18. How many points?','54','162','One T18 is 3 × 18 = 54. Two score 108. Three score 162.']
   },
   LEVEL_3: {
     title:'Count the visit', goal:'A visit is one turn. Add the darts that landed. If asked for a pair, enter just those two before adding the last dart.',
@@ -215,6 +215,10 @@ export function boardResult(ch,bed,correct){
     return status+' Try an odd single below '+it.score+'.';
   }
   const result=scoreBed(bed);
+  if(!correct&&ch.isIntroDemo&&ch.kind==='board_basics'&&it?.target==='D20'){
+    const hit=bed.code==='T20'?'Treble 20 = 60':result;
+    return hit+'. Try the red outer ring for 40.';
+  }
   if(!correct)return result+'. '+boardTip(ch);
   if(bed.ring==='BULL')return result+'. That wins from 50.';
   if(bed.ring==='25')return result+'. The green ring can’t finish a leg.';

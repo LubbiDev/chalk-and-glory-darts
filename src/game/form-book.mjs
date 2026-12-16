@@ -1,7 +1,7 @@
 // Local samples from real, completed singles legs. No guessed positions
 // for old saves and no game RNG. The per-dart coordinates stay in Replay.
-import {canVisitBust,isPossible3DartVisit,resolveMatchDart,isCheckoutable1Dart,isCheckoutable3Dart,bedToXY,BOARD_MM,xyToBed} from '../engine.mjs?v=124';
-import {placement,measuredRelease} from './placement.mjs?v=124';
+import {canVisitBust,isPossible3DartVisit,resolveMatchDart,isCheckoutable1Dart,isCheckoutable3Dart,bedToXY,BOARD_MM,xyToBed} from '../engine.mjs?v=148';
+import {placement,measuredRelease} from './placement.mjs?v=148';
 
 const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=99999;
 const number=n=>n===25||Number.isInteger(n)&&n>=1&&n<=20;
@@ -202,7 +202,10 @@ export function workedLeg(){
       const hit=xyToBed(end.x,end.y)?.code||'MISS',from=sample.playerScore;
       const r=resolveMatchDart(from,hit,{visitStartScore:base});
       const shot={aim,hit,from,after:r.newScore,bust:r.bust,won:r.doubledOut,opening:false,delivery:'classic',
-        left:3-j,ordinal:index+1,inVisit:j,rival:away,rivalOutside:false,aimPoint,flight:{end}};
+        left:3-j,ordinal:index+1,inVisit:j,rival:away,rivalOutside:false,aimPoint,
+        // A worked example. Give the two preceding darts explicit lies
+        // so the player can see the same sight line in Throw Lab.
+        flight:{end,embedded:true,entryPitch:[-.21,-.15,-.11][j],entryYaw:[.06,-.04,.02][j],entryRoll:[.35,.68,.27][j]}};
       sample.review.push(shot);
       sample.playerScore=r.newScore;sample.dartsThrown++;
       if(forLeg(shot))sample.doubleAttempts++;

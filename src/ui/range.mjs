@@ -1,11 +1,11 @@
-import {warmTargets,warmCue} from '../game/first-visit.mjs?v=124';
-import {firstVisitCard} from './first-visit.mjs?v=124';
-import {boardCard,cycleBoard,rooms} from './venues.mjs?v=124';
-import { finishVisit } from '../game/academy.mjs?v=124';
-import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=124';
-import { showTwentyResult } from './twenty.mjs?v=124';
-import { plotVisit } from './group.mjs?v=124';
-import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=124';
+import {warmTargets,warmCue} from '../game/first-visit.mjs?v=148';
+import {firstVisitCard} from './first-visit.mjs?v=148';
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=148';
+import { finishVisit } from '../game/academy.mjs?v=148';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=148';
+import { showTwentyResult } from './twenty.mjs?v=148';
+import { plotVisit } from './group.mjs?v=148';
+import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=148';
 
 const byId=id=>document.getElementById(id);
 const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;
@@ -69,6 +69,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     slip.querySelector('button').textContent=visit?.series?nextLabel():'Try '+next.route.join(' → ');
   }
   panel.addEventListener('close',()=>{if(!replay.open)document.activeElement?.blur();});
+  const dartNo=i=>i+1+(visit?.previous?.length||0);
   function finishSlip(){
     let from=visit.q[0];
     const rows=shots.map(({hit},i)=>{
@@ -76,7 +77,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       const line=from+' − '+score+' = '+String(left).replace('-','−');
       from=left;
       return button('shot-'+i,'<b>'+hit+'</b><span>'+line+'</span><i>›</i>',
-        'aria-label="Dart '+(i+1)+', '+hit+'. '+line+'. Show release trace"');
+        'aria-label="Dart '+dartNo(i)+', '+hit+'. '+line+'. Show release trace"');
     });
     tally.innerHTML='<small>Review a dart</small>'+rows.join('');
     slip.hidden=false;
@@ -99,16 +100,21 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     const result=won?'Game shot':bust?'Bust':done?'Visit over':count;
     const fault=out.raw===0?'Double needed.':out.raw===1?'One left.':'Too many.';
     find('.lab-menu small').textContent='Practice  /  '+result;
-    find('.lab-menu strong').textContent=won?visit.q[0]+' out':rem+' left';
-    find('.lab-live span').textContent=done?run:last?
+    find('.lab-menu strong').textContent=won?(visit.visitStart??visit.q[0])+' out':rem+' left';
+    find('.lab-live span').textContent=done?(visit.previous?[...visit.previous,run].join(' → '):run):last?
       last.hit+'  ·  '+(rem+bedValue(last.hit))+' − '+bedValue(last.hit)+' = '+rem:
+      visit.previous?visit.previous.join(' → ')+'  ·  Aim '+first:
+      visit.setupBed?visit.from+' − '+bedValue(visit.setupBed)+' = '+rem+'  ·  Aim '+first:
       (visit.tour?'v '+visit.tour:'Your route')+'  ·  '+route.join(' → ');
     find('.lab-live b').textContent=!landed?'In flight…':
+      won&&visit.previous?left?'Game shot. One dart to spare.':'Game shot on the last dart.':
       won?'Checked out in '+shots.length+(shots.length===1?' dart.':' darts.'):
+      bust&&visit.previous?fault+' Back to '+rem+'. Retry from '+visit.q[0]+'.':
       bust?fault+' Back to '+rem+'. Try '+visit.route.join(' → ')+'.':
       done?'Next visit  ·  '+route.join(' → ')+(setup?' leaves '+(rem-route.reduce((n,c)=>n+bedValue(c),0)):'.'):
       setup?'No out. '+first+' leaves '+(rem-bedValue(first))+'.':
       last?'For the out  ·  '+route.join(' → '):
+      visit.scoreOnly?'Previous angles unknown. Clear board.':
       flick()?'Pull down. Flick up and lift at the start.':'Pull to pause. Lift on green.';
   }
   function label() {
@@ -138,7 +144,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       find('.lab-live span').textContent=`Dart ${Math.min(3,shots.length+1)} / 3  ·  ${current}  ·  ${spread?'Match spread':'No spread'}`;
       find('.lab-live b').textContent=!landed?'In flight…':flick()
         ?'Pull down. Flick up and lift where you started.'
-        :touch()?'Pick a bed. Pull down to pause, then lift on green.'
+        :touch()?'Tap to aim or hold to zoom. Pull down. Lift on green.'
         :'Pick a bed. Pull down or hold Space. Lift on green.';
     }
     if(cancelled&&landed&&!summary){
@@ -169,7 +175,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   }
   function reset() {
     shots=[];summary=null;plan=null;index=0;landed=true;cancelled=false;
-    out=visit&&!visit.series?finishVisit(visit.q,visit.route,[]):null;
+    out=visit&&!visit.series?finishVisit(visit.q,visit.route,[],visit.visitStart):null;
     if(warm)current=warmTargets[0];
     else if(visit?.series)current='T20';
     if(out){current=out.route[0];tally.replaceChildren();}
@@ -180,7 +186,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     find('.lab-menu strong').textContent=warm?'Warm-up':visit?.series?'Treble 20':'Throw Lab';
     root.classList.toggle('lab-warm',warm);
     find('[data-lab=exit]').classList.toggle('lab-go',!!beginLeg);
-    find('[data-lab=exit]').textContent=beginLeg?'Start leg':visit?.analysis?'‹ Analysis':visit?.booth?'‹ Booth':visit?.tour?'‹ Tour':visit?'‹ Route':visiting?'‹ Room':'‹ Home';
+    find('[data-lab=exit]').textContent=beginLeg?'Start leg':visit?.fromCalls?'‹ Calls':visit?.analysis?'‹ Analysis':visit?.booth?'‹ Booth':visit?.tour?'‹ Tour':visit?'‹ Route':visiting?'‹ Room':'‹ Home';
   }
   function open(id='pub',fromLocker=false,exercise=null){
     visiting=fromLocker;warm=!!exercise?.warm;beginLeg=exercise?.beginLeg||null;
@@ -226,7 +232,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     }
     index=shots.length-1;
     if(visit&&!visit.series){
-      out=finishVisit(visit.q,visit.route,shots.map(s=>s.hit));
+      out=finishVisit(visit.q,visit.route,shots.map(s=>s.hit),visit.visitStart);
       if(out.done)finishSlip();else current=out.route[0];
       label();
       return out.done?null:current;
@@ -248,7 +254,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   function redraw(){if(summary)slates(shots,summary);}
   function tabs(active){
     const tab=(key,label)=>button(key,label,'aria-pressed="'+(key===active)+'"');
-    return `<div class="lab-switch">${summary?tab('visit','Visit'):''}${shots.map((s,i)=>tab('shot-'+i,'Dart '+(i+1))).join('')}</div>`;
+    return `<div class="lab-switch">${summary?tab('visit','Visit'):''}${shots.map((s,i)=>tab('shot-'+i,'Dart '+dartNo(i))).join('')}</div>`;
   }
   function report(){
     if(warm){
@@ -430,7 +436,11 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       if(rounds.length===5)results();else nextRound();
       return;
     }
-    if(id==='again'){if(out?.done||shots.length===3){reset();again();}aim(current);return;}
+    if(id==='again'){
+      if(out?.done||shots.length===3){reset();again();aim(current,visit?.firstMark);}
+      else aim(current);
+      return;
+    }
     if(id==='compare'&&summary){chart(b.getAttribute('aria-pressed')!=='true');b.focus({preventScroll:true});return;}
     if((id==='drill'||id==='quick')&&summary){
       const next=summary.next;
@@ -466,5 +476,8 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   return {open,close,back,select,arrival,redraw,reset,refresh:label,moveSlot,get inspecting(){return panel.open;},get completed(){return !!summary;},get ground(){return ground;},
     cancel(){cancelled=true;label();},fly(){landed=false;label();},
     get warm(){return warm;},get series(){return !!visit?.series;},get active(){return !root.hidden;},get spread(){return spread;},get limit(){return visit?.q[1]||3;},
+    get pins(){return visit?.pins||[];},
+    get startingSide(){return visit?.startingSide;},
+    get priorCount(){return visit?.previous?.length||0;},
     get aiming(){return landed&&!out?.done&&shots.length<3;}};
 }

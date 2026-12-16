@@ -511,11 +511,11 @@ dialog.mc-report{
 /* A practice game stays beside its lesson, including when the trial is locked. */
 #club-screen .cl-detail.has-mini{flex-wrap:wrap;row-gap:0}
 #club-screen .has-mini .cl-secondary{color:#ffe3ab}
-#club-screen .cl-act .cl-mini{background:linear-gradient(125deg,#1a5244e8,#0e332cef);border-color:#7ec4a27a;color:#feffef}
+#club-screen .cl-act .cl-mini.cl-outline{background:linear-gradient(125deg,#1a5244e8,#0e332cef);border-color:#7ec4a27a;color:#feffef}
 @media(max-width:760px){
   #club-screen .cl-detail.has-mini{gap:0 10px}
   #club-screen .cl-detail.has-mini .cl-guide{font-size:13px}
-  #club-screen .cl-hero .cl-act:has(.cl-mini) button{min-width:0;padding-inline:5px;white-space:normal;justify-content:center;text-align:center;line-height:1.05}
+  #club-screen .cl-hero .cl-act:has(.cl-mini) button{min-width:0;padding-inline:5px;white-space:normal;justify-content:center;text-align:center;text-wrap:balance;line-height:1.05}
   #club-screen .cl-hero .cl-act:has(.cl-mini) .cl-go{flex:1.35;gap:3px}
   #club-screen .cl-act .cl-mini{flex:1.12}
 }
@@ -538,3 +538,28 @@ dialog.mc-report{
 /* The two-line return replaces the station blurb. Keep practice in the
    colours of its own button, away from gold trial stars and locks. */
 #club-screen .cl-practice strong{display:block;color:#a8edd4;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* Separate the career lock from the free game on each station ticket. */
+.cl-stop{display:grid;grid-template-columns:minmax(0,1fr) clamp(76px,7.5vw,124px);gap:3px;min-width:0}
+#club-screen .cl-stop button{min-width:0;justify-content:center;align-items:flex-start;flex-direction:column;padding:6px 1vw;gap:4px}
+#club-screen .cl-stop strong{max-width:none}
+#club-screen .cl-stop .cl-drill{padding:0 3px;flex-direction:row;align-items:center;gap:4px;background:#123d34;color:#aff8d8;border-color:#79dcba73;font-size:clamp(14px,1.3vw,22px);letter-spacing:.015em}
+#club-screen .cl-stop .cl-review{background:#3b301d;color:#ffde95;border-color:#e5b85a;flex-direction:column;gap:2px}
+.cl-review span+span{font:700 clamp(11px,1vw,15px)/1.2 var(--club-text);text-transform:none;letter-spacing:0}
+#club-screen .cl-stop .cl-drill:hover{border-color:currentColor;filter:brightness(1.2)}
+#club-screen .cl-stop button:focus-visible{outline-offset:-3px}
+.cl-due{background:var(--club-gold);color:#17180e;border-radius:2em;min-width:1.55em;padding:2px .3em;font:800 12px/1.2 var(--club-text);letter-spacing:0}
+@media(max-aspect-ratio:6/5),(max-height:560px){
+  #club-screen .cl-stop button{padding:3px 9px;gap:2px}
+  #club-screen .cl-stop :is(.cl-lock,.cl-stars,.cl-open){position:absolute;top:5px;right:8px;transform:none;font-size:11px}
+  .cl-stop .cl-lock{width:14px;height:14px}
+  #club-screen .cl-rail button{gap:4px}
+}
+@media(max-width:700px) and (orientation:landscape){
+  .cl-stop{grid-template-columns:minmax(0,1fr) 62px}
+  #club-screen .cl-stop button{padding-inline:5px}
+  #club-screen .cl-stop .cl-drill{font-size:13px;padding:1px}
+  #club-screen .cl-stop :is(.cl-lock,.cl-stars,.cl-open){top:4px;right:4px;font-size:10px}
+  #club-screen .cl-stop small{font-size:9px;letter-spacing:.015em}
+  #club-screen .cl-stop strong{font-size:14px}
+}

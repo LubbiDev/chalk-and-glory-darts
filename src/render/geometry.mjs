@@ -1,4 +1,18 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=124';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
+
+// The lesson close-up and the thrower's view share a contact point,
+// shaft direction and roll when the player takes over a visit.
+export function poseStudyDart(mesh,pose) {
+  const {x,y,dx,dy,roll}=pose;
+  mesh.position.set(x,y,0);
+  if(Number.isFinite(pose.entryPitch)){
+    mesh.rotation.set(pose.entryPitch,pose.entryYaw,pose.entryRoll);
+    return;
+  }
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),
+    new THREE.Vector3(dx,dy,1).normalize());
+  mesh.rotateZ(roll);
+}
 
 /**
  * Pure zero-dependency static BufferGeometry merger for Three.js r160.

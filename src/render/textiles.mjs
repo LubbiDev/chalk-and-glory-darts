@@ -20,8 +20,8 @@ export const shirtFinish=`
     outgoingLight-=reflection*(.37+.36*dark);
     float light=smoothstep(-.15,.84,n.y)*shape;
     float shade=1.-smoothstep(-.47,.12,n.y);
-    outgoingLight*=(.502+.48*plane+.12*roll)*(.86+.26*plane);
-    outgoingLight*=1.+.09*light-.135*shade;
+    outgoingLight*=(.579+.41*plane+.098*roll)*(.897+.208*plane);
+    outgoingLight*=1.+.071*light-.111*shade;
     // A trace of the lights in the raised fibres turns with the cloth.
     float body=(.76+.18*roll+.16*plane);
     float nap=(1.+.15*detail*(tooth-.5))*(.84+.16*strokeLight);
@@ -29,7 +29,7 @@ export const shirtFinish=`
     outgoingLight+=brush*shape*(.45*sheen+.84*light);
     float grazing=pow(1.-cont,2.)*(.41+.59*plane);
     outgoingLight+=vec3(.019,.027,.046)*(grazing+.44*fold+.44*sheen);
-    outgoingLight+=vec3(.032,.021,.013)*fold*(.38+.22*n.x);
+    outgoingLight+=vec3(.024,.017,.012)*fold*(.38+.22*n.x);
     outgoingLight+=dye*(.093+.1*light+.095*fold);
     outgoingLight+=.38*max(vec3(0.),dye*body*.54-outgoingLight);
     #if NUM_DIR_LIGHTS > 0 && !defined(PLAYER_ARM)
@@ -39,10 +39,22 @@ export const shirtFinish=`
       vec3 panel=directionalLights[0].color*(RECIPROCAL_PI*.94)*max(0.,dot(n,directionalLights[0].direction));
       vec3 lost=max(vec3(.0),dye*panel-reflectedLight.directDiffuse);
       float cover=smoothstep(5.,23.,objectPt.x)*smoothstep(-8.,13.,-objectPt.y);
-      float returnLight=.57*cover;
+      float returnLight=.54*cover;
       outgoingLight+=returnLight*lost*(.76+.24*plane);
       vec3 wrap=dye*(.36+.43*plane+.17*roll);
-      outgoingLight+=.331*cover*max(vec3(.0),wrap-outgoingLight);
+      outgoingLight+=.326*cover*max(vec3(.0),wrap-outgoingLight);
+      // The arm shields both the inside of the seam and the folds
+      // just below. Keep the low fill in the dye on the front panel.
+      float side=.5*abs(fract(2.*vMapUv.x)-.5);
+      float pit=(1.-smoothstep(.037,.142,side))*(1.-smoothstep(8.,35.,abs(objectPt.y+22.)));
+      outgoingLight*=1.-.53*pit;
+      outgoingLight+=.056*cover*dye*(1.-pit);
+      // Shadow in the returning fold of the front panel. Reserve the
+      // bright grazing light for the outward turn of the cloth.
+      float fall=smoothstep(.035,.251,-n.y);
+      float under=cover*fall*(1.-.62*pit);
+      outgoingLight*=1.-.26*under;
+      outgoingLight+=dye*(.082*cover*smoothstep(.19,.64,n.y));
     #endif
     // Fixed yarn coordinates keep the knit on a moving torso and sleeve.
     vec2 fabric=vec2((vMapUv.x-.5)*263.894,110.-128.*vMapUv.y);
@@ -77,7 +89,10 @@ export const shirtFinish=`
 
 export const tailoringFinish=`
   vec2 fabric=stroke.xy;
-  if(stroke.z>26.5)fabric.y*=10.1;
+  // On the collar the grain runs back towards the neck. Give the
+  // fall its full length in yarn coordinates, separate from the tape.
+  bool leaf=stroke.z>26.5&&stroke.y<0.;
+  if(stroke.z>26.5)fabric.y*=leaf?-18.6:10.1;
   float grainWidth=max(length(dFdx(fabric)),length(dFdy(fabric)));
   float sharp=1.-smoothstep(.19,.71,grainWidth);
   float visible=1.-smoothstep(.49,1.31,grainWidth);
@@ -143,17 +158,35 @@ export const tailoringFinish=`
     // The standing collar uses the same fibre spacing as the shirt.
     wool*=.89+.65*pile;
     wool+=vec3(.066,.05,.033)*graze;
+    // The inner lining is shielded from the strong studio rim light.
+    if(stroke.z>26.125)wool=mix(wool,diffuseColor.rgb*(.54+.16*pile),.88);
   }else{
     // Local cross-grain coordinates follow each turn of the facing.
-    float atEdge=min(stroke.y,1.-stroke.y);
+    float atEdge=leaf?-stroke.y:min(stroke.y,1.-stroke.y);
     float aa=clamp(.56*fwidth(stroke.y),.012,.26);
     float point=1.-smoothstep(.008,.021+aa,abs(atEdge-.113));
     float loops=cos(5.28*fabric.x);
     float thread=.74+.26*sharp*loops;
     float ridges=1.-smoothstep(.014,.076+aa,atEdge);
     float ribs=stroke.z>27.5?.19*visible*cos(4.38*fabric.x):0.;
-    wool*=.91+.66*pile+ribs-.23*ridges+.26*thread*point;
+    wool*=.916+.62*pile+ribs-.27*ridges+.35*thread*point;
     wool+=vec3(.035,.033,.037)*graze;
+    if(leaf){
+      // Soft roll through the neck seam, with one row of stitches
+      // near the hem. Keep the yarn diffuse even under the key light.
+      float turn=dot(n,normalize(vec3(-.29,.64,.79)));
+      float face=smoothstep(-.19,.78,turn);
+      float roll=smoothstep(.72,1.,atEdge);
+      // Return-stitch the leading edges. The stitch and the pressed
+      // groove below it merge into one narrow turn at TV distance.
+      float side=min(fabric.x,133.-fabric.x);
+      float gate=1.-smoothstep(.32,1.18,grainWidth);
+      float seam=1.-smoothstep(.057,.21+.73*grainWidth,abs(side-.91));
+      float thread=.54+.36*sharp*cos(4.9*fabric.y);
+      float fold=1.-smoothstep(.19,1.17,side);
+      wool*=.83+.18*face-.18*roll-.19*fold+.11*gate*thread*seam;
+      wool+=diffuseColor.rgb*(.064*face+.031*graze);
+    }
     // A lock stitch takes the colour of its thread. Avoid a white
     // printed stripe on a dark placket, or blown-out shirt points.
     wool+=vec3(.017,.015,.013)*thread*point;

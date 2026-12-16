@@ -194,3 +194,100 @@ body.hold-finish .toast-stack:has(#levelup-banner[data-style=match].show) *{
 @media (max-width:670px){
   .tour-news span{padding-inline:.45em}
 }
+
+/* Pressure legs. The gold action moves the run on after a win.
+   The three review tools stay below it and leave the throw in view. */
+#levelup-banner[data-style=match][data-pressure] #levelup-actions{
+  grid-row:1;flex-wrap:nowrap;align-items:stretch;
+}
+#levelup-banner[data-pressure] #levelup-actions button{
+  flex:1 1 0;display:grid;place-content:center;gap:2px;padding:6px 7px;white-space:nowrap;
+}
+#levelup-banner[data-pressure] #levelup-actions button:first-child{
+  font-size:clamp(19px,1.57vw,34px);flex:1.6 1 0;position:relative;padding-right:1.45em;
+}
+#levelup-banner[data-pressure] #levelup-actions button:first-child::after{
+  content:"";position:absolute;top:50%;right:.72em;width:.36em;height:.36em;
+  border-right:2px solid;border-top:2px solid;transform:translateY(-50%) rotate(45deg);
+}
+#levelup-banner[data-pressure] #levelup-actions button:has(small){flex-grow:1.65}
+#levelup-banner[data-pressure] #levelup-actions small{
+  text-transform:none;letter-spacing:.01em;font:700 clamp(11px,.87vw,20px)/1.05 var(--club-text);
+}
+#levelup-banner[data-style=match][data-pressure] .leg-tools{
+  grid-row:2;display:flex;align-items:stretch;flex-wrap:nowrap;gap:0;
+}
+#levelup-banner[data-pressure] .leg-tools button{
+  border-color:transparent;background:transparent;flex:1 1 0;box-shadow:none;min-width:0;
+}
+#levelup-banner[data-pressure] .leg-tools button+button{border-left-color:#f5dc9942;border-radius:0}
+#levelup-banner[data-pressure] .leg-tools button:is(:hover,:focus-visible){background:#30615769;color:#fff}
+#levelup-banner[data-pressure] .leg-insight{
+  display:flex;align-items:center;justify-content:center;gap:1em;text-align:center;
+  background:#03131197;border-left:2px solid #c89a57;white-space:nowrap;
+}
+#levelup-banner[data-pressure] .leg-insight b{
+  margin:0;color:#f5d897;font:700 clamp(15px,1.26vw,29px)/1.05 var(--club-face);
+  text-transform:uppercase;letter-spacing:.04em;
+}
+#levelup-banner[data-pressure] .leg-insight span{
+  color:#fff7df;font:700 clamp(14px,1.3vw,27px)/1.1 var(--club-text);font-variant-numeric:tabular-nums;
+}
+#levelup-banner[data-pressure] .act-last{
+  display:flex;align-items:center;gap:1.1em;color:#fff1d6;line-height:1.2;
+}
+#levelup-banner[data-pressure] .act-last b{
+  color:#ffd688;text-transform:uppercase;letter-spacing:.07em;font:700 1.1em/1 var(--club-face);white-space:nowrap;
+}
+#levelup-banner[data-pressure] .act-last i{
+  display:block;flex:1;height:7px;--fill:calc(100% * var(--beaten) / var(--total));
+  background:linear-gradient(90deg,#ffd37b var(--fill),#bddac02e var(--fill));
+  mask:linear-gradient(90deg,#000 calc(100% - 2px),transparent 0) 0 0 / calc(100% / var(--total)) 100% repeat-x;
+}
+#levelup-banner[data-pressure] .act-last.new-win span{color:#ffdc98}
+@media (max-aspect-ratio:116/100){
+  #leg-scene:has(+ [data-pressure]) #leg-out{max-width:45%}
+  #leg-scene:has(+ [data-pressure]) #leg-out small{text-wrap:balance}
+  #leg-scene:has(+ [data-pressure]) #leg-reaction figcaption{width:94%}
+}
+@media (orientation:portrait) and (max-width:380px){
+  #leg-scene:has(+ [data-pressure]) #leg-out strong{font-size:clamp(25px,7.6vw,29px)}
+}
+@media (orientation:landscape) and (max-width:643px){
+  #levelup-banner[data-pressure] #levelup-actions button:first-child:not(:has(small)){padding-right:4px;font-size:15px}
+  #levelup-banner[data-pressure] #levelup-actions button:first-child:not(:has(small))::after{display:none}
+  #levelup-banner[data-pressure] #levelup-actions small{font-size:10px}
+}
+#levelup-banner[data-pressure] button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:900px){
+  #levelup-banner[data-pressure] #levelup-actions{gap:5px}
+  #levelup-banner[data-pressure] #levelup-actions button{padding:5px 4px}
+  #levelup-banner[data-pressure] #levelup-actions button:first-child{font-size:17px}
+  #levelup-banner[data-pressure] .act-last{gap:10px}
+}
+@media(max-width:670px) and (orientation:portrait){
+  #levelup-banner[data-style=match][data-pressure] .tv-stats{order:0}
+  #levelup-banner[data-style=match][data-pressure] .act-last{
+    order:-1;display:grid;grid-template-columns:auto 1fr;column-gap:5px;row-gap:6px;
+  }
+  #levelup-banner[data-pressure] .act-last b{text-align:left;font-size:13px;letter-spacing:.04em}
+  #levelup-banner[data-pressure] .act-last span{text-align:right;font-size:12px;text-wrap:balance}
+  #levelup-banner[data-pressure] .leg-insight{padding:6px 5px}
+  #levelup-banner[data-pressure] .act-last i{grid-column:1/-1;grid-row:2;height:5px}
+  #levelup-banner[data-style=match][data-pressure] #levelup-actions{order:1}
+  #levelup-banner[data-style=match][data-pressure] .leg-tools{order:2}
+  #levelup-banner[data-pressure] #levelup-actions button{min-height:45px}
+  #levelup-banner[data-pressure] #levelup-actions button:first-child{font-size:18px}
+  #levelup-banner[data-pressure] .leg-tools button{min-height:39px}
+}
+@media(orientation:landscape) and (max-height:530px){
+  #levelup-banner[data-pressure] #levelup-actions button{padding:3px}
+  #levelup-banner[data-pressure] #levelup-actions button:has(small){padding:3px 5px}
+  #levelup-banner[data-pressure] .leg-insight{gap:.6em}
+  #levelup-banner[data-pressure] .leg-insight b{font-size:13px}
+  #levelup-banner[data-pressure] .act-last i{height:5px}
+}
+@container finish (max-height:210px){
+  #leg-scene:has(+ [data-pressure]) #leg-reaction figcaption span{display:block;font-size:13px}
+  #leg-scene:has(+ [data-pressure]) #leg-out small{display:block;font-size:10px;letter-spacing:.05em}
+}

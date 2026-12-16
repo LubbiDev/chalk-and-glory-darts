@@ -1,7 +1,7 @@
 // Three shots in Throw Lab. No XP, checkout rules, saved scores or motor
 // diagnosis. A miss describes the recorded press, lift and actual tip.
-import { bedValue } from '../engine.mjs?v=124';
-import { positionName } from './footwork.mjs?v=124';
+import { bedValue } from '../engine.mjs?v=148';
+import { positionName } from './footwork.mjs?v=148';
 
 export const warmTargets=Object.freeze(['S20','T20','D16']);
 const onTime=release=>['Spot on','On time','Level'].includes(release);
@@ -59,7 +59,8 @@ export function warmCue({shots,aim,sight,position=0,landed=true,flick=false,touc
   if(pad){
     if(sight==='blocked'||sight==='tight')return {tag,text:'Use LB or RB to see past the flight.'};
     if(i&&!lessonDart(shots.at(-1)).clean)return {tag,text:lessonDart(shots.at(-1)).tip};
-    return {tag,text:i?'Pull RS down, then push straight through.':'Hold A / × on green. Let go on green.'};
+    return {tag,text:i===2&&aim==='D16'?'Double 16 finishes 32.':
+      'A / × for timing. Right stick for a full stroke.'};
   }
   if(sight==='blocked')return {tag,text:'Flight in the way. Try Move for a clearer view.'};
   if(sight==='tight')return {tag,text:'Tight gap. Use Move to compare views.'};

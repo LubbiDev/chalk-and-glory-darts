@@ -1,14 +1,14 @@
 // Local, short-lived scorecards. Portable files contain the permanent
 // player record only. Never load a leg from another draw into this one.
-import { rivalById, fixture, decider } from './circuit.mjs?v=124';
-import { tourState,tourCalls } from './season.mjs?v=124';
-import { rivalNotes } from './rivalry.mjs?v=124';
-import { reviewVisit } from './film.mjs?v=124';
-import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=124';
-import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=124';
-import { playerKey } from './config.mjs?v=124';
-import { checksum } from './locker.mjs?v=124';
-import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=124';
+import { rivalById, fixture, decider } from './circuit.mjs?v=148';
+import { tourState,tourCalls } from './season.mjs?v=148';
+import { rivalNotes } from './rivalry.mjs?v=148';
+import { reviewVisit } from './film.mjs?v=148';
+import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=148';
+import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=148';
+import { playerKey } from './config.mjs?v=148';
+import { checksum } from './locker.mjs?v=148';
+import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=148';
 
 export const rooms=['season','events','match','show'];
 export const intervalKey=room=>playerKey('chalk_glory_table_v1.'+room);
@@ -49,6 +49,12 @@ export function visitRandom(seed){
     return x/4294967296;
   };
 }
+// V5 changes grouping, not routes. A resumed leg keeps its original
+// scatter even when the interruption was on the human's turn.
+const currentReply=5;
+export function replyModel(match){
+  return match?.festival?.kind==='cricket'?3:match?.classicScatter?4:currentReply;
+}
 // A seeded reply can include every player in a team rotation. Keep
 // both the random stream and the targeting model until the human returns.
 export function replyStream(seed,version){
@@ -58,7 +64,10 @@ export function replyStream(seed,version){
     // retain their target and scatter even after repeated interruptions.
     return festivalTurn(state,bot,rng,version===3);
   },visit(bot,options){
-    const profile=version===2||version===3?bot:{...bot,originalBoard:true};
+    // Keep interrupted visits on their original routes, even if reloaded
+    // between team-mates. Version 4 introduces the new finishing plans.
+    const profile=version===currentReply?bot:version===4?{...bot,classicScatter:true}:
+      {...bot,classicScatter:true,classicSetup:true,originalBoard:version!==2&&version!==3};
     return simulateBotMatchVisit(profile,{...options,rng});
   }};
 }
@@ -76,8 +85,14 @@ function currentEvent(event,d){
     case 'night':return decider(event.id);
     case 'friendly':
       if(event.filmLeg){
-        const reel=event.decidingLeg===true&&event.rival==='stan'?{from:141,away:147}:reviewVisit(event.rival);
-        if(event.decidingLeg&&(event.decidingLeg!==true||event.rival!=='stan'))return null;
+        // Two-player films lend the human the featured visit. The
+        // opponent's solo highlight starts at a different score.
+        const parts=['decidingLeg','sameDouble','bullReply'].filter(k=>event[k]);
+        if(parts.length>1||parts.length&&event[parts[0]]!==true)return null;
+        const reel=event.decidingLeg?{rival:'stan',from:141,away:147}:
+          event.sameDouble?{rival:'stan',from:104,away:32}:
+          event.bullReply?{rival:'flash',from:121,away:40}:reviewVisit(event.rival);
+        if(reel?.rival&&event.rival!==reel.rival)return null;
         if(event.filmLeg!==true||event.situation||!reel||event.from!==reel.from||event.away!==reel.away||
           event.first!==true||event.game!=='301'||event.format==='bo3'||!text(event.subtitle))return null;
       }
@@ -102,9 +117,14 @@ function currentEvent(event,d){
 }
 function hasLaunch(f){
   if(!f?.start||!f.end)return false;
-  const q=f.held;
+  // A pre-crest replay has no correction. Reject malformed optional
+  // coefficients before they can displace an off-axis replay off the stage.
+  if(f.arcLift!=null&&(!Number.isFinite(f.arcLift)||f.arcLift<0||f.arcLift>16))return false;
+  if(f.held!=null&&f.opening!=null)return false;
+  const q=f.held??f.opening;
   return q==null||Array.isArray(q)&&q.length===5&&q.every(Number.isFinite)&&
-    Math.abs(Math.hypot(q[0],q[1],q[2],q[3])-1)<.00001&&q[0]*q[0]+q[1]*q[1]<.25&&q[4]>.25&&q[4]<=1;
+    Math.abs(Math.hypot(q[0],q[1],q[2],q[3])-1)<.00001&&
+    (f.held!=null?q[0]*q[0]+q[1]*q[1]<.25&&q[4]>.25&&q[4]<=1:q[4]>=.08&&q[4]<=1.12);
 }
 function ready(m,turn,ch){
   if(!m||m.finished||!Object.hasOwn(FORM,m.form)||!int(m.playerScore)||!int(m.rivalScore)||
@@ -159,6 +179,8 @@ export function readCard(raw,room,d){
     if(m.event?.kind!=='tour'||m.event.special||!m.tourCalls)delete m.tourCalls;
     else m.tourCalls=tourCalls(m.tourCalls);
     if(!ready(m,c.turn,c.visit))return null;
+    if(c.replyVersion!==undefined&&(!int(c.replyVersion,currentReply)||!c.replyVersion))return null;
+    if(!m.festival&&c.replyVersion!==currentReply)m.classicScatter=true;
     restoreCricketMarks(m);
     if(m.rivalOpening!==undefined&&!matchesOpening(m))delete m.rivalOpening;
     // Earlier builds used enlarged rings. Keep the score and original
@@ -176,7 +198,7 @@ export function readCard(raw,room,d){
     return c;
   }catch{return null;}
 }
-export function encodeCard(state,rival,turn='you',seed=0,now=Date.now(),replyVersion=2){
+export function encodeCard(state,rival,turn='you',seed=0,now=Date.now(),replyVersion=replyModel(state.match501)){
   const m=state.match501;
   if(!m||m.finished||state.inTrial||state.ghostMode||state.inIntroDemo||state.stage!=='LEVEL_9')return null;
   const {challenge:ch}=state;
@@ -199,7 +221,7 @@ export function encodeCard(state,rival,turn='you',seed=0,now=Date.now(),replyVer
     if(m.festival?.won===0)visit.phase='festival_count';
   }
   const raw=JSON.stringify({
-    replyVersion:turn==='away'?replyVersion:undefined,
+    replyVersion,
     saved:now, mm:BOARD_MM, turn, seed, game:state.matchGame, format:state.matchFormat, rival, show:state.showId||null,
     missed:state.missedDoubleStreak||0, mark:!!state.markRival, usedHint:!!state.usedHint, bev:!!state.bevMatchVisitActive,
     match:m,visit
@@ -216,7 +238,7 @@ export function scorecards(mastery){
     try {return readCard(localStorage.getItem(key(room)),room,mastery.data);}
     catch{return null;}
   }
-  function put(state,rival,turn='you',seed=0,replyVersion=2){
+  function put(state,rival,turn='you',seed=0,replyVersion){
     const m=state.match501;
     if(!m||!mastery.journal.current())return false;
     const room=roomFor(m.event,state.showId);

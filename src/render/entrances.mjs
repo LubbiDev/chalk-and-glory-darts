@@ -1,9 +1,9 @@
 // A signature gesture has a set-up, a single accent and a resting pose.
 // Adjust the eye line and the palm in the same space as the prop.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import { seat,pitch } from './hand.mjs?v=124';
-import { cupSeat } from './mounts.mjs?v=124';
-import { palmAt } from './keepsakes.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import { seat,pitch } from './hand.mjs?v=148';
+import { cupSeat } from './mounts.mjs?v=148';
+import { palmAt } from './keepsakes.mjs?v=148';
 
 const {PI,sin,cos}=Math;
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
@@ -12,28 +12,10 @@ const grips={
   thumb:[0,0,0,0,1],peace:[0,0,0,0,0,1],handle:[0,.73],wave:[.94],hand:[.42,.07],fist:[0,.98],
   pinch:[0,0,0,1],finger:[0,0,.96],relax:[.1,.27],hold:[0,0]
 };
-// These gestures close against an empty palm. Bring the knuckles in
-// and let the thumb rest across the outside of the curled fingers.
-// The pointing index keeps the same mark on the watch or metronome.
+// A named empty gesture uses the same grip on the walk and at
+// the end of a visit. Only the dial below has its own calibration.
 export function entranceGrip(arm,open=0,curl=0,point=0,pinch=0){
-  arm.act(open,curl,point,pinch,0,0,0,0,0,0,0,0,goal=>{
-    const thumb=goal[4];
-    if(curl){
-      const close=Math.max(0,Math.min(1,(curl-.18)/.8));
-      const fold=smooth(close);
-      for(let i=0;i<4;i++)goal[i][1]+=42*fold;
-      thumb[0]-=6*fold;
-      // Let the pad travel outside the index on the way into the fist.
-      thumb[1]+=13.55*fold+42*close*(1-close);
-    }else if(point){
-      for(let i=1;i<4;i++)goal[i][1]+=18;
-      thumb[0]+=3;
-      thumb[1]+=12.8;
-    }else if(pinch){
-      goal[1][0]-=.9;
-      thumb[1]+=4.4;
-    }
-  });
+  arm.act(open,curl,point,pinch);
 }
 
 // Measure this grip against the gold dial at (21,18) in Ronnie's
@@ -178,9 +160,18 @@ export function introduction({p,body,lead:R,free:L,head,spine,blink,props,arm,t,
       // tuck this hand under the other elbow before crossing the arms.
       arm(-1,L,[42-16*check+14.5*tuck+38*arc,-86+115*check+19.9*tuck-2*arc,
         -21+12*check+72.3*tuck],stage,.86-.64*check-.11*tuck);
-      palmAt(L,-.23-.09*check+.42*tuck,-.73+1.91*check-1.01*tuck,
+      palmAt(L,-.23-.09*check+.42*tuck-.43*arc,-.73+1.91*check-1.01*tuck+.23*arc,
         -.54+2.46*check+.98*tuck,stage*(1-.33*sin(PI*check)));
-      L.act(.19+.41*check-.03*tuck,.13*(1-check)*(1-tuck));
+      // Open by the ear. As the hand drops, fold the little and
+      // ring fingers ahead of the index and free the thumb.
+      const relax=1-check;
+      L.bend([
+        [1.5-2.13*relax,5+14*relax-11*fold,19+15*relax+5*fold,11+11*relax,3.2],
+        [.65,10+24*relax-26*fold,25+33*relax+5*fold,15+17*relax,2.3],
+        [-.38+1.1*relax,19+34*relax-19*fold,34+38*relax,22+23*relax,-3.2],
+        [-3.16+2.8*relax,26+34*relax,41+39*relax,24+24*relax,-6.4],
+        [41-8*relax,15+15*relax,21+19*relax,13+4*relax,112]
+      ]);
       turnDown(R,rise,reach,trim,idle,wrist=>arm(1,R,wrist,rise,.94+.29*fold),fold);
       look(-.41-.37*listen+.24*reach-.48*fold,.067+.094*listen-.19*reach-.16*nod+.223*fold,
         -.075-.147*check+.063*reach,.22+.36*check,.23*check-.31*reach,.08*check-.42*reach,.73,.055);
@@ -521,7 +512,9 @@ export function introduction({p,body,lead:R,free:L,head,spine,blink,props,arm,t,
       const elbow=R.fore.position.clone().applyQuaternion(R.upper.quaternion)
         .add(R.upper.position).sub(L.upper.position);
       const palm=new T.Vector3(47+16*sin(PI*rise),-55+idle,65);
-      palm.lerp(elbow.add(new T.Vector3(3,-3.48,-24)),smooth((rise-.74)/.26));
+      // Ease the fingertips under the elbow, then take its weight.
+      const brace=smooth((rise-.74)/.26);
+      palm.lerp(elbow.add(new T.Vector3(3,-4.343-3.56*sin(PI*brace),-24)),brace);
       pose(L,palm.toArray(),[-1.25,-1.57,.05],'hand',rise,.27);
       look(-.43-.38*glance,.14+.06*accent,.12,-.68+.51*glance,-.02,-.14,.03,.28);
       spine.rotation.y+=.09*rise;

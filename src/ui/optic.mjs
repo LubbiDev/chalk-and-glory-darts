@@ -1,7 +1,7 @@
-import {throughEye,bodyProfile} from '../game/footwork.mjs?v=124';
-import {vaneProfile} from '../game/grouping.mjs?v=124';
-import {boardIrradiance,kitFor} from '../render/board-kit.mjs?v=124';
-import {BOARD_MM,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL} from '../engine.mjs?v=124';
+import {throughEye,bodyProfile} from '../game/footwork.mjs?v=148';
+import {vaneProfile} from '../game/grouping.mjs?v=148';
+import {boardIrradiance,kitFor} from '../render/board-kit.mjs?v=148';
+import {BOARD_MM,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL} from '../engine.mjs?v=148';
 
 function drawWires(lens,half,k,ax,ay,stock){
   // Same world coordinates as the scoring engine. Round pub wire and
@@ -61,26 +61,56 @@ export function markDetail(canvas,face,edge,point){
 export function createTouchLens(panel,board,edge){
   const lens=document.createElement('canvas'),detail=document.createElement('span');
   const heading=document.createElement('b'),hint=document.createElement('span');
-  hint.className='sub';detail.append(heading,hint);
+  const mark=document.createElement('span');
+  mark.className='aim-mark';
+  hint.className='sub';detail.append(heading,mark,hint);
   lens.width=lens.height=144;
   lens.setAttribute('aria-hidden','true');
   const ctx=lens.getContext('2d');
-  let x,y,version=-1,g;
-  return (pt,ring,name,action,clientX,clientY)=>{
+  let x,y,version=-1,g,mx,my;
+  function place(clientX,clientY,space,aim){
+    const w=window.innerWidth,h=window.innerHeight,width=Math.min(aim?238:space?176:224,w-12);
+    let left=clientX,top=clientY<132&&h>clientY+133?clientY+125:Math.max(80,clientY-50);
+    if(space){
+      // Keep the score and deck visible, including left-handed and Lab layouts.
+      const {score,row,rail,pad}=space;
+      const stacked=score.width>w*.58||rail.height;
+      const low=stacked?(row||score).bottom+5:6;
+      const high=(rail.height?rail.top:pad.width>w*.58&&pad.top>h*.45?pad.top:h)-5;
+      const small=aim&&high-low<268;
+      panel.classList.toggle('compact-sight',!!small);
+      const height=aim?(small?88:108):74;
+      const gap=Math.min(42,(high-low)/2-height);
+      if(!stacked){
+        const side=Math.min((w-width)/2,Math.max(score.width,pad.width)+12);
+        left=Math.max(side+width/2,Math.min(w-side-width/2,left));
+      }
+      top=clientY-gap-height>=low?clientY-gap:clientY+height+gap;
+      top=Math.min(high,Math.max(low+height,top));
+      const old=space.prior;
+      if(old&&Math.abs((1+old.x)*w/2-left)<width/2+10&&
+          Math.abs((1-old.y)*h/2-top+height/2)<height/2+10){
+        top=top>clientY?high:low+height;
+      }
+    }
+    panel.style.left=Math.max(width/2+5,Math.min(w-width/2-5,left))+'px';
+    panel.style.top=top+'px';
+  }
+  function inspect(pt,ring,name,action,clientX,clientY,aim,space){
+    place(clientX,clientY,space,aim);
     if(!panel.contains(lens))panel.replaceChildren(lens,detail);
     panel.classList.add('with-lens');
-    const width=Math.min(224,window.innerWidth-12);
-    panel.style.left=Math.max(width/2+5,Math.min(window.innerWidth-width/2-5,clientX))+'px';
-    // On tops in short landscape the natural position is offscreen.
-    // In that case put the card below, clear of the finger and wire.
-    const below=clientY<132 && window.innerHeight>clientY+133;
-    panel.style.top=(below?clientY+125:Math.max(80,clientY-50))+'px';
+    if(aim){
+      const label=space.pick?'Your choice':aim.shifted?'Wire aim':ring==='25'?'Aim on ring':ring==='S'?'Your aim':'Aim at centre';
+      if(mark.textContent!==label)mark.textContent=label;
+    }
     if(heading.textContent!==name)heading.textContent=name;
     if(hint.textContent!==action)hint.textContent=action;
     const kit=kitFor(document.body.dataset.ground);
-    if(x===pt.x&&y===pt.y&&version===board.version&&g===kit)return;
+    if(x===pt.x&&y===pt.y&&version===board.version&&g===kit&&mx===aim?.x&&my===aim?.y)return;
+    mx=aim?.x;my=aim?.y;
     x=pt.x;y=pt.y;version=board.version;g=kit;
-    const face=board.image,half=lens.width/2,span=ring==='BULL'||ring==='25'?.25:.31;
+    const face=board.image,half=lens.width/2,span=aim ? .30 : ring==='BULL'||ring==='25'?.25:.31;
     const scale=face.width/(edge*2),size=2*span*scale;
     ctx.fillStyle='#071719';ctx.fillRect(0,0,lens.width,lens.height);
     ctx.drawImage(face,(edge+x-span)*scale,(edge-y-span)*scale,size,size,0,0,lens.width,lens.height);
@@ -91,9 +121,18 @@ export function createTouchLens(panel,board,edge){
       ctx.moveTo(15,0);ctx.lineTo(26,0);ctx.rotate(Math.PI/2);
     }
     ctx.strokeStyle='#02130e';ctx.lineWidth=7;ctx.stroke();
-    ctx.strokeStyle='#fff3c4';ctx.lineWidth=3;ctx.stroke();
+    ctx.strokeStyle=aim?'#fff':'#fff3c4';ctx.lineWidth=3;ctx.stroke();
+    if(aim){
+      const k=half/span;
+      ctx.beginPath();
+      ctx.arc((aim.x-x)*k,(y-aim.y)*k,5.5,0,Math.PI*2);
+      ctx.lineWidth=3;ctx.strokeStyle='#190e03';ctx.stroke();
+      ctx.fillStyle='#ffcd5b';ctx.fill();
+    }
     ctx.restore();
-  };
+  }
+  inspect.place=place;
+  return inspect;
 }
 
 // Live aiming always uses the board’s own sisal canvas. A public recap
@@ -156,7 +195,8 @@ export function createOptic(panel,board,edge,landing) {
     const recap=match&&!!report;
     landing?.request(ctx,recap?report:null,darts);
     panel.classList.toggle('optic-last',recap);
-    write(heading,recap?'Last dart':match?'Target':'Board cam');
+    const number=panel.classList.contains('optic-between')?darts.length:0;
+    write(heading,recap?(number?'Dart '+number:'Last dart'):match?'Target':'Board cam');
     write(label,recap?report.label:code);
     write(caption,recap?' '+report.short:match?' Aim point':' Group spread');
     // A made shot is a measurement, never a steer back to an obscured
@@ -165,6 +205,7 @@ export function createOptic(panel,board,edge,landing) {
       const extra=report.adjust;
       const offset=Math.hypot(report.impact.x-report.mark.x,report.impact.y-report.mark.y)/BOARD_MM;
       const cause=extra==='Normal spread'||extra==='Pulse sway';
+      panel.classList.toggle('optic-distance',!extra);
       write(feel,extra?(cause?'Cause':'Try'):'From aim');
       write(note,extra||offset.toFixed(1)+' mm');
     }else{write(feel,flight);write(note,help);}

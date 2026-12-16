@@ -1,5 +1,6 @@
-import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=124';
-import { bedValue } from '../engine.mjs?v=124';
+import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=148';
+import { bedValue } from '../engine.mjs?v=148';
+import { threeTrebles } from '../game/treble-table.mjs?v=148';
 
 const labels={visit:'Add a visit',leave:'Subtract',finish:'Check out'};
 // Keep the last operation for the player. A rounded subtraction is useful
@@ -67,6 +68,8 @@ function visitMethod(card){
   }
   // Prefer an exact ten or a repeated dart. Do not total a pair if the
   // third dart adds nothing, since that would give away the answer.
+  const trick=!card.kind&&!card.points&&threeTrebles(card.q);
+  if(trick)return {goal,method:trick.hint};
   const rank=({n:a},{n:b})=>((a+b)%10===0?8:0)+(a===b?5:0)+((a+b)%5===0?2:0);
   const pairs=[[0,1,2],[0,2,1],[1,2,0]].map(order=>order.map(i=>scored[i]));
   const [a,b,c]=pairs.sort(([a,b],[x,y])=>rank(x,y)-rank(a,b))[0];

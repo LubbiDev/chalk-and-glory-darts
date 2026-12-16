@@ -136,7 +136,7 @@ const notes = Object.freeze({
   nell: Object.freeze({
     task: "Nell has a three-dart out. Is the bull worth the risk?",
     part: "Nell talks as if winning the cup was a clerical error in the raffle. Watch closely. She’s already worked out how to take out the number on every ticket in the drum.",
-    love: "From 138 Nell loves T20, T18 and D12. A clean first two sharpen that last dart.",
+    love: "S20 sharpens her switch to T18 on the opening scoring visit. On 138, T20 and T18 steady her D12.",
     flaw: "With a big lead her opening scoring dart loses its edge.",
     hint: "You have 50. With Nell on 138, decide whether to split or have a dart at the bull.",
     fair: "Give that one the big hamper. Yes, with the ham.",
@@ -376,7 +376,7 @@ const notes = Object.freeze({
   ivy: Object.freeze({
     task: "Which bed gets you to the bull, and which gets you to double eight?",
     part: "Ivy can tell you the exact number of tiles in the landlord’s kitchen. She’ll spend Sunday fixing a broken one for free, then take the whole row off because it’s a shade out. Her favourite pattern ends on the bull.",
-    love: "She loves the little 11 to leave bull on 61. It steadies her final dart.",
+    love: "On big scores a first-dart S19 helps her find T20. On 61, S11 steadies her bull.",
     flaw: "If she misses the 11 she can force the next dart trying to repair the pattern.",
     hint: "Try T15 for D8 or S11 for bull. A single 15 leaves 46, so plan for one more setup.",
     fair: "Look at that. Straight as a grout line.",

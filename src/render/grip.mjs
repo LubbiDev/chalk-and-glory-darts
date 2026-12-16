@@ -1,8 +1,8 @@
 // The hand and the dart share a line while held. Once the release has
 // been sampled only the hand follows the animation, never the score.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {wristFromSteel,spareSeat} from './stroke.mjs?v=124';
-import {fingers,seat,pitch} from './hand.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {wristFromSteel,spareSeat} from './stroke.mjs?v=148';
+import {fingers,seat,pitch} from './hand.mjs?v=148';
 
 const vector=(...a)=>new T.Vector3(...a);
 const sat=x=>Math.max(0,Math.min(1,x));
@@ -13,10 +13,10 @@ const tones={one:'#e8b899',two:'#c17f63',three:'#a85b3f',four:'#773e33',five:'#4
 // Oppose thumb and index over the rear rings of the lane model. The
 // middle finger steadies the front. The outer two carry no weight.
 const pinch=[
-  [-3.138,-5.681,76.604,48.792,12.619],
-  [-2.846,8.406,83.906,50.904,10.635],
-  [-8.82,16.14,71.8,44.44,-1.85],
-  [-11.8,10.97,50.78,30.88,-2.7],
+  [-3.138,1.319,69.733,48.792,12.619],
+  [-2.846,8.406,83.838,50.904,10.635],
+  [-8.43,16.4,69.75,44.07,-1.85],
+  [-14.68,6.95,46.72,27.35,-2.7],
   [32.155,32.165,54.593,33.806,114.97]
 ];
 
@@ -384,7 +384,7 @@ function joinWrist(mesh,spare=false) {
 // Rest the spares in the opposite palm. The camera stays on the bed.
 // The low hand turns to offer one stem and the pickup happens below
 // the lower edge, so neither the point nor the hand crosses the board.
-function reserveHand(scene,steel){
+function reserveHand(scene,steel,room){
   const root=new T.Group(),ray=vector();
   const light={value:new T.Vector2(0,1)},stems=[vector(),vector(),vector(),vector()];
   const axis=new T.Quaternion().setFromAxisAngle(vector(0,1,0),-Math.PI/2);
@@ -408,7 +408,7 @@ function reserveHand(scene,steel){
       support=fingers(root,{id:'oche',skin},-1,lampFinish);
       palm=support.mesh;
       boardLight(palm.material,light,stems);
-      palm.material.color.multiplyScalar(.75);
+      palm.material.color.multiplyScalar(.947);
       bend=joinWrist(palm,true);
       source=null;
     }
@@ -433,10 +433,10 @@ function reserveHand(scene,steel){
     const dart=spares[i];
     // The lane asset points down -Z. Seat its stem at the same contact
     // on the index that the side camera uses for a +X stage dart.
-    const slot=spareSeat(t);
+    const slot=spareSeat(t,0);
     // Fan the flights out around the pad, keeping both stems pinned.
     const turn=1-2*t;
-    dart.position.set(-7.95-.5*t,0,0).applyQuaternion(slot.pose).add(slot.seat);
+    dart.position.copy(slot.seat);
     // Roll onto the thumb pad as the second stem reaches the fingertip.
     dart.position.z+=.116*t*t;
     dart.quaternion.setFromEuler(new T.Euler(0,-.102*turn,.095*turn))
@@ -469,23 +469,23 @@ function reserveHand(scene,steel){
     // A settling breath moves the reserve alone. Keep the steel in
     // the throwing hand on the player's sampled line.
     const breath=Math.sin(performance.now()*.00167)*(1-draw)*(1-offer)*rise;
-    const present=offer*(1-.64*low),collect=offer*offer;
-    const x=corner>=0 ? .704+.040*corner : .705;
-    const y=corner>=0 ? .151-.025*corner : .222;
+    const present=offer*(1-.64*low),collect=offer*(.28+.72*offer);
+    const x=corner>=0 ? .637+.082*corner+.081*room.spread : .695;
+    const y=corner>=0 ? .207-.045*corner+room.lift+.044*room.spread : .248;
     ray.set(0,0,0).project(camera);
-    ray.x-=side*(x-.401*collect-.196*low+.004*breath)*f/camera.aspect;
-    ray.y=edge+(y-(.399+extra)*low-.027*draw-.132*collect+.008*breath)*f;
+    ray.x-=side*(x-.588*collect-.154*low+.004*breath)*f/camera.aspect;
+    ray.y=edge+(y-(.399+extra)*low-.027*draw-.193*collect+.008*breath)*f;
     ray.z=.5;
     ray.unproject(camera).sub(camera.position).normalize();
-    root.position.copy(camera.position).addScaledVector(ray,.84*z);
+    root.position.copy(camera.position).addScaledVector(ray,(.84-.038*present)*z);
     root.quaternion.copy(camera.quaternion);
     const depth=-ray.copy(root.position).applyMatrix4(camera.matrixWorldInverse).z;
-    const k=(corner>=0 ? .0102-.00114*corner : .01225)*radius*depth/z;
+    const k=(corner>=0 ? .0134-.00119*corner : .01352)*radius*depth/z;
     root.scale.set(k*side,k,k);
     palm.rotation.set(
       .054-.169*present+.134*slide+.067*draw+.017*breath,
-      .274+.14*slide+.183*present-.084*low,
-      (covered?.715:.563)+.454*present+.118*slide+.04*low);
+      .338+.129*slide+.183*present-.084*low,
+      (covered?.713:.612)+.227*present+.118*slide+.04*low);
     palm.position.set(-31,-4.5,-4).applyQuaternion(palm.quaternion);
   }
   return {show,hide,get visible(){return root.visible;}};
@@ -519,7 +519,8 @@ const clench=[
 ];
 
 export function firstGrip(scene,steel){
-  const supply=reserveHand(scene,steel);
+  const phone={spread:0,lift:0};
+  const supply=reserveHand(scene,steel,phone);
   const origin=new T.Group(),roll=new T.Group(),joint=new T.Group();
   origin.visible=false;
   scene.add(origin);origin.add(roll);roll.add(joint);
@@ -564,6 +565,14 @@ export function firstGrip(scene,steel){
     // Rock the thumb pad off its edge so the wider barrel clears.
     const open=sat(swing/opens[4]);
     goal[4][1]+=15*open*(1-open)**2;
+    if(cropped&&swing>.009){
+      // The thumb slides along the barrel before it falls away.
+      const leave=smooth((swing-.009)/.018)*(1-smooth((swing-.066)/.029));
+      goal[4][0]+=2*leave;
+      goal[4][1]-=6*leave;
+      goal[4][2]+=leave;
+      goal[4][3]+=2*leave;
+    }
     if(cropped&&swing>.023){
       // Lead with the index, then soften the outside pair.
       const extend=smooth((swing-.028)/.039);
@@ -572,25 +581,26 @@ export function firstGrip(scene,steel){
       goal[0][1]-=2.4*extend+3.1*stagger;
       goal[1][0]-=1.8*stagger;
       goal[2][1]-=3.1*stagger;
-      goal[0][2]+=4.4*extend;
-      goal[1][1]+=.9*extend;
+      goal[0][2]+=1.8*extend;
+      goal[1][1]+=1.2*extend;
+      goal[1][2]-=1.6*extend;
       goal[2][0]-=1.1*extend;
-      goal[2][2]+=5.6*extend;
-      goal[3][0]-=2.1*extend;
-      goal[3][1]+=6.1*extend;
-      goal[3][2]+=8.8*extend;
-      goal[4][0]-=13.8*extend;
+      goal[2][2]+=6.3*extend;
+      goal[3][0]-=2.4*extend;
+      goal[3][1]+=4.8*extend;
+      goal[3][2]+=8.1*extend;
+      goal[4][0]-=11*extend;
       goal[4][1]+=6.8*extend;
       // After separation let the thumb fold back and the outer
       // fingers relax one after another, little finger first.
       const settle=smooth((swing-.057)/.067);
-      goal[4][2]+=4.38*settle;
-      goal[4][3]+=6.17*settle;
+      goal[4][2]+=1.86*settle;
+      goal[4][3]+=1.22*settle;
       if(corner<0){
         // Let the thumb fall back underneath the index once the barrel clears.
-        const relax=smooth((swing-.042)/.052);
-        goal[4][0]-=8*relax;goal[4][1]-=7*relax;
-        goal[4][2]+=11*relax;goal[4][3]+=8*relax;
+        const relax=smooth((swing-.054)/.057);
+        goal[4][0]-=4*relax;goal[4][1]-=3*relax;
+        goal[4][2]+=8*relax;goal[4][3]+=6*relax;
         goal[4][4]+=6*relax;
       }
       for(let i=1;i<4;i++){
@@ -616,10 +626,9 @@ export function firstGrip(scene,steel){
     joint.position.z-=.394;
     swing=t;
     hand.act(0,0,0,0,0,0,0,1-settled,settled,0,0,0,fit);
-    // The desktop draw now lifts the entire heel into view. Keep
-    // the forearm attached from the start, including the held pose.
+    // Both landscape cameras show the heel before release.
     const wide=cropped&&corner<0;
-    const show=wide||cropped&&(edge<=-1?t>.041:extra>0);
+    const show=cropped&&(edge<=-1||extra>0);
     bend(joint.quaternion,reach,show,false,edge>-1,wide||edge>-1);
   }
   function aim(camera,radius,side,target,pull,lift,tremor,shiver,tone,count=1,guideX=0,guideY=lift,deck=null){
@@ -652,27 +661,35 @@ export function firstGrip(scene,steel){
       const sway=side*guideX,load=smooth(pull/.65);
       // Angle and size share the same line sample as the near hand.
       // On phones, aim from just above the measured controls.
-      const eye=.731*side*camera.position.x/z;
+      const eye=.946*side*camera.position.x/z;
       if(corner>=0){
         // The sides of a short phone leave more room than its lower
         // rim. Carry the grip up that arc as the wrist comes back.
-        const room=smooth((camera.aspect/f-1.081)/.19);
-        const sweep=(.047+.071*room)*load;
-        const x=.634+.099*corner+.009*bedX+(.038-.02*load)*sway+.005*bedY+sweep;
-        const y=.245-.068*corner+(.027-.009*load)*guideY+.011*sway*load+.005*bedY+.003*bedX
-          +(.053+.059*room+.011*bedY)*load;
+        const landscape=edge<=-1,span=camera.aspect/f;
+        const margin=smooth((span-1.081)/.19);
+        // In the horizontal layout the coach strip spans the rim.
+        // Lift both hands above it, turning in as the side panels close.
+        const slack=Math.max(0,(ray.y-edge)/f-1.256);
+        phone.spread=landscape ? smooth((span-2.217)/.265)*(1-smooth(slack/.027)) : 0;
+        phone.lift=landscape ? .029+Math.min(.1,.85*slack) : 0;
+        const sweep=(.024+(landscape?.012:.061)*margin)*load;
+        const x=.649+.083*corner+(landscape?.103*phone.spread-.013:0)
+          +.009*bedX+(.038-.02*load)*sway+.005*bedY+sweep;
+        const y=.208-.062*corner+phone.lift+.08*phone.spread
+          +(.024-.013*load)*guideY+.011*sway*load+.005*bedY+.003*bedX
+          +(.052+(landscape?.012:.056)*margin+.011*bedY)*load;
         ray.x+=side*x*f/camera.aspect;
         ray.y=edge+y*f;
-        elevation=.028-.027*corner+.011*bedY+.042*guideY+.014*sway*load+(.087+.027*bedY)*load;
-        turn=.271-.033*corner-.046*bedX-.061*sway+eye-.041*load;
-        steel.scale.setScalar(.717-(.143-.049*room)*corner);
+        elevation=.003-.029*corner+.007*bedY+.027*guideY+.009*sway*load+(.057+.016*bedY)*load;
+        turn=.236-.033*corner-.04*bedX-.048*sway+eye-.074*load;
+        steel.scale.setScalar(.717-(.143-.049*margin)*corner);
       }else{
         // Bring the point up beside the numbers. As the elbow folds,
         // the flight turns in towards the viewer, close to the shoulder.
         const ready=smooth(pull/.712);
-        const x=.679+.006*bedX+(.058-.043*load)*sway+.006*bedY+.076*ready;
-        const y=.267+.007*bedY+(.032-.019*load)*guideY+.009*sway*load+.006*bedX
-          +(.134+.027*bedY)*ready;
+        const x=.663+.008*bedX+(.053-.043*load)*sway+.006*bedY+.056*ready;
+        const y=.232+.006*bedY+(.032-.021*load)*guideY+.009*sway*load+.006*bedX
+          +(.103+.017*bedY)*ready;
         // Steer the index from a wrist just below the rim towards the
         // chosen bed. .406 rad is its neutral inward angle at full reach.
         bearing=Math.atan2(.914*radius-side*target.x,1.012*radius+target.y)-.406;
@@ -682,8 +699,8 @@ export function firstGrip(scene,steel){
         rail=Math.max(0,1.25-(1+ray.y)/f);
         ray.x+=side*(x+rail*1.11)*f/camera.aspect;
         ray.y=-1+y*f;
-        elevation=.058-.022*room+.012*bedY+.041*guideY+.017*sway*load+(.109+.04*bedY)*ready;
-        turn=.308-.04*bedX-.04*sway+eye-.143*ready;
+        elevation=.046-.018*room+.01*bedY+.035*guideY+.011*sway*load+(.083+.029*bedY)*ready;
+        turn=.284-.033*bedX-.042*sway+eye-.14*ready;
         steel.scale.setScalar(.752+.017*room);
       }
     }else{
@@ -695,7 +712,9 @@ export function firstGrip(scene,steel){
     }
     ray.z=.5;
     ray.unproject(camera).sub(camera.position).normalize();
-    const distance=z*(cropped ? .644-.023*pull : .647-.054*pull);
+    // Move the complete grip toward the lens, preserving the pad contacts
+    // and using the same measured steel pose for the first flight sample.
+    const distance=z*(cropped ? (corner<0?.604:edge<=-1?.553:.588)-.028*pull : .647-.054*pull);
     steel.position.copy(camera.position).addScaledVector(ray,distance);
     steel.position.x+=tremor*.036;
     steel.position.y+=shiver*.008;
@@ -707,7 +726,7 @@ export function firstGrip(scene,steel){
     // Start with the arm further out and the point lower. The approach
     // is visual only and has finished before the line locks.
     address=cropped?(1-smooth(pull/.56))**2:0;
-    grip=cropped ? .365-(corner<0?.158:.047)*pull : .416-.162*pull;
+    grip=cropped ? .193+.018*smooth(pull/.712) : .416-.162*pull;
     roll.rotation.z=side*grip;
     curl=-.235+.805*pull;
     if(pull>.25)reset=-Infinity;
@@ -739,7 +758,10 @@ export function firstGrip(scene,steel){
     }
     raised=lowering?sat((mark-now)/downMs):Math.max(raised,sat((now-mark)/riseMs));
     const lift=smooth(Math.min(1,raised*1.28));
-    supply.show(view,rim,sign,skin,spareCount,lift,0,draw,edge,corner,raised,extra);
+    // Keep the spare hand facing inward while the next dart rises.
+    const pickup=cropped&&riseMs===upMs;
+    const offer=pickup ? 1-smooth(raised/.64) : 0;
+    supply.show(view,rim,sign,skin,spareCount,lift,offer,draw,edge,corner,raised,extra);
     if(!lowering&&raised===1&&reset===-Infinity&&!address)return;
     if(lowering&&!raised){clear();return;}
     const settle=smooth((now-reset)/235);
@@ -749,9 +771,9 @@ export function firstGrip(scene,steel){
     steel.position.copy(base).addScaledVector(ray,address*1.72);
     // The next dart comes up from the low meeting point. A quick
     // pull brings raised to one, clearing this offset before release.
-    const take=cropped&&riseMs===upMs ? 1-smooth((raised-.083)/.598) : 0;
-    steel.position.x+=unit*sign*(.087*low+.025*dip-.013*address-.517*take);
-    steel.position.y-=unit*((.581+extra)*low+.092*dip+.046*address);
+    const take=pickup ? 1-smooth((raised-.242)/.585) : 0;
+    steel.position.x+=unit*sign*(.087*low+.025*dip-.013*address-.862*take);
+    steel.position.y-=unit*((.581+extra-.164*take)*low+.092*dip+.046*address);
     steel.quaternion.copy(startPose);
     steel.rotateX(-.097*low+.081*dip+.033*address);
     steel.rotateY(sign*(.077*low+.024*dip-.068*address));
@@ -792,9 +814,9 @@ export function firstGrip(scene,steel){
       const away=smooth((t-.005)/.031)*(1.-smooth((t-.033)/.04));
       const sweep=smooth((t-.022)/.024);
       // Carry the heel inside the score panel while the thumb drops.
-      const drift=corner<0 ? .033*unit*sweep*(1-smooth((t-.046)/.032)) : 0;
+      const drift=.044*unit*sweep*(1-smooth((t-.046)/.032));
       origin.position.x+=roll.scale.x*(.065*away+.132*sweep-drift);
-      origin.position.y-=.31*away+.058*sweep;
+      origin.position.y-=.255*away+.043*sweep;
     }
     origin.scale.setScalar(dart.mesh.scale.x+(dart.held[4]-dart.mesh.scale.x)*free);
     animate(t);
@@ -803,44 +825,42 @@ export function firstGrip(scene,steel){
     // As the flight clears the fingers, turn the palm back up. Carry
     // the wrist forward down the lane before lowering the elbow.
     origin.rotateX(-.173*smooth((t-.028)/.044));
-    if(t>.044){
+    origin.position.y+=unit*.034*smooth((t-.021)/.017);
+    if(t>.027){
       const stretch=smooth((t-.044)/.081);
       // Turn underneath the number ring to collect another dart.
       // On the last throw let the arm drop on its own side.
-      const gather=spareCount ? smooth((t-.094)/.096) : 0;
+      const gather=spareCount ? smooth((t-.09)/.088) : 0;
       const fall=spareCount
-        ? (corner>=0?.21:.34)*gather+.61*smooth((t-.16)/.029)
+        ? (corner>=0?.14:.215)*gather+.72*smooth((t-.159)/.03)
         : smooth((t-.121)/.068);
       if(gather){
         origin.rotateZ(roll.scale.x*.26*gather);
         origin.rotateX(.212*gather);
       }
-      origin.rotateY(-roll.scale.x*.21*stretch);
+      const follow=smooth((t-.063)/.036)*(1-smooth((t-.108)/.04));
+      origin.rotateY(roll.scale.x*(.101*follow-.21*stretch));
+      origin.rotateX(-.187*follow);
       if(corner<0){
         const reach=smooth((t-.055)/.042)*(1-smooth((t-.122)/.06));
         origin.quaternion.premultiply(pose.setFromAxisAngle(front,.71*roll.scale.x*reach*bearing));
       }
       wrist.copy(joint.position).multiply(roll.scale).applyQuaternion(roll.quaternion)
         .applyQuaternion(origin.quaternion).multiplyScalar(origin.scale.x);
-      end.copy(base).addScaledVector(ray,5*stretch);
-      const lift=smooth((t-.044)/.061);
+      // Blend out to the wrist before the receding shaft can pull it
+      // backward. The palm pitches down about this joint.
+      const lean=smooth((t-.029)/.061),lift=smooth((t-(edge>-1?.047:.052))/.033);
+      end.copy(base).addScaledVector(ray,1.037+1.841*smooth((t-.035)/.095));
+      end.x+=roll.scale.x*unit*(-.218+.463*lean);
       if(corner>=0){
-        end.x+=roll.scale.x*unit*(-.082+.135*stretch);
-        end.y-=unit*(.626-.262*lift+.94*fall+(extra?extra+.55:0)*smooth((t-.108)/.082));
+        end.y-=unit*(.967-.589*lift+.026*lowBed+.94*fall+(extra?extra+.55:0)*smooth((t-.108)/.082));
       }else{
-        end.x+=roll.scale.x*unit*(.135+.08*stretch);
-        end.y-=unit*(.71*rail+.683-.417*lift+.083*lowBed+.96*fall);
+        end.y-=unit*(.71*rail+.879-.566*lift+.083*lowBed+.96*fall);
       }
-      end.x-=roll.scale.x*unit*(corner>=0?.738:.886)*gather;
-      origin.position.lerp(end.sub(wrist),smooth((t-.044)/.033));
+      end.y-=unit*(edge>-1?.046:.142)*follow;
+      end.x-=roll.scale.x*unit*(corner>=0?1.117:1.282)*gather;
+      origin.position.lerp(end.sub(wrist),smooth((t-.027)/.035));
     }
-    // Carry the palm up as the fingers uncurl, before the elbow falls.
-    const rise=smooth((t-.031)/.023)*(1-smooth((t-.055)/.027));
-    // The high set and a low target both leave less room for the
-    // thumb beneath the vanes. Keep it low until the shaft has passed.
-    const under=smooth((t-.034)/.025)*(1-smooth((t-.067)/.039));
-    const depth=corner<0 ? .118+.089*lowBed : .094*lowBed;
-    origin.position.y+=unit*((.138+.038*smooth((t-.045)/.014))*rise-depth*under);
   }
   // Let the point read, close the fingers on the way up and pull the
   // fist back towards the throwing shoulder. Use the same hand and

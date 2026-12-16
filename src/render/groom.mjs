@@ -1,8 +1,8 @@
 // Shapes are swept along the direction of growth. The parting, tips,
 // sheen and change in colour all follow the same curved cross section.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {sat,mix} from './form.mjs?v=124';
-import {roadie,roadieFinish} from './riff-hair.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {sat,mix} from './form.mjs?v=148';
+import {roadie,roadieFinish} from './riff-hair.mjs?v=148';
 const {sin,cos,PI}=Math;
 const two=2*PI, gold='#ffb838', cream='#ffe3a3', black='#170e17',ink='#131927';
 const v=(x,y,z)=>new T.Vector3(x,y,z);
@@ -31,14 +31,14 @@ export const hairFinish=`
         float strand=(1.-smoothstep(1.5,5.,fwidth(fine)))*sin(fine);
         float tip=.5+.5*sin(2.42*tuft+v*(handle?19.:83.)+sin(fine*.38));
         float flick=tip*(.6*strand+.41*cut*sin(fibre));
-        float fur=.89+.12*sin(tuft)+.26*flick+.22*detail*(tooth-.5)+.17*cut*sin(fibre);
+        float fur=.85+.14*sin(tuft)+.26*flick+.25*detail*(tooth-.5)+.13*cut*sin(fibre);
         if(handle)fur*=.92+.18*smoothstep(.22,.69,v)-.11*smoothstep(.78,.99,v)
           +.09*sin(14.*v)+.09*detail*(tooth-.5);
         float gloss=pow(max(0.,dot(n,normalize(vec3(-.12,.49,.83)))),6.);
         vec3 copper=vec3(1.,.32,.039);
         vec3 body=mix(totalDiffuse,diffuseColor.rgb,.29);
         float sheen=(.24+flick+.13*sin(tuft))*(.24+.41*gloss);
-        outgoingLight=body*max(.24,fur)+.085*totalSpecular+max(.0,sheen)*copper*.33+rim*edge*.16;
+        outgoingLight=body*max(.24,fur)+.078*totalSpecular+max(.0,sheen)*copper*.39+rim*edge*.18;
       }else if(stroke.z>2.09&&stroke.z<2.10){
         // Flecks of honey suspended in deep amber, continuous around
         // the curved rims even as the lens changes direction.
@@ -133,7 +133,11 @@ export const hairFinish=`
       float strand=.967+.116*ridge+.069*cos(u*3.+sin(v*4.));
       float crestLine=smoothstep(.34,.97,sin(fine))-.36;
       strand*=1.+.22*detail*crestLine;
-      vec3 hue=diffuseColor.rgb/(.038+max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b));
+      float value=max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b);
+      vec3 hue=diffuseColor.rgb/(.038+value);
+      float dense=1.-smoothstep(.018,.119,value);
+      // Long, loose lengths catch the bounce from the front row.
+      if(stroke.z>.96&&stroke.z<1.04)dense*=.49;
       vec3 reflection=mix(vec3(1.,.86,.72),hue,.53);
       vec3 base=outgoingLight*.84+.07*diffuseColor.rgb;
       if(braid)base*=.88+.18*plait;
@@ -144,7 +148,7 @@ export const hairFinish=`
       if(carved){
         // Paint broad changes in value along the flow first. Two finer
         // glints feather out independently as the camera pulls back.
-        float arc=4.*u+.86*sin(6.*v+u)+.51*cos(11.*v-2.*u);
+        float arc=4.*u+.94*sin(7.*v+u)+.69*cos(13.*v-2.*u);
         float fall=sin(arc)+.37*sin(2.*arc+.23);
         float strandMask=1.-smoothstep(1.2,4.2,fwidth(arc));
         float line=pow(max(0.,cos(sweep)),7.)*cut;
@@ -152,8 +156,8 @@ export const hairFinish=`
         float flare=pow(clamp(strip,0.,1.),1.94);
         root=.59+.46*smoothstep(.01,.39,v)-.14*smoothstep(.83,1.,v);
         base=mix(outgoingLight,diffuseColor.rgb,.11);
-        strand=.93+.22*strandMask*fall+.103*ridge+.34*line+.13*detail*crestLine;
-        reflection=mix(vec3(1.,.81,.65),hue,.44);
+        strand=.94+.17*strandMask*fall+.091*ridge+.21*line+.15*detail*crestLine;
+        reflection=mix(vec3(.92,.81,.73),hue,.51);
         light=(.07+strip*.19+flare*.13)*wash*(.85+.23*ridge+.31*line);
       }
       if(coil){
@@ -173,29 +177,44 @@ export const hairFinish=`
         // split from a broader highlight and turn with the curl.
         bool dark=stroke.z>2.2;
         float curve=u+.06*sin(4.*u+4.3*v)+.035*sin(3.*u-10.*v);
-        float wave=7.*curve+1.36*sin(2.*u+4.*v);
-        float line=42.*curve+1.52*sin(3.*u-8.*v)+.53*sin(6.*u+11.*v);
+        float wave=6.*curve+1.72*sin(2.*u+5.*v)+.57*cos(4.*u-12.*v);
+        float line=41.*curve+1.67*sin(3.*u-8.*v)+1.36*sin(6.*u+11.*v);
         float mass=cos(wave)*(1.-smoothstep(1.4,4.7,fwidth(wave)));
         float combLine=sin(line)*(1.-smoothstep(1.4,4.7,fwidth(line)));
-        float flash=pow(max(.0,1.-tilt*tilt),47.);
+        // Face derivatives can turn abruptly at a segment boundary.
+        // Use the interpolated normal for the champagne highlight.
+        float flash=dark?pow(max(.0,1.-tilt*tilt),47.):hot*hot;
         float gleam=.5+.5*sin(3.*u+4.*v+.67*sin(6.*u));
         vec3 pigment=diffuseColor.rgb;
         vec3 key=totalDiffuse/(vec3(.82)+.32*totalDiffuse);
         vec3 warm=dark?vec3(.96,.58,.41):vec3(1.,.73,.36);
         float broad=.63+.42*gleam+.068*ridge;
-        strand=(1.+.14*mass+.24*combLine+.11*ridge)*broad;
+        strand=(.96+.11*mass+.17*combLine+.061*ridge)*broad;
         root=(.27+.75*smoothstep(.0,.34,v))*(1.-.36*smoothstep(.75,1.,v));
         base=key*.67+pigment*vec3(.27,.23,.16);
         reflection=mix(warm,vec3(1.,.94,.98),(dark?.27:.69)*flash);
-        light=(.053+.23*strip+.67*flash)*(.117+.85*hot)*(.53+.62*gleam+.23*mass+.21*combLine);
         if(dark){
-          light*=.149;
+          light=(.053+.23*strip+.67*flash)*(.117+.85*hot)*(.53+.62*gleam+.23*mass+.21*combLine)*.251;
           base*=.84;
-          strand+=.19*ridge+.18*combLine;
+          strand+=.086*ridge+.119*combLine;
           base+=mix(vec3(.38,.18,.04),vec3(.097,.128,.4),smoothstep(-.57,.24,n.x))*pow(1.-cont,1.7)*(.22+.68*max(0.,n.y));
-        }else base+=vec3(.14,.21,.36)*pow(1.-cont,2.)*smoothstep(.12,.87,n.y);
+        }else{
+          float turn=.57+.36*gleam+.21*mass+.124*combLine;
+          light=(.033+.41*hot+.37*flash+.057*strip)*turn*(.64+.36*hot);
+          base+=vec3(.14,.21,.36)*pow(1.-cont,2.)*smoothstep(.12,.87,n.y);
+        }
       }
       #endif
+      // Dense, dark hair reflects in narrow bands along the fibres.
+      // Suppress the broad white highlight on covered roots, keeping
+      // the gallery light at the edges of the locks and plaits.
+      float grainLight=.52+.48*crest+.17*ridge;
+      float wrap=(1.-cont)*(1.-cont)*max(0.,.29+.47*n.y);
+      vec3 pigmentLight=.74*totalDiffuse+.23*diffuseColor.rgb;
+      pigmentLight+=edge*wrap*(.182+.123*crest)*smoothstep(1.1,14.,abs(objectPt.z));
+      pigmentLight+=vec3(.023,.014,.026)*hot*grainLight;
+      base=mix(base,pigmentLight,.779*dense);
+      light*=1.-.69*dense;
       vec3 edgeTint=mix(vec3(.97,.46,.18),vec3(.31,.68,.93),smoothstep(-.2,.2,n.x));
       float back=pow(1.-cont,3.)*max(0.,.34+.64*n.y)*(.69+.31*crest);
       float stage=smoothstep(41.,71.,objectPt.y)*smoothstep(-.19,.74,n.y);
@@ -203,10 +222,10 @@ export const hairFinish=`
       #ifdef PORTRAIT_HAIR
       if(comb){
         edgeTint=mix(vec3(1.,.44,.13),vec3(.36,.55,.97),smoothstep(-.2,.2,n.x));
-        kick*=stroke.z>2.2?.34:1.2;
+        kick*=stroke.z>2.2?.49:1.09;
       }
       #endif
-      outgoingLight=root*(base*strand+reflection*light)+(coil?.49:1.)*(.139*edgeTint*back+.25*kick);
+      outgoingLight=root*(base*strand+reflection*light)+(coil?.49:1.)*(.121*edgeTint*back+.21*kick)*(1.-.33*dense);
       }
 `;
 
@@ -1283,12 +1302,13 @@ function tresses({id,hair},{part}){
   const shark=id==='pub_shark',ada=id==='ada',nell=id==='nell';
   const pip=id==='pip',ezra=id==='ezra',basil=id==='basil',flo=id==='flo';
   if(!shark&&!ada&&!nell&&!pip&&!ezra&&!basil&&!flo)return;
+  if(flo)hair='#302647';
   if(ada)hair='#14132c';
   if(shark)hair='#170e1b';
   if(nell)hair='#552314';
   if(ezra)hair='#d4a66e';
   const bob=shark||ada||nell,short=pip||ezra,loose=basil||flo;
-  const light=tint(hair,1.46),mid=tint(hair,.78),dark=tint(hair,.49);
+  const light=flo?'#574669':tint(hair,1.46),mid=tint(hair,.78),dark=tint(hair,.49);
   const toss=(c,...path)=>{
     if(!bob)return plume(part,c,path,[1,.74,.11]);
     const cut=ada?path.map(([x,y,z,w,d])=>[x,y-3.76*smooth((y-51)/19),z,w,d]):path;
@@ -1700,6 +1720,15 @@ function curls({id,hair},{part,oval}){
       brush(.61,-.19,.68,.58,.57),brush(.27,-.54,.79,.44,.42),
       brush(-.17,-.47,.78,.31,.26),brush(-.21,-.12,.59,.03,.03)
     ];
+    if(sides){
+      const swing=sin(phase*7.1);
+      path[2]=brush(-.22,.74*scale,.47+.16*swing,.81,.67);
+      path[3]=brush(.51,.46*scale,.61,.81+.11*swing,.71);
+      path[4]=brush(.41+.21*scale,-.19,.72+.19*swing,.67,.61);
+      path[5]=brush(.19,-.41*scale,.63,.49,.42);
+      path[6]=brush(-.18,-.31,.52+.17*swing,.31,.27);
+      path[7]=brush(-.11,.13,.27,.03,.03);
+    }
     if(!compact){
       path.splice(5,3,brush(.19,-.57*scale,.7,.51,.45),brush(-.34,-.72*scale,.43,.28,.25),
         brush(-.46,-1.15*scale,.16,.035,.04));
@@ -1729,8 +1758,11 @@ function curls({id,hair},{part,oval}){
       const u=1-(j+.54)/count*(sides||marge?1.85:1.72);
       const {point,n}=cap(a,u);
       if(!sides&&!marge&&point.y<40&&point.x>6)continue;
+      // The lowest loop lies almost entirely inside Eli’s forehead.
+      // Cut it before its bend can show through above the nose.
+      if(eli&&point.x>12&&point.y<46&&Math.abs(point.z)<12)continue;
       const size=diameter*(1+.173*cos(35.3*j)+.142*sin(11.62*j));
-      if((sides||marge||pink||eli)&&j%3===1&&u>-.22){
+      if((sides||marge||pink||eli)&&j%(sides?4:3)===1&&u>-.22){
         // Light can pass through the loops round the silhouette.
         // Both ends root in the underlying mass, avoiding stray dots.
         const cross=v().crossVectors(n,v(0,1,0)).normalize();
@@ -2623,22 +2655,26 @@ function copperWhiskers(part,rig){
     const curl=sin(79*a+1.6*sin(11*t)+1.4*a)+.63*sin(128*a-17*t)+.4*cos(172*a+32*t);
     // Seat the short temple growth against the measured cheeks.
     // Let the outer edge disappear into the skin just before the ear.
-    const edge=smooth((1-Math.abs(a))/.104);
+    const edge=smooth((1-Math.abs(a))/.132);
+    const temple=smooth((Math.abs(a)-.27)/.29)*edge;
+    pt.y+=temple*(2.24-2.2*smooth(t*1.91)+.32*curl);
+    pt.x+=temple*.27*curl;
     const q=Math.atan2(pt.z,pt.x+1.6),d=Math.hypot(pt.x+1.6,pt.z);
-    const pad=1.62*smooth(t/.23)-.49*(1-smooth(t/.14))-.21*t;
-    const fit=smooth((Math.abs(a)-.29)/.21)*smooth((pt.y-5)/6);
+    const pad=1.53*smooth(t/.26)-.81*(1-smooth(t/.17))-.31*t;
+    const fit=smooth((Math.abs(a)-.29)/.21)*smooth((pt.y-4)/6);
     if(fit){
       const depth=(Math.max(d,rig.radius(q,pt.y)+pad)-d)*fit;
       pt.x+=cos(q)*depth;pt.z+=sin(q)*depth;
     }
     const r=(offset+.16*curl)*edge*sin(PI*t)-2.2*(1-edge);
-    const s=.87+.063*curl+.16*sin(5*t+.7)+.045*cos(29*a-3*t);
+    const s=.79+.084*curl+.18*sin(5*t+.7)+.071*cos(29*a-3*t)-.16*temple;
     return [pt.x+r*cos(a*1.39),pt.y-r*smooth((t-.26)/.43),pt.z+r*sin(a*1.39),a,t,2.011,s];
   };
   sheet(part,'#9c3605',count,30,(_,t,i)=>tuft(i,t),true,false);
   // Uneven wisps catch the light along the turn of the cheek and chin.
   for(let j=0;j<110;j++){
-    const i=8+(j*47)%97,t=.018+.57*((j*.61804)%1),a=2*i/count-1;
+    const i=8+(j*47)%97,a=2*i/count-1;
+    const t=.018+(.57-.21*smooth((Math.abs(a)-.29)/.26))*((j*.61804)%1);
     const tip=.123+.047*cos(2.97*j),c=['#9e3908','#bd4907','#d86a1c','#9c3806','#b54708'][j%5];
     const hairs=arc(5,u=>{
       const [x,y,z]=tuft(i,t+(.21+.064*sin(j*4))*u,-.44+1.14*sin(PI*u));
@@ -2776,14 +2812,26 @@ export function groom(p,parts,rig){
     if(id==='ice')for(const sign of [-1,1])for(let j=0;j<8;j++){
       // Comb the roots up to the ties. Use the same scalp fit as the
       // hairline, so the front remains closed on a low throwing lens.
-      const a=sign*(.02+.156*j),edge=hairline(a);
+      const a=sign*(.026+.156*j),edge=hairline(a)-1.07-.63*sin(j*7.86+sign);
       const path=arc(6,t=>{
-        const h=sin(PI*t)**.56,b=mix(a,sign*1.89,t**1.51);
+        const h=sin(PI*t)**.64,b=mix(a,sign*1.89,t**(1.42+.87*(1-j/7)));
         const y=mix(edge,56,t)+(16.2-j*1.18)*sin(PI*t);
-        const x=at(b,y,hairline(b),.83*h-.48*(1-h));
-        return [...x,.18+h*4.7,.12+h*1.71];
+        const x=at(b,y,hairline(b),.67*h-.32*(1-h));
+        return [...x,.45+h*4.65,.15+h*1.44];
       });
-      plume(part,j%3?'#150b16':'#1d0e18',path,[cos(a),.51,sin(a)],7,.79);
+      plume(part,j%3?'#190d1a':'#211322',path,[cos(a),.51,sin(a)],7,.79);
+    }
+    // Fine swept edges just ahead of the two gathered rows.
+    if(id==='ice')for(const sign of [-1,1])for(let j=0;j<8;j++){
+      const a=sign*(.092+.129*j+.021*cos(7*j+sign));
+      const lift=.59+.32*sin(17*j+sign);
+      const path=arc(5,t=>{
+        const b=a+sign*(.153*t+.031*sin(4.2*t));
+        const y=hairline(b)-lift*(1-t)+6.54*t*t+.74*sin(PI*t);
+        return at(b,y,hairline(b),.61*sin(PI*t)-.17);
+      });
+      lock(j%3?colour:hair,path,.23+.119*sin(2.38*j),.127,
+        {up:[cos(a),0,sin(a)],root:.06,taper:1.07,steps:6,sections:5});
     }
     if(!dot&&!dyed&&!isCap&&!rolled&&!has('turban'))for(const sign of [-1,1]){
       for(let j=0;j<13;j++){

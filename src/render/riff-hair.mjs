@@ -1,10 +1,10 @@
 // A centre part over the crown. The near temple has a single silver
 // streak and the opposite lobe carries one steel hoop.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-import {sat,mix} from './form.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import {sat,mix} from './form.mjs?v=148';
 const {sin,cos,PI}=Math;
 const smooth=x=>{x=sat(x);return x*x*(3-2*x);};
-const shade='#261417',chestnut='#502b20',oak='#40221b',russet='#633521';
+const shade='#201116',chestnut='#41201b',oak='#361a18',russet='#6c341d';
 
 // Filter the bronze glints across each bend in the lock. The fibres
 // live in strand space and follow the tilt of the head through a replay.
@@ -13,40 +13,40 @@ export const roadieFinish=`
   if(stroke.z>2.12&&stroke.z<2.29){
     float h=stroke.y,u=6.2831853*stroke.x;
     float curl=u+.044*sin(3.*u+6.7*h)+.021*cos(u-18.*h)+.017*sin(6.*u-14.*h);
-    float bundle=9.*curl+.94*sin(18.*h+3.*u)+.42*cos(9.*u);
-    float ply=39.*curl+2.13*sin(9.*h+3.*u)+1.19*cos(4.*u+21.*h);
-    float fine=121.*curl+2.41*sin(17.*h+7.*u)+1.15*cos(8.*u+13.*h);
-    float grain=.094*sin(bundle)*(1.-smoothstep(1.7,4.1,fwidth(bundle)))+
-      .153*cos(ply)*(1.-smoothstep(.91,3.82,fwidth(ply)))+
-      .242*cos(fine)*(1.-smoothstep(1.12,3.29,fwidth(fine)));
+    float bundle=8.*curl+1.37*sin(18.*h+3.*u)+.51*cos(7.*u);
+    float ply=29.*curl+2.16*sin(9.*h+3.*u)+1.19*cos(4.*u+21.*h);
+    float fine=76.*curl+2.41*sin(17.*h+7.*u)+1.15*cos(8.*u+13.*h);
+    float grain=.16*sin(bundle)*(1.-smoothstep(1.7,4.1,fwidth(bundle)))+
+      .229*cos(ply)*(1.-smoothstep(.91,3.82,fwidth(ply)))+
+      .286*cos(fine)*(1.-smoothstep(1.12,3.29,fwidth(fine)));
     vec3 axis=dFdx(vViewPosition)*dFdy(u)-dFdy(vViewPosition)*dFdx(u);
     axis-=n*dot(n,axis);
     axis*=inversesqrt(max(1e-15,dot(axis,axis)));
     vec3 key=normalize(normalize(vViewPosition)+vec3(-.64,.78,.62));
     float tilt=dot(axis,key);
-    float strip=pow(max(.0,1.-tilt*tilt),9.);
-    float flash=pow(max(.0,dot(n,key)),6.);
-    float wave=.74+.23*sin(2.*u+8.*h+sin(u-12.*h));
-    float root=.46+.56*smoothstep(.02,.18,h)-.17*smoothstep(.87,1.,h);
+    float strip=pow(max(.0,1.-tilt*tilt),19.);
+    float flash=pow(max(.0,dot(n,key)),8.);
+    float wave=.66+.31*sin(2.*u+9.*h+sin(u-13.*h));
+    float root=.57+.51*smoothstep(.019,.17,h)-.21*smoothstep(.87,1.,h);
     vec3 hue=diffuseColor.rgb;
     float silver=.0;
     if(stroke.z<2.19){
       // Dye the outer fibres of one lock. Ends thin out along the wave
       // and retain the same texture, shadows and parallax as the base.
-      float core=1.54+.19*sin(10.*h)+.17*cos(16.*h);
-      float brush=cos(u-core)+.31*grain+.056*cos(23.*u+1.9*sin(7.*h));
-      float bank=.743+.215*smoothstep(.42,.82,h)+.079*cos(13.*h);
-      silver=smoothstep(bank,bank+.26,brush)*smoothstep(.019,.134,h)*(1.-smoothstep(.46,.78,h));
-      hue=mix(hue,vec3(.44,.364,.319),silver);
+      float core=1.61+.27*sin(11.*h)+.23*cos(17.*h);
+      float brush=cos(u-core)+.56*grain+.094*cos(23.*u+1.9*sin(7.*h));
+      float bank=.717+.241*smoothstep(.42,.82,h)+.083*cos(13.*h);
+      silver=smoothstep(bank,bank+.29,brush)*smoothstep(.019,.119,h)*(1.-smoothstep(.49,.82,h));
+      hue=mix(hue,vec3(.51,.419,.344),silver);
     }
-    vec3 metal=mix(vec3(1.,.51,.28),vec3(.82,.85,.94),smoothstep(.16,.29,hue.r));
-    vec3 light=mix(totalDiffuse,hue,.31+.51*silver)+.084*totalSpecular;
-    vec3 echo=mix(vec3(.49,.18,.025),vec3(.023,.088,.36),smoothstep(-.45,.54,n.x));
+    vec3 metal=mix(vec3(1.,.566,.251),vec3(.82,.85,.94),smoothstep(.16,.29,hue.r));
+    vec3 light=mix(totalDiffuse,hue,.31+.51*silver)+.056*totalSpecular;
+    vec3 echo=mix(vec3(.87,.321,.042),vec3(.035,.109,.674),smoothstep(-.45,.54,n.x));
     float back=pow(1.-cont,2.3)*(.39+.31*n.y)*(.76+.17*sin(bundle));
-    float sheen=(.57*strip+.43*flash)*(.022+.143*flash)*wave;
-    float fibre=.5+.5*cos(89.*curl+1.52*sin(21.*h+u)+.62*cos(3.*u));
-    sheen+=.069*pow(fibre,7.)*strip*(1.-smoothstep(.7,3.8,fwidth(curl)*89.));
-    outgoingLight=light*root*(.93+.78*grain)+metal*sheen*(1.+grain+.71*silver)+echo*back*.96;
+    float sheen=(.81*strip+.19*flash)*(.021+.241*flash)*wave;
+    float fibre=.5+.5*cos(51.*curl+1.52*sin(21.*h+u)+.62*cos(3.*u));
+    sheen+=.091*pow(fibre,7.)*strip*(1.-smoothstep(.7,3.8,fwidth(curl)*51.));
+    outgoingLight=light*root*(.89+.84*grain)+metal*sheen*(1.+grain+.56*silver)+echo*back;
   }else
   #endif
 `;
@@ -54,16 +54,16 @@ export const roadieFinish=`
 function beard(part,rig,{sheet,plume}){
   // Narrow the short growth under the lip to one point above the chin.
   const at=(u,t)=>{
-    const z=u*(4.51-4.43*t+.31*sin(PI*t));
-    const y=8.87-1.39*u*u-6.16*t+.24*sin(21*u)*(1-t);
-    return [rig.surface(y,z,25)-.03+.53*sin(PI*t),y,z];
+    const z=u*(4.46-4.36*t+.29*sin(PI*t))+.24*sin(PI*t);
+    const y=8.81-1.51*u*u-5.91*t+.35*sin(19*u)*(1-t);
+    return [rig.surface(y,z,25)-.19+.57*sin(PI*t),y,z];
   };
   sheet(part,'#351913',24,7,(u,t)=>[...at(2*u-1,t),u,t,2.06],true,false);
   for(let j=-15;j<=15;j++){
     const k=sin(11.34*j),u=j*.0719;
     const path=Array.from({length:5},(_,i)=>{
       const t=i/4,[x,y,z]=at(u+.062*k*sin(t*PI),t*(.96+.17*k)-.087*k);
-      const size=.047+.214*sin(PI*t);
+      const size=.033+.196*sin(PI*t);
       return [x+.22*sin(t*PI),y,z,size,.57*size];
     });
     plume(part,[chestnut,oak,'#5d3223','#77492f'][(j+15)%4],path,[1,0,.3*u],5,2.06);
@@ -75,12 +75,12 @@ function crown({part,loop,line,oval},rig,{sheet,plume,comb,sweep}){
   // Ease into the underlying surface at the hairline and at the ear.
   sheet(part,shade,94,23,(u,t)=>{
     const a=u*2*PI,s=Math.acos(cos(a));
-    const rim=Math.max(18.1,54.17+2.93*sin(4.77*s)-15.74*smooth((s-.67)/.57)
+    const rim=Math.max(18.1,52.49+2.96*sin(4.67*s)-15.74*smooth((s-.67)/.57)
       -8.92*Math.exp(-(((s-1.104)/.109)**2))-25.7*smooth((s-1.47)/1.07));
     const y=mix(rim+.54*cos(31*a),70.84,sin(PI*.5*t**1.36));
     const top=smooth((y-57)/10.7),dome=Math.sqrt(Math.max(.00002,1-((y-38)/32.87)**2));
     const r=mix(Math.min(32,rig.radius(a,y)),31*dome,top);
-    const d=r-.59+smooth((y-rim)/2.63)*(1.32+2.13*smooth((y-34)/18))*dome;
+    const d=r-.37+smooth((y-rim)/2.43)*(1.46+2.26*smooth((y-34)/18))*dome;
     return [-1.6+d*cos(a),y,d*sin(a),4*u,t,2.25,.53+.14*sin(15*a+.57*t)];
   });
 
@@ -108,26 +108,32 @@ function crown({part,loop,line,oval},rig,{sheet,plume,comb,sweep}){
     const paths=Array.from({length:cols+1},(_,j)=>roots(j/cols));
     const crownPoint=(u,t,path,r=0)=>{
       const p=path.getPoint(t);
-      const part=.51*cos(11*u)+.23*sin(37*u-.47);
-      const angle=22*u+.46*sin(8*t-7*u+s)+.71*cos(7*u+3*t+s);
-      const ridge=.61*sin(angle)+.32*cos(39*u-12*t+s)+.19*cos(63*u+8*t-2*s);
-      const curl=.61*sin(7*u+4*t+1.83*s);
-      const roll=smooth(t/.18)*(1-smooth((t-.81)/.19));
+      const part=.68*cos(11*u)+.32*sin(39*u-.47);
+      const angle=23*u+.73*sin(8*t-7*u+s)+1.12*cos(7*u+3*t+s);
+      const ridge=.69*sin(angle)+.43*cos(39*u-12*t+s)+.17*cos(63*u+8*t-2*s);
+      const curl=.77*sin(7*u+4*t+1.83*s)+.33*sin(12*t+s);
+      const roll=smooth(t/.154)*(1-smooth((t-.81)/.19));
       const lift=(ridge+curl)*roll+r;
       p.x+=lift*(.91-1.87*u)*(1-.61*t);
       p.y+=lift*(.59+.65*sin(PI*u))*(1-.68*t);
       p.z=s*(p.z+lift*smooth(t/.36))+part*(1-t);
-      return [p.x,p.y,p.z,u*2,t,2.25,(.81+.19*ridge+.09*curl)*(.51+.49*smooth(t/.136))];
+      // Feather the fringe into the temple. Leave the two central
+      // edges coincident so there is no slit above the forehead.
+      const wave=roll*sin(13*t+3*u+.7*s);
+      p.x+=.69*wave*(1-u);
+      p.y+=.49*wave;
+      p.z+=.78*wave*s;
+      return [p.x,p.y,p.z,u*1.68,t,2.25,(.81+.18*ridge+.11*curl)*(.61+.39*smooth(t/.119))];
     };
     sheet(part,chestnut,cols,rows,(u,t,i)=>crownPoint(u,t,paths[i]),s>0,false);
     // Narrow strands arch out of the same swept surface and rejoin it.
     for(let i=0;i<18;i++){
-      const u=.037+.054*i+.011*sin(11*i+s),path=roots(u);
+      const u=.023+.056*i+.013*sin(11*i+s),path=roots(u);
       const line=Array.from({length:28},(_,j)=>{
-        const h=j/27,t=(.09+.08*sin(i*3+s))+.76*h;
+        const h=j/27,t=(.07+.061*sin(i*3+s))+.79*h;
         return crownPoint(u,t,path,-1.23+(1.95+.74*sin(i*7.4+s))*sin(PI*h)).slice(0,3);
       });
-      const w=i%3?.151:.331;
+      const w=i%3?.171:.36;
       sweep(part,[russet,oak,'#82452d',chestnut][i%4],line,w,w*.71,
         {up:[1-u*2,.74,s*.56],type:2.25,sections:4,steps:26,root:.05,tip:.04});
     }
@@ -136,15 +142,15 @@ function crown({part,loop,line,oval},rig,{sheet,plume,comb,sweep}){
       const a=j/7,b=sin(7.16*j);
       lock(j%3?oak:chestnut,[[17.84,47.71,21.83,.13,.09],[15.91-3*a,41.38,24.48,1.55,.96],
         [12.86-4.88*a,36.21,26.03,1.76,1.23],[10.23-5.15*a,31.17,26.91,1.66,1.02],
-        [9.31-4.11*a,26.77+b,26.18,1.32,.83],[8.98-2.44*a,21.64+3.16*b,25.97,.035,.02]],
+        [9.31-4.11*a,26.77+b,26.18,1.32,.83],[8.98-2.44*a,20.41+2.71*b,25.79,.035,.02]],
         [.41,0,1],6,2.25,0);
     }
-    lock(oak,[[24,54,.15,.79,.42],[24.3,58,6.38,3.87,2.49],[22.17,57.91,13.66,5.72,3.09],
-      [20.11,52.91,20.89,6.17,3.53],[16.17,44.23,24.57,5.42,3.39],
+    lock(oak,[[24.7,54.21,-1.05,1.81,1.51],[24.66,56.96,6.21,4.29,2.86],[22.1,56.91,13.27,4.92,2.67],
+      [19.58,52.41,20.59,5.68,3.25],[16.17,44.23,24.57,5.42,3.39],
       [9.8,39.76,29.79,4.49,2.53],[-2.32,35.32,32.61,3.42,1.93],[-14.52,27,32.21,.36,.19]], [1,.58,.3],14,2.25,2);
     for(let j=0;j<5;j++){
       const h=sin(j*2.42);
-      const path=[[24.9,53.96+.32*j,.71+j*.96],[25.52,56.5+.66*j,6.34+.76*j],
+      const path=[[24.8,53.49+.38*j,.41+j*.82],[25.52,56.5+.66*j,6.34+.76*j],
         [23.89,55.14+.84*j,13.72+.49*j],[21.8,49.6+.83*j,19.19+.81*j],
         [15.9+.59*h,42.36+.75*j,25.32+.51*j],[9.4,36+.73*j,28.48+.76*j],
         [-1.36+h,33.51+.71*j,31.11+.81*j],[-10,28.48,32.2+j*.42]];
@@ -251,8 +257,8 @@ export function roadie(p,parts,rig,tools){
     const length=141+12.44*a-6*u*u;
     const path=[[-6,70,12*f,2.2,1],[-18+8*u,63.45,21*f,8.43,6.34],
       [-30+15*u*u,46+2*b,30.81*f+a,8.23,7.67],[-34+16*u*u,24+2*a,33.48*f+1.39*b,8.7,7.69],
-      [-35+15*u*u,7,37.74*f+1.4*a,9.13,7.19],[-41+13*u*u,-11,44.61*f+1.3*b,9.49,7.19],
-      [-52+12*u*u+1.81*b,-32+3*b,60.11*f+2.4*a,10.67,7.4],[-57+11*u*u+1.71*a,-52+6*a,71*f+3.3*b,11.31,7.89],
+      [-35+15*u*u,7,38.84*f+1.74*a,9.13,7.19],[-41+13*u*u,-11,43.61*f+1.7*b,9.49,7.19],
+      [-52+12*u*u+1.81*b,-32+3*b,62.11*f+2.4*a,10.67,7.4],[-57+11*u*u+1.71*a,-52+6*a,71*f+3.3*b,11.31,7.89],
       [-56+9*u*u+1.39*a,-73,77*f+2*a,11.51,8.34],[-54+9*u*u+2.14*b,-96,77*f+3*b,10.38,7.26],
       [-54+8*u*u+3*a,-111,76*f+2*a,8.17,6.19],[-52+7*u*u+3.36*b,-length+12,73*f+b,4.52,3.51],
       [-49+4*u*u+2*a,-length,70*f+4*a,.06,.04]];
@@ -269,11 +275,12 @@ export function roadie(p,parts,rig,tools){
   // Split off a few fine, loose strands around the silhouette.
   for(const s of [-1,1])for(let i=0;i<9;i++){
     const a=sin(3.71*i+s),b=cos(5.16*i-2*s),u=i/8;
-    const path=[[-14,42,26],[-19+2*a,32,36+3*b],[-17-8*u,18+2*b,39.89+3.3*a],
-      [-22-11*u,5+3*a,44+4*b],[-29-11*u,-12+8*b,53+4*a],[-39-9*u,-34+8*a,71+3*b],
+    const path=[[-14,42,26],[-19+2*a,32,36+3*b],[-17-8*u,18+2*b,41.89+3.7*a],
+      [-22-11*u,5+3*a,45+5*b],[-29-11*u,-12+8*b,55+4*a],[-39-9*u,-34+8*a,71+4*b],
       [-45-8*u,-54+8*b,82+4*a],[-47-8*u,-81+5*a,88+5*b],[-47-9*u,-98+9*b,86+4*a],
       [-49-6*u,-117+8*a,82+4*b],[-53,-132+4*b,75+6*a]];
-    sweep(part,[oak,chestnut,russet][i%3],path.map(([x,y,z])=>[x,y,s*z]),.24+.21*u,.29,
+    const loose=i===1||i===5;
+    sweep(part,[oak,chestnut,russet][i%3],path.map(([x,y,z])=>[x,y,s*z]),loose?.74:.24+.21*u,loose?.43:.29,
       {up:[1,.07,s*.52],type:2.25,steps:34,sections:5,root:.02,tip:.02,taper:1.2});
   }
   rig.drape=(head,hair)=>{

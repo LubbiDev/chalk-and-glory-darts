@@ -1,11 +1,12 @@
-import {headshot} from './portraits.mjs?v=124';
+import {headshot} from './portraits.mjs?v=148';
 // The diary is a view of the existing ledger. No extra save, random draws
 // or projected results. A place decided on the boards stays decided.
-import {canFinish} from '../game/academy.mjs?v=124';
-import {acts,divisionNames} from '../game/programme.mjs?v=124';
-import {contenders,pointsList,weeklyTable} from '../game/race.mjs?v=124';
-import {rivalById} from '../game/circuit.mjs?v=124';
-import {entryStatus,qualification,shortName} from './bulletin.mjs?v=124';
+import {canFinish} from '../game/academy.mjs?v=148';
+import {acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=148';
+import {contenders,pointsList,weeklyTable} from '../game/race.mjs?v=148';
+import {finalPlaces} from '../game/draws.mjs?v=148';
+import {rivalById} from '../game/circuit.mjs?v=148';
+import {entryStatus,qualification,shortName} from './bulletin.mjs?v=148';
 
 const player=id=>id==='you'?'You':rivalById(id).name;
 const small=id=>shortName(id).slice(0,1)+shortName(id).slice(1).toLowerCase();
@@ -32,23 +33,54 @@ export function playedMatches(s){
   return matches;
 }
 
+// By the last league weekend these are the only points left before the
+// December cut. Allow each rival every remaining win and both seasons'
+// anniversary deductions. Leave ties open until the actual draw.
+function decemberRoute(t,s){
+  if(!['l6','playoffs'].includes(s.active.event.code))return;
+  const pending=s.book.l6?['playoffs']:['l6','playoffs'];
+  const rounds=s.book.l6?[]:s.active.rounds;
+  const left=s.book.l6?0:3-rounds.length;
+  const ranges=Object.values(s.stats).map(({id,points})=>{
+    const rate=pointsPerWin[s.leagues.findIndex(row=>row.includes(id))]||0;
+    for(const season of t.trail)for(const code of pending)points-=(season[code]?.[id]||0)*.5;
+    for(const round of rounds)if(round.some(g=>g.players[g.won]===id))points+=rate;
+    return {id,low:points,high:points+rate*left};
+  });
+  const you=ranges.find(row=>row.id==='you'),rivals=ranges.filter(row=>row!==you);
+  if(rivals.filter(row=>row.high>=you.low).length<24)return 'seed';
+  if(rivals.filter(row=>row.low>you.high).length>=24)return 'qualifier';
+}
 // Only remove dates the player definitely cannot enter, or for which
 // they already have a bye. An undecided invitation needs its own label.
 export function nextDates(t,s){
   if(!s.next)return [];
   const rows=[];
+  const final=['l6','n9'].includes(s.active.event.code)&&finalPlaces(s)?.flatMap(line=>line.places);
+  const december=decemberRoute(t,s);
   for(const e of s.dates.slice(s.next.month+1)){
     const gate=entryStatus(s,e),invited=t.invited.includes('you');
     if(gate&&!gate.booked||e.code==='playin'&&invited)continue;
     let when='';
     if(!gate){
       if(e.kind==='night'&&(e.number>9||!invited))when=e.number===10?'Top eight':'If through';
+      if(e.kind==='night'&&final){
+        if(final.every(rank=>rank>8))continue;
+        if(e.number===10&&final.every(rank=>rank<=8))when='Place secured';
+      }
       if(['pub','seaside','last'].includes(e.code))when='If needed';
+      if(e.code==='last'&&december==='seed')continue;
+      if(e.code==='last'&&december==='qualifier')when='Must qualify';
       if(e.kind==='playoffs'){
-        if(s.league.length<18)when='If needed';
+        if(final){
+          const edge=rank=>s.division<4&&rank===3||s.division>0&&rank===s.leagues[s.division].length-2;
+          if(!final.some(edge))continue;
+          when=final.every(edge)?'Place secured':'If needed';
+        }else if(s.league.length<18)when='If needed';
         else if(!contenders(s).includes('you'))continue;
       }
       if(['matchplay','gp','world'].includes(e.code))when='If qualified';
+      if(e.code==='world'&&december)when=december==='seed'?'Place secured':'Win in Barnsley';
       if(e.code==='final')when='Win a semi';
       if(e.code==='duos')when='Top four pairs';
       if(e.code==='dortmund')when='Top eight in Europe';

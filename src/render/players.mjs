@@ -1,39 +1,68 @@
 // A joint is one draw, including jewellery, tailoring and hair. Each
 // performer has a single skeleton for the entrance and the live side view.
 // +X is down the throwing lane, +Y up, +Z the throwing shoulder.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
 
-import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=124';
-import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=124';
-import { throwCycle } from '../game/throw-cycle.mjs?v=124';
-import { reviewClock } from '../game/film.mjs?v=124';
-import { houseLights } from '../game/houses.mjs?v=124';
-import { actionFor,rivalLaunch } from '../game/actions.mjs?v=124';
-import { reaction } from './reactions.mjs?v=124';
-import { exchangeEnds,changeLens } from './changeover.mjs?v=124';
-import { introduction,entranceGrip } from './entrances.mjs?v=124';
-import { walkOn } from './walk-on.mjs?v=124';
-import { stageKit } from './props.mjs?v=124';
-import { matchDart,visitDart } from './kit.mjs?v=124';
-import { runway } from './runway.mjs?v=124';
-import { decider,filmAngle } from './decider.mjs?v=124';
-import { reflectedBaize } from './baize.mjs?v=124';
-import { beam } from './atmosphere.mjs?v=124';
-import { modelFace } from './face.mjs?v=124';
-import { posture } from './posture.mjs?v=124';
-import { fitFor } from './fit.mjs?v=124';
-import { tailored,printShirt } from './jersey.mjs?v=124';
-import { armSurface } from './limbs.mjs?v=124';
-import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=124';
-import { attachKeepsake, palmAt } from './keepsakes.mjs?v=124';
-import { shirtFinish,tailoringFinish } from './textiles.mjs?v=124';
-import { groom,hairFinish } from './groom.mjs?v=124';
+import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=148';
+import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=148';
+import { throwCycle } from '../game/throw-cycle.mjs?v=148';
+import { bedToXY } from '../engine.mjs?v=148';
+import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=148';
+import { reviewClock } from '../game/film.mjs?v=148';
+import { houseLights } from '../game/houses.mjs?v=148';
+import { actionFor,rivalLaunch } from '../game/actions.mjs?v=148';
+import { respect,turnToMick } from './respect.mjs?v=148';
+import { reaction } from './reactions.mjs?v=148';
+import { exchangeEnds,changeLens } from './changeover.mjs?v=148';
+import { introduction,entranceGrip } from './entrances.mjs?v=148';
+import { walkOn } from './walk-on.mjs?v=148';
+import { stageKit } from './props.mjs?v=148';
+import { matchDart,visitDart } from './kit.mjs?v=148';
+import { runway } from './runway.mjs?v=148';
+import { decider,filmAngle } from './decider.mjs?v=148';
+import { reflectedBaize } from './baize.mjs?v=148';
+import { beam } from './atmosphere.mjs?v=148';
+import { modelFace } from './face.mjs?v=148';
+import { posture } from './posture.mjs?v=148';
+import { fitFor } from './fit.mjs?v=148';
+import { tailored,printShirt } from './jersey.mjs?v=148';
+import { armSurface } from './limbs.mjs?v=148';
+import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=148';
+import { attachKeepsake, palmAt } from './keepsakes.mjs?v=148';
+import { shirtFinish,tailoringFinish } from './textiles.mjs?v=148';
+import { groom,hairFinish } from './groom.mjs?v=148';
 
 const pi=Math.PI,rad=pi/180,gold='#ffb733',cream='#fff1d3',black='#160f20',ink='#131927';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=t=>{const v=clamp(t);return v*v*(3-2*v);};
 const tint=(color,k)=>new T.Color(color).multiplyScalar(k);
 const v=(x,y,z)=>new T.Vector3(x,y,z);
+// The film's projectile follows the scripted landing, which may be a
+// miss. The player sees the chosen bed until the point is in the board.
+// Use the live camera's reading times, independent of the arm handover.
+const centre=()=>.5;
+function filmSight({darts,throws,travel}){
+  const i=Math.max(0,throws.findLastIndex(d=>d.t>=0));
+  const shot=throws[i],seconds=shot.t<0?Infinity:shot.t-travel;
+  const aimed=bedToXY(darts[i].aimed.code,{rng:centre});
+  const sight={...aimed,seconds,chin:aimed};
+  if(shot.t<0||seconds<=.052)return sight;
+  const dart=darts[i];
+  if(dart.bed.code!==dart.aimed.code)sight.cue=darts[i+1]?'wire':'left';
+  else if(!dart.left)sight.cue='score';
+  const spot=smooth((seconds-.052)/.07);
+  sight.x+=(shot.sight.x-sight.x)*spot;
+  sight.y+=(shot.sight.y-sight.y)*spot;
+  if(seconds>.154&&darts[i+1]){
+    const next=bedToXY(darts[i+1].aimed.code,{rng:centre});
+    const eyes=smooth((seconds-.154)/.097),head=smooth((seconds-.167)/.217);
+    sight.x+=(next.x-sight.x)*eyes;
+    sight.y+=(next.y-sight.y)*eyes;
+    aimed.x+=(next.x-aimed.x)*head;
+    aimed.y+=(next.y-aimed.y)*head;
+  }
+  return sight;
+}
 function group(parent,x=0,y=0,z=0){
   const g=new T.Group();
   g.position.set(x,y,z);parent.add(g);
@@ -824,6 +853,14 @@ function actorRig(scene,palette,flight,id,name,visit){
   p.fit=fitFor(p);
   const frame=group(scene),spine=group(frame,0,-110,0);
   const body=jacket(spine,p),{head,rig,crest}=face(body,p);
+  const nape=rig.nape;
+  p.fit.collar=[];
+  // A nod can come after the throwing pose. Fit the upper collar
+  // to the same final head turn as the jaw and neck.
+  rig.nape=()=>{
+    nape();
+    for(const settle of p.fit.collar)settle(head.quaternion);
+  };
   const lead=makeArm(body,p,1,flight,visit),free=makeArm(body,p,-1,flight);
   // Both spares share the thrown dart's geometry and paint. A flight
   // change at the interval therefore updates the whole set together.
@@ -967,13 +1004,16 @@ function actorRig(scene,palette,flight,id,name,visit){
   // Two close draws pass beside the cheek. Keep that extra cant for the
   // whole visit so the flight clears without a last-second head movement.
   const cant=id==='ivy'||id==='pearl'?.98:.26;
+  // Leave the pupil visible on the lowest and highest doubles.
+  const levelChin=({reg:-3.5,sal:-3.25,pearl:-2.25,joy:-2,eli:-1.5,
+    ivy:-1.25,remy:-1,flo:-1,rhea:3.25,zap:1.5,flash:1}[id]||0)*rad;
   const level=new T.Euler(0,0,0,'YXZ'),counter=new T.Quaternion();
   // Both hands share a meeting point just beyond the front of the
   // jersey. Make room for the fabric and the lower ribs at collection.
   const ribs=p.fit.sections(-65)[0];
   const clearance=Math.min(1.86,Math.max(0,(ribs-39)/16,
     (p.fit.sections(-85)[0]-35)/20,(p.fit.belt-40)/19));
-  function throwPose({wide=false,lean,pull,tilt,follow,a,shoulder,held,now,reduced,elapsed=-1,snap=0,reset=0,waiting=0,showboat=0,spares:count=2,motion,setup=0,focus=0,fetch,across=0,high=0,releaseRates,outgoing,expression,age,read,lens}){
+  function throwPose({wide=false,lean,pull,tilt,follow,a,shoulder,held,now,reduced,elapsed=-1,snap=0,reset=0,waiting=0,showboat=0,spares:count=2,motion,setup=0,focus=0,fetch,across=0,high=0,releaseRates,outgoing,expression,age,read,lens,sight}){
     p.trinket?.hide();
     if(fetch!=null)reset=fetch;
     const clock=motion??(held?-.604+.379*pull:Math.max(elapsed,0));
@@ -1049,8 +1089,8 @@ function actorRig(scene,palette,flight,id,name,visit){
     const headBeat=answer*smooth((elapsedRead-.131)/.202);
     const recoil=headBeat*(1-smooth((elapsedRead-.41)/.37));
     if(!reduced){
-      head.rotation.y-=.022*mark;
-      head.rotation.z+=.019*high-.028*inhale+.034*address+ritual.chin*rad;
+      head.rotation.y-=.022*(sight?.chin.x??across)*frame.scale.z;
+      head.rotation.z+=.019*(sight?.chin.y??high)-.028*inhale+.034*address+ritual.chin*rad;
       if(turnHead){
         head.rotation.y-=turnHead*(readScore?.19*frame.scale.z:checkGrip?.13:0);
         head.rotation.z-=turnHead*(readScore?.066:checkGrip?.237:checkFeet?.29:0);
@@ -1067,64 +1107,78 @@ function actorRig(scene,palette,flight,id,name,visit){
           head.rotation.z+=.165*smooth((beat-.21)/.34);
         }
       }else if(result<0){
-        head.rotation.y+=.14*turnAway-.192*nod*Math.sin(beat*14);
-        head.rotation.z-=.189*turnAway+.082*nod;
-        head.rotation.x-=.104*nod;
+        head.rotation.y+=.14*turnAway-(quick?.118:.069)*nod*Math.sin(beat*14);
+        head.rotation.z-=.172*turnAway+.051*nod;
+        head.rotation.x-=.065*nod;
       }else if(miss&&publicDart){
         const side=readScore||quick&&!checkGrip?1:-1;
         const hold=type==='hold'||type==='check';
         const shake=quick?Math.sin((elapsedRead-.195)*13.8):.22;
         const chinLift=answer*(1-smooth((elapsedRead-.269)/.276));
-        head.rotation.z+=.049*chinLift-(hold?.039:.079)*headBeat;
-        head.rotation.x+=side*(hold?.097:.068)*headBeat;
-        head.rotation.y+=side*(.044*headBeat+.084*shake*recoil);
+        head.rotation.z+=.034*chinLift-(hold?.029:.048)*headBeat;
+        head.rotation.x+=side*(hold?.067:.048)*headBeat;
+        head.rotation.y+=side*(.031*headBeat+.043*shake*recoil);
       }else{
         head.rotation.z-=.041*rue;
         if(cheer)head.rotation.z+=(last?.11:.05)*(.58*headBeat-recoil);
       }
     }
-    // The dart reaches the cheek before release. Hold the lids steady
-    // through the forward stroke and let the jaw soften on the way out.
-    const set=smooth((clock+.604)/focusTime)*(1-smooth((clock-.08)/.12))*(1-showboat);
-    const intent=(.57+.43*pull)*(1-.61*follow*(1-set));
+    // The spare hand can start down before contact. Keep the lid,
+    // brow and jaw set through flight, then let the jaw go as the
+    // player reads the dart. A new draw takes priority on fast visits.
+    // A held poster and the waiting player have no live sight line.
+    const active=!reduced&&motion!=null&&sight!==null;
+    const inFlight=outgoing||!held&&elapsed>=0;
+    const seen=active?(sight?.seconds??read?.seconds??(inFlight?-1:Infinity)):Infinity;
+    const hold=1-smooth((seen-.038)/(quick?.187:.224));
+    const collect=reset*(1-hold);
+    const addressSet=smooth((clock+.604)/focusTime)*(1-smooth((clock-.08)/.12));
+    const set=Math.max(addressSet,hold)*(1-showboat);
+    const strain=Math.max(pull,hold);
+    const intent=(.57+.43*strain)*(1-.61*follow*(1-set));
+    // Retain each player's asymmetry but close Joy's snarl a little
+    // further as she lines up.
+    const character=intent*(1-(id==='joy'?.84:.705)*set);
     const breath=.04*open*set*smooth((clock+.07)/.14);
     if(reduced)rig.animate(.11,-.19,.91,0,0);
     else{
       const wince=sting*smooth(1-Math.abs(beat-.345)/.104);
       const corners=(sting+1.26*rue)*(.68+1.22*Math.max(0,smile));
-      blink(t,.92+.08*pull-.75*showboat,-.33+.25*showboat,.07-.23*watch-.39*sting,
+      blink(t,.92+.08*strain-.75*showboat,-.33+.25*showboat,.07-.23*watch-.39*sting,
         -.53*intent+relax*.25+showboat*.51-(.306+.248*brow)*set+.27*sting+.46*address,
         Math.min(1,.066+.147*intent+.11*(checkGrip?look:0)+narrow*set+.78*wince+.19*rue+.88*blinkAtRest),.058*follow*(1-set)+breath+.038*chest+.246*address,
         -.07-.12*intent+.44*showboat+.38*tilt-press*set-corners,
-        .08*draw*(1-set)+.21*showboat,result?1:posture*(1-reset));
+        .08*draw*(1-set)+.21*showboat,result?1:Math.max(posture*(1-reset),1-smooth((seen-.194)/.14)));
     }
     // Only an impact that's already visible on the board is allowed
     // to interrupt concentration. A new draw takes the face back.
     if(result){
-      rig.emote?.(result>0?'win':'lose',Math.max(0,beat),result>0?.94:.51);
+      if(hold)rig.emote?.('think',t,hold*character,set,collect);
+      rig.emote?.(result>0?'win':'lose',Math.max(0,beat),result>0?.94:.51,hold);
     }else if(publicDart){
       // Start and end on this player's set face. The wrist can still
       // be transferring the next dart when the reaction is at its peak.
-      rig.emote?.('think',t,intent*(1-(id==='joy'?.84:.705)*set),set,reset);
+      rig.emote?.('think',t,character,set,collect);
       if(answer>0){
         const cue=miss?(last?'left':'wire'):(last?'score':'bed');
-        rig.emote?.(cue,elapsedRead,answer*(miss||last?1:.537));
+        rig.emote?.(cue,elapsedRead,answer*(last?1:miss?.74:.212));
       }
     }else if(read){
       const cue=expression||(read.missed?'miss':null);
       const strength=smooth(beat/.075)*(1-smooth((beat-.235)/.24));
       if(cue&&strength>0)rig.emote?.(cue,beat,strength*(1-.9*Math.max(draw,set))*(1-.61*rue));
-      else rig.emote?.('think',t,intent*(1-(id==='joy'?.84:.705)*set),set,reset);
+      else rig.emote?.('think',t,character,set,collect);
     }else if(expression&&!reduced&&age>=0&&age<.85){
       // A fast follow-up can start while the last hit is still playing.
       // The draw falls away on the forward stroke but the eyes stay set.
       const aiming=Math.max(draw,set);
       rig.emote?.(expression,age,(1-smooth((age-.53)/.32))*(1-.84*aiming));
     }else{
-      // Retain each player's usual asymmetry but close Joy's open
-      // snarl a little further as she lines up.
-      const character=intent*(1-(id==='joy'?.84:.705)*set);
-      rig.emote?.('think',reduced?0:t,reduced?.66:character,reduced?.5:set,reset);
+      rig.emote?.('think',reduced?0:t,reduced?.66:character,reduced?.5:set,collect);
+      if(sight?.cue){
+        const respond=smooth((seen-.079)/.178)*(1-smooth((seen-.376)/.322));
+        rig.emote?.(sight.cue,seen,(sight.cue==='score'?.41:.52)*respond*(1-set));
+      }
     }
     const {upper,fore,hand,dart}=lead;
     upper.position.y=free.upper.position.y=-1;
@@ -1171,10 +1225,15 @@ function actorRig(scene,palette,flight,id,name,visit){
     }
     // Keep both eyes on the called bed until the arm comes down.
     // The head absorbs the larger turn and the pupils finish the look.
-    const aim=v(572,384-p.fit.floor+22.2*(read?.y??high),22.2*(read?.x??across));
+    const point=sight||read;
+    const aim=active?v(boardFace,bullHeight-p.fit.floor+boardUnit*(point?.y??high),boardUnit*(point?.x??across)):
+      v(572,384-p.fit.floor+22.2*(read?.y??high),22.2*(read?.x??across));
+    // A little less chin up or down on the most tilted addresses.
+    // Keep the trim steady through extension and the next draw.
+    if(active&&levelChin)head.rotateZ(levelChin*posture*(1-turnHead)*(1-turnAway));
     if(inhale)aim.y-=14*inhale;
     if(look&&readScore)aim.lerp(v(572,320-p.fit.floor,247),look);
-    eyeLine(aim,(1-watch)*(1-showboat)*.97*(1-turnAway));
+    eyeLine(aim,(1-watch)*(1-showboat)*(active?1:.97)*(1-turnAway),active);
     if(look&&checkGrip){
       const glance=stance.eyes==='hand'?free.hand:dart;
       eyeLine(glance.localToWorld(v(0,0,0)),look*.87);
@@ -1214,22 +1273,23 @@ function actorRig(scene,palette,flight,id,name,visit){
       if(acknowledge>=0)rig.emote?.('lose',acknowledge,.64);
     }
   }
-  function collectAtBoard(t,darts){
+  function collectAtBoard(t,darts,tops=false){
     airborne.visible=lead.dart.visible=false;
     for(const d of rack)d.visible=false;
     props.hide();
     p.trinket?.hide();
-    const phase=exchangeEnds({frame,p,spine,lead,free,head,blink,balance},t,darts);
-    if(t<3.25)eyeLine(v(572,384-p.fit.floor+22-44*smooth((t-2.26)/.31),-6),.89*(1-smooth((t-2.85)/.3)));
+    const phase=exchangeEnds({frame,p,spine,lead,free,head,blink,balance},t,darts,tops);
+    const row=tops?15:-44;
+    if(t<3.25)eyeLine(v(572,384-p.fit.floor+22+row*smooth((t-2.26)/.31),-6),.89*(1-smooth((t-2.85)/.3)));
     rig.emote?.('walk',t);
     return phase;
   }
-  function stepIn(t,incoming){
+  function stepIn(t,incoming,live=false){
     // Transfer the weight and lift the arm before the next chapter.
     // Continue into the first draw without resetting the wrist.
     const untilSet=Math.max(0,5.43-t);
     // exchange() already eases the wrist as the elbow comes up.
-    watchThrow(t,-1,Math.max(0,1-untilSet/.69),incoming);
+    if(!live)watchThrow(t,-1,Math.max(0,1-untilSet/.69),incoming);
     // Wait with both feet down. Accelerate out of the wait, keeping
     // heel strikes on the same 435 ms beats as the recorded steps.
     const step=3-untilSet/.435;
@@ -1247,12 +1307,17 @@ function actorRig(scene,palette,flight,id,name,visit){
     if(carry)for(const arm of [lead,free]){
       const {upper,fore,hand}=arm;
       const from=upper.quaternion.clone(),bend=fore.quaternion.clone();
+      // Stan carries the lead dart upright. Lift the wrist with the
+      // forearm to keep its natural bend while the elbow swings.
+      const wrist=live&&arm===lead?hand.quaternion.clone():null;
       const palm=from.clone().multiply(bend).multiply(hand.quaternion);
       const swing=arm.side*moving*Math.cos(beat*pi);
-      arm.reach(56+5*swing,-99+3*swing,-10*arm.side,.4,palm,.44);
+      if(wrist)arm.reach(61+5*swing,-92+3*swing,7,.4,palm,.44);
+      else arm.reach(56+5*swing,-99+3*swing,-10*arm.side,.4,palm,.44);
       upper.quaternion.slerp(from,1-carry);
       fore.quaternion.slerp(bend,1-carry);
-      hand.quaternion.copy(upper.quaternion).multiply(fore.quaternion).invert().multiply(palm);
+      if(wrist)hand.quaternion.copy(wrist);
+      else hand.quaternion.copy(upper.quaternion).multiply(fore.quaternion).invert().multiply(palm);
     }
     // His eyes catch the outgoing player a fraction before his chin
     // turns. Breathe out on the pass and settle back on the bed.
@@ -1260,10 +1325,14 @@ function actorRig(scene,palette,flight,id,name,visit){
     const nod=smooth((t-4.24)/.34)*(1-smooth((t-4.75)/.38));
     const inhale=Math.sin(pi*smooth((t-3.56)/1.84));
     const halfSmile=smooth((t-4.18)/.41)*(1-smooth((t-4.95)/.43));
-    const shut=smooth(1-Math.abs(t-5.14)/.092);
+
     head.rotation.y+=.27*nod;
     head.rotation.z+=.038*inhale-.083*halfSmile;
     head.rotation.x+=.044*nod;
+    // In the shorter 121 handover his actual first draw is already
+    // running beneath the walk. Retain that expression into the plant.
+    if(live){lead.flex();free.flex();return glance;}
+    const shut=smooth(1-Math.abs(t-5.14)/.092);
     // Lower the brows into the same concentration as the first draw.
     const focus=smooth((t-5.16)/.27);
     rig.animate(.085+.036*halfSmile+.885*shut+.065*focus,-.097+.33*nod-.16*halfSmile+.045*focus,
@@ -1346,17 +1415,20 @@ function actorRig(scene,palette,flight,id,name,visit){
     const weight=answer?.weight||0;
     const win=id==='riff'&&data.encore?'turnUp':'win';
     if(weight<1)rig.emote?.(data.rivalWon?win:'lose',data.seconds,(data.big?1:.82)*(1-weight));
+    if(data.notice)turnToMick({lead,free,spine,head,rig,p},data.seconds,data.notice);
     balance.celebrate(turn,!!data.wide);
     return turn;
   }
-  function eyeLine(camera,weight){
-    const eye=head.worldToLocal(camera.clone()).sub(v(29,rig.eyeY,0)).normalize();
-    rig.track(eye,weight);
+  function eyeLine(camera,weight,lane=false){
+    const eye=head.worldToLocal(camera.clone()).sub(v(lane?18.66:29,rig.eyeY,0));
+    const distance=eye.length();
+    eye.divideScalar(distance||1);
+    rig.track(eye,weight,lane?distance:0);
   }
   // Use the eye opposite the dart. The entire rig, including the eye
   // socket, already mirrors across the lane for a left-hander.
   const playerEye=()=>head.localToWorld(v(26,rig.eyeY,-rig.eyeZ));
-  return {frame,enter,trajectory,watchThrow,collectAtBoard,stepIn,playerEye,reach:style.reach+.82*style.hinge,crest,endPose,rue,throwPose,airborne,nape:rig.nape,p,support:free.hand,stance:balance.suit,setFlight:lead.setFlight,eyeLine,props,head,fingers:lead.hand};
+  return {frame,enter,trajectory,pair:{spine,rig,balance,lead,free,rack},watchThrow,collectAtBoard,stepIn,playerEye,reach:style.reach+.82*style.hinge,crest,endPose,rue,throwPose,airborne,nape:rig.nape,p,support:free.hand,stance:balance.suit,setFlight:lead.setFlight,eyeLine,props,head,fingers:lead.hand};
 }
 
 // Blocking in camera coordinates (horizontal, extra distance, height, arc).
@@ -1655,9 +1727,45 @@ export function playerCamera(){
     actor.eyeLine(v(x,y,z),(actor.p.id==='dot'?smooth((seconds-1.8)/.46):turn)*.59);
     frame(Math.round(h*a),h,x,y,z,4,(tall?29:18)+6*push,0,30);
   }
+  // The player on the rail looks from the other player to
+  // the board. After the outside wire, look across once and come
+  // back to the double. Leave the acknowledgement to watchThrow.
+  function observe(plan,waiting){
+    const {throws,travel,landed}=plan;
+    const last=throws[landed-1],age=last?last.t-travel:-1;
+    const board=v(boardFace,bullHeight-actor.p.fit.floor,0);
+    if(last){
+      const prior=throws[landed-2]?.sight;
+      const read=smooth((age-.057)/.097);
+      board.y+=boardUnit*((prior?.y??0)*(1-read)+read*last.sight.y);
+      board.z+=boardUnit*((prior?.x??0)*(1-read)+read*last.sight.x);
+    }
+    const t=waiting?age-2.37:throws[0].t;
+    const eyes=waiting?smooth((t-.109)/.147)*(1-smooth((t-.674)/.126)):
+      1-smooth((t+.62)/.134);
+    const chin=waiting?smooth((t-.147)/.272)*(1-smooth((t-.715)/.333)):
+      1-smooth((t+.55)/.31);
+    const {head,pair:{rig}}=spare;
+    // Turn the head part way toward the point and let the eyes lead.
+    // Keep both bearings at equal distance while interpolating.
+    const origin=head.localToWorld(v(18.66,rig.eyeY,0));
+    const other=actor.playerEye().sub(origin).setLength(origin.distanceTo(board)).add(origin);
+    const target=head.worldToLocal(board.clone().lerp(other,chin)).sub(v(18.66,rig.eyeY,0));
+    head.rotateY(-.65*Math.atan2(target.z,target.x));
+    head.rotateZ(.58*Math.atan2(target.y,target.x));
+    const release=waiting?smooth((t-.13)/.23)*(1-smooth((t-.634)/.34)):0;
+    const shut=waiting?smooth(1-Math.abs(t-.729)/.086):0;
+    const press=waiting?smooth((t-.82)/.32):smooth((t+.56)/.36);
+    const calm=spare.p.id==='stan';
+    rig.animate(.178+.104*press-.052*release+.849*shut,
+      -.35-.17*press+.23*release,.973-.16*release,0,0,
+      .014+.078*release,(calm?-.55:-.33)-.147*press+.112*release,-.14+.154*release,
+      {arch:-.089-.32*release,inner:.16+.31*release});
+    spare.eyeLine(board.lerp(other,eyes),1,true);
+  }
   // Only the director includes the second player. Keep both on the
   // same floor, outside one another's action, using the shared lights.
-  function twoShot(plan,width,h,reaction,waiting=false){
+  function twoShot(plan,width,h,reaction,waiting,still){
     const {elapsed,segment}=plan,hand=actor.frame.scale.z;
     const witness=segment===3||waiting,ratio=width/h;
     const narrow=1-smooth((ratio-.61)/.71);
@@ -1669,9 +1777,12 @@ export function playerCamera(){
     anchor.position.set(-272,spare.p.fit.floor-actor.p.fit.floor,lane);
     anchor.rotation.y=Math.atan2(lane,840);
     scene.add(anchor);
-    const aim=v(572,384-actor.p.fit.floor,0);
-    if(witness)aim.lerp(v(28,34,0),smooth((reaction-.37)/.23));
-    spare.eyeLine(aim,.85);
+    if(!still&&(!witness||waiting))observe(plan,waiting);
+    else{
+      const aim=v(572,384-actor.p.fit.floor,0);
+      if(witness)aim.lerp(v(28,34,0),smooth((reaction-.37)/.23));
+      spare.eyeLine(aim,.85);
+    }
     spare.nape();
     room?.hide();
     deck(null);
@@ -1721,7 +1832,7 @@ export function playerCamera(){
     return {angle:Math.atan2(z-target.z,x-target.x),dist:Math.hypot(x-target.x,z-target.z)};
   }
   function changeEnds(plan,width,h,seeking){
-    const next=plan.arrival;
+    const next=plan.arrival,tops=plan.back;
     const out=next?spare:actor,incoming=next?actor:spare;
     const old=next?reviewClock(next.visit+next.end-next.start,next.tempo,next.id,next):plan;
     const t=next?plan.start+plan.lead+plan.elapsed-next.impacts[2]:plan.throws[2].t-plan.travel;
@@ -1731,14 +1842,21 @@ export function playerCamera(){
     // Fit its shoulders to the preceding film step, then put the
     // scored darts back for the visible handover.
     if(next&&seeking){
-      out.collectAtBoard(t-1/60,room.darts());
+      out.collectAtBoard(t-1/60,room.darts(),tops);
       room.show(out,old);
     }
-    const phase=out.collectAtBoard(t,room.darts());
+    const phase=out.collectAtBoard(t,room.darts(),tops);
     if(phase>.71)room.clearMarks();
-    const anchor=spare.frame,second=t>=3.43;
+    const anchor=spare.frame,second=tops?!!next:t>=3.43;
     if(second){
-      const glance=next?0:incoming.stepIn(t,plan.incoming);
+      let glance=next?0:incoming.stepIn(t,plan.incoming);
+      if(tops&&t<4.27){
+        // Shortening steps land on the two recorded strikes, then
+        // Stan plants his front foot at 6.464 s on his own throw clock.
+        const dt=t-3.947;
+        const beat=2+dt*(2.96+.43*dt);
+        glance=incoming.stepIn(5.43+.435*(beat-3),null,true);
+      }
       // The reverse angle holds the incoming player's floor from the
       // first step. Changing stage height at the score swap jolts the stand.
       const offset=out.p.fit.floor-incoming.p.fit.floor;
@@ -1746,12 +1864,12 @@ export function playerCamera(){
       for(const dart of room.darts())dart.position.y+=offset;
       scene.add(anchor);
       const floorLook=1-smooth((t-3.97)/.43);
-      incoming.eyeLine(v(572*(1-floorLook),384*(1-floorLook)-incoming.p.fit.floor,0),.97);
+      if(!tops)incoming.eyeLine(v(572*(1-floorLook),384*(1-floorLook)-incoming.p.fit.floor,0),.97);
       if(glance)incoming.eyeLine(out.playerEye(),.89*glance);
       spare.nape();
     }
-    const {eye,target,fov}=changeLens(t,out,incoming,width,h);
-    const y=second?0:incoming.p.fit.floor-out.p.fit.floor;
+    const {eye,target,fov}=changeLens(t,out,incoming,width,h,tops);
+    const y=second||tops?0:incoming.p.fit.floor-out.p.fit.floor;
     eye[1]+=y;target[1]+=y;
     room.mask(eye[0]);
     deck(second?incoming:out,t,arena,true);
@@ -1828,10 +1946,23 @@ export function playerCamera(){
     let cycle;
     if(inLane){
       cycle=throwCycle(throws,draw,lean,tempo,actionFor(id).type==='check',false);
-      actor.throwPose({...cycle,setup:still?0:cycle.setup,wide:true,lean,tilt:0,now:(elapsed+1.12)*1e3,reduced:false});
+      actor.throwPose({...cycle,sight:still?null:filmSight(plan),setup:still?0:cycle.setup,wide:true,lean,tilt:0,now:(elapsed+1.12)*1e3,reduced:false});
+    }
+    if(story&&spare&&side==='respect'){
+      scene.add(spare.frame);
+      try{
+        const {eye,target,fov,angle,dist}=respect(actor,spare,seconds-reaction,width/h,insets);
+        deck(aspect<.91?actor:null,seconds,arena,true);
+        spare.nape();
+        frame(width,h,...eye,...target,fov,false,4);
+        return {angle,dist};
+      }finally{
+        if(spare.pair.shade)spare.pair.shade.visible=false;
+        scene.remove(spare.frame);
+      }
     }
     if(story&&spare&&(side==='change'||side==='duel'&&plan.arrival))return changeEnds(plan,width,h,seeking);
-    if(story&&spare&&side==='waiting')return twoShot(plan,width,h,-1,true);
+    if(story&&spare&&side==='waiting')return twoShot(plan,width,h,-1,true,still);
     if(story&&side==='rue'){
       const regret=elapsed-plan.at.at(-1)-plan.travel-1.21;
       room?.hide();
@@ -1842,7 +1973,7 @@ export function playerCamera(){
       return {angle:.13,dist};
     }
     if(story&&spare&&(side==='duel'||side==='witness')){
-      return twoShot(plan,width,h,seconds-reaction-(plan.cheer||0));
+      return twoShot(plan,width,h,seconds-reaction-(plan.cheer||0),false,still);
     }
     if(story&&(side==='close'||side==='split')&&inLane){
       room?.hide();
@@ -2102,13 +2233,29 @@ export function playerCamera(){
           if(since>-blend)answer={t:since,weight:smooth(1+since/blend)};
         }
       }
-      const turn=actor.endPose({seconds:t,rivalWon:true,big:true,wide:true,answer,spares:3-plan.darts.length,encore});
+      const notice=side==='victor'&&story?.back&&id==='stan'?smooth((t-.84)/.35):0;
+      const turn=actor.endPose({seconds:t,rivalWon:true,big:true,wide:true,notice,answer,spares:3-plan.darts.length,encore});
       if(side==='victor'&&spare&&answer&&answer.t>=-.00051)
         return returnGlance(plan,width,h,Math.max(0,answer.t));
       const w=Math.max(smooth(t/2.75),answer?.weight||0);
       target=v(6,21+7*w,0);
       angle=clock?.09-.26*w:.45-.29*w;dist=520-105*w;high=8+16*w;
-      track=(clock?smooth((t-1.8)/.46):turn)*.59;
+      track=(clock?smooth((t-1.8)/.46):turn)*.59*(1-notice);
+      if(notice){
+        // Lead his gaze left, opening up the frame for a descending palm.
+        const pan=smooth((t-.905)/.61),tight=1-smooth((aspect-.62)/.9);
+        // A wide ledger and a second control row leave a narrow gap on
+        // short landscape screens. Frame the shot inside both margins.
+        const {board,rail=0}=insets||{};
+        const ledger=board&&!board.portrait?15.6*board.em/board.w:0;
+        const room=notice*smooth((ledger-.303)/.055),rows=room*smooth((rail-.196)/.113);
+        const slide=notice*Math.min(88,1280*Math.max(0,ledger-.303))+42*rows;
+        target.z=(55-9*tight)*pan+slide;
+        target.y-=(22+38*tight)*pan-8*room+31*rows;
+        dist+=(69+106*tight)*pan+80*room+202*rows;
+        high+=(15+74*tight)*pan;
+        angle-=(.254*tight-.011)*pan+.93*slide/dist-.014*rows;
+      }
       if(answer){
         // Leave room for the hand above the transport, and let his
         // eyes stay on Stan when the viewer changes camera.

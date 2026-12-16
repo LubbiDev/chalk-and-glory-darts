@@ -1,6 +1,6 @@
 // The slate is part of Watch Throw. Read the three landings from the
 // same visit the director showed. Highlight pins in board coordinates.
-import {R_BOARD_EDGE} from '../engine.mjs?v=124';
+import {R_BOARD_EDGE} from '../engine.mjs?v=148';
 
 export const finishNotes=Object.freeze({
   sal:'Two trebles leave 50. Sal wants the bull and the whole balcony on its feet.',

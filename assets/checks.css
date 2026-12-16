@@ -545,6 +545,26 @@ body.kev-demo-practice #kev-demo-banner :is(#kev-demo-replay,#kev-demo-done){gri
   #pub-mode-body .pm-foot{margin:0;padding:0;align-self:start}
 }
 
+/* Keep the result in sight throughout each short setup card. */
+@media(max-height:680px){
+  #pub-mode-body .pm-wedges :is(.pm-kicker,.pm-title){display:none}
+  #pub-mode-body .pm-wedges .pm-flash-stage{gap:6px;padding:8px}
+  #pub-mode-body .pm-wedges .pm-flash-score-box{padding:6px;text-align:center}
+  #pub-mode-body .pm-wedges .pm-coaster-grid{gap:6px}
+  #pub-mode-body .pm-wedges .pm-coaster-btn{min-height:44px;padding:6px 10px}
+}
+@media(min-aspect-ratio:6/5) and (max-height:575px){
+  #pub-mode-backdrop:has(.pm-wedges){padding:6px}
+  #pub-mode-backdrop:has(.pm-wedges) .pm-modal{max-height:calc(100dvh - 12px)}
+  #pub-mode-backdrop:has(.pm-wedges) .roc-head{padding:4px 10px}
+  #pub-mode-body:has(.pm-wedges){padding:7px 10px}
+  #pub-mode-body .pm-wedges .pm-flash-stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
+  #pub-mode-body .pm-wedges .pm-flash-meta{grid-column:1/-1}
+  #pub-mode-body .pm-wedges .pm-flash-num{font-size:46px}
+  #pub-mode-body .pm-wedges .pm-coaster-grid{grid-column:2;grid-row:2/4;grid-template-columns:auto}
+  #pub-mode-body .pm-wedges .pm-coaster-btn{flex-direction:row;gap:8px}
+}
+
 #kev-demo-pills select{display:block;width:100%;max-width:100%;min-width:0;min-height:36px;
   border:1px solid #8be7c456;border-radius:3px;color:#e7ede2;background:#0a2422;padding:4px 7px;
   font:700 14px/1.2 var(--club-text);cursor:pointer}

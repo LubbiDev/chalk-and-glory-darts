@@ -1,8 +1,6 @@
-import {openers,permittedOpener,rehearse,visitHeader,visitTurn} from '../game/routine.mjs?v=124';
+import {openers,permittedOpener,planTargets,readPlan,rehearse,visitHeader,visitTurn} from '../game/routine.mjs?v=148';
 
-const name=bed=>bed==='BULL'?'Bull':bed;
-const describe=({code,left,status})=>name(code)+' → '+(
-  status==='bust'?'Bust':status==='checkout'?'Game shot':status==='not_in'?'Still out':left+' left');
+const name=bed=>bed==='BULL'?'Bull':bed==='MISS'?'Outside':bed;
 
 // Keep the scorecard live. A maximum belongs to this set of darts, never
 // the opponent's first throw or a later question, even after a rapid call.
@@ -102,13 +100,14 @@ export function createVisitDesk(state,arm,feet) {
         <option value="0" selected>Centre at the oche</option><option value="1">Right at the oche</option>
       </select>
     </label>
-    <p aria-live="polite"></p>
+    <div class="visit-outcomes" aria-live="polite"><p></p><div class="visit-lines" hidden></div></div>
     <footer><button type="button" class="visit-calc">Check leaves</button>
       <button type="button" class="visit-action"></button></footer>`;
   document.body.append(card);
   const get=s=>card.querySelector(s);
   const score=get('strong'),rival=get('header span'),quick=get('.visit-quick'),
         menu=get('#visit-bed'),foot=get('.visit-position select'),note=get('p'),calc=get('.visit-calc'),go=get('.visit-action');
+  const lines=get('.visit-lines'),tag=get('header small'),label=get('label');
   let plannedSide=feet.home?.()??0;
   let owner=null,key='',pick='',saved='',revealed=false,view='',enabled=false;
   function close(returnFocus=false){
@@ -128,33 +127,38 @@ export function createVisitDesk(state,arm,feet) {
     revealed=false;
     close();
   }
-  function renderChoices(needsDouble){
-    const popular=needsDouble?['D20','D16','D12','BULL']:['T20','T19','T18','BULL'];
+  function renderChoices(h){
+    const {needsDouble}=h;
+    const popular=planTargets(h);
+    quick.style.gridTemplateColumns='repeat('+popular.length+',1fr)';
     quick.innerHTML=popular.map(b=>`<button type="button" data-first="${b}">${name(b)}</button>`).join('');
     const list=openers.filter(code=>permittedOpener(code,needsDouble));
     menu.innerHTML='<option value="">Choose a bed…</option>'+list.map(b=>{
       const ring={T:'Treble ',D:'Double ',S:'Single '}[b[0]];
       return `<option value="${b}">${ring?ring+b.slice(1):b==='25'?'Outer bull · 25':'Bull · 50'}</option>`;
     }).join('');
-    get('label').textContent=needsDouble?'Double in · Pick a double or bull':'Your first dart';
+    label.textContent=needsDouble?'Double in · Pick a double or bull':
+      h.darts===3?'Your first dart':h.darts===2?'Two darts left':'Last dart';
   }
   function paint(){
     const h=enabled&&visitHeader(state);
     if(!h)return;
-    const stamp=[pick,saved,revealed,card.hidden,h.waiting,h.counting,h.score,h.away,h.needsDouble,h.guided].join('|');
+    const stamp=[pick,saved,revealed,card.hidden,h.waiting,h.counting,h.score,h.away,h.needsDouble,h.guided,h.study,h.darts,h.from,h.fav].join('|');
     if(stamp===view)return;
     view=stamp;
     const ready=saved&&!h.waiting;
     get('.visit-position').hidden=state.aimMode!=='oche';
     trigger.textContent=card.hidden&&saved?name(saved):'Plan';
-    trigger.title=(ready?'Aim at '+name(saved):'Plan your visit')+' (P)';
+    trigger.title=(ready?'Aim at '+name(saved):h.darts===3?'Plan your visit':'Plan your next dart')+' (P)';
     trigger.setAttribute('aria-label',trigger.title);
     trigger.classList.toggle('at-line',!!ready&&card.hidden);
     if(card.hidden)return;
-    if(menu.dataset.double!==String(h.needsDouble)){
-      menu.dataset.double=String(h.needsDouble);
-      renderChoices(h.needsDouble);
+    const targets=[h.needsDouble,h.darts,h.guided,h.score,h.fav].join('|');
+    if(menu.dataset.targets!==targets){
+      menu.dataset.targets=targets;
+      renderChoices(h);
     }
+    tag.textContent=h.from?'VISIT FROM':h.waiting?'NEXT VISIT':h.darts===3?'YOUR VISIT':'LEFT';
     card.classList.toggle('waiting',h.waiting);
     score.textContent=h.score;
     rival.textContent=(h.counting?'Rival began on ':'Rival ')+(h.away??'–');
@@ -162,11 +166,34 @@ export function createVisitDesk(state,arm,feet) {
     menu.value=pick;
     const pair=rehearse(h,pick);
     go.disabled=!pair;
-    go.textContent=(h.waiting?'Save':'Aim')+(pair?' '+name(pick):' opener');
-    calc.hidden=!h.guided||!pair;
-    calc.textContent=revealed?'Hide leaves':'Check leaves';
-    note.textContent=!pair?(h.waiting?'Pick a target while they throw. You can change it.':'Choose an opener or tap the board to aim.') :
-      h.guided&&revealed?pair.map(describe).join('   ·   '):
+    go.textContent=(h.waiting?'Save':'Aim')+(pair?' '+name(pick):h.darts===3?' opener':' dart');
+    calc.hidden=!h.study||!pair;
+    calc.textContent=revealed?'Hide':h.guided?'Check leaves':'Check route';
+    const rows=revealed&&pair&&readPlan(h,pick);
+    lines.hidden=!rows;
+    note.hidden=!!rows;
+    lines.replaceChildren();
+    if(rows){
+      for(const {code,points,detail,kind} of rows){
+        const row=document.createElement('div');
+        row.dataset.play=kind;
+        const bed=document.createElement('b'),after=document.createElement('span');
+        bed.textContent=name(code);
+        after.textContent=detail;
+        row.append(bed);
+        if(points!==null){
+          const result=document.createElement('em');
+          result.textContent=kind==='bust'?detail+' '+points:points+' left';
+          if(kind==='bust'){after.textContent=result.textContent;}
+          else row.append(result);
+        }
+        row.append(after);
+        lines.append(row);
+      }
+    }
+    note.textContent=rows?'':!pair?(h.waiting?'Pick a target while they throw. You can change it.':
+      h.darts===3?'Choose an opener or tap the board to aim.':'Pick a bed. Can you still finish this visit?'):
+      h.from?'Count down from '+h.score+' first. What would '+name(pick)+' leave?':
       `What does ${name(pair[0].code)} leave? What if it’s ${name(pair[1].code)}?`;
   }
   function frame(allowed){
@@ -174,7 +201,8 @@ export function createVisitDesk(state,arm,feet) {
     if(!enabled&&!allowed&&!owner)return;
     const turn=allowed&&visitTurn(state);
     const m=state.match501;
-    const id=m&&[m.visitNum,m.legNum,m.playerScore,m.playerIsIn].join('.');
+    const count=state.challenge?.onOche?0:state.challenge?.darts?.length||0;
+    const id=m&&[m.visitNum,m.legNum,m.playerScore,m.playerIsIn,count].join('.');
     if(owner!==m||id!==key||m?.finished&&saved||(!state.challenge?.onOche&&state.challenge?.darts?.length&&saved)){
       owner=m;key=id;clear();
     }
@@ -239,7 +267,7 @@ export function createVisitDesk(state,arm,feet) {
     }
     return !card.hidden||e.target===trigger&&[' ','Enter'].includes(e.key);
   }
-  return {frame,keydown,clear,highlight,get takingPosition(){
+  return {frame,keydown,clear,highlight,get planning(){return !card.hidden;},get takingPosition(){
     return enabled&&!!(saved||!card.hidden)&&visitTurn(state)==='ready';
   }};
 }

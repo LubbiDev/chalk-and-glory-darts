@@ -8,6 +8,12 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 
 [See the controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls). On a phone, turn sideways to put the controls beside the board. Turn upright to put them below. In Oche mode you can also try a standard controller. Use the left stick to aim and the D-pad to change rings. Pull the right stick back and push it through, or hold the bottom button on green and release on green.
 
+## Try precision aiming on a phone
+
+[Warm up on the board](https://lubbidev.github.io/chalk-and-glory-darts/?practice=throw). Tap a big single. For a treble or double, hold a finger still on the board for a moment. The sight turns white. Slide it to the spot you want, then lift to set the gold aim mark. Sliding off the board cancels. Use the pad to throw. The mark shows your aim, and the tip shows where the dart actually landed.
+
+If you still see an older build, return to the club between legs. In Settings & Audio, open Play offline and choose Check for updates. When the new game is ready, reload. Keep this browser and its data so your saved progress stays on the device.
+
 ## Have five minutes?
 
 1. [Warm up with three darts](https://lubbidev.github.io/chalk-and-glory-darts/?practice=throw). Aim at single 20, treble 20 and double 16. Press on green, pull past PAUSE and lift on either green pass. Try Flick if you prefer to draw down and return to where you started.
@@ -37,7 +43,7 @@ Progress lives in this browser on this device. **Player locker → Saves** lets 
 
 ## Credits
 
-These are the files served to players for beta 212. The players and events are fictional.
+These are the files served to players for beta 236. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

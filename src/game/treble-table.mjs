@@ -1,6 +1,6 @@
 // The marker counts what actually landed. A treble is one dart, while
 // three equal trebles are a whole visit, worth nine times the rim number.
-import { bedValue, getNeighborSectors } from '../engine.mjs?v=124';
+import { bedValue, getNeighborSectors } from '../engine.mjs?v=148';
 
 export const callsPerRound=8;
 export const tableNumbers=Array.from({length:20},(_,i)=>20-i);
@@ -11,10 +11,60 @@ export function ladder(n){
   return [t,t+t,t+t+t];
 }
 
+// The same trick works at the table and when recounting a real leg.
+// Use the actual hits. A single, even in the same wedge, breaks the rule.
+export function threeTrebles(beds){
+  if(beds.length!==3||beds[0][0]!=='T'||!beds.every(b=>b===beds[0]))return null;
+  const n=Number(beds[0].slice(1));
+  return {
+    title:'Three in T'+n+' = 9 × '+n,
+    hint:'3 × 3 gives nine lots of '+n+'. Try '+(10*n)+' − '+n+'.',
+    working:(10*n)+' − '+n+' = '+value(beds)
+  };
+}
+
 function question(kind,number,count=3,beds=null){
   return {kind,number,beds:beds||Array(count).fill('T'+number),scored:true,retry:false};
 }
-export const answerFor=q=>q.kind==='reverse'?q.number:value(q.beds);
+// The T18 scorecard can carry this visit into a leg. It never enters
+// the round, its eight first calls or its practice history.
+export const leaveCall=()=>({...question('leave',18),prior:230,scored:false});
+export const answerFor=q=>q.kind==='reverse'?q.number:q.kind==='leave'?q.prior-value(q.beds):value(q.beds);
+
+// The Academy uses the same sums as the table, with its own practice
+// history. Learning one T18 does not certify a two- or three-dart call.
+const scoringBeds=[18,19,17,20,16];
+export function groupedTreble(id){
+  const m=/^T(1[6-9]|20)x([23])$/.exec(id);
+  if(!m)return null;
+  const n=Number(m[1]),count=Number(m[2]);
+  const treble=question(count===2?'build':'triple',n,count);
+  const [one,two,total]=ladder(n);
+  const cue=count===2?`${one} + ${one} = ${two}`:`${two} + ${one} = ${total}. That’s 9 × ${n}.`;
+  return {kind:'marking',treble,speedMs:count===2?7000:8500,
+    item:{id,darts:treble.beds,total:answerFor(treble),cue,groupIdx:[0,1],oddIdx:count-1}};
+}
+
+// Weave other beds between calls. A corrected answer still needs a new
+// unassisted question to earn the pip, without repeating a revealed total.
+export function trebleStep(items,pips){
+  if(pips===0&&!items.T18?.ok)return {kind:'treble_val',id:'T18',target:'T18',
+    treble:question('build',18,1),val:bedValue('T18'),speedMs:5200,cue:'One T18 = 3 × 18 = 54'};
+  const id=pips===3?'T18x2':pips===6?'T18x3':null;
+  return id&&!items[id]?.ok?groupedTreble(id):null;
+}
+
+export function trialTrebles(items,cleared){
+  // Keep the first visit familiar. Then prioritise a miss, an unseen
+  // number or the least recently answered visit, in that order.
+  const rank=n=>{
+    const item=items['T'+n+'x3'];
+    if(item?.miss&&!item.streak)return -1;
+    return item?.lastReviewedAt||0;
+  };
+  const n=cleared?scoringBeds.slice().sort((a,b)=>rank(a)-rank(b))[0]:18;
+  return groupedTreble('T'+n+'x3');
+}
 
 // The first two darts and the whole visit are separate calls. The
 // choice of line is never marked. Bed types are fixed in each example,
@@ -125,6 +175,7 @@ export const showPair=q=>q.kind==='visit'&&!q.retry&&q.visit<=2;
 export const pairTotal=q=>value(q.beds.slice(0,2));
 export function calculation(q){
   const {number:n,beds}=q,score=answerFor(q);
+  if(q.kind==='leave')return q.prior+' − '+value(beds)+' = '+score;
   if(q.kind==='visit')return pairTotal(q)+' + '+bedValue(beds[2])+' = '+score;
   if(q.kind==='reverse')return value(beds)+' ÷ 3 ÷ 3 = '+n;
   if(beds.length===1)return n+' × 3 = '+score;
@@ -132,6 +183,7 @@ export function calculation(q){
   return beds.map(bedValue).join(' + ')+' = '+score;
 }
 export function method(q){
+  if(q.kind==='leave')return 'Three T18s score 162. Take off 160, then 2.';
   if(q.mode==='cover'){
     if(q.kind==='visit')return 'First two make '+pairTotal(q)+'. Add '+bedValue(q.beds[2])+'.';
     const [a,b]=q.beds;
@@ -148,11 +200,18 @@ export function method(q){
     const tens=one-one%10,units=one%10;
     return tens&&units?'Start at '+one+'. Add '+tens+', then '+units+'.':'One treble is '+one+'. Double it.';
   }
+  if(q.kind==='triple')return threeTrebles(q.beds).hint;
   return 'Two trebles make '+two+'. Add another '+one+'.';
 }
 export function correction(q,guess){
   const [one,two,three]=ladder(q.number);
   const direction=guess>answerFor(q)?'Too high. ':'Too low. ';
+  if(q.kind==='leave'){
+    if(guess===three)return 'That’s the visit. Take it off '+q.prior+'.';
+    if(guess===q.prior-one)return 'You’ve taken off one T18. Take off the other two.';
+    if(guess===q.prior-two)return 'You’ve taken off the pair. One more T18 to go.';
+    return method(q);
+  }
   if(q.mode==='cover'){
     if(q.kind==='visit'&&guess===pairTotal(q))return 'That’s the pair. Add the last dart, '+q.beds[2]+'.';
     if(q.kind==='pair'&&guess===bedValue(q.beds[0]))return 'That’s the opener. Add the second dart, '+q.beds[1]+'.';
@@ -161,9 +220,24 @@ export function correction(q,guess){
   if(q.kind==='reverse'&&guess===one)return 'That’s one dart’s score. Divide by three again.';
   if(q.kind!=='reverse'){
     if(guess===q.number)return 'That’s a single. A treble counts three times.';
-    if(q.kind==='mixed'&&guess===three)return 'One hit the wide single. Count that dart just once.';
-    if(guess===one&&q.beds.length>1)return 'That’s the first treble. Add the rest of the darts.';
-    if(guess===two&&q.beds.length===3)return 'Two trebles so far. Add the other dart.';
+    if(q.beds.length===1&&(guess===two||guess===three))
+      return guess+' counts '+(guess===two?'two':'three')+' darts. Just one T'+q.number+' here.';
+    if(q.beds.length===2&&guess===three)return three+' counts three darts. Just two T'+q.number+'s here.';
+    if(q.kind==='mixed'&&guess===three){
+      const single=q.beds.find(b=>b[0]==='S');
+      return 'One was '+single+'. Swap the treble’s '+one+' for the single’s '+bedValue(single)+'.';
+    }
+    if(q.beds.length===3&&q.kind!=='mixed'){
+      if(guess===one)return one+' is one T'+q.number+'. Three trebles make nine lots of '+q.number+'.';
+      if(guess===two+q.number)return 'That’s two trebles and a single. Add two more lots of '+q.number+'.';
+      if(guess===10*q.number)return 'That’s ten lots of '+q.number+'. You need nine. Take off '+q.number+'.';
+    }
+    if(guess===one&&q.beds.length===2)return one+' is one T'+q.number+'. Add another '+one+'.';
+    if(guess===one&&q.beds.length>1)return 'That’s one treble. Add the other darts.';
+    if(guess===two&&q.beds.length===3){
+      const left=q.beds.find(b=>b[0]==='S')||q.beds[2];
+      return two+' is the pair. Add '+left+' ('+bedValue(left)+').';
+    }
   }
   return direction+method(q);
 }

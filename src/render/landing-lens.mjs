@@ -1,8 +1,8 @@
 // The spare camera sees the same marked sisal, spider and live instanced
 // darts. A visit gets one new exposure per public hit. The playing camera
 // never changes and there is no second WebGL context.
-import * as T from '../../vendor/three/three.module.min.mjs?v=124';
-const size=384;
+import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+
 const v=(...a)=>new T.Vector3(...a);
 function compose(camera,darts,report){
   const hit=darts.at(-1).end;
@@ -47,7 +47,11 @@ export function createLandingLens({renderer,scene,boardGroup,dartPoolGroup,quali
   const screen=renderer.domElement;
   const uniforms=postMat.uniforms;
   let target,camera,task,off=false;
-  if(quality.software||!renderer.capabilities.isWebGL2)return;
+  if(!renderer.capabilities.isWebGL2)return;
+  // Capture a single frame after release. A software renderer can spare
+  // a small crop between darts. During play the adaptive quality budget
+  // keeps a two-dimensional pin when the GPU is under strain.
+  const size=quality.software?208:Math.min(screen.width,screen.height)<408?256:384;
   function release(){
     target?.dispose();
     target=task=null;
@@ -122,14 +126,16 @@ export function createLandingLens({renderer,scene,boardGroup,dartPoolGroup,quali
   }
   function request(ctx,report,darts){
     task=null;
-    if(!off&&report&&quality.level<=1)task={ctx,report,darts,frames:0,tip:darts.at(-1)};
+    const shelf=ctx.canvas.parentElement?.classList.contains('optic-between');
+    if(!off&&report&&(quality.level<=1||quality.software&&shelf))task={ctx,report,darts,frames:0,tip:darts.at(-1)};
   }
   function frame(blocked){
     if(!task)return;
     const {ctx,tip,darts,report}=task;
     const classes=document.body.classList;
-    if(blocked||screen.width<size||screen.height<size||quality.level>1||++task.frames>12||
-      !classes.contains('input-desktop')||classes.contains('oche-pulling')||classes.contains('m-coach-peek')||
+    if(blocked||screen.width<size||screen.height<size||(!quality.software&&quality.level>1)||++task.frames>12||
+      (quality.software||!classes.contains('input-desktop'))&&!ctx.canvas.parentElement?.classList.contains('optic-between')||
+      classes.contains('oche-pulling')||classes.contains('m-coach-peek')||
       !tip?.mesh.userData.setId||tip!==darts.at(-1)||!tip.landed||tip.wireTink||
       tip.ephemeral||tip.bounce||Math.hypot(tip.end.x-report.impact.x,tip.end.y-report.impact.y)>.0001){
       task=null;return;
