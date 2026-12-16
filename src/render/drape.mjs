@@ -1,7 +1,7 @@
 // Pose-space cloth correctives. The joint and the fingertips are solved
 // first. Move the seam, underlying chest and bias folds together, leaving
 // all the original hand and flight anchors alone.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
 const {abs,sin,cos}=Math;
 function ramp(t){return t<0?0:t>1?1:t*t*(3-2*t);}
 const g=(x,w)=>Math.exp(-((x/w)**2));
@@ -93,7 +93,9 @@ export function shoulder(upper,fit,side,spread=1,cuff=0){
       const loose=ramp((y+69)/17)*(1.21*lift+.82*tuck*g(d-4,11.3));
       biasCut+=(loose-pull)*ramp((-y-10)/14);
     }
-    const gathers=drape+release*mask*biasCut;
+    let gathers=drape+release*mask*biasCut;
+    // A second layer of canvas damps the short creases beneath the bib.
+    if(fit.apron)gathers*=1-.81*ramp((-y-20)/18)*ramp((y+76)/16);
     if(!lead){
       // Thick embroidery bridges the hollow under the badge. The
       // heavy striped knit also lies flat next to its button stand.

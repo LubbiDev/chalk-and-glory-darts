@@ -1,9 +1,9 @@
-import {playsFor} from '../game/exhibition.mjs?v=148';
-import {filmBox} from './call-film.mjs?v=148';
-import {finalBroadcast} from './perfect.mjs?v=148';
-import {refreshSpeakers} from './speaker.mjs?v=148';
-import {finishSheet} from './film-study.mjs?v=148';
-import {reviewPlan,reviewClock,followThrough} from '../game/film.mjs?v=148';
+import {playsFor} from '../game/exhibition.mjs?v=152';
+import {filmBox} from './call-film.mjs?v=152';
+import {finalBroadcast} from './perfect.mjs?v=152';
+import {refreshSpeakers} from './speaker.mjs?v=152';
+import {finishSheet} from './film-study.mjs?v=152';
+import {reviewPlan,reviewClock,followThrough} from '../game/film.mjs?v=152';
 
 const names=['Director','Full','Oche','Player','Board','Detail','Front','Side','Reverse'];
 const button=(key,label,content=label)=>`<button type="button" data-cut="${key}" aria-label="${label}">${content}</button>`;
@@ -130,6 +130,7 @@ export function openReview(rival,tempo,audio,film,still,texture,playFrom,story){
     // chosen camera returns as the throw resumes.
     let lens=broadcast?.asking?(frame.landed?'bed':'front'):
       frame&&cam.value==='director'?frame.lens:cam.value;
+    if(lens==='front'&&cam.value==='director'&&!broadcast?.asking)lens='cover';
     // The match camera has room for the release and the double
     // together in landscape. Portrait keeps the full-width cut.
     const finalWire=(story?.wire||story?.back)&&lens==='bed'&&frame.bed===frame.p.featured&&cam.value==='director';

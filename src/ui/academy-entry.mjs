@@ -1,7 +1,7 @@
 // A rehearsal is deliberately local. No challenge, timer, score or save
 // is advanced by changing a dart or answering the untimed quick call.
 import { bedToXY, bedValue, SECTORS, SECTOR_INDEX, R_BOARD_EDGE,
-  R_INNER_BULL,R_DOUBLE_IN,R_DOUBLE_OUT,R_TREBLE_IN,R_TREBLE_OUT,R_OUTER_BULL } from '../engine.mjs?v=148';
+  R_INNER_BULL,R_DOUBLE_IN,R_DOUBLE_OUT,R_TREBLE_IN,R_TREBLE_OUT,R_OUTER_BULL } from '../engine.mjs?v=152';
 
 // Each record describes a target, its calculation and one coaching point.
 // A miss replaces an intended target. It never counts as an extra throw.
@@ -155,7 +155,7 @@ const retryTips={
   LEVEL_8:'Two treble 20s make 120. Which score leaves the centre bull?'
 };
 
-export function mountExample(root,ctx,{texture,recallCard,cast,host,move,chat,close}){
+export function mountExample(root,ctx,{texture,recallCard,cast,host,move,chat,stopChat,close}){
   const lesson=ctx.lesson, id=ctx.lessonId, steps=examples[id];
   const deck=root.querySelector('#theater-deck'), pages=root.querySelector('#theater-pager');
   const foot=root.querySelector('#theater-m-foot');
@@ -164,6 +164,8 @@ export function mountExample(root,ctx,{texture,recallCard,cast,host,move,chat,cl
   pages.setAttribute('role','group');
   const boardData=practiceBoards[id];
   const chatHost=lesson.banter&&cast[lesson.banter.who];
+  const reply=lesson.banter?.reply;
+  const names=reply?'Bev & Kev':chatHost?.id==='bev'?'Bev':'Trev';
   const labels=['See it','Try it','Tips',...(chatHost?['Pub chat']:[])];
   const board='<div class="ae-wall"><div class="ae-face"><canvas width="900" height="900" role="img"></canvas></div></div>';
   const stepsRow=(items,action)=>items.map((_,i)=>
@@ -192,16 +194,29 @@ export function mountExample(root,ctx,{texture,recallCard,cast,host,move,chat,cl
     </section>`+(chatHost?`
     <section class="theater-slide ae-chat" aria-label="Pub chat">
       <div class="ae-wall"><img src="${chatHost.img()}" alt="${chatHost.alt}"></div>
-      <div class="ae-copy"><small>${lesson.banter.label||chatHost.name}</small>
+      <div class="ae-copy"><small data-speaker="${chatHost.id}">${lesson.banter.label||chatHost.name}</small>
       <blockquote>“${lesson.banter.text}”</blockquote>
-      ${lesson.banter.reply?'<small>Kev</small><blockquote>“'+lesson.banter.reply.text+'”</blockquote>':''}
-      <button type="button" data-mbanter-play>Hear ${lesson.banter.reply?'Bev & Kev':lesson.banter.who==='bev'?'Bev':'Trev'}</button></div>
+      ${reply?'<small data-speaker="'+reply.who+'">Kev</small><blockquote>“'+reply.text+'”</blockquote>':''}
+      <button type="button" data-mbanter-play>Hear ${names}</button></div>
     </section>`:'');
   const shots=[...deck.querySelectorAll('[data-shot]')],tips=[...deck.querySelectorAll('[data-tip]')];
   const panes=[...deck.children];
   const canvases=deck.querySelectorAll('canvas');
   const find=selector=>deck.querySelector(selector);
   const next=find('[data-ae-next]'), endTip=find('[data-tip-next]');
+  const chatPane=find('.ae-chat');
+  function chatVoice(who,status){
+    const speaker=cast[who]||chatHost;
+    const img=chatPane.querySelector('img');
+    img.src=speaker.img();
+    img.alt=speaker.alt;
+    for(const label of chatPane.querySelectorAll('[data-speaker]')){
+      if(label.dataset.speaker===who)label.setAttribute('aria-current','true');
+      else label.removeAttribute('aria-current');
+    }
+    const action=who?'Restart':status==='retry'?'Retry':'Hear';
+    find('[data-mbanter-play]').textContent=status==='off'?'Voice off':action+' '+names;
+  }
   const quiz=find('.tv-recall');
   quiz.querySelector('small').textContent='Your turn · No score';
   quiz.dataset.retry=retryTips[id];
@@ -242,6 +257,11 @@ export function mountExample(root,ctx,{texture,recallCard,cast,host,move,chat,cl
     <button class="theater-go" type="button" data-tmact="go">${ctx.isReview?'Back to board':'Play level '+id.slice(-1)} ›</button>`;
   function sync(){
     if(ctx.slideIdx===current)return;
+    // Never let a host or delayed reply follow the player across pages.
+    if(chatPane&&(panes[current]===chatPane||panes[ctx.slideIdx]===chatPane)){
+      stopChat();
+      chatVoice(null);
+    }
     current=ctx.slideIdx;
     const focus=panes.some((s,i)=>i!==current&&s.contains(document.activeElement));
     panes.forEach((s,i)=>{s.inert=i!==current;});
@@ -295,8 +315,9 @@ export function mountExample(root,ctx,{texture,recallCard,cast,host,move,chat,cl
   root.querySelector('#theater-tag').append(title);
   const replay=root.querySelector('#theater-replay'),oldLabel=replay.textContent;
   replay.textContent='Replay';
+  replay.setAttribute('aria-label','Replay lesson');
   root.tabIndex=-1;
-  return {sync,destroy(){
+  return {sync,chatVoice,destroy(){
     controls.abort();
     root.removeAttribute('tabindex');
     // Detach the three high-resolution board canvases and all hit targets
@@ -304,5 +325,6 @@ export function mountExample(root,ctx,{texture,recallCard,cast,host,move,chat,cl
     deck.replaceChildren();pages.replaceChildren();foot.replaceChildren();
     deck.after(pages);pages.removeAttribute('role');
     title.remove();replay.textContent=oldLabel;
+    replay.removeAttribute('aria-label');
   }};
 }

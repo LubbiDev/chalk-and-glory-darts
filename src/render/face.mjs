@@ -1,11 +1,11 @@
 // Model-space silhouettes, eyelids and mouth contours are fitted to the
 // individual, original face studies. Skin, lashes and eyes share the rig.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import { paintFor } from './paint.mjs?v=148';
-import { skull,faces } from './scans.mjs?v=148';
-import { unpack, subdivide, headRadius, falloff as g, sat, mix } from './form.mjs?v=148';
-import { neckSection } from './jersey.mjs?v=148';
-import { sculptFor } from './persona.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import { paintFor } from './paint.mjs?v=152';
+import { skull,faces } from './scans.mjs?v=152';
+import { unpack, subdivide, headRadius, falloff as g, sat, mix } from './form.mjs?v=152';
+import { neckSection,collarShade } from './jersey.mjs?v=152';
+import { sculptFor } from './persona.mjs?v=152';
 
 const half=Math.PI*.5;
 const smooth=x=>{const t=sat(x);return t*t*(3-2*t);};
@@ -275,8 +275,12 @@ function playFace(profile,cue,seconds,strength,anim,affect,focus,mime,accent,smi
   const t=seconds/pace;
   let first,second,blend=0,k=strength,beat=0,look=1;
   const won=cue==='win'||cue==='turnUp',lost=cue==='lose';
-  const wire=cue==='wire'||cue==='left';
-  const reply=wire||cue==='score'||cue==='bed';
+  // Joy grits her teeth on an ordinary single. Save the raised
+  // brows and incredulous look for a called miss at the double.
+  const grit=cue==='single'&&profile===cast.joy;
+  const wire=cue==='wire'||cue==='left'||(cue==='single'&&!grit);
+  const scored=cue==='score'||cue==='call';
+  const reply=wire||grit||scored||cue==='bed';
   if(cue==='walk'){
     first=walk;
     // The watch, clipboard and medal get the first look, then the room.
@@ -295,13 +299,13 @@ function playFace(profile,cue,seconds,strength,anim,affect,focus,mime,accent,smi
     k*=smooth((t-.017)/.23)*(.91+.09*beat);
     look=.82;
   }else if(reply){
-    first=wire?profile===cast.big_dave?'bite':miss:hit;
+    first=grit?think:wire?(profile===cast.big_dave?'bite':miss):hit;
     // Let the surprise pass before the player takes stock of a miss.
     // A quiet wince on the next dart becomes disbelief at the end.
     if(cue==='left'){
       second=lose;
       blend=.66*smooth((t-.33)/.391);
-    }else if(cue==='score'){
+    }else if(scored){
       second=win;
       blend=.42*smooth((t-.37)/.393);
     }
@@ -321,6 +325,9 @@ function playFace(profile,cue,seconds,strength,anim,affect,focus,mime,accent,smi
   if(k<=0)return 0;
   const a=facesOnStage[first],b=second?facesOnStage[second]:a;
   const at=i=>mix(a[i]||0,b[i]||0,blend);
+  // A good call on a missed bed still gets a smile. Use the jaw
+  // opening to temper a shout while keeping a quiet smirk visible.
+  if(cue==='call')k*=.824-.364*smooth((at(5)-.036)/.78);
   const early=wire?pulse(seconds,.221+.036*pace,.166):0;
   const late=wire?smooth((seconds-.24)/.144)*(1-smooth((seconds-.532)/.289)):0;
   const sharp=first==='grimace'||first==='snarl'||first==='squint';
@@ -577,31 +584,33 @@ function playFace(profile,cue,seconds,strength,anim,affect,focus,mime,accent,smi
 // Lid pressure builds as the arm comes up. Hold it through release.
 // The spare hand is the cue to let the jaw go. Both controls come
 // from the visible pose, without a score, target or result.
-function settleFace(profile,anim,affect,mime,accent,smile,set,reset){
+function settleFace(profile,anim,affect,mime,accent,smile,set,reset,weight){
   const [,,,walk,think]=profile;
   const soft=think==='reckon'||think==='study'||think==='bid';
   const firm=think==='fixed'||think==='snarl'||think==='rush';
   const dry=think==='measure'||think==='dare'||think==='drowsy';
   const collect=smooth((reset-.24)/.71);
-  const press=(.42+.58*set)*(1-collect);
+  // When the call replaces concentration, let the last trace of
+  // pressure leave the cheek and brow with it.
+  const press=(.42+.58*set)*(1-collect)*weight;
   const smileLine=smile+affect.x;
   const narrow=walk==='order'||think==='snarl'||think==='squint';
   // Set the lower lid and the brow first. A second full squint here
   // would cover the pupil at address, especially behind glasses.
   const sid=profile===cast.sid;
   const shut=sid?.184:think==='drowsy'?.031:narrow?.044:soft?.068:firm?.061:.052;
-  anim.x+=(1-anim.x)*(shut*press+.014*(1-collect));
-  anim.y+=.14*collect-(narrow?.09:soft?.44:firm?.13:.23)*press;
+  anim.x+=(1-anim.x)*(shut*press+.014*(1-collect)*weight);
+  anim.y+=.14*collect*weight-(narrow?.09:soft?.44:firm?.13:.23)*press;
   mime.z-=press*(narrow?.08:soft?.59:firm?.12:.28);
   mime.y*=1-(dry?.12:.39)*press;
   // Keep Nell's raised brow and the challenge in Vic's, but let
   // the lip and a broad painted cheek relax beneath them.
-  affect.x-=Math.max(0,smileLine)*(think==='dare'?.39:.79);
+  affect.x-=Math.max(0,smileLine)*(think==='dare'?.39:.79)*weight;
   affect.x-=press*(think==='bid'?.22:smile>.16?.102:.018);
   affect.y*=1-(dry?.21:think==='bid'?.67:.43)*press;
   anim.z+=(1-anim.z)*.6*press;
   anim.w*=1-.58*press;
-  anim.w+=collect*(think==='snarl'?.068:firm?.127:soft?.082:.051);
+  anim.w+=weight*collect*(think==='snarl'?.068:firm?.127:soft?.082:.051);
   accent.x+=press*(soft?.113:.053);
   return press*(sid?.527:soft?.41:firm?.31:.22);
 }
@@ -1421,7 +1430,11 @@ function blendSkin(shader,paint,anim,emotion,focus,iris,restGap,lipLine,lipTint,
       // diffuse warmth under the chin without filling the collar.
       vec3 returnLight=ink*vec3(.91,.765,.691)*(.614+.439*turn);
       float underJaw=smoothstep(2.,23.,sampleFace.x);
-      colour=mix(colour,returnLight*(1.-.28*underJaw),.69*throat);
+      // Reflected light falls away smoothly as the moving jaw
+      // approaches the throat. Use the same jaw as the soft key.
+      float shelter=1.-smoothstep(.96,1.74,length(jawBall.xyz+vViewPosition)/jawBall.w);
+      colour=mix(colour,returnLight*(1.-.21*underJaw),.602*throat);
+      colour*=1.-vec3(.274,.31,.315)*throat*shelter;
       float wrap=smoothstep(.47,.96,1.-facing);
       vec3 sky=mix(vec3(.23,.084,.026),vec3(.024,.072,.102),smoothstep(-.13,.42,normal.x));
       colour+=sky*wrap*max(0.,.41+.54*normal.y)*(.094+.906*side)*(1.-contour);
@@ -1746,7 +1759,8 @@ function joinThroat(parent,shape,raw,pts,tris,point,skin,studio){
     h[8]=-t;h[10]=0;h[11]=y;h[12]=z;h[13]*=1-t;
     const cords=g((Math.abs(z)-3.21-.31*y)/2.11,(y-12.9)/10.73);
     const hollow=g(z/3.1,(y-7.1)/6.34);
-    const tone=1+.134*cords-.14*hollow;
+    const valley=g((Math.abs(z)-6.24-.31*y)/2.43,(y-13)/12.53);
+    const tone=1+.164*cords-.079*hollow-.117*valley;
     h[14]=mix(h[14],shade*1.2*tone,t);
     h[15]=mix(h[15],skin.r*.98,t);
     h[16]=mix(h[16],skin.g*.81,t);
@@ -2185,6 +2199,16 @@ export function modelFace(parent,p) {
       Math.min(a[2],b[2],c[2]),Math.max(a[2],b[2],c[2])]);
   }
   if(p.throat)joinThroat(parent,p.throat,raw,pts,tris,point,skin,studio);
+  const contact=collarShade(parent.parent?.geometry,studio);
+  for(const h of pts){
+    if(h[18]<=.18)continue;
+    const x=h[0]*parent.scale.x+parent.position.x;
+    const y=h[1]*parent.scale.y+parent.position.y;
+    const z=h[2]*parent.scale.z;
+    const jaw=smooth((y-8)/11)*smooth((h[18]-.21)/.68)*smooth((x+2)/9);
+    h[14]=mix(h[14],.473+.111*g((Math.abs(z)-3.12-.33*y)/3.42),.43*jaw);
+    h[14]*=1-.48*smooth((h[18]-.18)/.65)*contact(x+.73,y+.61,z);
+  }
   function surface(y,z,fallback=0){
     let x=-Infinity;
     for(const face of frontFaces){
@@ -2404,8 +2428,9 @@ export function modelFace(parent,p) {
       if(cue==='win'||cue==='turnUp')cheek.value=sat(strength)*sat(.21+affect.x)*(.31+.96*smooth((anim.w-.09)/.59));
       else if(cue==='walk')cheek.value=.74*sat(affect.x+.26)*sat(.29+anim.w*1.26);
       // A score can overlay a pose. Fade the cheek along with the lids.
-      else if(cue==='think'&&set!==undefined)cheek.value=settleFace(profile,anim,affect,mime,accent,smile,set,reset);
-      else cheek.value*=1-sat(strength);
+      else if(cue==='think'&&set!==undefined){
+        cheek.value=settleFace(profile,anim,affect,mime,accent,smile,set,reset,smooth(strength/.086));
+      }else cheek.value*=1-sat(strength);
       if(pressure)cheek.value=cue==='lose'?cheekAtSet:Math.max(cheekAtSet,cheek.value);
       if(cue==='lose'&&set!=null&&profile===cast.sid){
         // His gaze drops under the lenses. Move both eyes together
@@ -2437,6 +2462,18 @@ export function modelFace(parent,p) {
       }
       beard.value=anim.w*3.51-anim.z*opening*.61;
     }:null,
+    // Keep the expression at board contact. The eyes can leave the
+    // wire before the head turns and the lower lids catch the smile.
+    fromRelease(){
+      const controls=[anim,affect,mime,accent,focus];
+      const held=controls.map(v=>v.clone()),lift=cheek.value,look=glance;
+      return (weight,eyes)=>{
+        controls.forEach((v,i)=>v.lerp(held[i],v===focus?eyes:weight));
+        cheek.value+=weight*(lift-cheek.value);
+        glance+=eyes*(look-glance);
+        beard.value=anim.w*3.51-anim.z*opening*.61;
+      };
+    },
     track(dir,weight,distance=0){
       weight*=1-glance;
       let z=dir.z*1.96,y=dir.y*1.71,dz=0,dy=0;
@@ -2482,6 +2519,20 @@ function neckRig(pts,geo,head){
     if(!w)continue;
     const x=new T.Vector3().fromBufferAttribute(pos,i).multiply(scale);
     const n=new T.Vector3().fromBufferAttribute(norm,i).divide(scale);
+    // Use a broad throat plane where short jaw loops run into the
+    // longer shoulder rows. The slope recedes gradually towards the jaw.
+    if(pts[i][8]<0){
+      const h=x.y+head.position.y;
+      const a=Math.atan2(x.z,x.x+head.position.x+3.43);
+      const front=smooth((Math.cos(a)+.23)/.67);
+      const weight=front*smooth((w-.39)/.51)*smooth((h-4.43)/8.19);
+      const ridge=(Math.abs(x.z)-3.19-.33*h)/3.17;
+      const slope=.167*ridge*g(ridge,(h-13.91)/12.34);
+      const arc=a+slope*Math.sign(x.z);
+      const tilt=1.03*(1-smooth((h-6.38)/16.32))-.33*slope;
+      const normal=v.set(Math.cos(arc),tilt,Math.sin(arc));
+      n.normalize().lerp(normal.normalize(),weight*.81).normalize();
+    }
     linked.push([i,w,x,n]);
     lo=Math.min(lo,i);hi=i;
   }

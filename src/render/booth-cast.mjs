@@ -1,15 +1,15 @@
 // Des and Monty have independent portrait fits on the player animation
 // cage. The set's +X is towards the lens and +Z is screen left.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import {group,sculpt,makeArm} from './players.mjs?v=148';
-import {modelFace} from './face.mjs?v=148';
-import {fitFor} from './fit.mjs?v=148';
-import {poseNormals} from './form.mjs?v=148';
-import {studioHem} from './drape.mjs?v=148';
-import {studioDress} from './tailor.mjs?v=148';
-import {sweep} from './groom.mjs?v=148';
-import {hair} from './booth-groom.mjs?v=148';
-import {boothFaces} from './booth-fits.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {group,sculpt,makeArm} from './players.mjs?v=152';
+import {modelFace} from './face.mjs?v=152';
+import {fitFor} from './fit.mjs?v=152';
+import {poseNormals} from './form.mjs?v=152';
+import {studioHem} from './drape.mjs?v=152';
+import {studioDress} from './tailor.mjs?v=152';
+import {sweep} from './groom.mjs?v=152';
+import {hair} from './booth-groom.mjs?v=152';
+import {boothFaces} from './booth-fits.mjs?v=152';
 
 const {cos,sin,PI}=Math;
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};

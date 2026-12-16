@@ -1,6 +1,6 @@
 // Screen-printed match shirts in cloth coordinates. The fabric bends at the
 // placket, belt, pockets and seams and the entire print follows those folds.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
 const {PI,sin,cos}=Math;
 const indigo='#11234b',oat='#e7cfa2';
 const ink='#141723',gold='#fcc756',cream='#fff0d9';
@@ -731,6 +731,69 @@ export function sheet(part,color,rows,cols,point,flip=false,topology=null){
   g.setIndex(topology||index);g.computeVertexNormals();part(g,color);
 }
 
+// The cut of each shirt changes where the collar sits against the
+// sternum. Bake the soft contact into the existing vertex colours once,
+// using the three-dimensional stand, piping and leaves as sewn. The
+// temporary grid is in shoulder space and never goes to the renderer.
+export function collarShade(geometry,studio){
+  if(!geometry?.attributes.finish)return ()=>0;
+  const {position,color,finish}=geometry.attributes;
+  const side=42,layer=side*side,field=new Float32Array(layer*side);
+  // A cell covers 2.27 model units. Round off the penumbra over
+  // three and a half cells so its edge crosses the low-poly front.
+  const unit=.44,r=3.5,fall=1/(r*r);
+  const distance=new Float64Array(7);
+  for(let i=0;i<position.count;i++){
+    const h=position.getY(i),type=finish.getZ(i);
+    if(h< -21||h>31)continue;
+    if(studio?type!==24.25:type<23||type>28)continue;
+    const x=position.getX(i)*unit+16,y=h*unit+18,z=position.getZ(i)*unit+21;
+    if(x<4||x>37||z<4||z>37)continue;
+    // Seven cells span the diameter. Each row has the same
+    // horizontal falloff, including rows crossing the centre.
+    const start=Math.ceil(x-r),bottom=Math.ceil(y-r);
+    for(let b=0;b<7;b++)distance[b]=fall*(start+b-x)*(start+b-x);
+    for(let k=Math.ceil(z-r);k<=z+r;k++){
+      const row=1-fall*(k-z)*(k-z);
+      for(let j=bottom;j<bottom+7;j++){
+        const plane=row-fall*(j-y)*(j-y);
+        if(plane<=0)continue;
+        const base=layer*k+side*j+start;
+        for(let b=0;b<7;b++){
+          const value=plane-distance[b];
+          field[base+b]=Math.max(field[base+b],value);
+        }
+      }
+    }
+  }
+  function shade(x,y,z){
+    x=x*unit+16;y=y*unit+18;z=z*unit+21;
+    const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z);
+    if(a<0||a>=side-1||b<0||b>=side-1||c<0||c>=side-1)return 0;
+    const at=layer*c+side*b+a;
+    const line=i=>blend(field[i],field[i+1],x-a);
+    const slice=i=>blend(line(i),line(i+side),y-b);
+    const weight=blend(slice(at),slice(at+layer),z-c);
+    return weight*weight;
+  }
+  for(let i=0;i<position.count;i++){
+    const h=position.getY(i);
+    if(h< -27||h>28)continue;
+    const type=finish.getZ(i),x=position.getX(i),z=position.getZ(i);
+    const ground=studio?type>=20&&type<=24:type>=8&&type<=11;
+    let depth=ground?(studio?.56:.67)*shade(x+1.06,h+1.64,z):0;
+    if(type>=23&&type<=28){
+      const chin=soft(z,16.71)*soft(h-(studio?19:22.3),9.12);
+      depth+=.41*chin*ease((x+4)/13);
+    }
+    if(depth>0){
+      const gain=Math.max(.19,1-depth);
+      color.setXYZ(i,color.getX(i)*gain,color.getY(i)*gain,color.getZ(i)*(gain+.076*depth));
+    }
+  }
+  return shade;
+}
+
 // A common shoulder-space section for the shirt, upper chest and throat.
 export function neckSection(fit,female,full,h,a,front=-1){
   const side=Math.abs(a),c=cos(a),s=sin(a);
@@ -1086,6 +1149,13 @@ export function tailored(p,{part,oval,line,loop,box}){
         // Drape the check into the apron tapes. The hand rests at the
         // two darts so the cloth needs to tuck into the waist here.
         const cinch=id==='chip'?4.03*soft(y+78.3,12.1)*soft(u-.702,.495):0;
+        if(id==='chip'){
+          // The double cloth bridges the small folds of the shirt.
+          // Release it at the hip where the free hand comes to rest.
+          const bib=ease((1.53-u)/.57)*ease((-y-21)/18)*ease((y+83)/21);
+          const pull=1.61*soft(y+56.21,15.7)*soft(a-.712,.472);
+          bump=blend(bump,lift+.48*rip-.54-pull,bib*.87);
+        }
         bump-=cinch;
         const held=soft(y+92+7.4*sin(a*2+.23),16);
         const press=roll(y+91+11.9*sin(a*2+.23)+2.29*sin(a*3),5.71);
@@ -1261,12 +1331,15 @@ export function tailored(p,{part,oval,line,loop,box}){
     // A striped café apron, hanging from a pair of herringbone tapes.
     // Roll the lower corners and catch the sides in the waistband.
     const navy='#102448',paper='#fff1d8',grain='#354e72';
+    fit.apron=true;
+    const width=u=>.363+.719*ease((.978-u)/.486);
     const skirt=(u,v,d=0)=>{
-      const a=(2*v-1)*(.331+.751*ease((.892-u)/.356));
+      const a=(2*v-1)*width(u);
       const y=blend(-137.4+12.6*Math.abs(2*v-1)**4,-26.74-1.78*sin(v*PI),u);
       const pleat=1.36*cos(16*a+.044*y)+.64*cos(29*a-.031*y);
       const tuck=soft(y+77,7.9),hang=ease((-y-78)/37);
-      const lift=1.58+.67*sin(v*PI)+(.12+hang*.74)*pleat-.31*tuck+1.47*hang+d;
+      const line=soft(y+71.16,17.71)*soft(a-.28,.386);
+      const lift=1.54+.47*sin(v*PI)+(.09+.71*hang)*pleat-.22*tuck+1.47*hang+1.58*line+d;
       return [...fabric(y,a,lift),u*109,v*71,26,.96+.069*pleat-.17*tuck-.23*soft(u,.041)];
     };
     sheet(part,navy,47,48,(u,v)=>skirt(u,v));
@@ -1281,21 +1354,43 @@ export function tailored(p,{part,oval,line,loop,box}){
       sheet(part,navy,18,6,(u,v)=>loop(u,v),e===0);
       for(const w of [0,1])tube(paper,.38,18,t=>loop(t,w,.29));
     }
+    // The stripes hang straight from the bib. Trim each one to
+    // the curved side instead of fanning them out into the waist.
     for(let k=1;k<16;k++){
-      sheet(part,k%2?grain:'#3a5376',34,2,(u,v)=>skirt(u,(k+.076*v)/16,.24));
+      const band=(k-8)*.135;
+      let edge=1;
+      if(Math.abs(band)+.01>width(1)){
+        let lo=0,hi=1;
+        for(let j=0;j<10;j++){
+          const mid=(lo+hi)*.5;
+          if(width(mid)>Math.abs(band)+.01)lo=mid;
+          else hi=mid;
+        }
+        edge=lo;
+      }
+      sheet(part,k%2?grain:'#3a5376',34,2,(u,v)=>{
+        const h=u*edge;
+        return skirt(h,.5+.5*(band+.009*v)/width(h),.26);
+      });
     }
     for(const e of [.072,.11])tube(paper,e<.08?.57:1.27,39,t=>skirt(e,t,.46));
-    const pocket=(u,v,d=0)=>skirt(.574+.223*u,.134+.732*v,d+1.24+.53*sin(v*PI));
+    // Keep the pocket rectangular above the free hand. Its
+    // double welt and fish follow the curve of the full front.
+    const pocket=(u,v,d=0)=>{
+      const h=.669+.214*u;
+      const edge=.381;
+      return skirt(h,.5+edge*(v-.5)/width(h),d+1.14+.43*sin(v*PI));
+    };
     sheet(part,navy,18,17,(u,v)=>pocket(u,v));
     for(const e of [0,1])tube('#577697',.39,15,t=>pocket(t,e));
     for(const e of [.89,1])tube(paper,.74,14,t=>pocket(e,t,.44));
     // A white fish sewn through the pocket with a little brass eye.
     const fish=(u,v,d=0)=>{
-      const height=.23*sin(PI*v)**.74;
-      return pocket(.452+height*(2*u-1),.341+.37*v,d+.41+.32*sin(Math.PI*u));
+      const height=.229*sin(PI*v)**.79;
+      return pocket(.456+height*(2*u-1),.318+.432*v,d+.41+.32*sin(Math.PI*u));
     };
     sheet(part,paper,6,16,(u,v)=>fish(u,v));
-    sheet(part,paper,5,7,(u,v)=>pocket(.427+.189*(2*u-1)*v,.397-.208*v,.73),true);
+    sheet(part,paper,5,7,(u,v)=>pocket(.444+.194*(2*u-1)*v,.37-.229*v,.73),true);
     const [x,y,z]=fish(.66,.763,.61);
     oval(navy,x,y,z,.69,.92,.93);
     for(const s of [-1,1]){
@@ -1346,12 +1441,12 @@ export function tailored(p,{part,oval,line,loop,box}){
     const hollow=soft(h-6.78,4.46)*soft(z,3.45);
     const clavicle=soft(h-1.68-.38*Math.abs(z),2.61)*soft(Math.abs(z)-6.91,4.98);
     const form=(1.1*cords-1.19*hollow+.86*clavicle)*front;
-    const shadow=.22*front*soft(h-11,8.61)*(1-ease((h-14)/5.21));
+    const shadow=.081*front*soft(h-11,8.61)*(1-ease((h-14)/5.21));
     const overlap=.19*soft(V+.19,2.43)+.16*soft(V+.23,4.28);
     const warmth=.18*soft(h-13.41,7.31)*soft(z,6.62);
-    const ao=.629+.051*cords-.17*hollow+.096*clavicle-overlap-warmth;
+    const ao=.597+.047*cords-.127*hollow+.091*clavicle-.59*overlap-.36*warmth;
     const lip=turnIn*front*soft(V+.68,2.19);
-    const value=Math.max(.142,blend(ao,shade*.86,turn)*(1-shadow)*(1-.44*lip));
+    const value=Math.max(.142,blend(ao,shade*.698,turn)*(1-shadow)*(1-.44*lip));
     return [blend(x+form,nx,turn),h,blend(z,nz,turn),0,0,-2,value];
   };
   p.throat=(u,v)=>chest(blend(formal||zip?-4:-depth-2.6,26.54,u),(2*v-1)*PI);
@@ -1833,8 +1928,8 @@ export function tailored(p,{part,oval,line,loop,box}){
     // Turn the rim underneath on a half circle. Fade the radius at
     // each mitre so the front, lining and returns share the same edge.
     for(const side of [0,1]){
-      shadeBelow(t=>leaf(0,side?1-t*.21:t*.21,0,true),camp?.93:1.21,1.04);
-      shadeBelow(t=>leaf(t,side,0,true),1.07,.9);
+      shadeBelow(t=>leaf(0,side?1-t*.21:t*.21,0,true),camp?.49:.62,1.04);
+      shadeBelow(t=>leaf(t,side,0,true),.55,.9);
       // The pocket of cloth between the stand and the leaf is
       // sheltered from the broad fill, even in a front-on view.
       if(ctx){
@@ -1862,8 +1957,8 @@ export function tailored(p,{part,oval,line,loop,box}){
       const lap=soft(2*side-.127-.071*u,.072)*sin(PI*u);
       // The narrow trough sits under the rolled edge. Run its
       // highlight into the mitre without bleaching the lapel.
-      const shade=.76+.11*sin(PI*u)-.16*u+.21*soft(fold,.137)+.11*lap
-        -.16*soft(u-.093,.044)+.08*soft(u-.22,.087)-.19*soft(fold+.232,.131)
+      const shade=.73+.19*sin(PI*u)-.12*u+.25*soft(fold,.137)+.14*lap
+        -.16*soft(u-.093,.044)+.08*soft(u-.22,.087)-.29*soft(fold+.232,.131)
         -.23*soft(u-1,.071)-.11*soft(side,.014);
       return [...leaf(u,v),v*133,satin?u*14:-u,satin?25:rugby?28:27,shade];
     });

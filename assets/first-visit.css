@@ -25,6 +25,23 @@
 #lab-detail .fw-sum strong{color:#ffe4a7;white-space:nowrap;font:500 clamp(23px,3vw,35px)/1 var(--club-face)}
 #lab-detail .fw-actions{grid-template-columns:1fr 1fr 1.4fr}
 #lab-detail .fw-actions button{min-height:44px;padding-inline:4px;font-size:1em;white-space:nowrap}
+#lab-detail .fw-actions:has([data-lab=repeat-pace]){grid-template-columns:1fr 1fr 1.17fr 1.47fr}
+#throw-lab [data-lab=pace]{white-space:nowrap;font-variant-numeric:tabular-nums}
+#throw-lab [data-lab=pace][aria-pressed=true]{color:#06241c;background:#8af4c3;border-color:#e9ffe3}
+@media(max-width:410px){
+  #lab-detail .fw-actions:has([data-lab=repeat-pace]){grid-template-columns:1fr 1fr}
+}
+#lab-detail .fw-cards small{display:flex;align-items:center;gap:3px;white-space:nowrap;letter-spacing:.01em}
+#lab-detail .fw-cards small em{font-style:normal;color:#94ffda;margin-inline-start:auto}
+@media(orientation:landscape) and (max-height:540px){
+  #throw-lab.lab-warm :is(button,select),#throw-lab.lab-warm .lab-acts button,#throw-lab.lab-warm .lab-menu select[data-lab=aim]{min-height:clamp(38px,12.5dvh,44px)}
+  #throw-lab.lab-warm .lab-live b{font-size:13.5px}
+  #lab-detail .fw-actions button{min-height:clamp(38px,12.5dvh,44px)}
+}
+@media (orientation:portrait) and (max-width:780px){
+  #throw-lab.lab-warm :is(button,select),#throw-lab.lab-warm .lab-menu select[data-lab=aim]{min-height:clamp(38px,6.8dvh,44px)}
+  #throw-lab.lab-warm .lab-live b{font-size:13.5px}
+}
 #throw-lab [data-lab=warm]{color:#ffdf9d;border-color:#bb945bbb;background:#163227;white-space:nowrap}
 #throw-lab.lab-warm .lab-live span{color:#ffde94}
 #throw-lab.lab-warm [data-lab=exit].lab-go{color:#23150a}

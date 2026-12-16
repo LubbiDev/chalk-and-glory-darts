@@ -1,7 +1,7 @@
 // Keep the original key and raw JSON readable by older copies of the pub.
 // A rolling copy protects normal play. A separate restore point survives
 // subsequent saves after a deliberate import or reset.
-import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=148';
+import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=152';
 
 export const backupKey = STORAGE_KEY + '.previous';
 export const undoKey = STORAGE_KEY + '.before-restore';
@@ -119,7 +119,8 @@ export function createJournal() {
   function load(migrate) {
     try {
       head=localStorage.getItem(STORAGE_KEY);
-      for(const [index,str] of [head,localStorage.getItem(backupKey)].entries()) {
+      for(const index of [0,1]) {
+        const str=index?localStorage.getItem(backupKey):head;
         if(!str)continue;
         try {
           const parsed=JSON.parse(str);
@@ -133,27 +134,50 @@ export function createJournal() {
         } catch { /* roll back to the previous complete save */ }
       }
       if(head)notify('damaged');
-    } catch { notify('unavailable'); }
+    } catch { head=undefined;notify('unavailable'); }
     return null;
   }
   function save(player,prepare=false) {
+    let rollback;
     try {
       const raw=JSON.stringify(player);
       const current=localStorage.getItem(STORAGE_KEY);
-      if(head!==undefined&&head!==current){notify('conflict');return false;}
-      if(status==='damaged'&&!prepare)return false;
-      if(prepare)localStorage.setItem(undoKey,encodeProfile(prepare));
+      // Storage may become readable again. Protect any record we never
+      // loaded, including a surviving backup.
+      if(head===undefined ? current!==null||localStorage.getItem(backupKey)!==null : head!==current){
+        notify('conflict');return false;
+      }
+      if(head&&!verified&&!prepare){notify('damaged');return false;}
+      if(prepare){
+        const previous=localStorage.getItem(undoKey);
+        const undo=encodeProfile(prepare);
+        localStorage.setItem(undoKey,undo);
+        rollback=()=>{
+          if(localStorage.getItem(undoKey)!==undo)return;
+          if(previous===null)localStorage.removeItem(undoKey);
+          else localStorage.setItem(undoKey,previous);
+        };
+        if(localStorage.getItem(undoKey)!==undo)throw new Error();
+        if(localStorage.getItem(STORAGE_KEY)!==current){rollback();notify('conflict');return false;}
+      }
       if(current!==raw){
+        localStorage.setItem(STORAGE_KEY,raw);
+        if(localStorage.getItem(STORAGE_KEY)!==raw)throw new Error();
         if(verified && verified!==raw){
           try { localStorage.setItem(backupKey,verified); } catch { /* primary takes precedence */ }
         }
-        localStorage.setItem(STORAGE_KEY,raw);
-        if(localStorage.getItem(STORAGE_KEY)!==raw)throw new Error();
       }
       head=verified=raw;
       if(status!=='recovered'||prepare)notify('local');
       return true;
-    } catch {notify('unavailable');return false;}
+    } catch {
+      // A quota failure during an import or undo must leave the old
+      // restore point available. Leave another tab's changes alone.
+      if(rollback)try{
+        if(localStorage.getItem(STORAGE_KEY)===(head??null))rollback();
+      }catch{/* storage still unavailable */}
+      notify('unavailable');return false;
+    }
   }
   function current(){
     try {

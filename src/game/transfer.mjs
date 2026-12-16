@@ -1,5 +1,5 @@
-import { bedValue, parseBedCode, resolve501Dart } from '../engine.mjs?v=148';
-import { canFinish, exampleOut, tryBed } from './academy.mjs?v=148';
+import { bedValue, parseBedCode, resolve501Dart } from '../engine.mjs?v=152';
+import { canFinish, exampleOut, tryBed } from './academy.mjs?v=152';
 
 export const day=86400000;
 export const areas=['Ring values','Visit totals','Subtraction','Bust calls','Miss recovery','Checkouts'];
@@ -11,9 +11,10 @@ const bits=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>typeof x==='boolean
 const result=r=>bits(r?.results,6)?{results:[...r.results],at:start(r.at)}:null;
 export function readChecks(raw){
   const base=result(raw?.base);
+  const answers=Array.isArray(raw?.answers)&&raw.answers.length<6&&bits(raw.answers,raw.answers.length)?raw.answers.slice():[];
   return {
     base,latest:result(raw?.latest),tomorrow:result(raw?.tomorrow),week:result(raw?.week),
-    rounds:Math.min(count(raw?.rounds),1e7),answers:Array.isArray(raw?.answers)&&raw.answers.length<6&&bits(raw.answers,raw.answers.length)?raw.answers.slice():[],
+    rounds:Math.min(count(raw?.rounds),1e7),answers,startedAt:answers.length?start(raw?.startedAt):0,
     practice:stations.map((_,i)=>count(raw?.practice?.[i])),
     stationResults:stations.map((_,i)=>typeof raw?.stationResults?.[i]==='boolean'?raw.stationResults[i]:null)
   };
@@ -91,7 +92,14 @@ export function stationQuestion(id,i){
   switch(index){
     case 0: return ring(choose(['D','T','S'],i)+n(10+7*i));
     case 1: return ring('D'+n(12-3*i));
-    case 2: return ring('T'+n(16+3*i));
+    case 2: {
+      // The lesson builds a treble into a pair and a whole visit.
+      const rim=n(16+i),beds=Array(1+i%3).fill('T'+rim);
+      if(beds.length===1)return ring(beds[0]);
+      const full=beds.length===3;
+      return number('Treble totals',list(beds),full?'Call the whole visit.':'How much for both darts?',
+        beds.length*3*rim,scores(beds)+'. '+(full?'Three trebles score nine':'Two trebles score six')+' lots of '+rim+'.');
+    }
     case 3: return add(seed);
     case 4: return subtract(seed);
     case 5: return judge(seed);
@@ -123,11 +131,14 @@ export function assess(q,response) {
 }
 export function recordAnswer(c,ok,now=Date.now()){
   if(typeof ok!=='boolean')return null;
+  // Finishing an extra round after the deadline cannot make its earlier
+  // answers delayed recall. Keep the first answer time across a resume.
+  if(!c.answers.length)c.startedAt=now;
   c.answers.push(ok);
   if(c.answers.length<6)return null;
-  const phase=recallPhase(c,now);
+  const phase=recallPhase(c,Math.min(now,c.startedAt));
   const r={results:c.answers,at:now};
-  c.answers=[];c.rounds++;c.latest=r;
+  c.answers=[];c.startedAt=0;c.rounds++;c.latest=r;
   if(phase.ready)c[phase.key]=r;
   return {...r,label:phase.ready?phase.label:'Extra check'};
 }

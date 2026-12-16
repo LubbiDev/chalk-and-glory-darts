@@ -51,7 +51,7 @@ export const lessons = {
     check:['You want D20 from 53. Start with…','S20','S13','D20 scores 40. 53 − 40 = 13.']
   },
   LEVEL_6: {
-    title:'Link two darts', goal:'In a ring hunt, pick the two printed numbers on the rim. In a checkout, hit scoring beds and finish on double or bull.',
+    title:'Link two darts', goal:'From 60 up, 44 scores can go in two darts. In a ring hunt, pick the rim numbers. For a checkout, hit the beds and end on a double or bull.',
     steps:[['T17','Find the treble','Try 67. Put a 1 before the final 7 for treble 17. It scores 51.'],
       ['D8','Find its partner','For this shortcut the two rim numbers add to 25. 17 + 8 = 25. The points are 51 + 16 = 67.'],
       ['S17','Rehearse a miss','If the treble lands single, subtract 17 from 67. You still have a shot at the bull for 50.']],
@@ -80,7 +80,7 @@ export const lessons = {
   },
   LEVEL_9: {
     title:'Win a leg', goal:'Reach exactly zero before your opponent. In Double In, hit a double or bull to start scoring. It counts too.',
-    steps:[['T20','Aim and throw','Select a bed and follow your throw controls. Count the bed where the dart lands, even if you aimed somewhere else.'],
+    steps:[['T20','Aim and throw','Select a bed and follow your throw controls. Once you’re in, count the bed you hit even if you aimed elsewhere.'],
       ['S20','Call and subtract','Count what landed. From 120, T20 and S20 score 80 and leave 40. When marking your rival, read whose score is requested.'],
       ['D20','Win on a double','Hit D20 to win. Going below zero, leaving 1 or reaching zero without a double or bull wipes out this visit.']],
     check:['Double In. S20, D10, T20. Score?','80','100','The opening single does not count. D10 opens the scoring with 20, then T20 adds 60.']

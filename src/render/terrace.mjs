@@ -2,9 +2,9 @@
 // poses the whole house, including the hands that hold up the signs.
 // The room and defocus use a draw each. The big venues also have a
 // bank of concert lights in the small, depth-tested crowd target.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
 
-import { backRoom, roomLens } from './backroom.mjs?v=148';
+import { backRoom, roomLens } from './backroom.mjs?v=152';
 
 const tau=2*Math.PI;
 function spectators(table=null){
@@ -1792,7 +1792,7 @@ export function terrace(scene){
     book(film?'palace':small?'':house);
     active=film||live||host.id==='leg-reaction'||host.classList.contains('walk-on');
     if(film&&!uniforms.rafters.value&&!reduced.matches){
-      uniforms.rafters.value=new T.TextureLoader().load('./assets/matchroom/arena.webp?v=148');
+      uniforms.rafters.value=new T.TextureLoader().load('./assets/matchroom/arena.webp?v=152');
     }
     // Club and pub throws keep their low back tables. At large
     // venues put the bank of seats just below the hand at address.
@@ -1883,12 +1883,14 @@ export function terrace(scene){
     const w=Math.max(1,Math.round(h*aspect));
     // On reduced motion, the reverse remains a still. Reuse that view
     // until the lens, viewport, context or room changes.
+    if(!watching){
+      // Detach the old framebuffer before restoring this renderer.
+      // The same target may be resized on the next orientation change.
+      gl.domElement.addEventListener('webglcontextlost',()=>{target.dispose();still=null;});
+      watching=true;
+    }
     if(reduced.matches&&(film||local&&live)){
       camera.updateMatrixWorld();
-      if(!watching){
-        gl.domElement.addEventListener('webglcontextrestored',()=>{still=null;});
-        watching=true;
-      }
       if(still&&target.width===w&&target.height===h&&
          still.floor===floor&&still.eye.equals(camera.matrixWorld)&&still.glass.equals(camera.projectionMatrix))return;
       still={floor,eye:camera.matrixWorld.clone(),glass:camera.projectionMatrix.clone()};

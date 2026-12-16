@@ -1,10 +1,10 @@
 // The same connected mesh runs from the wrist to all five fingertips.
 // Four jointed fingers and an opposed thumb have independent axes.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import {actionFor} from '../game/actions.mjs?v=148';
-import {palm} from './anatomy.mjs?v=148';
-import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=148';
-import {rays,digits,bones} from './digits.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {actionFor} from '../game/actions.mjs?v=152';
+import {palm} from './anatomy.mjs?v=152';
+import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=152';
+import {rays,digits,bones} from './digits.mjs?v=152';
 const V=(...xyz)=>new T.Vector3(...xyz);
 const ease=x=>{const t=sat(x);return t*t*(3-2*t);};
 export const seat=[27.82,5.27,-6.19];
@@ -828,10 +828,34 @@ function contactLight(material,finish,rigs,sign,leather,holding){
   };
 }
 
+// Pinch the stud above the moving bow obliquely, with the ball of
+// the thumb behind the index. Pencil and token grips keep their
+// original straight pinch across the same point in the hand.
+const watchGrip={...actions,watch:[
+  [-6.237,-22.47,67.511,49.233,10.686],
+  actions.watch[1],actions.watch[2],actions.watch[3],
+  [17.18,20.238,24.141,7.994,126.444]
+]};
+
+// Resting angles of the unladen fingers, relative to the fitted grip.
+// The first three holds use the centre ring. A quick action leads with
+// its outer fingers, and a rear grip leaves the little finger further out.
+const lowRest={turn:3,ring:[-3,7,-5,9,-1.5],little:[-3,6,-13,-5,2]};
+const highRest={turn:9,ring:[-2,9,-6,5,2],little:[-4,8,-18,-7,4]};
+const pushRest={turn:6,ring:[-3,6,-5,7,-2],little:[-2,4,-8,-2,3]};
+const quickRest={turn:-2,ring:[-2,3,-3,2,1],little:[-1,6,-7,-3,2]};
+const rearRest={turn:3,ring:[-7,7,-7,4,1],little:[-5,7,-14,-5,6]};
+export function gripRest({type,set}){
+  if(type==='hold'&&set<=3)return set<=0?lowRest:highRest;
+  if(type==='push')return pushRest;
+  return type==='fast'||type==='kick'||type==='check'?quickRest:rearRest;
+}
+
 export function fingers(parent,p,sign,finish){
   const {count,pose,plates,data,ctrl,faces}=targetPoses(p.id==='oche');
   const rigs=digits.map((_,i)=>bones(i));
-  const action=actionFor(p.id);
+  const poses=p.id==='dot'||p.id==='lex'?watchGrip:actions;
+  const action=actionFor(p.id),resting=gripRest(action);
   const direct=action.type==='fast'||action.type==='push'||action.set<=3;
   const spread={check:.64,lob:.35,dip:.3,fast:.54,kick:.64,hold:.21,push:.48}[action.type]||0;
   const geo=new T.BufferGeometry();
@@ -943,7 +967,7 @@ export function fingers(parent,p,sign,finish){
   function mix(list,free=0,unwind=0,openThumb=0,roll){
     for(let i=0;i<5;i++)goal[i].fill(0);
     for(let n=0;n<list.length;n+=2){
-      const src=actions[list[n]],w=list[n+1];
+      const src=poses[list[n]],w=list[n+1];
       if(!w)continue;
       for(let i=0;i<5;i++)for(let j=0;j<5;j++)goal[i][j]+=src[i][j]*w;
     }
@@ -972,13 +996,13 @@ export function fingers(parent,p,sign,finish){
     // Give the thumb pad a little extra room while the barrel is
     // sliding away, before the thumb falls into the follow-through.
     if(openThumb)goal[4][1]+=2.61*openThumb*(1-openThumb);
-    const pressure=roll?.(goal,p.id==='rory',direct,spread,action.type);
+    const pressure=roll?.(goal,p.id==='rory',direct,spread,action.type,resting,p.id==='kit');
     apply(goal,pressure);
   }
   function take(key,relax=0){
     if(!actions[key])throw new TypeError('Unknown hand pose '+key);
     if(relax)mix([key,1-relax,'fist',.23*relax,'grip',.77*relax]);
-    else apply(actions[key]);
+    else apply(poses[key]);
   }
   function present(reach,release,empty,fall=0,feed=0,slide=0){
     // The little finger curls first as the other hand pulls away.
@@ -1041,6 +1065,16 @@ export function fingers(parent,p,sign,finish){
   const angle=i=>Math.atan2(position.getZ(i)/5.88,position.getY(i)/7.33);
   mesh.userData.wrist=wrist.sort((a,b)=>(angle(a)+Math.PI*2+.001)%(Math.PI*2)-(angle(b)+Math.PI*2+.001)%(Math.PI*2));
   return {mesh,take,offer:present,bend:apply,joints:rigs.map(r=>r.joints),
+    // Both palms are empty by the end of the review. Carry the
+    // joint angles, so even a fist closes through a natural arc.
+    fromRelease(){
+      const loose=angles.map(row=>row.slice());
+      return weight=>{
+        for(let i=0;i<5;i++)for(let j=0;j<5;j++)
+          goal[i][j]=angles[i][j]+weight*(loose[i][j]-angles[i][j]);
+        apply(goal);
+      };
+    },
     act(open=0,curl=0,pointer=0,hook=0,thumb=0,victory=0,clasp=0,release=0,finish=0,collect=0,free=0,early=0,roll){
       const gesture=p.id!=='oche'&&!roll&&!clasp&&!release&&!finish&&!collect&&!early&&!free;
       let weight=1;
@@ -1099,26 +1133,25 @@ const lifted=[
   [30,37,41,17,125]
 ];
 const fold=[
-  [3,-1,25,16,2],
-  [1,6,39,26,2],
-  [-2,15,48,34,1],
-  [-3.5,21,54,38,-1],
+  [3,-3,17,11,2],
+  [1,5,29,17,2],
+  [-3,12,37,20,1],
+  [-7,16,42,24,-1],
   [16.5,23.7,29,14,125]
 ];
-// After the snap the index traces the flight. The fingers on the
-// outside of the hand curl back first, followed by the middle.
-// A long drive leaves the first two fingers leading. In a wristier
-// delivery the middle finger recoils with the ring and little fingers.
+// The index traces the flight as the wrist falls. The remaining
+// fingers trail from the knuckles, still soft at the last joint.
+// On a drive the middle finger follows the index further out.
 // Spread, flexion at the knuckle, the two finger joints and axial roll.
 const pair=[
-  [5,-5,6.5,4,1], [1,-3,18,10,2],[-3.8,9,37,19,-1],[-7,12,47,27,-2],[35,17,23,13,120]
+  [5,-3,6.5,4,1], [1,-2,18,8,2],[-4,11,28,13,-1],[-10,16,35,16,-3],[35,17,23,13,120]
 ];
 const point=[
-  [7,-4,9,5,1], [2.4,18,46,29,2],[-3,22,57,36,-1],[-5,27,65,45,-2],[28,21,28,15,123]
+  [8,-5,7,3,1], [1,-7,31,10,2], [-5,4,40,14,1], [-15,22,45,16,-4], [28,21,28,15,123]
 ];
 const trace=[
-  [6,-5,8,4,1], [2.5,6,29,18,3],
-  [-2.7,16,46,20,3], [-7,23,60,28,-3], [29,21,26,15,123]
+  [6,-3,8,4,1], [2,7,22,10,3],
+  [-4,10,31.5,12,3], [-11,21,37,14,-5], [29,21,26,15,123]
 ];
 // Start lifting, reach full extension, begin folding. Times are relative
 // to separation. Only the two unladen fingers can move before zero.
@@ -1159,6 +1192,9 @@ const centreSlide=[
 // On the wider barrel the thumb rolls forward onto its shoulder
 // as the dart seats. The index stays on the rear ring.
 const shoulderThumb=[-7.53,-2.72,-2.9,-7.67,-18.57];
+// On Kit's turning grip the thumb comes forward two rings, then
+// rolls back opposite the index as the wrist comes through.
+const turningThumb=[0.968,0.646,5.869,2.243,-22.576];
 const shoulderGrip=[
   [0,1.95,2.83,.32],[.05,2.779,2.701,.657],[.15,3.387,2.667,2.072],
   [.22,3.562,2.693,2.837],[.32,3.97,2.69,3.342],[.4,4.004,2.62,3.404],
@@ -1180,12 +1216,12 @@ export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
   const settled=ease((clock-.058)/.087);
   const reach=held?0:.31*ease(reset/.75)*ease(Math.sqrt((1-reset)/.026));
   const loose=ease(clock/.031)*(1-reset);
-  const guide=ease((clock-.047)/.051)*(1-ease((clock-.163)/.12))*(1-reset);
+  const guide=ease((clock-.029)/.049)*(1-ease((clock-.163)/.12))*(1-reset);
   // Follow the same slide as the barrel in exchange(). The correction
   // below rounds the paths of the pads as they roll onto the ridges.
   const seated=1-ease((reset-.17)/.67);
   const weight=(held?seated:1)*(1-ease((clock-.04)/.05));
-  function roll(goal,shoulderPop,direct,spread=0,type){
+  function roll(goal,shoulderPop,direct,spread=0,type,resting,spin){
     const grip=direct?centreGrip:rearGrip;
     const slide=held?4*seated*(1-seated):0;
     const liftOff=ease(clock/.0017)*(1-ease((clock-.0017)/.007));
@@ -1219,9 +1255,19 @@ export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
         row[2]+=hang*(i===2?4+4*s:11+3*s);
         row[3]+=hang*(i===2?1:7);
         if(i===3)row[4]+=1.2*hang;
+        // As the barrel seats, curl the free pair independently.
+        // Unwind the shorter finger first on the forward stroke.
+        const turn=(broad?.33:1)*weight*ease((.52-reset)/.42)*(1-ease((clock+(i===3?.138:.119))/.096));
+        const offset=i===3?resting.little:resting.ring;
+        for(let j=0;j<5;j++)row[j]+=turn*offset[j];
       }
       // Rory drops the shoulder as the dart passes the knuckles.
       if(i<4)row[1]-=flick;
+    }
+    if(spin){
+      const swivel=weight*ease(1-reset/.17)*(1-ease((clock+.148)/.122));
+      for(let j=0;j<5;j++)goal[4][j]+=swivel*turningThumb[j];
+      goal[4][1]+=.024*swivel*(ritual?.barrel||0);
     }
     if(ritual?.barrel){
       const turns=direct?centreTurn:rearTurn;
@@ -1239,6 +1285,12 @@ export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
         const q=goal[i];
         for(let j=0;j<5;j++)q[j]+=(finish[i][j]-q[j])*guide;
       }
+      // The middle pair keep reaching as the wrist drops. Let the
+      // shorter finger fold at its base, especially on a wristy throw.
+      const fall=guide*ease((clock-.061)/.063)*(finish===point?1:finish===trace?.6:0);
+      goal[1][1]-=1.5*fall;
+      goal[2][1]-=4*fall;
+      goal[3][1]+=3.5*fall;
     }
     if(slide){
       goal[0][2]+=slide*(direct?1.43:.53);

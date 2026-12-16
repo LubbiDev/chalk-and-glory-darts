@@ -518,8 +518,98 @@ export function playContact(ctx,target,kind,x,variation=0,pickup=null){
   });
   // A dart grazes its neighbour just before it seats. The two hits
   // arrive from the same point on the board, inside a single frame.
-  if(pickup)return play(ctx,b,pickup.input,{time:metal?.003:0,level:pickup.trim*(metal?.83:1.05),rate:1+variation*.023});
+  if(pickup)return play(ctx,b,pickup.input,{time:metal?.003:0,pan:pickup.pan,level:pickup.trim*(metal?.83:1.05),rate:1+variation*.023});
   return play(ctx,b,target,{time:metal?.007:.012,level:metal?.84:1,pan:Math.max(-.7,Math.min(.7,x*.33)),rate:1+variation*.023});
+}
+
+// The wall, backboard and compressed sisal ring for different lengths
+// after the same short pressure pulse. Settling grain keeps exciting the
+// faster modes for a few milliseconds as the point runs out of travel.
+function homeFace(ctx,take){
+  return material(ctx,'home-'+take,.174,(x,s,noise)=>{
+    const {exp,sin,cos,min,abs,tanh}=Math;
+    const mode=(hz,loss)=>{
+      const f=TAU*hz/s,d=exp(-loss/s),a=2*d*cos(f),b=d*d,c=sin(f);
+      let last=0,before=0;
+      return drive=>{
+        const next=a*last-b*before+drive*c;
+        before=last;last=next;
+        return next;
+      };
+    };
+    const wall=mode(156+8*noise(),49),box=mode(382+52*noise(),65);
+    const back=mode(532+51*noise(),91),face=mode(766+84*noise(),137);
+    const bar=mode(258+14*noise(),62),brass=mode(1178+114*noise(),162);
+    const tap=mode(2505+353*noise(),178),point=mode(3711+510*noise(),183);
+    const depth=.0046+.00197*noise(),seat=Math.round(depth*s),pin=.00081+.00027*noise();
+    const bracket=depth+.0104+.0045*noise(),weight=.72+.21*noise();
+    let low=0,mid=0,body=0,air=0,felt=0,drift=0;
+    for(let i=0;i<x.length;i++){
+      const t=i/s,n=noise(),u=TAU*t,late=t-bracket;
+      mid+=.53*(n-mid);low+=.164*(n-low);body+=.036*(n-body);felt+=.14*(low-felt);
+      const bite=exp(-abs(t-pin)*843)+.56*exp(-abs(t-depth)*926);
+      const tip=(.19*(n-mid)+.35*(mid-low))*bite;
+      const steel=.008*tap(n*bite)+.005*point(n*bite);
+      const press=exp(-abs(t-depth)*(t<depth?386:81));
+      const grain=.95+.21*sin(u*169)+.24*sin(u*86);
+      const rub=(1.09*(low-body)+.31*(mid-low)+.64*felt)*grain*press;
+      const knock=exp(-abs(late)*(late<0?412:135));
+      const strike=i===seat?1:0,drive=strike+.104*n*press;
+      const load=drive+weight*.102*n*knock;
+      const mount=.152*wall(.23*load+.77*strike)+.159*box(load)+.137*back(load)+
+        .086*face(drive)+.112*bar(load)+.036*brass(drive);
+      // Close walls and a low ceiling, with early returns at 6–33 ms.
+      air+=.32*(x[i-157]||0)-.51*air;
+      const early=air*.33-.115*(x[i-252]||0)+.092*(x[i-426]||0)
+        -.074*(x[i-313]||0)+.062*(x[i-613]||0)+.042*(x[i-798]||0);
+      const pressure=tanh(1.61*(tip+steel+rub+mount+(.61*low+.44*felt)*knock)+early);
+      drift+=.021*(pressure-drift);
+      x[i]=min(1,i/6,(x.length-1-i)/217)*(pressure-drift);
+    }
+  },5809+9361*take);
+}
+
+// A single wall bracket and a rug. The short grip cues still mark the
+// timing window. Closing this feed also silences pending bounces.
+export function homeBoard(ctx,master){
+  const bus=ctx.createGain();
+  bus.gain.value=.88;
+  bus.connect(master);
+  let hand=0,land=0;
+  const rates=[1.023,.987,.956,1.041,.998,.976,1.009];
+  const side=x=>Math.max(-.13,Math.min(.13,x*.09));
+  return {
+    bus,
+    close(){bus.gain.setTargetAtTime(0,ctx.currentTime,.008);},
+    hold(pan){play(ctx,atLine(ctx,'lock',hand%3),bus,{rate:[.86,.93,.98][hand%3],level:.46,pan});},
+    tick(pan,sweet,late){
+      play(ctx,atLine(ctx,'lift',0),bus,{start:.011,length:.048,attack:.003,fade:.017,
+        rate:late?.53:sweet?1.15:.79,level:sweet?.73:.46,pan:pan*.61});
+    },
+    release(pan){
+      hand=(hand+1)%42;
+      play(ctx,foley(ctx,'release',hand%7),bus,{rate:[1.03,.955,1.11,.92,1.07,.987][hand%6],
+        level:.34,pan:pan*.61,attack:.007});
+      play(ctx,atLine(ctx,'lift',hand%3),bus,{rate:1.07,level:.41,pan});
+    },
+    strike(x){
+      // Keep contact just ahead of the point. Never encode ring or score.
+      land=(land+1)%56;
+      play(ctx,homeFace(ctx,land%8),bus,{time:.007,rate:rates[land%7],pan:side(x),level:.964});
+    },
+    graze(kind,x){
+      playContact(ctx,bus,kind,x,land%5-2,{input:bus,trim:1.05,pan:side(x)});
+    },
+    wire(bounce){
+      if(!bounce)return;
+      const rate=rates[hand%7],flick=foley(ctx,'wire');
+      play(ctx,flick,bus,{level:.91,rate});
+      play(ctx,homeFace(ctx,hand%8),bus,{time:.005,level:.51,rate:1.12*rate});
+      // The shaft lands on carpet and the point follows. No second clang.
+      play(ctx,filmFoley(ctx,'step',rate),bus,{time:.37+.019*rate,pan:.13,rate:1.97*rate,level:.48});
+      play(ctx,flick,bus,{time:.429,pan:.15,rate:.88*rate,level:.157});
+    }
+  };
 }
 
 // At the line the hand is almost against the microphone. Small dry

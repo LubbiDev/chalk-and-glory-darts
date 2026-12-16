@@ -1,8 +1,8 @@
-import {createFoyer} from './foyer.mjs?v=148';
-import {recallPhase} from '../game/transfer.mjs?v=148';
-import {scalps,rivalCount} from '../game/exhibition.mjs?v=148';
-import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=148';
-import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=148';
+import {createFoyer} from './foyer.mjs?v=152';
+import {recallPhase} from '../game/transfer.mjs?v=152';
+import {scalps} from '../game/exhibition.mjs?v=152';
+import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=152';
+import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=152';
 
 const byId = id => document.getElementById(id);
 const button = (action, text, style = '') => '<button class="'+style+'" data-room="'+action+'">'+text+'</button>';
@@ -30,7 +30,7 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
     const check=mastery.data.checks;
     const waiting=check.base&&!check.week&&recallPhase(check).ready;
     progress.textContent=recalls||waiting?'Recall ready':stars?stars+' ★ earned':catalogue;
-    byId('home-cup').textContent=wins?wins+' / 8 in Cup':rivalCount+' rivals & Cup';
+    byId('home-cup').textContent=wins?wins+' / 8 in Cup':'Films & Cup';
     byId('club-record').textContent = stats.played ? stats.wins+(stats.wins === 1 ? ' win' : ' wins')+'  ·  '+stats.played+(stats.played === 1 ? ' match' : ' matches') : 'Two-dart finishes';
   }
   function show(where, focus='career') {
@@ -236,7 +236,10 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
       if (e.key === 'Enter' && !e.repeat && e.target.tagName!=='BUTTON') {e.preventDefault();action(cover.defaultAction());}
       if (['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key)){
         const modes=[...lobby.querySelectorAll('.tour-tiles button')];
-        const columns=getComputedStyle(lobby.querySelector('.tour-tiles')).gridTemplateColumns.split(' ').length;
+        // Hover lifts a tile by 5px. Count the buttons crossing the first
+        // tile’s midline so both rows stay aligned with a stationary mouse.
+        const first=modes[0].getBoundingClientRect(),mid=first.top+first.height/2;
+        const columns=modes.filter(b=>b.getBoundingClientRect().top<mid).length;
         const i=modes.indexOf(e.target), step=['ArrowDown','ArrowUp'].includes(e.key)&&columns<modes.length?columns:1;
         const j=i<0?0:(i+(['ArrowRight','ArrowDown'].includes(e.key)?step:-step)+modes.length)%modes.length;
         e.preventDefault();modes[j].focus();

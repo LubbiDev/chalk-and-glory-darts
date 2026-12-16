@@ -1,9 +1,9 @@
 // A two-shot driven entirely by the line clock. The caller owns playback,
 // mounting, sizing and replays. No controls or timers live in the set.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import {announcer} from './booth-cast.mjs?v=148';
-import {direct} from './booth-action.mjs?v=148';
-import {furniture,pencil,nib} from './booth-set.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {announcer} from './booth-cast.mjs?v=152';
+import {direct} from './booth-action.mjs?v=152';
+import {furniture,pencil,nib} from './booth-set.mjs?v=152';
 
 function stage(scene){
   scene.background=new T.Color('#061c22');
@@ -53,14 +53,14 @@ export function createBooth(){
   let disposed=false;
   const atlas={map:{value:null},amount:{value:0}};
   const faces=new Promise(resolve=>{
-    const texture=images.load('./assets/matchroom/booth/pair.webp?v=148',()=>{
+    const texture=images.load('./assets/matchroom/booth/pair.webp?v=152',()=>{
       atlas.amount.value=1;resolve(true);
     },null,()=>resolve(false));
     texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
     atlas.map.value=texture;
   });
   const venue=new Promise(resolve=>{
-    const texture=images.load('./assets/matchroom/booth/gallery.webp?v=148',()=>{
+    const texture=images.load('./assets/matchroom/booth/gallery.webp?v=152',()=>{
       hall.visible=true;resolve(true);
     },null,()=>resolve(false));
     texture.colorSpace=T.SRGBColorSpace;

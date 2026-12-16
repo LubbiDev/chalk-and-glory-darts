@@ -1,9 +1,9 @@
-import {rivalById} from '../game/circuit.mjs?v=148';
-import {nextAct,scalps} from '../game/exhibition.mjs?v=148';
-import {eventFor,fixtureGame,tourState} from '../game/season.mjs?v=148';
-import {stations,rooms,homeRival} from './club.mjs?v=148';
-import {savedVisit} from './interval.mjs?v=148';
-import {venueScene} from './campaign.mjs?v=148';
+import {rivalById} from '../game/circuit.mjs?v=152';
+import {nextAct,scalps} from '../game/exhibition.mjs?v=152';
+import {eventFor,fixtureGame,tourState} from '../game/season.mjs?v=152';
+import {stations,rooms,homeRival} from './club.mjs?v=152';
+import {savedVisit} from './interval.mjs?v=152';
+import {venueScene} from './campaign.mjs?v=152';
 
 const leagueName=(q,e)=>[e.date||e.month,e.venue||'World Tour'].join('  /  ');
 const rivalName=r=>r.name.replaceAll('"','');
@@ -52,6 +52,14 @@ function feature(mode,mastery){
     if(q)return fixture(q);
     return {place:'tour',key:'Career  /  World Tour',title:'Road to the Palace',score:'53 dates  ·  5 divisions',
       copy:'Play a full season or take the short tour. Earn your place at Alexandra Palace.'};
+  }
+  if(mode==='free'){
+    return {place:'home',key:'Free Throw  /  Home board',title:'At your own pace',score:'Solo  ·  Against a bot  ·  Two players',
+      copy:'Throw freely, practise doubles and finishes, or take on a rival in Blacks & Whites.'};
+  }
+  if(mode==='board'){
+    return {place:'pub',key:'Real Board  /  Scorekeeper',title:'Bring your own darts',score:'You throw  ·  We count',
+      copy:'Play on your physical board. Mark one dart at a time or enter a whole visit.'};
   }
   if(mode==='events'){
     return {place:'entrance',rv:rivalById('dot'),key:'Club Nights  /  Deciders',title:'Against the clock',
@@ -184,13 +192,14 @@ export function createFoyer({lobby,mastery,intervals,portrait,reduce}){
       if(visible())timer=setTimeout(()=>cue(data),mode?125:90);
     }
   }
-  const onKey=()=>document.activeElement?.closest('.tour-tiles button:focus-visible')?.dataset.room||'';
+  // A gamepad can take over after a click without matching :focus-visible.
+  const onKey=()=>document.activeElement?.closest('.tour-tiles button:focus-visible,.using-pad .tour-tiles button')?.dataset.room||'';
   nav.addEventListener('pointerover',e=>{
     const tab=e.target.closest('button')?.dataset.room;
     if(tab&&tab!==preview&&e.pointerType==='mouse'&&visible())paint(tab);
   });
   nav.addEventListener('pointerleave',()=>{if(preview)paint(onKey());});
-  nav.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&visible())paint(e.target.dataset.room);});
+  nav.addEventListener('focusin',()=>{const tab=onKey();if(tab&&visible())paint(tab);});
   nav.addEventListener('focusout',e=>{if(preview&&!nav.contains(e.relatedTarget))paint();});
   function refresh(){if(visible())paint(onKey());else stop();}
   // A dialog may borrow the stage camera. Always give it the entire

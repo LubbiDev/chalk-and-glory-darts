@@ -1,10 +1,10 @@
-import { createCoverLens } from './cover-view.mjs?v=148';
-import { createVisitLens } from './visit-lens.mjs?v=148';
-import { openPlayMiss } from './play-miss.mjs?v=148';
-import { bedValue } from '../engine.mjs?v=148';
+import { createCoverLens } from './cover-view.mjs?v=152';
+import { createVisitLens } from './visit-lens.mjs?v=152';
+import { openPlayMiss } from './play-miss.mjs?v=152';
+import { bedValue } from '../engine.mjs?v=152';
 import { tableNumbers, callsPerRound, beginTable, currentCall, recordCall, tableReport,
   coverTargets, chooseCover, showPair, pairTotal, leaveCall,
-  answerFor, calculation, correction, method, ladder, threeTrebles } from '../game/treble-table.mjs?v=148';
+  answerFor, calculation, correction, method, ladder, threeTrebles } from '../game/treble-table.mjs?v=152';
 
 const button=(key,text,extra='')=>`<button type="button" data-tt="${key}" ${extra}>${text}</button>`;
 const visit=q=>q.beds.reduce((sum,b)=>sum+bedValue(b),0);

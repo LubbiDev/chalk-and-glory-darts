@@ -1,4 +1,4 @@
-import { OCHE_DRAW_PAUSE_THRESHOLD } from '../engine.mjs?v=148';
+import { OCHE_DRAW_PAUSE_THRESHOLD } from '../engine.mjs?v=152';
 
 // A finger starting in the middle of the puck reaches the line at the
 // exact point that the draw changes phase. Cap travel on a tall monitor.
@@ -40,6 +40,24 @@ export function groupForDelivery(focus,style) {
 export function openingPhase(direction=0,travel=.5){
   const distance=1.86+.36*travel;
   return direction<.5?-distance:Math.PI-distance;
+}
+
+// Change the speed about the displayed position. Reset on a new draw,
+// including a cancelled stroke with the same finger still on the pad.
+export function cueClock(o,age,rate){
+  if(o.cueEpoch!==o.swayEpoch||o.cueRate===undefined){
+    o.cueOffset=0;o.cueEpoch=o.swayEpoch;o.cueRate=rate;
+  }else if(o.cueRate!==rate){
+    o.cueOffset+=(o.cueRate-rate)*age;
+    o.cueRate=rate;
+  }
+  return Math.max(0,age*rate+o.cueOffset);
+}
+
+// Scale the time to the turn only after applying the usual lower limit.
+// This keeps the warm-up exactly twice as long even on a fast draw.
+export function timedPeriod(base,windowMult,draw,arc,rate=1){
+  return Math.max(.36,base*windowMult*draw*arc)/rate;
 }
 
 // Hold the cadence fixed once the line is locked. Evaluate against the
@@ -138,6 +156,26 @@ export function lastGaugeFrame(frames, stamp, maxAge=150) {
     if(f.at<=stamp)return stamp-f.at<=maxAge?f:null;
   }
   return null;
+}
+
+// Describe only a movement the player could see in practice. A left
+// miss might be on the approach OR the way out. Reversals, missing
+// frames and deliberate horizontal trim don't justify a timing tip.
+export function pressMotion(frames,frame,stamp){
+  if(!frame||!frames||stamp<frame.at||stamp-frame.at>70||Math.abs(frame.u)>.61)return null;
+  const i=frames.indexOf(frame),a=frames[i-2],b=frames[i-1];
+  if(!a||!b)return null;
+  const last=frame.at-b.at,prior=b.at-a.at;
+  if(Math.min(last,prior)<3||Math.max(last,prior)>75)return null;
+  const v=(frame.u-b.u)/last,w=(b.u-a.u)/prior;
+  if(v*w<=0||Math.min(Math.abs(v),Math.abs(w))<.00025)return null;
+  return v*frame.u<0?'early':'late';
+}
+export function lineLesson(read,actual,hSweet){
+  if(!read||!Number.isFinite(actual)||!Number.isFinite(read.u)||Math.abs(actual)<=hSweet)return null;
+  if(Math.abs(read.u)<=hSweet)return 'trim';
+  if(Math.abs(read.u-actual)>.01)return null;
+  return read.motion;
 }
 
 // Use the most recent complete timed sweep visible at lift. Both the

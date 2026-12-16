@@ -1,6 +1,6 @@
 import {
   areas, practiceFor, stations, recallPhase, roundQuestions, stationQuestion, assess, recordAnswer, total
-} from '../game/transfer.mjs?v=148';
+} from '../game/transfer.mjs?v=152';
 
 const btn=(id,title,attrs='')=>`<button type="button" data-test="${id}" ${attrs}>${title}</button>`;
 const main='class="sc-go"';
@@ -15,6 +15,8 @@ const date=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',
 const status=c=>{
   if(!c.base)return 'Start with six calls. Come back in a day, then a week, for different problems.';
   const p=recallPhase(c);
+  if(c.answers.length&&p.ready&&!recallPhase(c,c.startedAt).ready)
+    return 'Finish the extra check first. '+p.label+' is ready next.';
   if(p.key==='latest')return 'Recall checks complete. Try six new calls whenever you like.';
   return p.label+(p.ready?' is ready. The questions have changed.':' opens '+date(p.at)+'. Extra rounds keep your original result.');
 };

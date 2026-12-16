@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import {shoulder,creaseField} from './drape.mjs?v=148';
-import {sat,poseNormals} from './form.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {shoulder,creaseField} from './drape.mjs?v=152';
+import {sat,poseNormals} from './form.mjs?v=152';
 
 // Continue the bend in the first centimetres of the palm instead of
 // forcing the entire wrist turn into the narrow strip above a bracelet.
@@ -443,7 +443,9 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const border=hand.userData.wrist;
   const last=(rows.length-1)*n;
   const at=new T.BufferAttribute(new Float32Array((last+border.length)*3),3).setUsage(T.DynamicDrawUsage);
-  const rgb=[],uv=[],faces=[],base=[],textile=[],bias=[];
+  const rgb=[],uv=[],faces=[],textile=[];
+  // Rest coordinates and hem tilt, followed by both fold coefficients.
+  const base=new Float64Array(at.count*6);
   const panel=['ice','pearl','ivy','flo','rory'].includes(id);
   const patterned=['kit','sal','vera','ivy','chip','marge','rory','dino','nell','basil','flo','gus','vito','rhea','pearl','ice'].includes(id);
   const v=new T.Vector3(),q=new T.Quaternion(),unit=new T.Vector3(1,0,0);
@@ -481,6 +483,24 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
       taper:volume*soft(x-84.5,7.61),ball:.77*volume*soft(x-95.5,13.4),curve:volume*soft(x-58,11.28)
     };
     const sculpt=shape*(1-bandEnd*ramp((x-81)/29));
+    // The tip of the elbow is just above the hinge. Build its pressure
+    // profile and the opposing flexor and extensor slopes once per ring.
+    // A turned-up sleeve covers the crease. A bracelet fixes the wrist.
+    if(sculpt&&x<125&&(short||x>74)){
+      const edge=short?1:.69*ramp((x-74)/13);
+      const amount=edge*sculpt*ramp((125-x)/17)*(p.fit.heavy?1:.68);
+      const triceps=soft(x-58.6,8.93),crease=soft(x-75.4,6.47);
+      const hollow=soft(x-71.78,4.24),notch=soft(x-82.4,5.81);
+      const crest=soft(x-91.37,12.33),taper=soft(x-106.12,11.31);
+      item.landmark={
+        point:amount*4.91*soft(x-74.39,4.82),
+        ulna:amount*(.93*triceps+2.67*crest+1.51*taper),
+        press:amount*(.83*crease+1.12*taper-.78*crest),
+        fold:amount*1.43*hollow,
+        width:amount*(1.02*crease-.69*hollow-1.23*notch-.53*crest-1.39*taper),
+        radius:amount*(1.21*crest-.31*taper)
+      };
+    }
     const cut=definition*sculpt;
     // Carry the upper forearm mass further down its taper. The dip below
     // the elbow cast a second silhouette when seen along the radius.
@@ -565,7 +585,6 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
         }
         folds[0]*=weight;folds[1]*=weight;
       }
-      bias.push(folds);
       // Carry the two long forearm masses across the twist. The thumb
       // side fills earlier, the thin ridge of the ulna runs to the cuff.
       const ext=sn*side,arc=angle*side+.018*(x-79);
@@ -662,7 +681,9 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
       else if(patterned){
         textile.push(.5+.247*side+.106*(1-4*Math.min(i,n-i)/n),id==='rhea'?.032:panel?Math.min(.092,.075-.0016*x):.73-x*.0091);
       }
-      base.push([X,Y,Z,hem]);
+      const restAt=(j*n+i)*6;
+      base[restAt]=X;base[restAt+1]=Y;base[restAt+2]=Z;base[restAt+3]=hem;
+      if(folds){base[restAt+4]=folds[0];base[restAt+5]=folds[1];}
       if(j){
         const u=j*n+i,t=j*n+(i+1)%n;
         faces.push(u-n,t-n,u,t-n,t,u);
@@ -673,7 +694,8 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const handPoint=hand.geometry.attributes.position;
   for(const [i,ix] of border.entries()){
     const y=handPoint.getY(ix),z=handPoint.getZ(ix);
-    base.push([139,y,z,0]);bias.push(null);
+    const restAt=(last+i)*6;
+    base[restAt]=139;base[restAt+1]=y;base[restAt+2]=z;
     rgb.push(handSkin.getX(ix),handSkin.getY(ix),handSkin.getZ(ix));
     uv.push(i*2*Math.PI/border.length,139,5);
     if(patterned)textile.push(0,0);
@@ -930,7 +952,14 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     const unwind=bareArm?Math.max(ramp((.97-spin.w)/.46)*flexion,ramp((angle-2.32)/.36)):0;
     const deepBend=bareArm?ramp((angle-1.9)/.52):0;
     const spread=short?19*unwind:0;
-    const twistSpan=suit?30:39+spread+(band?0:11)*unwind;
+    // At a full tuck the other hand may support the elbow. Preserve
+    // the contact at that reach while the forearm turns into the palm.
+    const support=1-ramp((angle-2.32)/.274),load=flexion*support;
+    const bulge=side*tension*support*(.42+.58*flexion);
+    const tipX=.595*Math.sin(.46*angle),tipY=.27+.74*Math.cos(.38*angle);
+    const stretch=1-ramp((angle-.56)/1.14);
+    const spanBias=bareArm&&!band?8.1*load*(1-unwind):0;
+    const twistSpan=suit?30:39+spread+(band?0:11)*unwind+spanBias;
     // Interpolate rotation over the forearm so pronation is not
     // concentrated at the wrist crease. The hand and the sleeve keep
     // their world anchors, including when pinching the pocket watch.
@@ -938,7 +967,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     const span=35.64,limit=(span-3.15)/tangent;
     const sleeveArc=Math.min(span-9.02,10.76+13.18*tangent);
     const skinArc=Math.min(span-10.6,3.11+9.23*tangent);
-    for(const [j,{x,type,shape=0,elbow}] of rows.entries()){
+    for(const [j,{x,type,shape=0,elbow,landmark}] of rows.entries()){
       const arcStart=9.02+1.58*shape,arcSpan=sleeveArc+(skinArc-sleeveArc)*shape;
       const outerRadius=shape*(p.fit.heavy?.43:-1.94);
       const cloth=type===4||type===7;
@@ -960,32 +989,37 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
         rolled||x< -14||x> -5?0:suit?.34*soft(x+8.41,.86):
         short?.21*soft(x+7.42,.93)-.19*soft(x+9.13,.98)+.08*soft(x+10.81,.93):
         .44*soft(x+7.66,.83)-.11*soft(x+8.81,.72)-.09*soft(x+6.17,.74);
-      const stop=x===139?base.length:(j+1)*n;
+      // All points on one ring share the cuff's compression profile.
+      let pinch=0;
+      if(p.fit.tailored&&x>20&&x<=length+.25){
+        const tuck=soft(x-length+4,7.36);
+        const crease=soft(x-length+9,3.61)-soft(x-length+14,4.71);
+        pinch=-.037*tuck*flexion-.033*crease*lift;
+      }
+      const stop=x===139?at.count:(j+1)*n;
       for(let i=j*n;i<stop;i++){
-        const [axial,Y,Z,hem]=base[i];
-        const fold=bias[i],section=sleeveBase[i%n];
+        const restAt=i*6,axial=base[restAt],Y=base[restAt+1],Z=base[restAt+2],hem=base[restAt+3];
+        const section=sleeveBase[i%n];
         const X=axial+hem*section.cut;
         let gain=1+(cloth?hem*section.ease/18:0);
-        if(fold){
+        if(base[restAt+4]||base[restAt+5]){
           if(player){
             const pressure=x>52?section.tension:reach;
             const taut=short?1-.77*section.crown:1;
-            gain+=(fold[0]+fold[1]*pressure)*(.91+.29*section.tension)*taut;
+            gain+=(base[restAt+4]+base[restAt+5]*pressure)*(.91+.29*section.tension)*taut;
           }
           else{
             const dot=(Y*pull.y+Z*pull.z)*.053;
             const inner=ramp(.59+.53*dot);
             const strain=(.083+.917*inner)*posePress;
-            gain+=(fold[0]+fold[1]*strain)*(suit?.056:.042);
+            gain+=(base[restAt+4]+base[restAt+5]*strain)*(suit?.056:.042);
           }
         }
-        if(p.fit.tailored&&x>20&&x<=length+.25){
+        if(pinch){
           // The cuff flattens over a bent biceps and bunches in the
           // armpit. Keep its skin boundary on the same oval.
           const inner=(Y*pull.y+Z*pull.z)/21;
-          const tuck=soft(x-length+4,7.36);
-          const crease=soft(x-length+9,3.61)-soft(x-length+14,4.71);
-          gain+=(-.037*tuck*flexion-.033*crease*lift)*sat(.25+.87*inner);
+          gain+=pinch*sat(.25+.87*inner);
         }
         if(rolled&&x<66){
           const front=Y*pull.y+Z*pull.z;
@@ -1060,6 +1094,31 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
             v.addScaledVector(pull,dent);
             height+=dent;
           }
+          // The outside ridge of a straight arm is fixed to the elbow.
+          // Keep its profile in upper-arm space as the bend plane turns.
+          if(landmark&&stretch){
+            const back=ramp((4-v.y)/16),sidewall=side*v.z*.067;
+            const ledge=.78*landmark.ulna-.62*landmark.point;
+            const plane=ledge-.14*landmark.radius*sidewall;
+            v.y+=stretch*back*plane*(1-.14*sidewall);
+            v.z+=stretch*side*(.33*landmark.width*sidewall+.4*landmark.radius);
+            height=v.dot(pull);
+          }
+          let point=0;
+          if(landmark&&bulge){
+            // Let the inside crease close at a slant and flatten the
+            // opposite side. The radial head fills higher than the ulna.
+            const across=side*(v.z*pull.y-v.y*pull.z)*.069;
+            const rear=ramp((-height-1)/12),front=ramp((height+2)/14);
+            const pit=landmark.press+landmark.fold*ramp(.54+.39*across);
+            const shift=load*(landmark.ulna*rear-pit*front);
+            v.addScaledVector(pull,shift);
+            height+=shift;
+            const width=bulge*(across*landmark.width+landmark.radius);
+            v.y-=pull.z*width;
+            v.z+=pull.y*width;
+            point=load*landmark.point*rear*(1-.31*across);
+          }
           const d=X-77;
           const inner=sat(.5+height/27);
           // At extreme flexion allow the inner fold to flatten before
@@ -1085,6 +1144,12 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
             v.addScaledVector(pull,space*(1-Math.cos(theta)));
             v.x=-radius+space*Math.sin(theta);
           }
+          // The olecranon is fixed to the forearm. Roll it around the
+          // outside of the bend without inflating the whole cross section.
+          if(point){
+            v.x+=tipX*point;
+            v.addScaledVector(pull,-tipY*point);
+          }
           v.x+=77;
         }
         at.setXYZ(i,v.x,v.y,v.z);
@@ -1094,8 +1159,8 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     at.needsUpdate=true;
     poseNormals(geo);
     const normals=geo.getAttribute('normal');
-    for(let i=last;i<base.length;i++){
-      const [,y,z]=base[i];
+    for(let i=last;i<at.count;i++){
+      const restAt=i*6,y=base[restAt+1],z=base[restAt+2];
       v.set(-.052,y/7.33,z/4.73).normalize().applyQuaternion(carpus.rotation).applyQuaternion(fore.quaternion);
       normals.setXYZ(i,v.x,v.y,v.z);
     }

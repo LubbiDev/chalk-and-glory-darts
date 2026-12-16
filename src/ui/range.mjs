@@ -1,11 +1,13 @@
-import {warmTargets,warmCue} from '../game/first-visit.mjs?v=148';
-import {firstVisitCard} from './first-visit.mjs?v=148';
-import {boardCard,cycleBoard,rooms} from './venues.mjs?v=148';
-import { finishVisit } from '../game/academy.mjs?v=148';
-import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=148';
-import { showTwentyResult } from './twenty.mjs?v=148';
-import { plotVisit } from './group.mjs?v=148';
-import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=148';
+import { createHomeBoard } from './home-board.mjs?v=152';
+import { phoneButton } from './practice-phone.mjs?v=152';
+import {warmTargets,warmCue,lessonDart} from '../game/first-visit.mjs?v=152';
+import {firstVisitCard} from './first-visit.mjs?v=152';
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=152';
+import { finishVisit } from '../game/academy.mjs?v=152';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=152';
+import { showTwentyResult } from './twenty.mjs?v=152';
+import { plotVisit } from './group.mjs?v=152';
+import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=152';
 
 const byId=id=>document.getElementById(id);
 const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;
@@ -16,12 +18,12 @@ const fmt=v=>v.toFixed(1)+' mm';
 
 // A trace lives in this visit. Keeping multiple visits and downloading a
 // session are both explicit actions. Nothing leaves this browser.
-export function createRange({aim,exit,again,replay,guard,change,slates,flick,venue,touch,stance,sight,texture,testAtBoard,controls,angles}) {
+export function createRange({boardLayout,aim,exit,again,replay,guard,change,slates,flick,venue,touch,stance,sight,texture,testAtBoard,controls,angles,launchBot}) {
   const root=byId('throw-lab'),panel=byId('lab-detail');
   const find=(q)=>root.querySelector(q);
   let ground='pub',visiting=false;
   let summary=null,plan=null,cancelled=false,visit=null,out=null;
-  let warm=false,beginLeg=null;
+  let warm=false,slow=false,beginLeg=null;
   let rounds=[],shots=[],index=0,log=[],logging=false,spread=true,current='T20',landed=true;
   const targets=[...new Set(beds)].map(b=>`<option value="${b}">${b}</option>`).join('');
   root.innerHTML=`<div class="lab-menu">
@@ -33,9 +35,17 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   </div>
   <div class="lab-board">
     <div class="lab-live" role="status"><span></span><b></b></div>
-    <div class="lab-acts">${button('stance','Set feet','aria-haspopup="dialog" hidden')}${button('trace','Trace','disabled')}${button('warm','Warm-up','hidden')}${button('replay','Replay','disabled')}${button('free','Free aim','hidden')}${button('again','Re-aim','class="lab-go"')}</div>
+    <div class="lab-acts">${button('stance','Set feet','aria-haspopup="dialog" hidden')}${button('trace','Trace','disabled')}${button('warm','Warm-up','hidden')}${button('replay','Replay','disabled')}${button('free','Free aim','hidden')}${button('pace','½ speed','aria-pressed="false" hidden')}${button('again','Re-aim','class="lab-go"')}</div>
   </div>`;
   const moveSlot=find('.lab-acts');
+  const phone=createHomeBoard({
+    root,panel,guard,controls,render:label,launch:launchBot,
+    prepare(bed,xy,player){
+      shots=[];index=0;summary=null;plan=null;cancelled=false;landed=true;
+      again();
+      if(player)aim(bed,xy);
+    }
+  });
   const slip=document.createElement('aside');
   slip.id='lab-slip';slip.hidden=true;
   slip.innerHTML=`<canvas width="420" height="420" role="img"></canvas>
@@ -118,10 +128,15 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       flick()?'Pull down. Flick up and lift at the start.':'Pull to pause. Lift on green.';
   }
   function label() {
+    if(ground==='home'){
+      if(root.classList.contains('home-board'))phone.update({current,cancelled,flick:flick(),touch:touch(),pad:sight().pad,landed});
+      return;
+    }
     const last=shots.at(-1);
     if(warm){
-      const cue=warmCue({shots,aim:current,...sight(),touch:touch(),flick:flick(),landed});
-      find('.lab-live span').textContent=cue.tag;
+      const cue=warmCue({shots,aim:current,...sight(),touch:touch()||window.innerWidth<600,flick:flick(),landed});
+      if(flick())slow=false;
+      find('.lab-live span').textContent=slow&&!summary?'½×  ·  '+cue.tag:cue.tag;
       find('.lab-live b').textContent=cue.text;
     }else if(visit?.series){
       find('.lab-live span').textContent=visitLabel()+' · T20 · '+(summary?summary.hits+' of 3 hit':'Dart '+(shots.length+1)+' / 3');
@@ -164,6 +179,11 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     find('[data-lab=stance]').hidden=!canStand;
     find('[data-lab=trace]').hidden=canStand;
     find('[data-lab=trace]').textContent=summary?'Review':'Trace';
+    const pace=warm&&!cancelled&&!summary&&!flick();
+    find('[data-lab=pace]').hidden=!pace;
+    find('[data-lab=pace]').setAttribute('aria-pressed',String(slow));
+    find('[data-lab=pace]').title=slow?'Return the markers to full speed':'Slow the moving markers in this warm-up';
+    find('[data-lab=again]').hidden=pace;
     find('[data-lab=again]').textContent=visit?.series&&summary?nextLabel():out?.done?'Retry '+visit.q[0]:shots.length===3?'New visit':'Re-aim';
     find('[data-lab=aim]').value=current;
     find('.lab-menu label').hidden=!!out?.done||!!visit?.series;
@@ -182,30 +202,32 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     summarySlip();label();
   }
   function roomLabel(){
-    find('.lab-menu small').textContent=rooms[ground][0];
-    find('.lab-menu strong').textContent=warm?'Warm-up':visit?.series?'Treble 20':'Throw Lab';
+    find('.lab-menu small').textContent=ground==='home'?'Practice at home':rooms[ground][0];
+    find('.lab-menu strong').textContent=ground==='home'?'Free Throw':warm?'Warm-up':visit?.series?'Treble 20':'Throw Lab';
     root.classList.toggle('lab-warm',warm);
     find('[data-lab=exit]').classList.toggle('lab-go',!!beginLeg);
     find('[data-lab=exit]').textContent=beginLeg?'Start leg':visit?.fromCalls?'‹ Calls':visit?.analysis?'‹ Analysis':visit?.booth?'‹ Booth':visit?.tour?'‹ Tour':visit?'‹ Route':visiting?'‹ Room':'‹ Home';
   }
   function open(id='pub',fromLocker=false,exercise=null){
-    visiting=fromLocker;warm=!!exercise?.warm;beginLeg=exercise?.beginLeg||null;
+    slow=false;visiting=fromLocker;warm=!!exercise?.warm;beginLeg=exercise?.beginLeg||null;
     visit=warm?null:exercise;rounds=[];
     const finish=!!visit&&!visit.series;
     root.classList.toggle('lab-finish',finish);
     slip.classList.toggle('lab-card',finish);
     slip.setAttribute('aria-label',visit?.series?'Treble 20 group and running total':visit?.setup?'Release trace for this setup':visit?'Release traces for this finish':'Your group and next drill');
-    ground=Object.hasOwn(rooms,id)?id:'pub';
+    ground=id==='home'||Object.hasOwn(rooms,id)?id:'pub';
+    if(ground==='home')phone.open();
     roomLabel();
     log=[];logging=false;current='T20';spread=true;reset();
     root.hidden=false;
     document.body.classList.add('in-lab');
   }
   function close(){
+    if(ground==='home')phone.stop();
     if(panel.open)panel.close();
     slip.hidden=root.hidden=true;document.body.classList.remove('in-lab','lab-precise');
     rounds=[];log=[];shots=[];summary=null;plan=null;logging=false;
-    const back=visit?.back,home=visit?.home;
+    const back=visit?.back,home=ground==='home'?'free':visit?.home;
     visit=out=null;tally.replaceChildren();
     const launch=beginLeg;
     beginLeg=null;warm=false;
@@ -231,6 +253,11 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       if(log.length>150)log.shift();
     }
     index=shots.length-1;
+    if(ground==='home'){
+      // A changed target has a new sight line. Keep the chosen point
+      // within a bed when grouping or repeating a double.
+      return phone.land(shot,false,shots.length===3?rangeReview(shots):null);
+    }
     if(visit&&!visit.series){
       out=finishVisit(visit.q,visit.route,shots.map(s=>s.hit),visit.visitStart);
       if(out.done)finishSlip();else current=out.route[0];
@@ -258,7 +285,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   }
   function report(){
     if(warm){
-      firstVisitCard(panel,texture,shots,!!beginLeg);
+      firstVisitCard(panel,texture,shots,!!beginLeg,flick()?null:slow);
       show();return;
     }
     const {next,hits,total,verdict,span,mean}=summary;
@@ -340,19 +367,25 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       ${tabs('shot-'+index)}
       <dl>${statsRow.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <div class="trace-chart">${guide}</div>
-      <p><strong>${shot.note}</strong> ${shot.noSpread?'Spread was off.':'Grouping moved the point '+fmt(shot.spread)+'.'}</p>
+      <p><strong>${warm&&shot.press?lessonDart(shot).tip:shot.note}</strong> ${shot.noSpread?'Spread was off.':'Grouping moved the point '+fmt(shot.spread)+'.'}</p>
       <p class="trace-tip">The centre stripe is neutral. Above it means right or high. Below means left or low.</p>
       <div class="lab-buttons">${button('watch','Replay hit','class="lab-go"')}${!shot.noSpread?button('model','Play without spread'):''}</div>
       <footer>${stats.hits}/${stats.n} on target · ${stats.line}/${stats.n} before spread · ${fmt(stats.mean)} average error</footer>`;
     show();
   }
   function settings(){
+    const pad=ground==='home'&&sight().pad;
+    const help=pad&&find('[data-home=assist-line]:enabled:not([hidden])');
+    const actions=pad?phoneButton('games','Games','autofocus')+phoneButton('scores','Scores')+
+      (help?button('pad-help',help.textContent):''):'';
     const mode=(key,name)=>button(key,name,'aria-pressed="'+((key==='flick')===flick())+'"');
-    panel.innerHTML=`<div class="lab-x"><small>Practice · ${visit?.series?'5 visits at T20':'unlimited visits'}</small>${button('close','Close ×')}</div>
-      <h2>Throw Lab</h2>
-      ${boardCard(ground,true,ground)}
-      <p>Try another room with the same darts. Your match venue and scores stay as they are.</p>
-      <p>${visit?.series?'Throw all 15 darts at treble 20. Use Move to compare views of the red. Open Trace to inspect a dart or Review to see a whole visit. After five visits, compare hits by dart position.':'Choose a bed on the board or use the target list. Throw three darts. Open Trace after a dart or Review after three. Try the suggested targets or choose your own.'}</p>
+    panel.innerHTML=`<div class="lab-x"><small>${warm?'Warm-up · three darts':visit?.series?'Practice · 5 visits at T20':'Practice · unlimited visits'}</small>${button('close','Close ×')}</div>
+      <h2>${ground==='home'?'Free Throw settings':warm?'Warm-up settings':'Throw Lab'}</h2>
+      ${pad?'<div class="lab-buttons">'+actions+'</div>':''}
+      ${boardLayout?.control||''}
+      ${ground==='home'?'':boardCard(ground,true,ground)}
+      ${ground==='home'?'<div class="lab-buttons">'+button('practice-spread',spread?'Match spread on':'Spread off','aria-pressed="'+spread+'"')+'</div>':'<p>Try another room with the same darts. Your match venue and scores stay as they are.</p>'}
+      <p>${pad?'Use the D-pad to move and ← → to change a rival or standard. A / × selects. B / ○ goes back. Press Menu or Options to reopen a score.':ground==='home'?'Choose any bed on the board or use the target list. Each visit is collected automatically. Pick Games for a drill or an opponent. Tap Scores to mark your own throws.':warm?'Take one dart at each target. Aim for single 20, treble 20 and double 16. Review all three before playing again.':visit?.series?'Throw all 15 darts at treble 20. Use Move to compare views of the red. Open Trace to inspect a dart or Review to see a whole visit. After five visits, compare hits by dart position.':'Choose a bed on the board or use the target list. Throw three darts. Open Trace after a dart or Review after three. Try the suggested targets or choose your own.'}</p>
       <p>If the flight hides your next target, choose <strong>Move</strong> before drawing. Try either side of the oche or press Q and E. The board stays put.</p>
       <div class="lab-buttons">${button('footwork','Set your feet','aria-haspopup="dialog"')}${button('real','Find your line · Real board','aria-haspopup="dialog"')}</div>
       <div class="lab-buttons">${button('lie','Dart angles &amp; markers','aria-haspopup="dialog"')}</div>
@@ -365,6 +398,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       <h3>Local session log</h3>
       <p class="trace-tip">When on, keep up to 150 darts for this session. Includes relative movement, target, projected and actual hit. Leaving the lab clears it. No upload or ranking.</p>
       <div class="lab-buttons">${button('log',logging?'Stop log':'Start log','aria-pressed="'+logging+'"')}${button('export','Export ('+log.length+')',log.length?'':'disabled')}${button('clear','Clear',log.length?'':'disabled')}</div>`;
+    boardLayout?.sync();
     show();
   }
   function show(){
@@ -381,10 +415,10 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   panel.addEventListener('change',e=>{
     if(e.target.matches('[data-grounds]'))cycleBoard(e.target,ground);
   });
-  function restart(asWarm){
+  function restart(asWarm,half=slow){
     if(visit||!landed||!guard())return;
     if(panel.open)panel.close();
-    warm=asWarm;
+    warm=asWarm;slow=warm&&half&&!flick();
     if(warm)spread=true;
     roomLabel();reset();again();aim(current);
   }
@@ -396,6 +430,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
       <p>${flick()?'Pull down to TURN. Come straight back up. Lift where you started.':'Press anywhere on the pad as the line enters green. Already leaving? Wait for the next crossing. Pull past PAUSE and hold. Lift on green, on the way down or back up.'}</p>
       ${touch()?'':'<p>On a keyboard, hold Space on green and release on green. Press Esc to lower the dart.</p>'}
       <div class="lab-buttons">${button('devices','Touch, keys &amp; controller','aria-haspopup="dialog"')}</div>
+      ${flick()?'':'<h3>More time to practise</h3><p>Choose <b>½ speed</b> to slow both markers. Follow the dot as it approaches. Press as it enters green. Pull down, then lift as the bar crosses green. You can use either pass. Choose <b>½ speed</b> again for full speed. Only this timed warm-up changes.</p>'}
       <h3>Keep your view clear</h3>
       <p><b>Set feet</b> saves the spot where you start each visit. <b>Move</b> changes the view for this visit. If you can see the target, stay where you are.</p>
       <p>Look for the gold ring you aimed at and the white tip where you landed. Choose any dart for a slow replay.</p>
@@ -427,9 +462,22 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     if(id==='real'){testAtBoard(b);return;}
     if(id==='warm'){restart(true);return;}
     if(id==='help'){how();return;}
+    if(id==='pace'&&warm&&!summary&&!flick()){slow=!slow;label();return;}
+    if(id==='repeat-pace'&&warm&&summary&&!flick()){restart(true,!slow);return;}
     if(id==='continue'){if(beginLeg)close();else restart(false);return;}
     if(id==='free'){restart(false);return;}
     if(id==='again'&&summary&&warm){restart(true);return;}
+    if(id==='pad-help'&&ground==='home'){
+      // Rules can reuse this dialog. Finish closing Setup before opening them.
+      panel.addEventListener('close',()=>{
+        if(!root.hidden&&ground==='home')find('[data-home=assist-line]:enabled:not([hidden])')?.click();
+      },{once:true});
+      panel.close();return;
+    }
+    if(id==='practice-spread'&&ground==='home'){
+      spread=!spread;document.body.classList.toggle('lab-precise',!spread);
+      settings();return;
+    }
     if(id==='spread'){spread=!spread;label();return;}
     if(visit?.series&&summary&&['again','quick','drill'].includes(id)){
       if(panel.open)panel.close();
@@ -466,7 +514,7 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
   root.addEventListener('click',action);
   slip.addEventListener('click',action);
   find('select').onchange=e=>{
-    if(!visit?.series&&guard()&&landed){
+    if(!visit?.series&&guard()&&landed&&(ground!=='home'||phone.ready)){
       const code=e.target.value;
       if(shots.length===3){warm=false;roomLabel();reset();again();}
       aim(code);
@@ -474,10 +522,15 @@ export function createRange({aim,exit,again,replay,guard,change,slates,flick,ven
     e.target.blur();
   };
   return {open,close,back,select,arrival,redraw,reset,refresh:label,moveSlot,get inspecting(){return panel.open;},get completed(){return !!summary;},get ground(){return ground;},
+    pause(){
+      // Setup is disabled while a visit still needs its score.
+      const pending=ground==='home'&&root.dataset.phonePhase==='entry';
+      find(pending?'[data-home=scores]':'[data-lab=settings]').click();
+    },
     cancel(){cancelled=true;label();},fly(){landed=false;label();},
-    get warm(){return warm;},get series(){return !!visit?.series;},get active(){return !root.hidden;},get spread(){return spread;},get limit(){return visit?.q[1]||3;},
+    get slow(){return warm&&slow&&!flick();},get warm(){return warm;},get series(){return !!visit?.series;},get active(){return !root.hidden;},get spread(){return spread;},get limit(){return ground==='home'?phone.limit:visit?.q[1]||3;},
     get pins(){return visit?.pins||[];},
     get startingSide(){return visit?.startingSide;},
     get priorCount(){return visit?.previous?.length||0;},
-    get aiming(){return landed&&!out?.done&&shots.length<3;}};
+    get aiming(){return landed&&(ground==='home'?phone.ready:!out?.done&&shots.length<3);}};
 }

@@ -1,5 +1,5 @@
-import { firstVisitReview } from '../game/first-visit.mjs?v=148';
-import { R_BOARD_EDGE } from '../engine.mjs?v=148';
+import { firstVisitReview } from '../game/first-visit.mjs?v=152';
+import { R_BOARD_EDGE } from '../engine.mjs?v=152';
 
 // Each crop looks straight at the board. Both marks are in world units,
 // never moved to the centre of a scoring segment or rotated to face 20.
@@ -26,14 +26,15 @@ function picture(canvas,texture,{mark,impact}){
   dot(impact,12,'#fff9db','#071b18',7);
   dot(impact,4,'#073730');
 }
-export function firstVisitCard(panel,texture,shots,startLeg){
+export function firstVisitCard(panel,texture,shots,startLeg,slow=null){
   const {rows,advice,total,hits,clean}=firstVisitReview(shots);
+  const ready=hits===3&&clean===3&&slow&&shots.every(s=>s.halfSpeed);
   const row=(r,i)=>`<button data-lab="shot-${i}" type="button"
-    aria-label="Dart ${i+1} from ${r.side.toLowerCase()}. Aimed ${r.aim}. Hit ${r.hit}. ${r.line}. ${r.lift}. Inspect release.">
-    <small>0${i+1} · ${r.side}</small><canvas width="440" height="270" aria-hidden="true"></canvas>
+    aria-label="Dart ${i+1} from ${r.side.toLowerCase()}. Aimed ${r.aim}. Hit ${r.hit}. ${r.start}. ${r.end}.${shots[i].halfSpeed?' Half speed.':''} Inspect release.">
+    <small>${i+1} · ${r.side}${shots[i].halfSpeed?'<em>½×</em>':''}</small><canvas width="440" height="270" aria-hidden="true"></canvas>
     <b class="${r.matched?'fw-match':''}">${r.aim} <i>→</i> ${r.hit}</b>
-    <span class="${r.pressed?'fw-match':''}">${r.line}</span>
-    <span class="${r.lifted?'fw-match':''}">${r.lift}</span>
+    <span class="${r.pressed?'fw-match':''}">${r.start}</span>
+    <span class="${r.lifted?'fw-match':''}">${r.end}</span>
   </button>`;
   panel.innerHTML=`<section class="fw-report">
     <div class="lab-x"><small>Warm-up · Unscored</small><button type="button" data-lab="angles" aria-haspopup="dialog">Angles</button><button type="button" data-lab="close" aria-label="Back to the board">Close ×</button></div>
@@ -41,10 +42,11 @@ export function firstVisitCard(panel,texture,shots,startLeg){
     <div class="fw-stats"><span>${hits}/3 on target</span> <span>${clean}/3 clean releases</span></div>
     <div class="fw-cards">${rows.map(row).join('')}</div>
     <div class="fw-key"><span>◯ Aim</span><span>● Tip</span><span>Choose a dart to inspect</span></div>
-    <div class="fw-sum"><strong>${rows.map(r=>r.points).join(' + ')} = ${total}</strong><span>${advice}</span></div>
+    <div class="fw-sum"><strong>${rows.map(r=>r.points).join(' + ')} = ${total}</strong><span>${ready?'Try the same three targets at full speed.':advice}</span></div>
     <div class="fw-actions">
       <button type="button" data-lab="replay">Replay</button>
       <button type="button" data-lab="again">Again</button>
+      ${slow===null?'':`<button type="button" data-lab="repeat-pace" aria-label="Another warm-up at ${slow?'full':'half'} speed">${slow?'Full speed':'½ speed'}</button>`}
       <button type="button" class="lab-go" data-lab="continue">${startLeg?'Start leg':'Free practice'} ›</button>
     </div></section>`;
   panel.querySelectorAll('.fw-cards canvas').forEach((c,i)=>picture(c,texture,shots[i]));

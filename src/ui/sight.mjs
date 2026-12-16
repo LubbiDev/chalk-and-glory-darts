@@ -79,7 +79,7 @@ export function createSight(canvas){
 
 // Only the pad gives an instruction. The board and strip identify the
 // same phase even without colour. A good line is not a release signal.
-export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v}){
+export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v,half=false}){
   const side=onLine?'On line':u<0?'Line left':'Line right';
   const armed=o.state==='armed',pulling=o.state==='pulling';
   if(o.viaStick){
@@ -98,6 +98,12 @@ export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v}){
     return {hint:'✓ Lift now',status,sight:'NOW',phase:'Level',note};
   }
   if(armed){
+    if(half){
+      const hint=controller?(onLine?'Hold A / × now':'Hold A / × on green')
+        :touch||compact?(onLine?'Pull down now':'Pull down on green')
+        :onLine?'Pull ↓ or hold Space now':'Pull ↓ or hold Space on green';
+      return {hint,status:side,sight:onLine?'HERE':'LINE'};
+    }
     const hint=controller?'Hold A / × at centre':touch||compact?'Drag down at centre':'At centre, drag ↓ or hold Space';
     return {hint,status:side,sight:onLine?'HERE':'LINE'};
   }
@@ -116,7 +122,7 @@ export function throwCue(o,{touch,compact,controller,flick,onLine,onTime,u,v}){
   if(o.arcT>1.5)return {hint:o.pad?'B / ○ to reset':o.viaSpace?'Esc to step back':'Slide up to reset',
     late:true,status:'Too late',sight:'LATE',phase:o.pad?'B / ○ · reset':'Window closed',note:'Same dart after reset'};
   const second=o.arcT>.5;
-  const hint=second&&o.arcT<1?'Wait for the return':key?'Release at centre':'Lift in the centre band';
+  const hint=second&&o.arcT<1?'Wait for the return':half?(key?'Release on green':'Lift on green'):key?'Release at centre':'Lift in the centre band';
   return {hint,status,sight:o.arcT<1?'FALL':'RISE',phase:!second?'First pass ↓':o.arcT<1?'Low ↓':'Return ↑',note};
 }
 
@@ -268,7 +274,8 @@ export function createThrowRail(){
     }else if(gauge.oche.viaStick){
       show('Right stick','Push speed sets the height.');
     }else if(!draw||stroke){
-      show(stroke?'Flick':'Line',throwGuide(stroke,pad));
+      const line=touch&&!stroke&&!pad?'Pull down when the arrow turns green.':throwGuide(stroke,pad);
+      show(stroke?'Flick':'Line',line);
     }else{
       show('Height','Two passes through the centre.');
     }

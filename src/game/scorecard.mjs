@@ -1,8 +1,8 @@
 // Keep only counts between legs. The match average uses points / darts,
 // never an average of averages. The replay log belongs to the last leg.
-import {legPractice,canFinish} from './academy.mjs?v=148';
-import {legSplits,readSplits,matchSplits} from './splits.mjs?v=148';
-import {seriesState} from './draws.mjs?v=148';
+import {legPractice,canFinish} from './academy.mjs?v=152';
+import {legSplits,readSplits,matchSplits} from './splits.mjs?v=152';
+import {seriesState} from './draws.mjs?v=152';
 const keys=['doubleHits','doubleAttempts','chalkOk','chalkAttempts','auditGood','auditTotal',
   'maxima','awayMaxima','out','awayOut','totalScored','dartsThrown','start'];
 const whole=n=>Number.isSafeInteger(n)&&n>=0&&n<=99999;

@@ -1,8 +1,8 @@
 // One visit at a time. Changing the first dart always plays back from
 // the original score, including after a bust or a one-dart checkout.
-import {bedValue,bedToXY,SECTOR_INDEX,parseBedCode,getNeighborSectors,resolve501Dart,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_OUT} from '../engine.mjs?v=148';
-import {canFinish,exampleOut} from './academy.mjs?v=148';
-import {leaveCall,answerFor} from './treble-table.mjs?v=148';
+import {bedValue,bedToXY,SECTOR_INDEX,parseBedCode,getNeighborSectors,resolve501Dart,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_OUT} from '../engine.mjs?v=152';
+import {canFinish,exampleOut} from './academy.mjs?v=152';
+import {leaveCall,answerFor} from './treble-table.mjs?v=152';
 
 // The optional end of Call the Trebles starts a fresh visit, with three darts.
 const leg=leaveCall();

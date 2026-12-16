@@ -962,6 +962,8 @@ body #trev-theater.ae-active .theater-main{
 #trev-theater.ae-active .tv-recall p{font:600 16px/1.4 var(--club-text);margin:14px 0 0}
 .ae-active [data-tip-copy] h3{margin:0 0 4px;font:700 28px/1.1 var(--club-face);color:var(--ae-gold)}
 .ae-active .ae-chat blockquote{font-size:22px}
+.ae-active .ae-chat small[aria-current]{color:var(--ae-mint)}
+.ae-active .ae-chat small[aria-current]+blockquote{color:white;border-left:3px solid var(--ae-mint);padding-left:7px;margin-left:-10px}
 #trev-theater.ae-active .ae-turn button[aria-pressed=true]{background:#bdeed5;color:#092419;border-color:var(--ae-mint)}
 #trev-theater.ae-active .ae-turn :is([data-ae-next],[data-tip-next]){
   margin-left:auto;background:#17604b;color:#f5ffef;min-width:38%;border-color:#83c8a3;
@@ -1007,6 +1009,7 @@ body #trev-theater.ae-active .theater-main{
   }
   #trev-theater.ae-active #theater-deck .ae-example{grid-template-rows:auto minmax(0,1fr) auto auto;gap:7px}
   .ae-active .ae-example .ae-copy{display:contents}
+  .ae-active .ae-chat .ae-copy{padding-left:10px}
   .ae-example .ae-wall{grid-area:2/1}
   .ae-active .ae-copy h2{display:none}
   .ae-example .ae-speaker{grid-area:1/1}
@@ -1161,4 +1164,10 @@ body #trev-theater.ae-active .theater-main{
 }
 @media(min-width:701px) and (orientation:portrait){
   #foyer .foyer-scene{--point:35dvh;--edge-bed:91vw;--tilt:-13deg;--shot:min(122vw,92dvh)}
+}
+
+/* Eight modes share one order with the home screen. */
+@media(min-width:1161px){
+ #club-screen .cl-top nav{left:46%;gap:1.18vw}
+ #club-screen .cl-top nav button{font-size:clamp(14px,1.21vw,24px);letter-spacing:.025em}
 }

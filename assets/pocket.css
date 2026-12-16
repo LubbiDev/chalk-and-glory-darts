@@ -1016,3 +1016,407 @@ body.aim-open.phone-landscape #aim-gauge-panel #aim-live-bed{
   border-color:#ffac96;background:#984638
 }
 #aim-gauge-panel.oche-mode #aim-oche-pad.paused.closed:after{background:#f7ad92}
+
+/* A book holds the board opposite the throwing hand. On a tabletop the
+   board stays upright and the lower screen is the player's throw pad. */
+body{
+  --screen-top:env(safe-area-inset-top,0px);
+  --screen-bottom:env(safe-area-inset-bottom,0px);
+  --screen-left:env(safe-area-inset-left,0px);
+  --screen-right:env(safe-area-inset-right,0px);
+}
+body[data-split]{
+  --pad-width:min(490px,calc(var(--tray-width) - 16px));
+  --panel-left:calc(var(--tray-left) + (var(--tray-width) - var(--pad-width))*.5);
+  --pad-height:clamp(172px,min(calc(var(--tray-height) - 190px),max(224px,calc(var(--tray-height)*.4))),310px);
+  --pad-inset:calc(8px + var(--tray-foot));
+  --lens-size:min(224px,calc(var(--tray-width) - 171px),calc(var(--tray-height) - var(--pad-height) - 268px));
+  --lens-centre:calc(var(--tray-top) + min(var(--tray-height)*.5 - 26px,var(--tray-height) - var(--pad-height) - var(--lens-size)*.5 - 82px));
+  --coach-left:var(--panel-left);
+}
+body[data-split].left-handed{--coach-left:calc(var(--panel-left) + var(--pad-width) - 44px)}
+body[data-split] .hud-layer{
+  inset:var(--tray-top) auto auto var(--panel-left);
+  width:var(--pad-width);height:var(--tray-height);padding:6px 0;gap:4px;
+}
+body[data-split] .hud-top{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px
+}
+body[data-split] .hud-top .brand-plate{
+  grid-area:1/1;width:auto;min-width:0;max-width:none;padding:0;background:none;border:0;box-shadow:none
+}
+body[data-split] .hud-top .right-stack{grid-area:1/2;flex-direction:row;width:auto;min-width:0;gap:4px}
+body[data-split] .hud-top .prompt-plate{
+  grid-area:2/1/3/-1;width:100%;min-width:0;max-width:none;align-self:start;margin:0;padding:0
+}
+body[data-split] #controls-row{width:auto;gap:4px}
+body[data-split] #controls-row button{min-height:36px;padding:4px 7px;font-size:13px;white-space:nowrap}
+body[data-split] #open-stages-btn{width:100%;font:700 14px/1.05 var(--club-face);padding:4px 7px;min-height:36px}
+body[data-split] .hud-top :is(.brand-row,.flow-bar-track,.m-hide-lbl,.streak-lbl){display:none}
+body[data-split] #flow-plate{display:flex;gap:4px;min-width:0;min-height:36px;width:auto;padding:3px 5px}
+body[data-split] #throw-lab{
+  left:var(--panel-left);top:calc(var(--tray-top) + 6px);
+  width:var(--pad-width);transform:none
+}
+body[data-split].in-lab #aim-gauge-panel.visible{
+  position:fixed;inset:auto auto var(--pad-inset) var(--panel-left);width:var(--pad-width);
+  max-width:none;transform:none;min-width:0;margin:0
+}
+body[data-split] #throw-lab .lab-menu>div,
+body[data-split] #throw-lab .lab-menu label span{display:none}
+body[data-split] #throw-lab .lab-menu{display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+body[data-split] #throw-lab :is(button,select){min-height:36px;padding:5px 6px;font-size:13px}
+
+
+/* The scene fills the board leaf. Confine the decorative backplate to
+   the controls leaf, even with the board off the window centre line. */
+body[data-split].pocket-match:not([data-booth]) #match-wall{
+  inset:var(--tray-top) auto auto var(--tray-left);width:var(--tray-width);height:var(--tray-height);
+  mask-image:none;box-shadow:inset 0 0 0 1px #ffdc891f;
+}
+body[data-split] #throw-rail span{
+  font-size:clamp(13px,calc(var(--tray-width)*.034),16px);
+}
+body[data-split] .hud-top #stage-label{
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+body[data-split].throw-lane #hand-darts-fan{max-width:90%}
+
+
+/* Use the pane width for the exercise choices, independently of the
+   full display's breakpoint. Keep the half-speed control in reach. */
+body[data-split] #throw-lab .lab-board{display:block;padding:6px}
+body[data-split] #throw-lab .lab-live{min-height:40px;text-align:center}
+body[data-split] #throw-lab .lab-acts{display:flex;gap:4px;margin-top:6px}
+body[data-split] #throw-lab .lab-acts button{flex:1;min-width:0;padding:3px}
+body[data-split] #throw-lab .lab-live b{font-size:13.5px;line-height:1.2}
+body[data-split] #throw-lab .lab-menu>*{flex:1}
+body[data-split] #throw-lab .lab-menu select{width:100%}
+body[data-split].in-lab #throw-lab.lab-warm :is(button,select){min-height:36px}
+body[data-split].in-lab:before{
+  content:"";position:fixed;z-index:1;pointer-events:none;
+  inset:var(--tray-top) auto auto var(--tray-left);width:var(--tray-width);height:var(--tray-height);
+  background:linear-gradient(165deg,#0c272af7,#061617b8 54%,#040f10fa);
+}
+body[data-split].split-camera:not(.m-coach-peek) #aim-gauge-panel.visible.oche-mode+#optic:not([hidden]){
+  display:grid;position:fixed;z-index:9;gap:4px 14px;box-sizing:border-box;
+  grid-template-columns:var(--lens-size) minmax(0,1fr);grid-template-rows:auto auto auto;
+  align-content:center;align-items:center;justify-items:start;text-align:left;
+  inset:var(--lens-centre) auto auto var(--panel-left);
+  transform:translateY(-50%);width:var(--pad-width);padding:12px;pointer-events:none;
+  font:700 14px/1.2 var(--club-text);background:linear-gradient(120deg,#071d20ef,#06181bd9);
+  color:#fff4d6;border-radius:4px;border-top:1px solid #cfaf6866;
+}
+body[data-split].split-camera #optic canvas{
+  display:block;grid-column:1;grid-row:1/-1;width:var(--lens-size);height:var(--lens-size);
+  border:1px solid #fff1c5ab;border-radius:50%;box-shadow:0 0 0 4px #fff3cd18;
+}
+body[data-split].split-camera #optic>div:first-child{display:grid;gap:3px;text-transform:uppercase;font-size:12px}
+body[data-split].split-camera #optic b{font:700 22px/1 var(--club-face);color:#ffdf8b}
+body[data-split].split-camera #optic .optic-feel{display:grid;gap:3px}
+body[data-split].split-camera #optic .optic-feel span{font:700 14px/1 var(--club-face);text-transform:uppercase;color:#94edce}
+body[data-split].split-camera #optic .optic-feel em{font:600 13.5px/1.18 var(--club-text);color:#e5f3e9}
+body[data-split].split-camera #optic footer{display:none}
+body[data-split].split-camera.oche-pulling #optic{opacity:.4}
+body[data-split] .hud-bottom .hover-bed{display:none}
+[data-board-layout]:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  padding:12px 0;gap:5px 10px;color:#fff3d9;
+}
+[data-board-layout] strong{font:700 16px/1.25 var(--club-text)}
+[data-board-layout] span{font:600 13px/1.35 var(--club-text);grid-column:1/-1;color:#c7dad2}
+:is(#lab-detail,#drawer-body) [data-board-layout] select{
+  font:700 16px/1.2 var(--club-text);color:#ffde9e;
+  background:#0b2a26;border:1px solid #e4c68c73;border-radius:4px;min-height:44px;padding:4px 8px
+}
+[data-board-layout] select:focus-visible{outline:2px solid #93f4d2;outline-offset:2px}
+/* The short cover has a measured top row with a board and a scoresheet.
+   Keep the scoreboard independent of portrait and landscape HUD rules. */
+body[data-split=cover]{
+  --pad-height:calc(var(--cover-pad) + 3px);
+  --pad-inset:calc(var(--tray-foot) + 5px);
+}
+body[data-split=cover] .hud-layer{
+  inset:var(--tray-top) auto auto var(--cover-x);
+  width:calc(var(--cover-side) - 4px);height:var(--face-height);padding:2px 0;
+}
+body[data-split=cover].left-handed .hud-layer{left:calc(var(--cover-x) - 2px)}
+body[data-split=cover] #match-wall,
+body[data-split=cover] #brand-plate,
+body[data-split=cover] #flow-plate,
+body[data-split=cover] #tv-score :is(.tv-target,span small),
+body[data-split=cover] #tv-quip{display:none}
+body[data-split=cover] .hud-top{
+  container:cover-hud / size;height:100%;width:100%;flex:none;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:36px minmax(0,1fr);
+  gap:clamp(2px,calc(var(--face-height)*.027 - 1.5px),5px);
+}
+body[data-split=cover] .hud-top .right-stack{grid-area:1/1;width:100%;justify-content:stretch;background:#071619}
+body[data-split=cover] #controls-row{
+  display:flex;width:100%;justify-content:stretch;
+  gap:clamp(1px,calc((var(--cover-side) - 148px)/3),4px)
+}
+body[data-split=cover] #controls-row :is(#move-line,#visit-plan,button){
+  flex:1 1 0;min-width:36px;padding:0;min-height:36px;height:36px;
+  font:700 14px/1 var(--club-face);letter-spacing:.01em
+}
+body[data-split=cover] #controls-row #menu-btn{font-size:18px;background:#14534b;color:#f1fff7}
+body[data-split=cover].throw-lane[data-cast] .hud-top .prompt-plate{
+  grid-area:2/1;align-self:start;display:grid;gap:0;position:relative;
+  grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:auto auto;
+  width:100%;min-width:0;max-width:none;margin:0;padding:0 0 2px;
+  background:#061b1e;border:0;border-radius:4px;
+}
+body[data-split=cover] #tv-score{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-area:1/1/2/-1;
+  padding:0;min-height:0;gap:0;
+}
+body[data-split=cover][data-cast] #tv-score :is(.tv-home,.tv-away){
+  display:grid;grid-area:1/1;grid-template-columns:minmax(0,1fr);grid-template-rows:18px 32px;
+  gap:0;min-width:0;align-items:center;padding:0;border:0;text-align:center;
+  color:#fcf4e6;background:#10463d;
+}
+body[data-split=cover][data-cast] #tv-score .tv-away{grid-area:1/2;background:#62283b}
+body[data-split=cover][data-cast] #tv-score :is(.tv-home,.tv-away) span{
+  grid-area:1/1;display:block;min-width:0;padding:0 1px;
+  font:700 14px/1.15 var(--club-face);color:inherit;letter-spacing:.03em;text-align:center;
+}
+body[data-split=cover][data-cast] #tv-score :is(.tv-home,.tv-away) b{
+  display:grid;grid-area:2/1;place-items:center;width:100%;height:100%;
+  font:400 23px/1.2 Anton;letter-spacing:.025em;text-align:center;color:#fcf6e8;background:#102e34;
+}
+body[data-split=cover][data-cast] #tv-score[data-side=home] .tv-home b{background:#80edce;color:#041d1b}
+body[data-split=cover][data-cast] #tv-score[data-side=away] .tv-away b{background:#ffc0ce;color:#31131c}
+body[data-split=cover] #tv-score .tv-centre{
+  grid-area:2/1/3/-1;display:grid;grid-template-columns:minmax(0,1fr);
+  gap:0;min-width:0;padding:0;border:0;background:#071619;
+}
+body[data-split=cover] #tv-score .tv-centre small{
+  font:700 12px/1.2 var(--club-face);letter-spacing:.035em;text-align:center;
+  color:#ffe2a0;padding:3px 1px 2px;white-space:normal;text-wrap:balance;
+}
+body[data-split=cover] #tv-score .tv-centre div{
+  margin-right:48px;display:flex;gap:2px;padding:2px;
+}
+body[data-split=cover] #tv-score .tv-centre i{
+  flex:1;min-width:0;font:700 13px/17px var(--club-face);height:17px;text-align:center
+}
+/* Put the number of darts in hand beside the three marks. The prompt
+   can then use the entire width whenever its help button is hidden. */
+body[data-split=cover].throw-lane[data-tv-throw=player] .hud-top .timer-row{
+  display:grid;grid-area:1/2;position:static;align-self:end;height:21px;padding:0;place-items:center
+}
+body[data-split=cover].throw-lane[data-tv-throw=player] .hud-top #timer-sec{
+  position:static;font:700 12px/1.15 var(--club-face);letter-spacing:.04em;color:#d5f1db;
+}
+body[data-split=cover].throw-lane[data-tv-throw=player] .hud-top .timer-track{
+  position:absolute;inset:auto 0 0;height:2px;width:100%;
+}
+body[data-split=cover].throw-lane[data-cast] .hud-top .prompt-main{
+  display:flex;grid-area:2/1/3/-1;padding:5px 4px;min-height:0;align-items:center;gap:3px;
+}
+body[data-split=cover].throw-lane[data-cast] .hud-top .prompt-main #prompt-task{
+  flex:1;min-width:0;max-width:none;text-align:center;margin:0;color:#fff8e8;
+  font:700 12.5px/1.24 var(--club-text);text-wrap:balance;white-space:normal;
+}
+body[data-split=cover][data-cast] #tv-score[data-pending] .tv-home span{font-size:0}
+body[data-split=cover][data-cast] #tv-score[data-pending] .tv-home span::before{
+  content:"From";font-size:12px;text-transform:uppercase;color:#ffe2a0
+}
+body[data-split=cover].throw-lane .hud-top #lesson-help[hidden],
+body[data-split=cover].throw-lane .hud-top #score-big{display:none}
+@container cover-hud (height < 198px){
+  body[data-split=cover] #tv-score .tv-centre small{display:none}
+  body[data-split=cover][data-cast] #tv-score :is(.tv-home,.tv-away){grid-template-rows:16px 29px}
+  body[data-split=cover][data-cast] #tv-score :is(.tv-home,.tv-away) b{font-size:20px}
+  body[data-split=cover].throw-lane[data-cast] .hud-top .prompt-main{padding:2px 3px}
+  body[data-split=cover].throw-lane[data-cast] .hud-top .prompt-main #prompt-task{
+    font:700 14px/1.12 var(--club-face)
+  }
+}
+@container cover-hud (height < 157px){
+  body[data-split=cover][data-cast] #tv-score :is(.tv-home,.tv-away){
+    grid-template-rows:25px;grid-template-columns:minmax(0,1fr) 37px;
+  }
+  body[data-split=cover][data-cast] #tv-score :is(.tv-home,.tv-away) b{
+    grid-area:1/2;font-size:17px;letter-spacing:0
+  }
+  body[data-split=cover][data-cast] #tv-score :is(.tv-home,.tv-away) span{
+    font-size:12px;letter-spacing:0;overflow-wrap:anywhere
+  }
+  body[data-split=cover] #tv-score .tv-centre div{padding-block:1px}
+  body[data-split=cover].throw-lane[data-tv-throw=player] .hud-top .timer-row{height:19px}
+  body[data-split=cover].throw-lane[data-cast] .hud-top .prompt-main{padding:0 2px;min-height:36px}
+  body[data-split=cover].throw-lane[data-cast] .hud-top .prompt-main #prompt-task{font-size:13px;line-height:1}
+}
+body[data-split=cover] #aim-oche-pad:not(.paused) #aim-oche-puck{
+  width:clamp(31px,calc(var(--pad-height) - 148px),36px);height:auto;aspect-ratio:1;
+}
+body[data-split=cover] #throw-rail span{font-size:13px}
+body[data-split=cover].throw-lane #aim-gauge-panel.visible.oche-mode{padding:3px 5px;gap:2px}
+body[data-split=cover] #aim-gauge-panel #aim-oche-pad #aim-oche-hint{
+  font:800 12.5px/1.08 var(--club-text);bottom:2px;
+}
+
+/* During touch selection the throw deck is inactive. Show the live
+   marker over the deck and keep both the board and coach line clear. */
+body[data-split=cover] #touch-aim-pill{
+  z-index:27;top:auto!important;left:calc(var(--panel-left) + var(--pad-width)*.5)!important;
+  bottom:calc(var(--pad-inset) + var(--pad-height)*.5);transform:translate(-50%,50%);
+}
+body[data-split=cover] #touch-aim-pill.with-lens{
+  width:var(--pad-width);max-width:none;height:var(--pad-height);
+  justify-content:center;gap:clamp(14px,5vw,23px);padding:6px 11px;
+  border-radius:6px;background:linear-gradient(105deg,#123d39,#041b1c);
+}
+body[data-split=cover] #touch-aim-pill.with-lens canvas{width:clamp(107px,35vw,129px);height:auto;aspect-ratio:1}
+body[data-split=cover] #touch-aim-pill.with-lens b{font-size:23px}
+body[data-split=cover] #touch-aim-pill.with-lens .sub{font:700 13px/1.3 var(--club-text);margin-top:4px}
+body[data-split=cover] #touch-aim-pill.fine .sub::before{content:"Slide to adjust";display:block}
+body[data-split=cover]:has(#touch-aim-pill:is(.with-lens,.cancel)) :is(#sight,#hand-darts,#feedback-strip){visibility:hidden}
+body[data-split=cover]:has(#touch-aim-pill:is(.with-lens,.cancel)) #aim-gauge-panel.visible{opacity:0}
+
+/* During re-aim the previous shot stays armed until lift, but only
+   the prospective bed should be giving instructions. */
+body.re-aiming #aim-gauge-panel.visible{opacity:.28}
+body.re-aiming :is(#sight,#feedback-strip,#optic){visibility:hidden}
+body.re-aiming.in-lab #throw-lab .lab-live{opacity:.35}
+
+/* Exchange last dart for the live lens in the same window. This keeps
+   the board unobstructed while the player moves through the wires. */
+body.split-camera:has(.touch-aim-pill.in-desk) :is(#optic,#sight){visibility:hidden}
+body.split-camera .touch-aim-pill.in-desk{
+  left:var(--panel-left)!important;top:var(--lens-centre)!important;
+  transform:translateY(-50%);width:var(--pad-width);max-width:none;min-height:92px;
+  padding:10px;gap:12px;border-radius:5px;font:700 16px/1.25 var(--club-text)
+}
+body.split-camera .touch-aim-pill.in-desk canvas{width:var(--lens-size);height:var(--lens-size)}
+body.split-camera .touch-aim-pill.in-desk b{font-size:clamp(21px,3vw,27px)}
+body.split-camera .touch-aim-pill.in-desk .sub{font:700 15px/1.2 var(--club-text)}
+body.split-camera.in-lab #aim-gauge-panel.visible #aim-oche-pad{
+  height:calc(var(--pad-height) - 118px)
+}
+body.split-camera #throw-lab.lab-warm .lab-live{min-height:24px;display:grid;align-items:center}
+body.split-camera #throw-lab.lab-warm .lab-live b{
+  position:fixed;inset:auto auto calc(var(--pad-inset) + var(--pad-height) + 4px) var(--panel-left);
+  display:grid;align-items:center;box-sizing:border-box;width:var(--pad-width);min-height:44px;
+  font:700 clamp(14px,1.9vw,18px)/1.2 var(--club-text);color:#f6e7b0;
+  background:#0b2629ee;padding:4px 8px;border-radius:4px;
+}
+
+
+/* Free Throw on a cover, a book or a tabletop. Both the score phone
+   and its expanded controls stay on the player's side of a hinge. */
+body[data-ground=home][data-split] :is(#lab-detail,#input-desk,#move-card,#stance-guide,#home-spot,#lie-lab){
+  position:fixed;inset:calc(var(--tray-top) + var(--tray-height)*.5) auto auto calc(var(--tray-left) + var(--tray-width)*.5);
+  margin:0;transform:translate(-50%,-50%);max-width:calc(var(--tray-width) - 18px);max-height:calc(var(--tray-height) - 18px);
+  container:home-phone / inline-size
+}
+body[data-ground=home][data-split] #lab-detail.practice-phone{width:min(410px,calc(var(--tray-width) - 18px))}
+@container home-phone (width < 415px){
+  #lab-detail .hp-face{padding:9px 10px}
+  #lab-detail .hp-games{grid-template-columns:1fr}
+  #lab-detail .hp-face .hp-game{grid-template-columns:33px 1fr auto;gap:6px;padding:7px}
+  #lab-detail .hp-face .hp-links button{padding-inline:4px}
+  #lab-detail .hp-config :is(input,select){padding-inline:4px}
+}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-face:has(.hp-keys){
+  display:grid;grid-template-columns:32% 1fr;align-items:center;gap:3px 6px;padding:5px 9px
+}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail.practice-phone .hp-face:has(.hp-keys) :is(.hp-glass,.hp-bar){display:none}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-face:has(.hp-keys)>*{grid-area:auto/1/auto/-1;margin:0}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-face:has(.hp-keys) :is(.hp-who,.hp-scoreline){grid-column:1}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-face:has(.hp-keys) :is(.hp-hits,.hp-tip){grid-column:2}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-scoreline{display:block;text-align:center;border:0;padding:0;font-size:11px}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-scoreline output{display:block;font-size:26px}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-hits span{padding:5px 1px;font-size:19px}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-tip{min-height:0;font-size:13px;line-height:1.15}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-keys{gap:3px}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-face:has(.hp-keys) button{
+  min-height:clamp(36px,calc(var(--tray-height)*.13 - 11px),55px);padding:2px 4px;font-size:clamp(22px,calc(var(--tray-height)*.057),30px)
+}
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-face:has(.hp-keys) :is(.hp-links,header) button{min-height:35px;font-size:13px}
+
+body[data-ground=home][data-split]:not(.split-camera) #lab-detail .hp-who{font-size:10.5px;letter-spacing:.02em;line-height:1.15}
+body[data-ground=home][data-split] #lab-detail .hp-face :is(.hp-go,.hp-submit):hover{background:var(--key);color:#03211c}
+body[data-ground=home][data-split]:not(.split-camera) #aim-gauge-panel.visible.oche-mode{
+  display:grid;grid-template-rows:auto 36px minmax(0,1fr) 22px;gap:3px;padding:4px 6px;min-height:0;height:var(--pad-height)
+}
+body[data-ground=home][data-split]:not(.split-camera) #aim-gauge-panel #aim-oche-wrap{min-height:0;margin:0}
+body[data-ground=home][data-split]:not(.split-camera) #aim-gauge-panel #aim-oche-pad{min-height:0;height:auto}
+body[data-ground=home][data-split] #aim-gauge-panel #aim-flow-pill{display:none}
+body[data-ground=home][data-split]:not(.split-camera) #aim-gauge-panel #aim-oche-rhythm-pill{padding:0;min-height:0;height:100%;font-size:12px}
+body[data-ground=home][data-split] #throw-lab.home-board .lab-menu{padding:4px}
+body[data-ground=home][data-split] #throw-lab.home-board .lab-board{padding:3px 4px 4px}
+body[data-ground=home][data-split] #throw-lab.home-board .lab-live{min-height:34px}
+body[data-ground=home][data-split] #throw-lab.home-board .lab-acts{margin-top:3px}
+body[data-ground=home][data-split] #throw-lab.home-board .lab-live span{font-size:10.5px;letter-spacing:.02em}
+body[data-ground=home][data-split] #throw-lab.home-board .lab-live b{font-size:13px;line-height:1.15}
+body[data-ground=home][data-split=cover]:before{display:none}
+body[data-ground=home][data-split=cover] #throw-lab.home-board{
+  inset:calc(var(--tray-top) + 4px) auto auto var(--cover-x);
+  width:calc(var(--cover-side) - 7px);height:calc(var(--tray-height) - var(--pad-height) - 15px);
+  display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:4px;
+}
+body[data-ground=home][data-split=cover] #throw-lab.home-board :is(.lab-menu,.lab-acts){
+  padding:0;margin:0;display:grid;gap:3px;grid-template-columns:repeat(2,minmax(0,1fr))
+}
+body[data-ground=home][data-split=cover] #throw-lab.home-board .lab-board{display:contents}
+body[data-ground=home][data-split=cover] #throw-lab.home-board :is(button,select){
+  min-width:0;padding:2px;font-size:12.5px;min-height:clamp(34px,calc(var(--face-height)*.22 + 7px),43px)
+}
+body[data-ground=home][data-split=cover] #throw-lab.home-board .home-score{grid-column:1/-1}
+body[data-ground=home][data-split=cover] #throw-lab.home-board .lab-live{
+  display:flex;flex-direction:column;justify-content:center;gap:3px;
+  position:fixed;left:calc(var(--face-left) + 5px);width:calc(var(--face-width) - 10px);
+  top:calc(var(--tray-top) + var(--face-height) - 2px);height:calc(var(--cover-pad) - var(--pad-height) + 47px);
+  border-radius:6px;background:#061c1df5;color:#fffbe8;padding:2px
+}
+body[data-ground=home][data-split=cover] #throw-lab.home-board .home-ledger{
+  margin:0;flex-direction:column;align-items:stretch;gap:2px
+}
+body[data-ground=home][data-split=cover] #throw-lab.home-board .home-ledger>span{padding:3px 4px;font-size:12px;gap:5px}
+body[data-ground=home][data-split=cover]:not(.tiny-cover) #throw-lab.home-board .home-ledger{display:flex}
+body[data-ground=home][data-split=cover].tiny-cover #throw-lab.home-board.with-rival .lab-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-ground=home][data-split=cover].tiny-cover #throw-lab.home-board.with-rival .home-score{grid-column:auto}
+body[data-ground=home][data-split=cover].tiny-cover #throw-lab.home-board.with-rival .lab-acts button{padding:0;font-size:11.5px;letter-spacing:-.02em}
+body[data-ground=home][data-split=cover].tiny-cover #throw-lab.home-board.with-rival .home-ledger>span{padding:1px 2px}
+body[data-ground=home][data-split=cover].tiny-cover #throw-lab.home-board.with-rival:not([data-phone-phase=ready]) .home-score{grid-column:2/-1}
+
+@container home-phone (width < 540px){
+  #input-desk :is(header,footer){padding:8px 11px;flex-wrap:wrap}
+  #input-desk h2{font-size:23px}
+  #input-desk small{font-size:12px}
+  #input-desk nav{padding:9px 8px 0}
+  #input-desk button{font-size:14px;padding-inline:2px}
+  #input-desk .desk-page{padding:9px;grid-template-columns:1fr}
+  #input-desk .desk-picture{padding:10px 7px;position:static}
+}
+/* A square just wide enough for the landscape wings still needs two
+   separate lines on the phone to keep three-digit scores intact. */
+@media(max-width:635px) and (max-aspect-ratio:5/4){
+  body.phone-landscape #throw-lab.home-board .home-ledger{flex-direction:column;align-items:stretch}
+  body.phone-landscape #throw-lab.home-board .home-ledger b{white-space:nowrap}
+  body.phone-landscape #lab-detail.practice-phone .hp-face:has(.hp-keys) :is(.hp-glass,.hp-bar){display:none}
+  body.phone-landscape #lab-detail.practice-phone .hp-face:has(.hp-keys) :is(.hp-who,.hp-tip,header){margin:4px 0}
+  body.phone-landscape #lab-detail.practice-phone .hp-scoreline{padding:4px 0}
+}
+
+@container home-phone (width < 560px){
+  #stance-guide :is(header,footer){padding:7px 9px;gap:6px;flex-wrap:wrap}
+  #stance-guide header span,#stance-guide header img{display:none}
+  #stance-guide h2{font-size:19px;margin-right:auto}
+  #stance-guide [data-st=tips]{min-height:36px;padding-inline:5px;font-size:14px}
+  #stance-guide .st-panels,#lie-lab .lie-body{grid-template-columns:1fr;gap:10px}
+  #stance-guide .st-panels section{padding-inline:10px}
+  #stance-guide .st-spots button{padding:8px 2px}
+  #stance-guide .st-mat{width:100%}
+  #home-spot .hs-pages{display:block}
+  #home-spot .hs-pages section{padding:12px}
+  #lie-lab header strong{display:none}
+  #lie-lab :is(header,nav){gap:3px}
+  #lie-lab :is(nav,header,figcaption) button{padding-inline:2px;font-size:14px}
+  #lie-lab h2{font-size:26px}
+  #lie-lab .lie-image{height:auto;aspect-ratio:1.6}
+}
+body[data-ground=home][data-split] #lie-lab{padding:7px 10px}

@@ -1,13 +1,13 @@
 /* ============================================================================
    OCHE LIGHT — Interactive Pub Chalkboard Discovery ("Fill the Slate")
-   & Pub Coaster Flash ("Spot the Rule!") Modal Controller (src/ui/pub-modes.mjs)
+   & Stamp flash cards (src/ui/pub-modes.mjs)
    ============================================================================ */
 import {
-  bedValue, dealSlate,
+  bedValue, dealSlate, isPossible3DartCheckout, leavePrompt, neighbourPrompt,
   buildExtendedCoasterFlashDeck,
   ALL_STAMP_BY_ID,
-} from '../engine.mjs?v=148';
-import { audio } from '../audio/mix.mjs?v=148';
+} from '../engine.mjs?v=152';
+import { audio } from '../audio/mix.mjs?v=152';
 
 let _elBackdrop = null;
 let _elTitle = null;
@@ -16,17 +16,9 @@ let _elClose = null;
 let _bound = false;
 let _activeMode = null; // 'slate' | 'flash' | null
 let _ctx = null;
-let _timerId = null;
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function clearPendingTimer() {
-  if (_timerId) {
-    clearTimeout(_timerId);
-    _timerId = null;
-  }
 }
 
 function ensureDom() {
@@ -52,7 +44,6 @@ export function isPubModeModalOpen() {
 }
 
 export function closePubModeModal({ silent = false } = {}) {
-  clearPendingTimer();
   ensureDom();
   if (_elBackdrop) _elBackdrop.classList.remove('open');
   const prevCtx = _ctx;
@@ -69,6 +60,33 @@ export function handlePubModeKeydown(e) {
     e.preventDefault();
     closePubModeModal();
     return true;
+  }
+  if (_ctx.mode === 'flash' || _ctx.mode === 'hub' || _ctx.mode === 'slate') {
+    // A held answer key must never advance or answer the next card.
+    if (e.repeat && /^[1-4]$|^Enter$|^ $/.test(e.key)) {
+      e.preventDefault();
+      return true;
+    }
+    if (document.activeElement?.id === 'pm-flash-call') {
+      if (e.key === 'Tab') return true;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        _elBody.querySelector('.pm-coaster-btn')?.focus();
+        return true;
+      }
+    }
+    if (e.key === 'Tab') {
+      if (document.activeElement?.id === 'pm-hub-guide') return true;
+      const buttons = Array.from(_elBackdrop.querySelectorAll('button:not(:disabled), summary')).filter(b => b.getClientRects().length);
+      const here = buttons.indexOf(document.activeElement);
+      if (here < 0 || here === (e.shiftKey ? 0 : buttons.length - 1)) {
+        e.preventDefault();
+        buttons[e.shiftKey ? buttons.length - 1 : 0]?.focus();
+      }
+      return true;
+    }
+    // Let focused buttons handle these keys, including Skip and Close.
+    if ((e.key === 'Enter' || e.key === ' ') && (_ctx.mode !== 'slate' || _elBackdrop.contains(document.activeElement))) return true;
   }
   if ((e.key === 'Enter' || e.key === ' ') && _ctx.mode==='slate' && _ctx.locked) {
     e.preventDefault();
@@ -98,12 +116,12 @@ export function handlePubModeKeydown(e) {
    ---------------------------------------------------------------------------- */
 export function openFillSlateModal({
   stampId = 's1_greens',
+  flashDone = false,
   onSolved = null,
   onComplete = null,
   onSkip = null,
   onClose = null,
 } = {}) {
-  clearPendingTimer();
   ensureDom();
   if (!_elBackdrop || !_elBody) return;
 
@@ -128,17 +146,22 @@ export function openFillSlateModal({
   _activeMode = 'slate';
   _ctx = st;
 
-  if (_elTitle) _elTitle.textContent = `Fill the slate  /  ${stamp.short}`;
+  if (_elTitle) _elTitle.textContent = stampId === 'l2_trebles'
+    ? `Fill the slate  /  ${stamp.short}`
+    : `Fill the slate  /  Stamp ${stamp.index + 1}`;
 
+  // Remember a deliberate choice for this slate, never for the next one.
+  let reference;
   const render = () => {
     const p = st.puzzle;
-    const openRef=_elBody.querySelector('.pm-reference')?.open ?? (window.innerWidth>780 && window.innerHeight>555);
+    const openRef = reference?.open ?? (window.innerWidth > 780 && window.innerHeight > 555);
     const curBlank = p.blanks[st.idx] || null;
 
     const stripHtml = p.strip.map(cell => {
       const isActive = curBlank && curBlank.score === cell.score;
       const isSolved = st.solved.some(s => s.score === cell.score);
-      const isFutureBlank = !isSolved && p.blanks.some(b => b.score === cell.score);
+      // A three-dart finish tag gives no clue to the two-dart total before bull.
+      const isFutureBlank = !isSolved && p.blanks.some(b => !b.beforeBull && b.score === cell.score);
       const holeCls = cell.hole ? ' is-hole' : '';
       const actCls = isActive ? ' is-active' : (isSolved ? ' is-done' : '');
       const displayTag = (isFutureBlank && !(isActive && st.locked))
@@ -152,19 +175,19 @@ export function openFillSlateModal({
       `;
     }).join('');
 
-    const solvedHtml = st.solved.length
-      ? `<div class="pm-solved-row">${st.solved.map(s => `<span class="pm-solved-chip">✓ ${s.score} · ${esc(s.answer)}</span>`).join('')}</div>`
+    const solvedHtml = st.finished && st.solved.length
+      ? `<div class="pm-solved-row">${st.solved.map(s => `<span class="pm-solved-chip">✓ ${esc(s.line)}</span>`).join('')}</div>`
       : '';
 
     let mainHtml = '';
     if (st.finished) {
-      const nextLabel = st.stamp.hasFlash
+      const nextLabel = st.stamp.hasFlash && !flashDone
         ? 'Practise with the flash cards →'
         : 'Play on the board →';
       mainHtml = `
         <div class="pm-done-card">
           <div class="pm-done-badge">✓ Slate complete${st.reward ? ` · +${st.reward} XP` : ''}</div>
-          <div class="pm-done-copy">${esc(p.summary || p.mantra)}</div>
+          ${p.summary ? `<div class="pm-done-copy">${esc(p.summary)}</div>` : ''}
           ${solvedHtml}
           <div class="pm-done-acts">
             <button type="button" id="pm-continue-btn" class="g44-cta primary">${nextLabel}</button>
@@ -175,6 +198,8 @@ export function openFillSlateModal({
       const blankDisplay = st.locked
         ? `<span class="pm-blank-slot filled">${esc(curBlank.answer)} ✓</span>`
         : `<span class="pm-blank-slot">?</span>`;
+      // The worked equation replaces the secondary question on a solved pair.
+      const suffix = st.locked && curBlank.suffix?.includes('?') ? '' : curBlank.suffix;
       const choicesHtml = curBlank.choices.map((ch, ci) => {
         const isRight = st.locked && ch === curBlank.answer;
         const isWrong = st.wrongChoice === ch;
@@ -186,7 +211,6 @@ export function openFillSlateModal({
         `;
       }).join('');
       mainHtml = `
-        ${curBlank.method ? '' : solvedHtml}
         <div class="pm-blank-card">
           <div class="pm-blank-meta">
             <span>FILL THE GAP · ${st.idx + 1} / ${p.blanks.length}</span>
@@ -195,7 +219,7 @@ export function openFillSlateModal({
           <div class="pm-blank-eq">
             <span>${esc(curBlank.prefix)}</span>
             ${blankDisplay}
-            ${curBlank.suffix ? `<span class="pm-eq-suf">${esc(curBlank.suffix)}</span>` : ''}
+            ${suffix ? `<span class="pm-eq-suf">${esc(suffix)}</span>` : ''}
           </div>
           ${st.locked?'':'<div class="pm-choices-grid">'+choicesHtml+'</div>'}
           <div class="pm-fb kind-${st.fbKind}" role="status">${esc(st.fbText)}</div>
@@ -212,7 +236,7 @@ export function openFillSlateModal({
           <details class="pm-reference" ${openRef?'open':''}>
             <summary class="pm-strip-label">See the pattern</summary>
             <p>${esc(p.stripLabel)}</p>
-            <div class="pm-strip">${stripHtml}</div>
+            <div class="pm-strip${stampId === 'l8_s3_bogey' ? ' pm-bogeys' : ''}">${stripHtml}</div>
           </details>
         </div>
         <div class="pm-problem">${mainHtml}</div>
@@ -224,6 +248,12 @@ export function openFillSlateModal({
       </div>
     `;
 
+    reference = _elBody.querySelector('.pm-reference');
+    reference.addEventListener('toggle', ({currentTarget: ref}) => {
+      const panel = ref.parentElement;
+      if (!ref.open) panel.scrollTop = 0;
+      else if (ref.matches(':focus-within')) panel.scrollTop = ref.offsetTop - panel.offsetTop;
+    });
     _elBody.querySelector('#pm-next')?.addEventListener('click',()=>{
       if(!st.locked)return;
       st.locked=false;
@@ -248,21 +278,35 @@ export function openFillSlateModal({
           st.wrongChoice = null;
           st.fbText = `✓ ${curBlank.tip}`;
           st.fbKind = 'ok';
-          st.solved.push({ score: curBlank.score, answer: curBlank.answer });
+          const line = curBlank.hit ? `${curBlank.from} − ${curBlank.hit} = ${val}`
+            : stampId === 'l2_trebles' ? `T${curBlank.score} = ${val}` : `${curBlank.score} · ${val}`;
+          st.solved.push({ score: curBlank.score, line });
           audio.playChalk();
           audio.playStreakChime(st.idx + 1);
           render();
           _elBody.querySelector('#pm-next')?.focus({preventScroll:true});
         } else {
-          if(curBlank.targetD&&!st.wrongChoice){
+          if (stampId === 'l8_s2_audit') {
+            st.fbText = st.wrongChoice ? `${curBlank.answer}. ${curBlank.tip}` : neighbourPrompt(curBlank, val);
+          } else if(curBlank.from&&curBlank.hit){
+            st.fbText=st.wrongChoice?curBlank.tip:leavePrompt(curBlank,val);
+          } else if(curBlank.targetD&&!st.wrongChoice){
             const left=curBlank.score-bedValue(val),need=bedValue(curBlank.targetD);
             st.fbText=`${val} leaves ${left}. ${curBlank.targetD} needs ${need}. Score ${Math.abs(left-need)} ${left>need?'more':'less'}.`;
-          }else st.fbText = curBlank.targetD?curBlank.tip:`Not ${val} — hint: ${curBlank.tip}`;
+          } else if (curBlank.targetLeave) {
+            const left = curBlank.score - (curBlank.beforeBull ? Number(val) : bedValue(val));
+            if (st.wrongChoice === val) st.fbText = curBlank.tip;
+            else if (curBlank.beforeBull) st.fbText = `${val} leaves ${left}. Leave 50 for the bull.`;
+            else {
+              const result = left > 170 ? 'too high' : isPossible3DartCheckout(left) ? 'also a finish' : 'a bogey';
+              st.fbText = `${val} leaves ${left}, ${result}. Try for ${curBlank.targetLeave}.`;
+            }
+          } else st.fbText = curBlank.targetD ? curBlank.tip : `Not ${val} — hint: ${curBlank.tip}`;
           st.wrongChoice = val;
           st.fbKind = 'warn';
           audio.playWireTink(false);
           render();
-          if(curBlank.targetD)_elBody.querySelector('.pm-choice-btn.bad')?.focus({preventScroll:true});
+          _elBody.querySelector('.pm-choice-btn.bad')?.focus({preventScroll:true});
         }
       });
     });
@@ -287,11 +331,19 @@ export function openFillSlateModal({
 
   render();
   _elBackdrop.classList.add('open');
+  _elBody.querySelector('.pm-choice-btn')?.focus({preventScroll:true});
 }
 
 /* ----------------------------------------------------------------------------
-   MODE 2: PUB COASTER FLASH ("Spot the Rule!" — 25s Boundary Classifier)
+   MODE 2: STAMP FLASH CARDS
    ---------------------------------------------------------------------------- */
+function flashMiss(card, pick) {
+  // Name what their dart actually leaves, even if another finish is still on.
+  const darts = card.choices ? pick.split('/') : /^t[0-9]+$/.test(pick) ? [pick.toUpperCase()] : [];
+  if (!darts.length) return `We’ll revisit ${card.score}`;
+  return darts.map(dart => `${dart} leaves ${card.score - bedValue(dart)}`).join('. ') + '.';
+}
+
 export function openCoasterFlashModal({
   stampId = 's3_r30',
   onSolved = null,
@@ -299,180 +351,133 @@ export function openCoasterFlashModal({
   onSkip = null,
   onClose = null,
 } = {}) {
-  clearPendingTimer();
   ensureDom();
   if (!_elBackdrop || !_elBody) return;
 
   const deck = buildExtendedCoasterFlashDeck(stampId);
-  const stamp = ALL_STAMP_BY_ID[stampId] || ALL_STAMP_BY_ID.s3_r30;
-  const st = {
-    mode: 'flash',
-    stampId,
-    deck,
-    stamp,
-    queue: deck.cards.map(c => ({ ...c, retried: false })),
-    idx: 0,
-    firstTryHits: 0,
-    initialTotal: deck.cards.length,
-    streak: 0,
-    bestStreak: 0,
-    missedScores: [],
-    locked: false,
-    chosenBucket: null,
-    wasRight: null,
-    fbText: deck.prompt,
-    fbKind: 'cue',
-    finished: false,
-    onComplete,
-    onSkip,
-    onClose,
-  };
+  const queue = deck.cards.slice();
+  const total = queue.length;
+  const missed = [];
+  const st = { mode: 'flash', locked: false, finished: false, onClose };
+  let idx = 0, streak = 0, firstTryHits = 0, reward = 0;
   _activeMode = 'flash';
   _ctx = st;
+  if (_elTitle) _elTitle.innerHTML = `<span>Flash cards</span> ${esc(deck.title)}`;
+  _elBackdrop.classList.add('open');
 
-  if (_elTitle) _elTitle.textContent = `🍺 COASTER FLASH · ${stamp.short.toUpperCase()}`;
+  const leave = skipped => {
+    if (_ctx !== st) return;
+    closePubModeModal({ silent: true });
+    if (skipped) (onSkip || onComplete)?.({ skipped: true, stampId, spotless: false });
+    else onComplete?.({ skipped: false, stampId, spotless: !missed.length, firstTryHits });
+  };
 
-  const render = () => {
-    const cur = st.queue[st.idx] || null;
-    const total = st.queue.length;
-    const dotsHtml = st.queue.map((_, i) => {
-      const cls = i < st.idx ? 'done' : (i === st.idx && !st.finished ? 'cur' : '');
-      return `<span class="pm-dot ${cls}"></span>`;
+  const render = (picked = null) => {
+    const cur = queue[idx];
+    const review = idx >= total;
+    const number = review ? idx - total : idx;
+    const count = review ? missed.length : total;
+    const options = cur.choices || deck.buckets;
+    const answer = cur.answer || cur.bucket;
+    const right = picked === answer;
+    const correct = options.find(option => option.id === answer);
+    const progress = Array.from({ length: count }, (_, i) => {
+      const seen = i < number || (i === number && st.locked);
+      const retry = review ? i === number && !right : missed.includes(queue[i].score);
+      return `<i class="${seen ? (retry ? 'miss' : 'hit') : i === number ? 'now' : ''}"></i>`;
     }).join('');
-
-    let mainHtml = '';
-    if (st.finished) {
-      const spotless = st.missedScores.length === 0;
-      const pct = Math.round((st.firstTryHits / Math.max(1, st.initialTotal)) * 100);
-      mainHtml = `
-        <div class="pm-done-card">
-          <div class="pm-done-badge">${spotless ? '✓ All right first time' : `Coasters sorted · ${pct}% first time`}${st.reward ? ` · +${st.reward} XP` : ''}</div>
-          <div class="pm-done-copy">
-            ${spotless
-              ? `Every boundary in ${esc(st.stamp.short)} sorted cleanly on the first tap — best streak 🔥 ${st.bestStreak}!`
-              : `Sorted all ${st.initialTotal} finishes (and re-locked ${st.missedScores.join(', ')} ✓). Now prove it cold on the 3D dartboard!`}
-          </div>
-          <div class="pm-done-acts">
-            <button type="button" id="pm-continue-btn" class="g44-cta primary">🎯 Take It to the 3D Board Cold →</button>
-          </div>
-        </div>
-      `;
-    } else if (cur) {
-      const gridCls = st.deck.buckets.length === 4 ? ' cols-2' : ' cols-3';
-      const coastersHtml = st.deck.buckets.map((b, bi) => {
-        const isChosen = st.locked && st.chosenBucket === b.id;
-        const isCorrectReveal = st.locked && !st.wasRight && cur.bucket === b.id;
-        const stateCls = isChosen ? (st.wasRight ? ' ok' : ' bad') : (isCorrectReveal ? ' ok-reveal' : '');
-        return `
-          <button type="button" class="pm-coaster-btn b-${b.id}${stateCls}" data-pm-bucket="${b.id}" ${st.locked ? 'disabled' : ''}>
-            <span class="pm-k-num">${bi + 1}</span>
-            <span class="pm-c-icon">${b.icon}</span>
-            <span class="pm-c-lbl">${esc(b.label)}</span>
-            <span class="pm-c-sub">${esc(b.sub)}</span>
-          </button>
-        `;
-      }).join('');
-      mainHtml = `
-        <div class="pm-flash-stage">
-          <div class="pm-flash-meta">
-            <span>CARD ${Math.min(st.idx + 1, total)} / ${total}${cur.retried ? ' · RE-LOCK' : ''}</span>
-            <span class="pm-blank-dots">${dotsHtml}</span>
-            <span class="pm-flash-streak">${st.streak >= 2 ? `🔥 ×${st.streak}` : `STREAK ${st.streak}`}</span>
-          </div>
-          <div class="pm-flash-score-box${st.locked ? (st.wasRight ? ' ok' : ' bad') : ''}">
-            <div class="pm-flash-num">${cur.score}</div>
-            <div class="pm-flash-route">${esc(st.locked ? cur.route : cur.goal || 'Which rule owns this finish?')}</div>
-          </div>
-          <div class="pm-coaster-grid${gridCls}">${coastersHtml}</div>
-          <div class="pm-fb kind-${st.fbKind}">${esc(st.fbText)}</div>
-        </div>
-      `;
-    }
-
+    const choices = options.map(({ id, label }, i) => `
+      <button type="button" class="pm-coaster-btn" data-pm-bucket="${esc(id)}" aria-keyshortcuts="${i + 1}">
+        <span class="pm-k-num" aria-hidden="true">${i + 1}</span>${esc(label)}
+      </button>`).join('');
+    const recap = !st.locked ? '' : st.finished
+      ? `${firstTryHits} of ${total} right first time${reward ? ` · +${reward} XP` : ''}`
+      : !right ? (review ? 'Try that one again' : flashMiss(cur, picked))
+      : streak > 1 ? `${streak} in a row` : 'Correct';
+    const next = !right && review ? 'Try again' : idx + 1 === total && missed.length ? 'Review misses' : 'Next card';
     _elBody.innerHTML = `
-      <div class="pm-wrap pm-flash${stampId === 'l5_s2_wedges' ? ' pm-wedges' : ''}">
-        <div class="pm-kicker">${esc(st.deck.kicker)}</div>
-        <h3 class="pm-title">${esc(st.deck.title)}</h3>
-        ${mainHtml}
-        ${st.finished ? '' : `
-          <div class="pm-foot">
-            <button type="button" id="pm-skip-btn" class="g44-cta ghost">${stampId === 'l5_s2_wedges' ? 'Skip to board →' : 'Skip Flash — Straight to 3D Board →'}</button>
+      <div class="pm-flash">
+        <div class="pm-flash-meta">
+          <span>${st.finished ? 'Set complete' : `${review ? 'Review' : 'Card'} ${number + 1} of ${count}`}</span>
+          <span class="pm-progress" aria-hidden="true">${progress}</span>
+          ${st.finished ? '' : '<button id="pm-skip-btn" type="button">Skip to board ›</button>'}
+        </div>
+        <div class="pm-flash-stage">
+          <div class="pm-flash-call" id="pm-flash-call" tabindex="-1" role="group" aria-label="${cur.score} left. ${esc(cur.goal || deck.prompt)}">
+            <div class="pm-coaster-score"><span class="pm-flash-num">${cur.score}</span><small>left</small></div>
+            <h3>${esc(cur.goal || deck.prompt)}</h3>
           </div>
-        `}
-      </div>
-    `;
+          ${st.locked ? `
+            <div class="pm-flash-proof${right ? '' : ' retry'}" role="status" id="pm-flash-proof">
+              <span>${esc(recap)}</span>
+              <strong>${esc(correct.label)}</strong>
+              <div class="pm-flash-route">${esc(cur.route)}</div>
+              <p>${esc(cur.explain)}</p>
+            </div>`
+          : `<div class="pm-coaster-grid" role="group" aria-labelledby="pm-flash-call">${choices}</div>`}
+        </div>
+        ${st.locked ? `<button type="button" class="pm-flash-next" id="${st.finished ? 'pm-continue-btn' : 'pm-next'}"
+          aria-describedby="pm-flash-proof">${st.finished ? 'Play on the board' : next} ›</button>` : ''}
+      </div>`;
 
+    _elBody.querySelector('#pm-skip-btn')?.addEventListener('click', () => leave(true));
+    _elBody.querySelector('#pm-continue-btn')?.addEventListener('click', () => leave(false));
+    _elBody.querySelector('#pm-next')?.addEventListener('click', () => {
+      if (_ctx !== st || !st.locked || st.finished || queue[idx] !== cur) return;
+      // A miss goes to the back once. Keep its review open until solved.
+      if (right || !review) idx++;
+      st.locked = false;
+      render();
+    });
     _elBody.querySelectorAll('.pm-coaster-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (st.locked || st.finished || !cur) return;
-        const pick = btn.dataset.pmBucket;
-        const ok = pick === cur.bucket;
+        if (_ctx !== st || st.locked || st.finished || queue[idx] !== cur) return;
         st.locked = true;
-        st.chosenBucket = pick;
-        st.wasRight = ok;
-        if (ok) {
-          if (!cur.retried) st.firstTryHits += 1;
-          st.streak += 1;
-          if (st.streak > st.bestStreak) st.bestStreak = st.streak;
-          st.fbText = `✓ ${cur.explain}`;
-          st.fbKind = 'ok';
-          audio.playStreakChime(st.streak);
-        } else {
-          st.streak = 0;
-          if (!cur.retried) {
-            if (!st.missedScores.includes(cur.score)) st.missedScores.push(cur.score);
-            st.queue.push({ ...cur, retried: true });
+        const pick = btn.dataset.pmBucket;
+        if (pick === answer) {
+          if (!review) firstTryHits++;
+          audio.playStreakChime(++streak);
+          if (idx + 1 === queue.length) {
+            st.finished = true;
+            reward = onSolved?.() || 0;
+            audio.playFlowTierUp(!missed.length ? 'in_flow' : 'sharp');
           }
-          st.fbText = `✗ ${cur.explain}`;
-          st.fbKind = 'warn';
+        } else {
+          streak = 0;
+          if (!review) {
+            missed.push(cur.score);
+            queue.push(cur);
+          }
           audio.playWireTink(false);
         }
-        render();
-        clearPendingTimer();
-        _timerId = setTimeout(() => {
-          st.locked = false;
-          st.chosenBucket = null;
-          st.wasRight = null;
-          // A miss goes to the back once. Retry that card until sorted or skipped.
-          if (ok || !cur.retried) st.idx += 1;
-          if (st.idx >= st.queue.length) {
-            st.finished = true;
-            st.reward = onSolved?.() || 0;
-            audio.playFlowTierUp(st.missedScores.length === 0 ? 'in_flow' : 'sharp');
-          } else {
-            st.fbText = st.deck.prompt;
-            st.fbKind = 'cue';
-          }
-          render();
-        }, cur.goal ? (ok ? 1350 : 2200) : (ok ? 720 : 1550));
+        render(pick);
       });
     });
-
-    const bSkip = document.getElementById('pm-skip-btn');
-    if (bSkip) {
-      bSkip.addEventListener('click', () => {
-        const fn = st.onSkip || st.onComplete;
-        closePubModeModal({ silent: true });
-        if (typeof fn === 'function') fn({ skipped: true, stampId, spotless: false });
-      });
-    }
-    const bCont = document.getElementById('pm-continue-btn');
-    if (bCont) {
-      bCont.addEventListener('click', () => {
-        const fn = st.onComplete;
-        closePubModeModal({ silent: true });
-        if (typeof fn === 'function') fn({ skipped: false, stampId, spotless: st.missedScores.length === 0, firstTryHits: st.firstTryHits });
-      });
-    }
+    // Announce the question without making the first call look like a hint.
+    const focus = st.locked ? '.pm-flash-next' : document.body.classList.contains('using-pad') ? '.pm-coaster-btn' : '#pm-flash-call';
+    _elBody.querySelector(focus)?.focus({ preventScroll: true });
   };
 
   render();
-  _elBackdrop.classList.add('open');
 }
 
 /* ----------------------------------------------------------------------------
-   MODE 3: PUB STAMPS HUB (Levels 5, 7 & 8 — Pick Any Stamp, Replay Slate/Flash!)
+   MODE 3: PUB STAMPS (Levels 5, 7 & 8)
    ---------------------------------------------------------------------------- */
+// One example per topic. Keep the board's short labels and lesson text separate.
+const stampTips = {
+  l5_s1_fav: ['Find the single', 'On 41, leave 32 for D16. 41 − 32 = 9, so aim for S9.'],
+  l5_s2_wedges: ['Two ways out', 'On 46, S10 leaves D18. Next door, S6 leaves tops.'],
+  l5_s3_all: ['Mixed doubles', 'On 31, leave 16 for D8. Count up from 16 to 31 for S15.'],
+  l7_s1_r40: ['Start on T20', 'After T20, add 40 to the last two digits. On 124, 24 + 40 = 64.'],
+  l7_s2_miss: ['Singles and bull', 'On 116, S19 leaves 97. Take off 20, then add 1 back.'],
+  l7_s3_r43: ['Start on T19', 'After T19, add 43 to the last two digits. On 126, 26 + 43 = 69.'],
+  l7_s4_two19: ['T19 or T18', 'Two T19s score 114. From 146 that leaves 32 for D16.'],
+  l8_s1_sods: ['Last dart', 'On 62, T10 leaves D16 for your next visit. S10 leaves 52.'],
+  l8_s2_audit: ['Safe neighbours', 'On 104, try T19. Next door, S3 leaves 101 and S7 leaves 97.'],
+  l8_s3_bogey: ['Avoid bogeys', 'On 189, S19 leaves 170. S20 leaves 169, a bogey.'],
+};
+
 export function openStageStampsHubModal({
   stageId = 'LEVEL_5',
   stageTitle = 'Pub Stamps',
@@ -483,41 +488,63 @@ export function openStageStampsHubModal({
   onLaunchFlash = null,
   onClose = null,
 } = {}) {
-  clearPendingTimer();
   ensureDom();
   if (!_elBackdrop || !_elBody || !progress || !progress.stamps) return;
 
   _activeMode = 'hub';
-  _ctx = { mode: 'hub', stageId, finished: false, locked: false, onClose };
-  if (_elTitle) _elTitle.textContent = `🍺 ${stageTitle.toUpperCase()} · PUB STAMPS (${progress.stampsEarned}/${progress.totalStamps})`;
+  _ctx = { mode: 'hub', stageId, finished: false, locked: false,
+    onClose: onClose || (() => document.getElementById('g44-chart-pill')?.focus({ preventScroll: true })) };
+  const level = stageTitle === 'Pub Stamps' ? stageId.replace('_', ' ') : stageTitle.split(' · ')[0];
+  const count = progress.stampsEarned + '/' + progress.totalStamps;
+  const goal = count + (progress.trialUnlocked ? ' · Trial open' : ' · Trial locked');
+  if (_elTitle) {
+    _elTitle.innerHTML = `<span>${esc(level)}</span> Stamps <small>${esc(goal)}</small>`;
+  }
 
   const rowsHtml = progress.stamps.map((sp, i) => {
     const isCur = sp.id === activeStampId && !progress.trialUnlocked;
-    const statusTxt = sp.stamped
-      ? '✓ STAMPED'
-      : `${sp.doneReps}/${sp.targetReps} COLD`;
+    const [name, tip] = stampTips[sp.id] || [sp.title, sp.mantra];
+    const status = sp.stamped ? 'Earned' : `${sp.doneReps}/${sp.targetReps}`;
+    const action = (kind, label, done = false) => `
+      <button type="button" class="pm-hub-btn" data-pm-hub-${kind}="${esc(sp.id)}"
+        aria-label="${done ? 'Replay ' : ''}${label} · ${esc(name)}">${label}${done ? '<span aria-hidden="true"> ✓</span>' : ''}</button>`;
     return `
-      <div class="pm-hub-row ${sp.stamped ? 'stamped' : ''} ${isCur ? 'current' : ''}">
-        <div class="pm-hub-top">
-          <div class="pm-hub-title">${sp.icon || '🍺'} ${esc(sp.title)}</div>
-          <span class="pm-hub-status">${statusTxt}</span>
+      <section class="pm-hub-row${sp.stamped ? ' stamped' : ''}" ${isCur ? 'aria-current="step"' : ''}>
+        <div class="pm-hub-topic">
+          <div class="pm-hub-line">
+            <b>${i+1}</b>
+            <h3>${esc(name)}</h3>
+            <span aria-label="${sp.stamped ? 'Stamp earned' : `${sp.doneReps} of ${sp.targetReps} on the board`}">${status}</span>
+            <button type="button" class="pm-hub-tip" aria-controls="pm-selected-tip" aria-label="Tip · ${esc(name)}" aria-expanded="false">Tip</button>
+          </div>
+          <p id="pm-tip-${i}">${esc(tip)}</p>
         </div>
-        <div class="pm-hub-mantra">${esc(sp.mantra)}</div>
         <div class="pm-hub-acts">
-          <button type="button" class="pm-hub-btn" data-pm-hub-slate="${esc(sp.id)}">✍️ Fill Slate${sp.slateDone ? ' ✓' : ''}</button>
-          ${sp.hasFlash ? `<button type="button" class="pm-hub-btn" data-pm-hub-flash="${esc(sp.id)}">🍺 Coaster Flash${sp.flashDone ? ' ✓' : ''}</button>` : ''}
-          <button type="button" class="pm-hub-btn primary" data-pm-hub-drill="${esc(sp.id)}">🎯 Drill on Board →</button>
+          ${action('slate', 'Fill the slate', sp.slateDone)}
+          ${sp.hasFlash ? action('flash', 'Flash cards', sp.flashDone) : ''}
+          ${action('drill', 'On the board')}
         </div>
-      </div>
-    `;
+      </section>`;
   }).join('');
 
   _elBody.innerHTML = `
-    <div class="pm-wrap pm-hub">
-      <div class="pm-kicker">${esc(stageId.replace('_', ' '))} · COLLECT ALL ${progress.totalStamps} STAMPS TO UNLOCK THE COLD TRIAL</div>
+    <div class="pm-hub">
+      <div id="pm-hub-guide" tabindex="-1">
+        <p>Fill the gaps on the slate. Test yourself with six flash cards.
+          <strong>Earn stamps on the board. Get it right first time without hints.</strong></p>
+        <p id="pm-selected-tip" role="status"></p>
+      </div>
       <div class="pm-hub-list">${rowsHtml}</div>
-    </div>
-  `;
+    </div>`;
+
+  const tips = _elBody.querySelectorAll('.pm-hub-tip');
+  tips.forEach(btn => btn.addEventListener('click', () => {
+    const show = btn.getAttribute('aria-expanded') === 'false';
+    tips.forEach(other => other.setAttribute('aria-expanded', String(other === btn && show)));
+    const row = btn.closest('.pm-hub-topic');
+    _elBody.querySelector('#pm-selected-tip').innerHTML = show
+      ? `<strong>Tip · ${esc(row.querySelector('h3').textContent)}</strong>${esc(row.querySelector('p').textContent)}` : '';
+  }));
 
   _elBody.querySelectorAll('[data-pm-hub-slate]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -542,4 +569,6 @@ export function openStageStampsHubModal({
   });
 
   _elBackdrop.classList.add('open');
+  const focus = document.body.classList.contains('using-pad') ? '.pm-hub-btn' : '#pm-hub-guide';
+  _elBody.querySelector(focus)?.focus({ preventScroll: true });
 }

@@ -1,17 +1,17 @@
-import {boardCard,cycleBoard} from './venues.mjs?v=148';
-import {houseFor} from '../game/houses.mjs?v=148';
-import {maximumFileBytes} from '../game/locker.mjs?v=148';
-import {delivery} from '../game/delivery.mjs?v=148';
+import {boardCard,cycleBoard} from './venues.mjs?v=152';
+import {houseFor} from '../game/houses.mjs?v=152';
+import {maximumFileBytes} from '../game/locker.mjs?v=152';
+import {delivery} from '../game/delivery.mjs?v=152';
 
 const copy={
-  local:'Saved in this browser. Export a copy before you move to another file, browser or device.',
+  local:'Saved here. To move your player, choose Export save here, then Import save in the new app or browser.',
   recovered:'Your last save was damaged. We recovered the previous copy. Export it now to keep it safe.',
   unavailable:'This browser couldn’t save your progress. Export a copy before you leave.',
-  conflict:'A newer save is open in another tab. Export this session, then reload here before playing on.',
+  conflict:'A different save is on this device. Export this session, then reload before playing on.',
   damaged:'We couldn’t read either local copy. Import a save to recover your progress.'
 };
 const flag={
-  recovered:'Recovered previous save',unavailable:'Unable to save',conflict:'Save changed in another tab',damaged:'Unreadable save'
+  recovered:'Recovered previous save',unavailable:'Unable to save',conflict:'Different save found',damaged:'Unreadable save'
 };
 const stats=d=>[
   [d.xp.toLocaleString('en-GB'),'XP'],
@@ -47,17 +47,22 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
   let preview='pub';
   let page='throw', upload=null, busy=false, serial=0;
   let pack=location.protocol==='file:'?'Game and cast included in this file.':'Checking offline availability…';
-  let hasPack=false,fetching=false;
+  let hasPack=false,fetching=false,repair=false;
   function paintPack(){
     const line=el.querySelector('#offline-copy'),download=el.querySelector('[data-safe=voices]');
     if(line)line.textContent=pack;
-    if(download){download.hidden=hasPack||location.protocol==='file:'||!navigator.serviceWorker;download.disabled=fetching;}
+    if(download){
+      download.hidden=hasPack||location.protocol==='file:'||!navigator.serviceWorker;
+      download.textContent=repair?'Repair offline game':'Keep voices offline · 16 MB';
+      download.disabled=fetching;
+    }
   }
   async function offline(keep=false){
     if(fetching||location.protocol==='file:')return;
     if(!navigator.serviceWorker){pack='Offline install needs a secure browser connection.';paintPack();return;}
     fetching=true;
-    pack=keep?'Saving the cast…':'Checking offline availability…';paintPack();
+    const request=keep?(repair?'repair-game':'keep-voices'):'voice-status';
+    pack=!keep?'Checking offline availability…':repair?'Restoring missing game files…':'Saving the cast…';paintPack();
     let channel,timer;
     try{
       const timeout=new Promise((_,reject)=>{timer=setTimeout(reject,keep?180000:16000);});
@@ -67,14 +72,19 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       const complete=new Promise((resolve,reject)=>{
         channel.port1.onmessage=({data})=>{
           if(data.state==='unavailable'){reject();return;}
+          repair=data.state==='incomplete';
+          if(repair){
+            hasPack=false;pack='Some game files are missing. Connect to the internet to restore them.';
+            resolve();return;
+          }
           hasPack=data.total>0&&data.saved===data.total;
           pack=data.state==='progress'?'Saving voices · '+data.saved+' / '+data.total:
             hasPack?'Game and all '+data.saved+' cast clips ready offline.':
-            'Game ready. '+data.saved+' of '+data.total+' voice clips saved here. '+(keep?'Reconnect and retry to finish.':'Keep the rest to hear the whole cast offline.');
+            'Game ready. '+data.saved+' of '+data.total+' voice clips saved here. '+(request==='keep-voices'?'Reconnect and retry to finish.':'Keep the rest to hear the whole cast offline.');
           paintPack();
           if(data.state==='ready')resolve();
         };
-        reg.active.postMessage(keep?'keep-voices':'voice-status',[channel.port2]);
+        reg.active.postMessage(request,[channel.port2]);
       });
       await Promise.race([complete,timeout]);
     }catch{pack='Offline copy unavailable. Check your connection and browser storage, then try again.';}
@@ -101,7 +111,13 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
     return `<section class="gear-choice"><h3>${name}</h3><div role="group" aria-label="${name}">${items.map(([v,label],i)=>
       `<button data-option="${id}" data-index="${i}" aria-pressed="${current===attr(v)}">${label}</button>`).join('')}</div></section>`;
   }
-  const notice=()=>el.querySelector('[role=status]');
+  const statusLine='<p role="status" aria-live="polite"></p>';
+  function notice(message){
+    const line=el.querySelector('[role=status]');
+    if(!line)return;
+    line.textContent=message;
+    line.scrollIntoView({block:'nearest'});
+  }
   function render(){
     const d=mastery.data;
     const phrase={
@@ -134,22 +150,22 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       ${action('board','Use my board &nbsp; ›')}</aside>`;
     if(page==='save'){
       content=`<div class="locker-numbers">${stats(d)}</div><p>${copy[mastery.journal.status]}</p>
-      ${action('export','Export save &nbsp; ↓','primary')}${action('pick','Import save')}
+      ${action('export','Export save &nbsp; ↓','primary')}${action('pick','Import save')}${statusLine}
       <input type="file" accept="application/json,.json" hidden>
       ${mastery.journal.undo()?action('undo','Previous restore point'):''}
-      <p>Includes Academy, match records, trophies, Tour results and controls. Unfinished legs stay on this device.</p>
+      <p>Includes Academy, match records, trophies, Tour results and controls. The file excludes unfinished legs.</p>
       <aside class="locker-board"><b>Offline play</b><p id="offline-copy"></p>
-      ${action('voices','Keep voices offline · 16 MB')}</aside>`;
+      ${action('voices','')}</aside>`;
     }
     if(upload)content=`<h3>Current player</h3><div class="locker-numbers">${stats(d)}</div>
       <h3>Saved ${dates(upload.saved)}</h3><div class="locker-numbers imported">${stats(upload.player)}</div>
-      <p>This replaces your local player, including progress and preferences. You can undo the import from this screen.</p>
-      ${action('restore','Restore &amp; reload','primary')}${action('cancel','Keep current player')}`;
+      <p>Restoring replaces this player and clears unfinished legs here. Undo restores progress and settings only.</p>
+      ${action('restore','Restore &amp; reload','primary')}${action('cancel','Keep current player')}${statusLine}`;
     el.innerHTML=`<header><div><small>East End Darts Club</small><h2 id="locker-name">Player locker</h2></div>
       <button aria-label="Close locker" data-safe="close">×</button></header>
       <nav aria-label="Locker sections">${[['throw','Throw'],['darts','Darts'],['room','Room'],['save','Saves']].map(([id,label])=>
         `<button data-safe="${id}" aria-pressed="${id===page}">${label}</button>`).join('')}</nav>
-      <article>${content}<p aria-live="polite" role="status"></p></article>`;
+      <article>${content}</article>`;
     if(page==='save'&&!upload)addBetaDetails?.(el.querySelector('.locker-board'));
     paintPack();
   }
@@ -164,28 +180,28 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       upload={...mastery.preview(raw),raw};
       render();
       el.querySelector('[data-safe=cancel]').focus();
-    } catch(err){notice().textContent=err.message;}
+    } catch(err){notice(err.message);}
   }
   el.addEventListener('change',async e=>{
     const file=e.target.files?.[0];
     if(!file)return;
     e.target.value='';
-    if(file.size>maximumFileBytes){notice().textContent='Choose a player save up to 5 MB.';return;}
+    if(file.size>maximumFileBytes){notice('Choose a player save up to 5 MB.');return;}
     const token=++serial;
     let raw;
-    try { raw=await file.text(); } catch { if(serial===token)notice().textContent='Couldn’t read that file.';return; }
+    try { raw=await file.text(); } catch { if(serial===token)notice('Couldn’t read that file.');return; }
     if(token===serial && el.open && page==='save')inspect(raw);
   });
-  function download(){
+  function download(report=notice){
     let file;
     try {file=mastery.exportRecord();}
-    catch { notice().textContent='Couldn’t verify your record. Your existing save has not changed.';return; }
+    catch { report('Couldn’t verify your record. Your existing save has not changed.');return; }
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([file],{type:'application/json'}));
     a.download='Chalk-and-Glory-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.json';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    notice().textContent='Keep the downloaded JSON file somewhere safe.';
+    report('Keep the downloaded JSON file somewhere safe.');
   }
   el.addEventListener('change',e=>{
     if(e.target.matches('[data-grounds]'))preview=cycleBoard(e.target);
@@ -234,7 +250,7 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
     if(safe==='restore'&&upload){
       busy=true;
       if(mastery.restore(upload.raw)){ afterRestore(); return; }
-      notice().textContent='Couldn’t restore. '+copy[mastery.journal.status];
+      notice('Couldn’t restore. '+copy[mastery.journal.status]);
       busy=false;
       return;
     }
@@ -247,5 +263,5 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
   });
   window.addEventListener('player-storage',sync);
   sync();
-  return {open, get visible(){return el.open;}};
+  return {open,download,get visible(){return el.open;}};
 }

@@ -1,5 +1,5 @@
 import {bedValue,resolveMatchDart,canLeaveFinish,getRealOcheAdvice,isCheckoutable1Dart,
-  isCheckoutable2Dart,isCheckoutable3Dart} from '../engine.mjs?v=148';
+  isCheckoutable2Dart,isCheckoutable3Dart} from '../engine.mjs?v=152';
 
 // The line comes from the previous action, never the scatter or where
 // the next dart will land. A different target needs a fresh sight picture.
@@ -21,9 +21,12 @@ export function rememberLine(visit,gauge,now,style){
     seed:o.swaySeed};
 }
 
-export function routineNote({back,lie,streak,repeat}){
+export function routineNote({back,lie,streak,repeat,lastShot}){
   if(back)return 'Set again · Same dart';
   if(lie==='blocked')return 'Blocked · Pick a line';
+  // A missed bed can still earn a timing bonus. Name the pace alone.
+  if(lastShot && lastShot.aim!==lastShot.code)
+    return streak>=2?'Steady tempo':streak===1?'Even pace':'';
   if(streak>=2)return 'In the groove';
   if(lie==='guide')return 'Follow your marker';
   if(repeat)return 'Same line';

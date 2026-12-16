@@ -1,9 +1,9 @@
 // Side-camera kinematics in the plane of the oche. Angles are absolute
 // inclinations from horizontal, in degrees. Time zero is separation. The
 // tangents on either side of that frame are deliberately identical.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import {seat,pitch,steel} from './hand.mjs?v=148';
-import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {seat,pitch,steel,gripRest} from './hand.mjs?v=152';
+import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=152';
 
 const rad=Math.PI/180;
 const sat=x=>Math.min(1,Math.max(0,x));
@@ -263,7 +263,7 @@ export function delivery(spine,lead,style,draw,time,trajectory){
   // for the wrist again so the point still travels on the sight line.
   const address=ease((time+.526)/.261);
   const roll=-(.41-.009*style.roll)*ease((time+.595)/.218)*(1-ease((time+.185)/.16))
-    -4*rad*address*(1-ease((time+.148)/.106));
+    +(gripRest(style).turn-4)*rad*address*(1-ease((time+.148)/.106));
   const loaded=address*(1-ease((time+.058)/.045));
   if(roll||loaded){
     const centre=point(pose);

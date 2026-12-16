@@ -1,7 +1,7 @@
 // Studio outfits. The shirt, lapel, welt, facing, lining and knit
 // borders are separate panels of one mesh. Positive X faces the desk.
-import {sheet,neckSection} from './jersey.mjs?v=148';
-import {studioSlacks} from './trousers.mjs?v=148';
+import {sheet,neckSection} from './jersey.mjs?v=152';
+import {studioSlacks} from './trousers.mjs?v=152';
 
 const {min,max,abs,cos,sin,PI}=Math;
 const g=(x,w)=>Math.exp(-((x/w)**2));
@@ -123,7 +123,7 @@ function dressShirt(parts,p,block){
   };
   sheet(part,collar,13,74,(u,v)=>{
     const a=gap+(2*PI-2*gap)*v;
-    return [...stand(a>PI?a-2*PI:a,u),a*17,u*8,24,.82-.13*u];
+    return [...stand(a>PI?a-2*PI:a,u),a*17,u*8,24.25,.82-.13*u];
   });
   // Inside of the back collar rolls into the shirt, with no open seam
   // against the nape in the high angle.
@@ -185,7 +185,7 @@ function dressShirt(parts,p,block){
     },s<0);
     sheet(part,collar,16,11,(u,v)=>{
       const pos=leaf(u,v);
-      return [...pos,pos[2],pos[1],24,.89+.18*sin(v*PI)-.25*u*u-.13*g(v-.93,.11)];
+      return [...pos,pos[2],pos[1],24.25,.86+.22*sin(v*PI)-.28*u*u-.22*g(v-.93,.16)+.12*g(v-.31-.18*u,.23)*sin(PI*u)];
     },s<0);
     const edgeCol=des?'#d6c7b7':'#d0ae85';
     for(const [i,edge] of [(t,d)=>leaf(0,t,d),(t,d)=>leaf(t,0,d),(t,d)=>leaf(t,1,d)].entries()){

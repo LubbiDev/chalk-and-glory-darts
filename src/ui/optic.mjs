@@ -1,7 +1,7 @@
-import {throughEye,bodyProfile} from '../game/footwork.mjs?v=148';
-import {vaneProfile} from '../game/grouping.mjs?v=148';
-import {boardIrradiance,kitFor} from '../render/board-kit.mjs?v=148';
-import {BOARD_MM,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL} from '../engine.mjs?v=148';
+import {throughEye,bodyProfile} from '../game/footwork.mjs?v=152';
+import {vaneProfile} from '../game/grouping.mjs?v=152';
+import {boardIrradiance,kitFor} from '../render/board-kit.mjs?v=152';
+import {BOARD_MM,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL} from '../engine.mjs?v=152';
 
 function drawWires(lens,half,k,ax,ay,stock){
   // Same world coordinates as the scoring engine. Round pub wire and
@@ -69,29 +69,45 @@ export function createTouchLens(panel,board,edge){
   const ctx=lens.getContext('2d');
   let x,y,version=-1,g,mx,my;
   function place(clientX,clientY,space,aim){
-    const w=window.innerWidth,h=window.innerHeight,width=Math.min(aim?238:space?176:224,w-12);
+    const w=window.innerWidth,h=window.innerHeight;
+    let width=Math.min(aim?238:space?176:224,w-12);
+    panel.classList.remove('narrow-sight');
     let left=clientX,top=clientY<132&&h>clientY+133?clientY+125:Math.max(80,clientY-50);
     if(space){
       // Keep the score and deck visible, including left-handed and Lab layouts.
-      const {score,row,rail,pad}=space;
-      const stacked=score.width>w*.58||rail.height;
-      const low=stacked?(row||score).bottom+5:6;
-      const high=(rail.height?rail.top:pad.width>w*.58&&pad.top>h*.45?pad.top:h)-5;
-      const small=aim&&high-low<268;
+      const {score,row,rail,pad,face}=space;
+      const stacked=face||score.width>w*.58||rail.height;
+      const low=face?face.top+6:stacked?(row||score).bottom+5:6;
+      const high=(face?face.bottom:rail.height?rail.top:pad.width>w*.58&&pad.top>h*.45?pad.top:h)-5;
+      const sides=stacked?[]:[score,pad].filter(r=>r.width&&r.width<w*.47);
+      const inset=r=>r.left<w/2?r.right:w-r.left;
+      const side=Math.max(0,...sides.map(inset))+4;
+      const narrow=aim&&(face?face.width<width+10:!stacked&&w-2*side<width);
+      if(narrow){width=204;panel.classList.add('narrow-sight')}
+      const small=aim&&(narrow||high-low<272),short=aim&&high-low<232;
       panel.classList.toggle('compact-sight',!!small);
-      const height=aim?(small?88:108):74;
-      const gap=Math.min(42,(high-low)/2-height);
+      panel.classList.toggle('short-sight',!!short);
+      const height=aim?(short?64:small?88:108):74;
       if(!stacked){
-        const side=Math.min((w-width)/2,Math.max(score.width,pad.width)+12);
-        left=Math.max(side+width/2,Math.min(w-side-width/2,left));
+        // Include the actual panel inset as well as its width. The
+        // wings swap sides when the player is left-handed.
+        const margin=Math.min(side,(w-width)/2);
+        left=Math.max(margin+width/2,Math.min(w-margin-width/2,left));
       }
-      top=clientY-gap-height>=low?clientY-gap:clientY+height+gap;
-      top=Math.min(high,Math.max(low+height,top));
+      if(face)left=Math.max(face.left+width/2+5,Math.min(face.right-width/2-5,left));
+      // Put the sight across the board from the initial finger. A
+      // correction towards the outer ring now moves away from the lens.
+      // Stay anchored for the entire hold, even across a wire.
+      const below=clientY-low<high-clientY&&!(face&&clientY-low>=height+105);
+      const room=(below?high-clientY:clientY-low)-height;
+      const gap=Math.min(aim?100:48,room);
+      top=below?clientY+gap+height:clientY-gap;
       const old=space.prior;
       if(old&&Math.abs((1+old.x)*w/2-left)<width/2+10&&
           Math.abs((1-old.y)*h/2-top+height/2)<height/2+10){
-        top=top>clientY?high:low+height;
+        top=below?high:low+height;
       }
+      top=Math.min(high,Math.max(low+height,top));
     }
     panel.style.left=Math.max(width/2+5,Math.min(w-width/2-5,left))+'px';
     panel.style.top=top+'px';
@@ -185,7 +201,7 @@ export function createOptic(panel,board,edge,landing) {
   const write=(el,s)=>{if(el.textContent!==s)el.textContent=s;};
   let group='',last=-Infinity,cached=null;
   return (now,anchor,code,drop,radius,zone,darts,flight,help,match=false,report=null)=>{
-    if(!ctx||now-last<16||(!document.body.classList.contains('cabinet-view')&&!panel.classList.contains('optic-pass')))return;
+    if(!ctx||now-last<16||(!document.body.classList.contains('cabinet-view')&&!document.body.classList.contains('split-camera')&&!panel.classList.contains('optic-pass')))return;
     last=now;
     // A match has one moving sight. The other window is a still close-up
     // of the current target or a record of the *last* public impact.

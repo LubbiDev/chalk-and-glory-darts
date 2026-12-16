@@ -1,4 +1,4 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=152';
 
 // The lesson close-up and the thrower's view share a contact point,
 // shaft direction and roll when the player takes over a visit.

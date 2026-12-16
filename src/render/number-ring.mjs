@@ -1,6 +1,6 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
-import {SECTORS,R_NUM_RING} from '../engine.mjs?v=148';
-import {mergeStaticGeometries} from './geometry.mjs?v=148';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=152';
+import {SECTORS,R_NUM_RING} from '../engine.mjs?v=152';
+import {mergeStaticGeometries} from './geometry.mjs?v=152';
 
 // A condensed, open-corner number set for the removable score ring. The
 // lesson cards and close board camera use the same outlines as the castings.

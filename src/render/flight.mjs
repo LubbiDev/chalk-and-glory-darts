@@ -1,5 +1,5 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import {flightSway} from '../game/actions.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {flightSway} from '../game/actions.mjs?v=152';
 
 const position=new T.Vector3(),velocity=new T.Vector3(),look=new T.Vector3();
 const axis=new T.Vector3(),rotation=new T.Euler(),pose=new T.Quaternion();

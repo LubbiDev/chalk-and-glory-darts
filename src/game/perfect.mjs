@@ -1,11 +1,11 @@
 // Showtime's deciding leg. Use the World Tour format and the same board,
 // handover clock and double-out resolution as a live game. No seeded
 // opponent or saved leg is advanced by watching, seeking or calling it.
-import {call as lineFor} from './calls.mjs?v=148';
-import {programme} from './programme.mjs?v=148';
-import {seriesState} from './draws.mjs?v=148';
-import {reviewVisit,reviewPlan,reviewClock} from './film.mjs?v=148';
-import {nineDartLine,layoutVisitDartCoords,xyToBed,resolveMatchDart,BOARD_MM} from '../engine.mjs?v=148';
+import {call as lineFor} from './calls.mjs?v=152';
+import {programme} from './programme.mjs?v=152';
+import {seriesState} from './draws.mjs?v=152';
+import {reviewVisit,reviewPlan,reviewClock,REVERSE_TO_MICK} from './film.mjs?v=152';
+import {nineDartLine,layoutVisitDartCoords,xyToBed,resolveMatchDart,BOARD_MM} from '../engine.mjs?v=152';
 
 const cast=['flash','stan'];
 const max=['T20','T20','T20'];
@@ -170,7 +170,10 @@ export function legFrame(film,t){
       else lens='close';
     }else lens=since>=.12?'wire':since>=-.13?'bed':'close';
   }else if(state.segment===1){
-    if(impact||bed===2||bed===1&&p.sights[2].code===p.sights[1].code&&index===0)lens='bed';
+    // Leave the last reverse shot the moment the dart clears the
+    // fingers. In portrait the point reaches the edge in about 40 ms.
+    const away=index===4&&active===0&&t>=p.release[0]+.024;
+    if(away||impact||bed===2||bed===1&&p.sights[2].code===p.sights[1].code&&index===0)lens='bed';
     else if(active===0)lens=['oche','duel','player','side','duel'][index];
     else if(active===1)lens=index===3?'side':index===4?'reverse':'front';
     else lens=index===4||index===1?'close':index===2?'front':index===3?'side':throws[2].t< -1.32?'player':'side';
@@ -181,5 +184,8 @@ export function legFrame(film,t){
   // running while the other player takes in the result.
   if(win)lens=t>=mark(p.end+p.cheer)&&t<mark(p.end+p.cheer+p.reply)?'witness':'victor';
   if(film.back&&t>=film.respect)lens='respect';
-  return {index,p,win,local,landed,left,last,lens,bed,segment:state.segment};
+  // The reverse shot follows Mick before the first dart of his visit.
+  // Keep Stan's contact clock for the collection and the cabinet.
+  const incoming=index===3&&t>=p.impacts[2]+REVERSE_TO_MICK;
+  return {index,p,win,local,landed,left,last,lens,bed,incoming,segment:state.segment};
 }

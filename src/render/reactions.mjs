@@ -1,9 +1,9 @@
 // Each row is the rival winning, the rival conceding, and their timing.
 // The call comes after a dart has counted. No predicted results reach here.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import {exchange} from './stroke.mjs?v=148';
-import {entranceGrip,turnDown} from './entrances.mjs?v=148';
-import {palmAt} from './keepsakes.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {exchange} from './stroke.mjs?v=152';
+import {entranceGrip,turnDown} from './entrances.mjs?v=152';
+import {palmAt} from './keepsakes.mjs?v=152';
 
 const book={
   riff:['levelDown','fadeOut',1.08],
@@ -63,7 +63,7 @@ function adjustGlasses(R,head,t,release){
 }
 
 export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWon,big,
-                          rack,pocket,clearance,spares=0,encore=false}){
+                          rack,pocket,clearance,spares=0,encore=false,settleArms}){
   const [victory,defeat,pace]=book[p.id]||['cheers','nod',1];
   const act=!rivalWon?defeat:encore&&p.id==='riff'?'levelUp':victory;
   const t=seconds/pace, sign=frame.scale.z;
@@ -1360,6 +1360,7 @@ export function reaction({p,frame,spine,lead:R,free:L,head,blink,seconds,rivalWo
     if(generous)open+=.29*counter;
   }
   blink(seconds,closed,look,gazeY,lift+rhythm,squint,open,corners,wry);
+  settleArms?.();
   R.flex(); L.flex();
   return turn;
 }

@@ -1,6 +1,6 @@
-import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=148';
-import { bedValue } from '../engine.mjs?v=148';
-import { threeTrebles } from '../game/treble-table.mjs?v=148';
+import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=152';
+import { bedValue } from '../engine.mjs?v=152';
+import { threeTrebles } from '../game/treble-table.mjs?v=152';
 
 const labels={visit:'Add a visit',leave:'Subtract',finish:'Check out'};
 // Keep the last operation for the player. A rounded subtraction is useful
@@ -133,6 +133,9 @@ export function createAcademy(mastery,audio,checks,board,throwFinish){
   const box=document.getElementById('academy');
   let book,card,k,entry,ring,beds,done,feedback,helped,rem,left,last,deck=null;
   const seen=new WeakMap(),aided=new WeakSet();
+  // The skill buttons recreate task wrappers but reuse the open question.
+  // Keep separate deck cards independent even if their sums are identical.
+  const aidKey=()=>deck||card.free?card:card.q;
   let methodOpen=false;
   let picker=null,proof=null;
   const keypad=(label='Enter')=>'<div class="ac-keys">'+[7,8,9,4,5,6,1,2,3,'⌫',0,'Enter']
@@ -147,6 +150,7 @@ export function createAcademy(mastery,audio,checks,board,throwFinish){
   function record(ok){
     if(card.free||seen.has(card))return;
     seen.set(card,ok);
+    aided.delete(aidKey());
     if(!card.kind){grade(book,card,ok&&!helped);mastery.save();}
   }
   function legHeader(goal){
@@ -171,7 +175,7 @@ export function createAcademy(mastery,audio,checks,board,throwFinish){
   }
   function reset(next,assisted=false){
     picker=null;proof=null;
-    card=next; k=next.k;entry='';beds=[];done=false;feedback='';methodOpen=false;helped=assisted||seen.has(card)||aided.has(card);
+    card=next; k=next.k;entry='';beds=[];done=false;feedback='';methodOpen=false;helped=assisted||seen.has(card)||aided.has(aidKey());
     [rem,left]=card.q;
     ring=k==='finish'?startRing(rem,left):'S';
     render();
@@ -348,7 +352,7 @@ export function createAcademy(mastery,audio,checks,board,throwFinish){
     if(id==='help'){
       // Opening a method is not a submitted answer. Remember assistance
       // even after switching cards, then grade only the first submission.
-      aided.add(card);
+      aided.add(aidKey());
       helped=true;methodOpen=!methodOpen;render();return;
     }
     if(id.startsWith('ring') && k==='finish'){

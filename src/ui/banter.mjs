@@ -1,5 +1,5 @@
-import {pubBook,sceneFor} from '../game/lingo.mjs?v=148';
-import {trevClips,clipEdits} from '../audio/voices.mjs?v=148';
+import {pubBook,sceneFor} from '../game/lingo.mjs?v=152';
+import {trevClips,clipEdits,bevRecording} from '../audio/voices.mjs?v=152';
 // Independent of the coaching bubble. The commentary can never close an
 // exercise, move a button or consume the player's next throw.
 export function createBanter({mastery,cast,audio,coach}){
@@ -7,7 +7,7 @@ export function createBanter({mastery,cast,audio,coach}){
   const menu=document.getElementById('bar-book');
   const title=key=>cast[key].alt.split(' (')[0];
   let serial=0, timer, current, currentLine=null, browserVoice=null, running=false;
-  let key='breakfast', take=0;
+  let key='breakfast', take=0, silentThrough=0;
   // A brief reaction belongs to one landing. A visit story can carry
   // into the next camera, but must never start after the next score.
   let dart=0, visit=0, source=null;
@@ -29,6 +29,10 @@ export function createBanter({mastery,cast,audio,coach}){
       audio.duckAmbience(false);
     }
   }
+  function silence(){
+    silentThrough=serial;
+    cancelVoice();
+  }
   function stop(){
     ++serial;
     clearTimeout(timer);
@@ -45,7 +49,7 @@ export function createBanter({mastery,cast,audio,coach}){
     return `<img alt="" src="${cast[line.who].img(line.who==='kev'?'proud':'tease')}"><div><b>${title(line.who)}</b> <span>${line.txt}</span></div>`;
   }
   function read(line,done){
-    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance)return;
+    if(line.who==='bev'||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
     const u=coach.browserLine(line.txt,line.who);
     browserVoice=u;
     u.onstart=()=>{if(browserVoice===u)audio.duckAmbience(true);};
@@ -69,7 +73,8 @@ export function createBanter({mastery,cast,audio,coach}){
   function deferWhileSpeaking(task){
     if(!speaking())return false;
     running=true;
-    afterSpeech(++serial,80,()=>{stop();task();});
+    const ticket=++serial;
+    afterSpeech(ticket,80,()=>{stop();if(ticket>silentThrough)task();});
     return true;
   }
   function landed(endVisit=false){
@@ -143,8 +148,12 @@ export function createBanter({mastery,cast,audio,coach}){
         afterSpeech(seq,Math.max(160,ms-(performance.now()-start)),()=>show(i+1));
       };
       next();
-      if(!audio.enabled||!coach.voiceOn)return;
-      if(line.clipId && coach.voiceMode==='cockney'){
+      if(!audio.enabled||!coach.voiceOn)silentThrough=seq;
+      if(seq<=silentThrough)return;
+      // Device narration is optional. Bev always stays with her studio
+      // recordings, with captions for jokes that have no matching take.
+      if((line.who==='bev')!==bevRecording(line.clipId))return;
+      if(line.clipId && (coach.voiceMode==='cockney'||line.who==='bev')){
         trevClips.play(line.clipId,{forceReplay:sample,live:!!reaction||scoreOnly,onAudioMeta:d=>next(Math.max(hold,d*1000+320)),
           onFallback:()=>next(),onEnd:()=>next(Math.max(hold*.8,performance.now()-start+260))});
       }else if(mastery.data.readExtras || coach.voiceMode!=='cockney'){
@@ -163,7 +172,7 @@ export function createBanter({mastery,cast,audio,coach}){
     const entry=pubBook[key], lines=sceneFor(key,take);
     const before=document.activeElement?.dataset.bar;
     const sources=entry.scenes.length;
-    const recorded=lines.some(l=>l.clipId);
+    const recorded=lines.some(l=>l.clipId||l.who!=='bev'&&(mastery.data.readExtras||coach.voiceMode==='browser'));
     const sound=audio.enabled&&coach.voiceOn;
     menu.innerHTML=`<section class="bar-inner">
       <header><span class="cl-caption">East End Darts Club &nbsp; / &nbsp; Pub lingo</span><button type="button" data-bar="close">Close &nbsp; ×</button></header>
@@ -171,11 +180,11 @@ export function createBanter({mastery,cast,audio,coach}){
       <article><div class="bar-fact"><h2>${entry.title}</h2><strong>${entry.example}</strong></div>
       <p>${entry.note}</p>
       <section class="bar-transcript" aria-live="polite">${lines.map((line,i)=>`<div data-quote="${i}" data-family="${line.who}">${card(line)}</div>`).join('')}</section>
-      <footer><button type="button" data-bar="listen">▶ &nbsp; ${sound&&(recorded||mastery.data.readExtras)?'Listen':'Play captions'}</button>
+      <footer><button type="button" data-bar="listen">▶ &nbsp; ${sound&&recorded?'Listen':'Play captions'}</button>
       ${sources>1?`<button type="button" data-bar="next">Next &nbsp; ${take+1}/${sources} &nbsp; ›</button>`:''}</footer>
       <aside><button type="button" data-bar="calls" aria-pressed="${!mastery.data.quietBar}">Match banter · ${mastery.data.quietBar?'Off':'On'}</button>
       ${window.speechSynthesis?`<button type="button" data-bar="voice" aria-pressed="${!!mastery.data.readExtras}">Read extra lines · ${mastery.data.readExtras?'On':'Off'}</button>`:''}
-      </aside><small>${sound?'Studio clips play when available. Extra lines use captions or your device’s voice.':'Sound or voices are off. You can still follow every line here.'}</small></article></section>`;
+      </aside><small>${sound?'Bev uses her recordings and captions. Your device can read extra lines for Trev and Kev.':'Sound or voices are off. You can still follow every line here.'}</small></article></section>`;
     (menu.querySelector('[data-bar="'+before+'"]')||menu.querySelector('[data-bar="key-'+key+'"]'))?.focus({preventScroll:true});
     const pick=menu.querySelector('[aria-pressed="true"]');
     if(pick?.parentElement.tagName==='NAV')pick.parentElement.scrollLeft=Math.max(0,pick.offsetLeft-menu.clientWidth/2+pick.clientWidth/2);
@@ -196,7 +205,7 @@ export function createBanter({mastery,cast,audio,coach}){
   });
   menu.addEventListener('close',()=>{stop();current?.focus({preventScroll:true});});
   return {
-    play, stop, deferWhileSpeaking, landed,
+    play, stop, silence, deferWhileSpeaking, landed,
     reaction:(bed,line)=>play(null,{reaction:line,bed}),
     get active(){return running;},
     open(){stop();current=document.activeElement;render();menu.showModal();menu.scrollTop=0;},

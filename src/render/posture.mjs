@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import { tailoring } from './trousers.mjs?v=148';
-import { walkOn } from './walk-on.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import { tailoring } from './trousers.mjs?v=152';
+import { walkOn } from './walk-on.mjs?v=152';
 const {cos,sin,PI}=Math;
 const sat=x=>Math.max(0,Math.min(1,x));
 const ease=t=>{t=sat(t);return t*t*(3-2*t);};
@@ -179,22 +179,31 @@ export function posture(frame,spine,body,head,p,sculpt,style){
     const soft=.35+move*.71*rock+(reduced?0:.28*idle);
     balance(feet,offset,mix(tilt,r.x,set),mix(yaw,r.y,set),mix(pitch,r.z,set),mix(soft,.32,set),true);
   }
-  function throwWeight(wave,draw,wide,finish=0){
+  function throwWeight(wave,draw,wide,finish=0,save=false){
     const lead=planted();
     // After the last flight, transfer weight to the planted foot.
     // The back heel rises before the knee comes through.
     const weight=ease((finish-.238)/.564);
     const step=sat((finish-.33)/.469);
     const pass=ease(step),flight=sin(PI*step)**2;
-    const rear=contact(mix(anchor,landing,pass),-32-3*flight,mix(.16-.41*front,.078,pass),
-      -.274-.22*flight+.274*ease((step-.63)/.37),11*flight);
+    const x=mix(anchor,landing,pass),z=-32-3*flight,angle=mix(.16-.41*front,.078,pass);
+    const roll=-.274-.22*flight+.274*ease((step-.63)/.37);
+    const rear=contact(x,z,angle,roll,11*flight);
     const shift=28*weight;
     const bias=1.31+.24*wave+shift;
     const sway=3.91+.32*wave+7.24*weight-4.11*pass;
     spine.position.x=style.reach*(1-weight)+shift;spine.position.z=7.24*weight-4.11*pass;
-    balance([rear,lead],v(bias,0,sway),-.044-.012*draw+.022*weight,turn-.23*pass,.019,.32+1.1*flight,wide);
+    const feet=[rear,lead],offset=v(bias,0,sway),tilt=-.044-.012*draw+.022*weight;
+    const yaw=turn-.23*pass,soft=.32+1.1*flight;
+    if(!save)return balance(feet,offset,tilt,yaw,.019,soft,wide);
+    // The review takes just the skeleton. Skip the extra trouser
+    // and shirt deformation when collecting the mark on a seek.
+    frame.position.y=pelvisLevel(feet,offset,tilt,yaw,.019,soft);
+    return {rear:[x,z,angle,roll,11*flight],side:frame.position.z,
+      pelvis:pelvis.position.clone(),rotation:pelvis.rotation.clone(),
+      spine:spine.position.clone(),soft};
   }
-  function celebrate(turn,wide){
+  function celebrate(turn,wide,from,time){
     const pulse=frame.position.y;
     const angle=frame.rotation.y;
     const roll=spine.rotation.x;
@@ -203,7 +212,27 @@ export function posture(frame,spine,body,head,p,sculpt,style){
     const lead=contact(18,28,-.29,-.25*heel);
     const sway=3.6+1.71*turn+roll*16;
     spine.position.set(0,-110+Math.min(1.8,pulse*.27),sway*.45);
-    balance([rear,lead],v(-2,0,sway),.022,angle+.13+.16*turn,.018,.46-Math.min(0,pulse*.58),wide);
+    const offset=v(-2,0,sway),yaw=angle+.13+.16*turn,soft=.46-Math.min(0,pulse*.58);
+    if(!from)return balance([rear,lead],offset,.022,yaw,.018,soft,wide);
+    // The back shoe is already off the carpet. Land it first, then
+    // turn the front toe on a small step. Keep each planted mark
+    // stationary in room coordinates while the torso turns above it.
+    const take=ease(time/.37),back=ease(time/.186),pivot=sat((time-.186)/.184);
+    const sign=frame.scale.z,end=sign*angle,start=sign*from.side,now=end*take;
+    frame.position.z=from.side*(1-take);frame.rotation.y=angle*take;
+    function step([x,z,a,r,h],tx,tz,ta,tr,w,lift){
+      const X=mix(x,tx*cos(end)+tz*sin(end),w);
+      const Z=mix(z+start,tz*cos(end)-tx*sin(end),w)-start*(1-take);
+      return contact(X*cos(now)-Z*sin(now),Z*cos(now)+X*sin(now),
+        mix(a,ta+end,w)-now,mix(r,tr,w),h*(1-w)+lift);
+    }
+    const land=step(from.rear,-31,-28,.17,-.28*heel*take,back,0);
+    const open=step([anchorX,19,-toe,0,0],
+      18,28,-.29,-.25*heel,ease(pivot),6*sin(PI*pivot)**2);
+    const r=from.rotation;
+    spine.position.lerp(from.spine,1-take);
+    balance([land,open],offset.lerp(from.pelvis,1-take),mix(r.x,.022,take),
+      mix(r.y,yaw,take),mix(r.z,.018,take),mix(from.soft,soft,take),wide);
   }
   return {walk,throwWeight,celebrate,suit,pelvis,launchLevel};
 }

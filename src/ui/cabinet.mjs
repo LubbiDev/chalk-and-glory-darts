@@ -115,3 +115,135 @@ export function resultFrame(w,h) {
   endView.w=w;endView.h=h;
   return endView.frame={left,top,width,room,contactY};
 }
+
+// Use reported display regions, never a phone model or a guessed hinge.
+// The board and the throw pad each get a complete, touchable surface.
+export function splitFrame(segments,w,h,leftHanded=false) {
+  if(segments?.length!==2)return null;
+  const [a,b]=Array.from(segments).sort((a,b)=>a.left-b.left||a.top-b.top);
+  const across=a.right<=b.left+1 && Math.abs(a.top-b.top)<2;
+  const down=a.bottom<=b.top+1 && Math.abs(a.left-b.left)<2;
+  if(!across&&!down)return null;
+  if([a,b].some(r=>!Number.isFinite(r.left+r.top+r.width+r.height) ||
+    r.width<314 || r.height<280 || r.left<0 || r.top<0 || r.right>w+2 || r.bottom>h+2))return null;
+  const [face,tray]=across&&leftHanded?[b,a]:[a,b];
+  if(tray.height<386)return null;
+  const mode=across?'book':'table';
+  const key=[mode,face.left,face.top,face.width,face.height,tray.left,tray.top,tray.width,tray.height].join('/');
+  return {mode,key,face,tray};
+}
+
+export function placeSplit(frame){
+  const body=document.body;
+  body.classList.toggle('tiny-cover',frame?.mode==='cover'&&frame.face.height<193);
+  body.classList.toggle('split-camera',!!frame&&frame.tray.height>=650);
+  if(!frame){
+    delete body.dataset.split;
+    return;
+  }
+  const {mode,face,tray}=frame;
+  body.dataset.split=mode;
+  if(mode==='cover'){
+    body.style.setProperty('--cover-x',frame.scoreX+'px');
+    body.style.setProperty('--cover-side',frame.side+'px');
+    body.style.setProperty('--cover-pad',frame.pad+'px');
+  }
+  body.style.setProperty('--tray-foot',frame.foot+'px');
+  for(const [name,r] of Object.entries({face,tray})){
+    for(const edge of ['left','top','width','height']){
+      body.style.setProperty('--'+name+'-'+edge,r[edge]+'px');
+    }
+  }
+}
+
+
+// Read the same physical margins as the HUD. A cutout is only on an
+// outside edge, so intersect each leaf separately. In particular the gap
+// at a hinge is not a second status bar.
+function fitLeaves(frame,w,h){
+  if(!frame)return null;
+  const style=getComputedStyle(document.body);
+  const inset=side=>parseFloat(style.getPropertyValue('--screen-'+side))||0;
+  const clip=r=>{
+    const x=Math.max(inset('left'),r.left),y=Math.max(inset('top'),r.top);
+    const right=Math.min(w-inset('right'),r.right),bottom=Math.min(h-inset('bottom'),r.bottom);
+    return new window.DOMRect(x,y,right-x,bottom-y);
+  };
+  const face=clip(frame.face),tray=clip(frame.tray);
+  if(face.width<260||face.height<232||tray.width<292||tray.height<360)return null;
+  const foot=h-tray.bottom;
+  const key=[frame.mode,face.x,face.y,face.width,face.height,tray.x,tray.y,tray.width,tray.height,foot].join('/');
+  return {mode:frame.mode,face,tray,foot,key};
+}
+
+// On a short cover screen, stack scores beside the board and leave
+// the full width below for the pull. Reuse the handed camera fitting.
+function coverFrame(w,h,left){
+  if(w<310||w>=510||h<335||h>605)return null;
+  const full=new window.DOMRect(0,0,w,h);
+  const frame=fitLeaves({mode:'cover',face:full,tray:full},w,h);
+  if(!frame)return null;
+  const r=frame.tray;
+  if(r.height>Math.min(525,r.width+140))return null;
+  const side=Math.max(152,Math.min(186,Math.round(r.width*.43)));
+  const pad=Math.round(Math.max(176,Math.min(196,r.height*.42)));
+  const face=new window.DOMRect(r.left+(left?side:0),r.top,r.width-side,r.height-pad-56);
+  const scoreX=left?r.left+4:face.right+2;
+  return {...frame,key:frame.key+'/'+face.x,face,side,scoreX,pad};
+}
+
+// The device can report its hinge in CSS pixels. Where that information
+// is unavailable, offer an equal split and remember it on this device.
+// A preference for a particular screen must not travel with a player save.
+export function createBoardLayout(key,change) {
+  const names={auto:'Auto',book:'Book',table:'Tabletop'};
+  let choice='auto';
+  try{
+    const saved=localStorage.getItem(key);
+    if(saved==='book'||saved==='table')choice=saved;
+  }catch{/* Session-only when storage is unavailable. */}
+  const option=(mode,w,h,left)=>{
+    if(mode==='auto')return null;
+    const x=mode==='book'?Math.floor(w/2):0,y=x?0:Math.floor(h/2);
+    if(!x&&h<810 || x&&h<438)return null;
+    return fitLeaves(splitFrame([new window.DOMRect(0,0,x||w,y||h),new window.DOMRect(x,y,w-x,h-y)],w,h,left),w,h);
+  };
+  function read(w,h,left){
+    return fitLeaves(splitFrame(window.viewport?.segments,w,h,left),w,h)||option(choice,w,h,left)||coverFrame(w,h,left);
+  }
+  function sync(){
+    const w=window.innerWidth,h=window.innerHeight;
+    for(const el of document.querySelectorAll('[data-board-layout]')){
+      const sensed=fitLeaves(splitFrame(window.viewport?.segments,w,h),w,h);
+      const book=!!option('book',w,h),table=!!option('table',w,h);
+      el.hidden=choice==='auto'&&!sensed&&!book&&!table;
+      if(el.hidden)continue;
+      const select=el.querySelector('select');
+      select.value=choice;
+      select.hidden=!!sensed;
+      select.options[1].disabled=!book;
+      select.options[2].disabled=!table;
+      el.querySelector('span').textContent=sensed?
+        'The board and throw pad follow the fold during play.':
+        choice!=='auto'&&!option(choice,w,h)?
+        'Using Auto until there’s room for '+names[choice]+'.':
+        choice==='book'?'The pad goes on your throwing side. The board goes opposite.':
+        choice==='table'?'Stand the top half upright. Use the lower half to throw.':
+        book&&table?'For matches and practice. Choose a board beside or above the throw pad.':
+        book?'Try Book to put the board beside the throw pad.':'Try Tabletop to keep the board above the fold.';
+      select.onchange=()=>{
+        choice=select.value;
+        try{localStorage.setItem(key,choice);}catch{/* Still works for this visit. */}
+        change();
+      };
+    }
+  }
+  const control=`<label data-board-layout hidden>
+          <strong>Board &amp; throw pad</strong>
+          <select aria-label="Board and throw pad layout">
+            <option value="auto">Auto</option><option value="book">Book</option><option value="table">Tabletop</option>
+          </select>
+          <span></span>
+        </label>`;
+  return {read,sync,control};
+}

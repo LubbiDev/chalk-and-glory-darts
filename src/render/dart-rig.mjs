@@ -1,13 +1,13 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
-import { entryLift, pointOnArc, poseFlight } from './flight.mjs?v=148';
-import {playerEntry,rivalEntry} from '../game/entry.mjs?v=148';
-import { fitGroup, vaneProfile } from '../game/grouping.mjs?v=148';
-import { getDartSetSpec } from '../game/config.mjs?v=148';
-import { getFlightPatternTexture } from './textures.mjs?v=148';
-import { mergeStaticGeometries, makeTransformMatrix, poseStudyDart } from './geometry.mjs?v=148';
-import { rivalKit } from '../game/rival-kit.mjs?v=148';
-import { rivalDartGeometry } from './rival-dart.mjs?v=148';
-import { audio } from '../audio/mix.mjs?v=148';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=152';
+import { entryLift, pointOnArc, poseFlight } from './flight.mjs?v=152';
+import {playerEntry,rivalEntry} from '../game/entry.mjs?v=152';
+import { fitGroup, vaneProfile } from '../game/grouping.mjs?v=152';
+import { getDartSetSpec } from '../game/config.mjs?v=152';
+import { getFlightPatternTexture } from './textures.mjs?v=152';
+import { mergeStaticGeometries, makeTransformMatrix, poseStudyDart } from './geometry.mjs?v=152';
+import { rivalKit } from '../game/rival-kit.mjs?v=152';
+import { rivalDartGeometry } from './rival-dart.mjs?v=152';
+import { audio } from '../audio/mix.mjs?v=152';
 
 // Shared static dart sub-geometries (built once, never re-allocated per throw!)
 // Collapses each 3D dart from 15 draw calls -> JUST 3 draw calls (metal body, stem, 4 merged flight vanes)!

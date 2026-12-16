@@ -1,5 +1,5 @@
-import {phonePair} from './view-tip.mjs?v=148';
-import {stickThrow} from '../game/pad-input.mjs?v=148';
+import {phonePair} from './view-tip.mjs?v=152';
+import {stickThrow} from '../game/pad-input.mjs?v=152';
 
 const pages={
   touch:{name:'Touch',title:'Draw down, lift on green',instructions:[
@@ -18,7 +18,8 @@ const pages={
     ['Aim','Point the left stick at a number. Use ← → on the D-pad to step round the board, ↑ for one ring out and ↓ for one ring in.'],
     ['Right stick','Pull down until PUSH. Pause if you like. Push straight up through centre. Faster goes higher.'],
     ['A / ×','Prefer timing? With a bed selected, hold on green and let go on green. B / ○ lowers the dart.'],
-    ['Options','LB / RB to move. LT / RT to change flight. X / □ to breathe under pressure. Y / △ for this guide.']
+    ['Options','LB / RB to move. LT / RT to change flight. X / □ to breathe under pressure. Y / △ for this guide.'],
+    ['Free Throw','Press Menu or Options for Games, Scores and help, or to finish marking a visit. Use the D-pad to move, A / × to select and B / ○ to go back.']
   ]}
 };
 const legends={touch:'Portrait or landscape',keys:'Oche throw',pad:'Try the right stick here'};

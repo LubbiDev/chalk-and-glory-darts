@@ -21,7 +21,7 @@ const closeButton={
   'visit-card':'header button',orders:'[data-room=exit]'
 };
 const safe='[data-pause=stay],[data-leg=stay],[data-safe=cancel]';
-const preferred='#home-start,#drawer-close,#briefing-start,#theater-go,[data-k="5"],[data-room="5"],[data-start="5"],[data-rockey="5"],[data-ac="5"],[autofocus]';
+const preferred='#home-start,#last-leg,#drawer-close,#briefing-start,#theater-go,[data-k="5"],[data-room="5"],[data-start="5"],[data-rockey="5"],[data-ac="5"],[autofocus]';
 
 function foreground(){
   // Native top-layer order is independent of source order. A modal's
@@ -40,9 +40,12 @@ function geometry(el){
   if(el.matches(':disabled')||el.closest('[hidden],[inert],[aria-hidden=true],[aria-disabled=true]'))return;
   const box=el.getBoundingClientRect();
   if(!box.width||!box.height)return;
-  const style=getComputedStyle(el);
+  // The compact game picker is a native select stretched over a visible
+  // label. Keep hit-testing the real control and test the label’s paint.
+  const visible=el.matches('select[data-pad-pick]')?el.labels[0]:el;
+  const style=getComputedStyle(visible);
   if(style.visibility!=='visible'||style.pointerEvents==='none'||style.opacity==='0')return;
-  if(el.checkVisibility&&!el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return;
+  if(visible.checkVisibility&&!visible.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return;
   return {el,x:box.left+box.width/2,y:box.top+box.height/2,w:box.width,h:box.height};
 }
 function exposed(point){
@@ -102,6 +105,13 @@ function adjust(el,step){
   return true;
 }
 function back(root){
+  // The practice phone has several pages inside the same native dialog.
+  const previous=root.querySelector('.hp-face header [data-home][aria-label="Back"]');
+  if(previous){
+    const point=geometry(previous);
+    if(point&&reveal(point,root))previous.click();
+    return;
+  }
   const selector=closeButton[root.id]||safe+',[data-rocback],[data-start=back],[data-ac=pick][aria-pressed=true],[data-ac=result],[data-tmact=prev]:enabled';
   const target=root.querySelector(selector);
   if(target){
@@ -140,17 +150,44 @@ export function createPadNav(){
       if(!root.closest('[hidden],[inert]')&&getComputedStyle(root).visibility==='visible')back(root);
       return true;
     }
+    // A long guide may have no controls between the title and footer.
+    // Page with overlap so the player can read it all under a sticky header.
+    const desk=root.id==='input-desk',down=action==='down';
+    if((down||action==='up')&&(desk||root.matches('.practice-phone')&&root.querySelector('.hp-route'))){
+      const top=root.scrollTop;
+      const beforeTabs=desk&&down&&!top&&document.activeElement.matches('[data-desk=close]');
+      if(!beforeTabs&&root.scrollHeight>root.clientHeight+1&&(down||top)){
+        clear();
+        root.scrollBy({top:(down?1:-1)*Math.floor(root.clientHeight*.65),behavior:'instant'});
+        const target=root.querySelector(down?'[data-desk=warm],.hp-go':'[data-method][aria-pressed=true],.hp-face header [aria-label="Back"]');
+        const point=target&&geometry(target);
+        if(exposed(point))focus(point,root);
+        return true;
+      }
+    }
     const points=[...root.querySelectorAll(control)].map(geometry).filter(Boolean);
     const current=points.find(p=>p.el===document.activeElement&&exposed(p));
     if(!current)clear();
-    if(action==='accept'&&marked){
+    const pick=current?.el.matches('select[data-pad-pick]');
+    if(pick&&(action==='left'||action==='right'||action==='accept'&&marked)){
+      // Browsing a destination must not open it on the first D-pad step.
+      const key=action==='accept'?'Enter':action==='left'?'ArrowLeft':'ArrowRight';
+      current.el.dispatchEvent(new KeyboardEvent('keydown',{key,code:key,bubbles:true,cancelable:true}));
+      if(!marked&&current.el===document.activeElement&&foreground()===root)focus(current,root);
+    }else if(action==='accept'&&marked){
       if(!marked.matches('select,input[type=range]')){
         const pressed=marked;
         pressed.click();
-        // The touch keypad explicitly blurs every key. Retain repeated
-        // digits only if the same key still belongs to the same surface.
-        if(pressed.matches('.np-key[data-k]')&&document.activeElement===document.body&&
-           foreground()===root&&root.contains(pressed)&&exposed(geometry(pressed)))focus({el:pressed},root);
+        // Touch controls blur after each tap. Keep the same key for
+        // repeated digits, or the equivalent switch after a phone redraw.
+        if(pressed.matches('.np-key[data-k],.practice-phone button[data-home]')&&
+           document.activeElement===document.body&&foreground()===root&&
+           root.contains(pressed)&&exposed(geometry(pressed)))focus({el:pressed},root);
+        else if(pressed.matches('[data-home][aria-pressed]')&&foreground()===root){
+          const next=root.querySelector('[data-home="'+pressed.dataset.home+'"][aria-pressed]');
+          const point=next&&geometry(next);
+          if(point&&reveal(point,root))focus(point,root);
+        }
       }
     }else if(action==='accept'||!current){
       // Never blindly accept the first control on a freshly opened surface.

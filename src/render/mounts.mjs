@@ -1,8 +1,8 @@
 // Stage marks specify a point on the object, rather than a guessed
 // offset from a wrist. Solve the arm backwards from that contact and
 // respect the length of both bones, even when presenting to the gallery.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
-import {clasp,swivel,bead,weightedDrop} from './suspension.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
+import {clasp,swivel,bead,weightedDrop} from './suspension.mjs?v=152';
 const {PI,sin,cos}=Math;
 const v=(...p)=>new T.Vector3(...p);
 const q=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));

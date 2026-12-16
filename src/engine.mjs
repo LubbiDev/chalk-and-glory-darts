@@ -8,7 +8,7 @@ import {
   isProEvOptimalOpener,
   getProEvMasterclassDeck,
   SHORTCUT_EFFICIENCY_PCT,
-} from './pro-routes.mjs?v=148';
+} from './pro-routes.mjs?v=152';
 
 export const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export const SECTOR_INDEX = Object.fromEntries(SECTORS.map((s, i) => [s, i]));
@@ -534,9 +534,9 @@ export function buildFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · STAMP 1/5',
-      title: 'Shrink 44 Down to 27 (17 Green Quick Wins & Bulls)',
+      title: 'The 17 green finishes',
       mantra: 'On 60, single 20 leaves tops. For 80 and 100, start on treble 20. Five chart routes end on bull.',
-      stripLabel: '4 EASY SHORTCUT FAMILIES (17 OF THE 44 OUTS!)',
+      stripLabel: 'Four ways to remember the 17 green finishes',
       strip: [
         { score: 60, tag: 'S20 D20', cls: 'green' },
         { score: 80, tag: 'T20 D10', cls: 'green' },
@@ -561,18 +561,18 @@ export function buildFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · STAMP 2/5',
-      title: '60s · Rule of 25 (ALL 10 Work — Zero Holes!)',
+      title: 'Rule of 25 · 61 to 70',
       mantra: 'On 61–69, put 1 before the last digit. On 70 start at T20. Pair the rim numbers to 25.',
-      stripLabel: '61–70 DECADE STRIP · 10 OUT OF 10 USE RULE OF 25 (MISS ALWAYS = 50!)',
+      stripLabel: 'A single in the same wedge as your treble leaves 50 for bull.',
       strip: [61, 62, 63, 64, 65, 66, 67, 68, 69, 70].map(sc => {
         const f = getFdiRule(sc);
         return { score: sc, tag: `${f.treble} ${f.dbl}`, cls: 'rule' };
       }),
       blanks: [
-        { score: 61, prefix: '61  →  T11  +', suffix: '(11 + ? = 25)', answer: 'D14', choices: ['D14', 'D12', 'D16', 'D11'], tip: '11 + 14 = 25 → T11 D14 (adjacent beds on the board!)' },
+        { score: 61, prefix: '61  →  T11  +', suffix: '(11 + ? = 25)', answer: 'D14', choices: ['D14', 'D12', 'D16', 'D11'], tip: '11 + 14 = 25. T11 leaves 28 for D14, one wedge over.' },
         { score: 64, prefix: '64  →  T14  +', suffix: '(14 + ? = 25)', answer: 'D11', choices: ['D11', 'D14', 'D16', 'D9'], tip: '14 + 11 = 25 → T14 D11 (mirror of 61!)' },
         { score: 68, prefix: '68  →  T18  +', suffix: '(18 + ? = 25)', answer: 'D7', choices: ['D7', 'D8', 'D12', 'D9'], tip: '18 + 7 = 25 → T18 D7 (straight across the wheel spoke!)' },
-        { score: 70, prefix: '70  →  T20  +', suffix: '(20 + ? = 25)', answer: 'D5', choices: ['D5', 'D10', 'D15', 'D4'], tip: 'Zero-ending 70: 20 + 5 = 25 → T20 D5 (miss leaves 50 Bull!)' },
+        { score: 70, prefix: '70  →  T20  +', suffix: '(20 + ? = 25)', answer: 'D5', choices: ['D5', 'D10', 'D15', 'D4'], tip: '20 + 5 = 25. T20 leaves D5. S20 leaves 50 for bull.' },
       ],
     };
   }
@@ -580,7 +580,7 @@ export function buildFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · STAMP 3/5',
-      title: '70s · When does the chart use the Rule of 30?',
+      title: 'When to use the Rule of 30',
       mantra: 'Add the treble’s rim number to the double’s to make 30. On 71, 73 and 77 the chart chooses a different route to leave an even double.',
       stripLabel: '70–79 · GOLD = RULE OF 30 · CIRCLED = OTHER CHART ROUTES',
       strip: [
@@ -596,9 +596,9 @@ export function buildFillSlatePuzzle(stampId) {
         { score: 79, tag: 'T19 D11', cls: 'rule' },
       ],
       blanks: [
-        { score: 72, prefix: '72  →  T12  +', suffix: '(12 + ? = 30)', answer: 'D18', choices: ['D18', 'D16', 'D12', 'D14'], tip: '12 + 18 = 30 (or 10 − 2 = 8 → D18)!' },
+        { score: 72, prefix: '72  →  T12  +', suffix: '(12 + ? = 30)', answer: 'D18', choices: ['D18', 'D16', 'D12', 'D14'], tip: '12 + 18 = 30. T12 leaves 36 for D18.' },
         { score: 75, prefix: '75  →  T15  +', suffix: '(15 + ? = 30)', answer: 'D15', choices: ['D15', 'D10', 'D16', 'D12'], tip: '"All the 15s!" 15 + 15 = 30 → T15 D15!' },
-        { score: 79, prefix: '79  →  T19  +', suffix: '(19 + ? = 30)', answer: 'D11', choices: ['D11', 'D12', 'D6', 'D16'], tip: '19 + 11 = 30 (10 − 9 = 1 → D11 Quarter To!)' },
+        { score: 79, prefix: '79  →  T19  +', suffix: '(19 + ? = 30)', answer: 'D11', choices: ['D11', 'D12', 'D6', 'D16'], tip: '19 + 11 = 30. T19 leaves 22 for D11.' },
         { score: 73, prefix: '73 → T19 +', suffix: '', answer: 'D8', choices: ['D8', 'D17', 'D10', 'D12'], tip: 'T19 takes off 57, leaving 16 for D8. T13 D17 also works.' },
       ],
     };
@@ -607,7 +607,7 @@ export function buildFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · STAMP 4/5',
-      title: '80s · Which chart routes pair to 35?',
+      title: 'When to use the Rule of 35',
       mantra: 'Pair to 35 on 85, 87, 89 and 90. Use T20 on 80, 84 and 88. On 82 leave tops. The outlaws here are 81, 83 and 86.',
       stripLabel: '80–90 · GOLD = RULE OF 35 · GREEN = QUICK WINS · RED = OUTLAWS',
       strip: [
@@ -654,7 +654,8 @@ export function buildFillSlatePuzzle(stampId) {
   };
 }
 
-// Pub Coaster Flash ("Spot the Rule!") — 25s rapid classification blitz for decade boundaries!
+// Stamp flash cards ask for the group on the Golden 44 chart. A different
+// legal route during a leg is still a good finish.
 export function buildCoasterFlashDeck(stampId, rng = Math.random) {
   const shuffle = (arr) => {
     const a = arr.slice();
@@ -664,92 +665,46 @@ export function buildCoasterFlashDeck(stampId, rng = Math.random) {
     }
     return a;
   };
-  if (stampId === 's3_r30') {
-    const buckets = [
-      { id: 'r30', icon: '🟡', label: 'Rule of 30', sub: 'Rim sum 30 (20−d)' },
-      { id: 'twin', icon: '🟢', label: '70s Twin', sub: 'Dodges odd double' },
-      { id: 'red', icon: '🔴', label: 'Red Outlaw', sub: 'Chart starts on T19' },
-    ];
-    const r30Pick = shuffle([72, 74, 75, 76, 78, 79]).slice(0, 3);
-    const scores = shuffle([...r30Pick, 71, 77, 73]);
-    const cards = scores.map(sc => {
-      const it = G44_BY_SCORE[sc];
-      const fdi = getFdiRule(sc);
-      const bucket = sc === 73 ? 'red' : (sc === 71 || sc === 77) ? 'twin' : 'r30';
-      const explain = bucket === 'r30'
-        ? `${sc} obeys Rule of 30: ${fdi.treble} + ${fdi.dbl} (${fdi.tNum}+${fdi.dNum}=30)!`
-        : bucket === 'twin'
-          ? `${sc} skips Rule of 30 to avoid an odd double → ${it.route.join(' ')}!`
-          : `The chart puts 73 with the Red Outlaws for ${it.route.join(' ')}. T13 D17 works too.`;
-      return { score: sc, bucket, route: it.route.join(' '), explain };
+  const deal = (ids, scores) => {
+    const labels = {
+      r25: 'Pair to 25', r30: 'Pair to 30', r35: 'Pair to 35',
+      twin: 'Quick wins', green: 'Quick wins', red: 'The red five',
+    };
+    const cards = shuffle(scores).map(score => {
+      const { route, miss } = G44_BY_SCORE[score];
+      const pair = getFdiRule(score);
+      const bucket = score === 71 || score === 77 ? 'twin' : getGolden44FamilyId(score);
+      const [treble, dbl] = route;
+      let explain = `${bedValue(treble)} + ${bedValue(dbl)} = ${score}. S${treble.slice(1)} leaves ${miss}.`;
+      if (pair) explain = `On the rim, ${pair.tNum} + ${pair.dNum} = ${pair.sum}. S${pair.tNum} leaves ${miss}.`;
+      if (bucket === 'twin') explain = `An inside miss on ${dbl} still leaves D${bedValue(dbl) / 4}.`;
+      if (score === 73) explain = 'The chart favours D8. T13 and D17 work too.';
+      return { score, bucket, route: route.join(' → '), explain };
     });
     return {
       stampId,
-      kicker: 'PUB COASTER FLASH · 70s BOUNDARY BLITZ',
-      title: 'Spot the Rule in the 70s!',
-      prompt: 'Pick the group used on the chart. Other finishes still count on the board.',
-      buckets,
+      title: 'Golden 44',
+      prompt: 'Which group on the chart?',
+      buckets: ids.map(id => ({ id, label: labels[id] })),
       cards,
     };
+  };
+  if (stampId === 's3_r30') {
+    const r30 = shuffle([72, 74, 75, 76, 78, 79]).slice(0, 3);
+    return deal(['r30', 'twin', 'red'], [...r30, 71, 77, 73]);
   }
   if (stampId === 's4_r35') {
-    const buckets = [
-      { id: 'r35', icon: '🟡', label: 'Rule of 35', sub: '3 high odds (+90)' },
-      { id: 'green', icon: '🟢', label: 'Say-60 / Green', sub: 'T20 drop / T14 D20' },
-      { id: 'red', icon: '🔴', label: 'Red Outlaw', sub: 'One of the Red 5' },
-    ];
-    const r35Pick = shuffle([85, 87, 89, 90]).slice(0, 2);
-    const grnPick = shuffle([80, 82, 84, 88]).slice(0, 2);
-    const redPick = shuffle([81, 83, 86]).slice(0, 2);
-    const scores = shuffle([...r35Pick, ...grnPick, ...redPick]);
-    const cards = scores.map(sc => {
-      const it = G44_BY_SCORE[sc];
-      const fdi = getFdiRule(sc);
-      const bucket = fdi && fdi.sum === 35 ? 'r35' : it.group === 'red' ? 'red' : 'green';
-      const explain = bucket === 'r35'
-        ? `The chart pairs ${fdi.treble} with ${fdi.dbl} for ${sc} (${fdi.tNum} + ${fdi.dNum} = 35).`
-        : bucket === 'red'
-          ? `${sc} is a Red Outlaw → ${it.route.join(' ')}!`
-          : `On ${sc}, the chart uses the Green shortcut ${it.route.join(' ')}.`;
-      return { score: sc, bucket, route: it.route.join(' '), explain };
-    });
-    return {
-      stampId,
-      kicker: 'PUB COASTER FLASH · 80s BOUNDARY BLITZ',
-      title: 'Spot the Rule in the 80s!',
-      prompt: 'Pick the chart group for each finish from 80 to 90.',
-      buckets,
-      cards,
-    };
+    const r35 = shuffle([85, 87, 89, 90]).slice(0, 2);
+    const green = shuffle([80, 82, 84, 88]).slice(0, 2);
+    const red = shuffle([81, 83, 86]).slice(0, 2);
+    return deal(['r35', 'green', 'red'], [...r35, ...green, ...red]);
   }
-  const buckets = [
-    { id: 'r25', icon: '🟡', label: 'Rule of 25', sub: '60s (+70)' },
-    { id: 'r30', icon: '🟡', label: 'Rule of 30', sub: '70s (bar 3 holes)' },
-    { id: 'r35', icon: '🟡', label: 'Rule of 35', sub: '80s high odds (+90)' },
-    { id: 'red', icon: '🔴', label: 'Red Outlaw', sub: '1 of the 5 outlaws' },
-  ];
-  const r25Pick = shuffle([61, 63, 64, 67, 68, 69, 70]).slice(0, 1);
-  const r30Pick = shuffle([72, 74, 75, 76, 78, 79]).slice(0, 1);
-  const r35Pick = shuffle([85, 87, 89, 90]).slice(0, 1);
-  const redPick = shuffle([73, 81, 83, 86, 93]).slice(0, 3);
-  const scores = shuffle([...r25Pick, ...r30Pick, ...r35Pick, ...redPick]);
-  const cards = scores.map(sc => {
-    const it = G44_BY_SCORE[sc];
-    const fdi = getFdiRule(sc);
-    const bucket = it.group === 'red' ? 'red' : fdi.sum === 25 ? 'r25' : fdi.sum === 30 ? 'r30' : 'r35';
-    const explain = bucket === 'red'
-      ? `${sc} is a Red Outlaw → ${it.route.join(' ')}!`
-      : `${sc} is Rule of ${fdi.sum} → ${fdi.treble} + ${fdi.dbl} (${fdi.tNum}+${fdi.dNum}=${fdi.sum})!`;
-    return { score: sc, bucket, route: it.route.join(' '), explain };
-  });
-  return {
-    stampId: 's5_red5',
-    kicker: 'PUB COASTER FLASH · DECADES VS OUTLAWS',
-    title: 'Which group does the chart use?',
-    prompt: 'Mixed decades vs the 5 Red Outlaws — slam the right coaster before the pint settles!',
-    buckets,
-    cards,
-  };
+  stampId = 's5_red5';
+  const r25 = shuffle([61, 63, 64, 67, 68, 69, 70])[0];
+  const r30 = shuffle([72, 74, 75, 76, 78, 79])[0];
+  const r35 = shuffle([85, 87, 89, 90])[0];
+  const red = shuffle([73, 81, 83, 86, 93]).slice(0, 3);
+  return deal(['r25', 'r30', 'r35', 'red'], [r25, r30, r35, ...red]);
 }
 
 // ============================================================================
@@ -761,7 +716,7 @@ export const LEVEL_5_STAMPS = [
     stageId: 'LEVEL_5',
     index: 0,
     icon: '🔧',
-    short: '1·Core Dbls',
+    short: 'Singles',
     title: 'Stamp 1 · Set up D20, D16, D18, D8 and D10',
     color: '#8ee8ae',
     mantra: 'To find the single, subtract the points you want left. D20 scores 40, D16 scores 32, D18 scores 36, D8 scores 16 and D10 scores 20.',
@@ -773,8 +728,8 @@ export const LEVEL_5_STAMPS = [
     stageId: 'LEVEL_5',
     index: 1,
     icon: '🍕',
-    short: '2·50 & Wedges',
-    title: 'Stamp 2 · 50 Playbook, 46/48 Safe Wedges & Traps',
+    short: 'Two ways out',
+    title: 'Stamp 2 · Two ways out',
     color: '#f6d57a',
     mantra: 'On 50 try the 10s. Compare the 10 and 6 wire on 46 with 16 and 8 on 48. On 41, 45 or 49 a dart aimed at 25 could hit bull and bust.',
     targetReps: 4,
@@ -785,8 +740,8 @@ export const LEVEL_5_STAMPS = [
     stageId: 'LEVEL_5',
     index: 2,
     icon: '🎯',
-    short: '3·All Dbls',
-    title: 'Stamp 3 · All pub doubles',
+    short: 'Mixed doubles',
+    title: 'Stamp 3 · Mixed doubles',
     color: '#b7c9ff',
     mantra: 'D14 scores 28, D4 scores 8 and D12 scores 24. Take that value off the full score to find your single.',
     targetReps: 4,
@@ -800,8 +755,8 @@ export const LEVEL_7_STAMPS = [
     stageId: 'LEVEL_7',
     index: 0,
     icon: '🌉',
-    short: '1·Rule 40',
-    title: 'Stamp 1 · Rule of 40 (T20 Openers: Drop 1, +40)',
+    short: 'Rule of 40',
+    title: 'Stamp 1 · Start on T20',
     color: '#8ee8ae',
     mantra: 'After T20, add 40 to the last two digits. Check the leave. On 124 you have 64, but 159 leaves 99 and needs three more darts.',
     targetReps: 4,
@@ -812,8 +767,8 @@ export const LEVEL_7_STAMPS = [
     stageId: 'LEVEL_7',
     index: 1,
     icon: '🛟',
-    short: '2·Miss −20',
-    title: 'Stamp 2 · Single-Miss (−20 Add-Back) & 90–95 Bull/25',
+    short: 'Miss & bull',
+    title: 'Stamp 2 · Singles and bull',
     color: '#f6d57a',
     mantra: 'Slipped into S19–S15? Drop 20, add back (S19=+1, S18=+2, S17=+3, S16=+4, S15=+5)! From 90–95, outer 25 leaves 65–70 and bull leaves 40–45.',
     targetReps: 4,
@@ -824,8 +779,8 @@ export const LEVEL_7_STAMPS = [
     stageId: 'LEVEL_7',
     index: 2,
     icon: '⚡',
-    short: '3·Rule 43',
-    title: 'Stamp 3 · Rule of 43 (T19 Openers: Drop 1, +40, +3)',
+    short: 'Rule of 43',
+    title: 'Stamp 3 · Start on T19',
     color: '#f6d57a',
     mantra: 'After T19, add 43 to the last two digits. Check the leave. On 126 you have 69, but 156 leaves 99 and needs three more darts.',
     targetReps: 4,
@@ -836,8 +791,8 @@ export const LEVEL_7_STAMPS = [
     stageId: 'LEVEL_7',
     index: 3,
     icon: '🔥',
-    short: '4·2×T19 & Openers',
-    title: 'Stamp 4 · Two-T19 (−14) & Key T18 Openers',
+    short: 'First dart',
+    title: 'Stamp 4 · T19 or T18',
     color: '#f28b82',
     mantra: 'Two T19s = 114! Just subtract 14 from the last two digits for your double (146→32 D16, 154→40 D20), plus T18 openers 122/128/108!',
     targetReps: 4,
@@ -851,8 +806,8 @@ export const LEVEL_8_STAMPS = [
     stageId: 'LEVEL_8',
     index: 0,
     icon: '✋',
-    short: '1·1-Dart Hub',
-    title: 'Stamp 1 · Darts in Hand (1-Dart T10 Hub & <70 Safety)',
+    short: 'Last dart',
+    title: 'Stamp 1 · Last dart',
     color: '#8ee8ae',
     mantra: 'Down to 1 dart on 62, 66 or 70? Bin the 2-dart FDI and switch to T10 (62→D16, 66→D18, 70→D20)! Always check single-miss leaves first.',
     targetReps: 4,
@@ -863,8 +818,8 @@ export const LEVEL_8_STAMPS = [
     stageId: 'LEVEL_8',
     index: 1,
     icon: '🛡️',
-    short: '2·Wire Traps',
-    title: 'Stamp 2 · 5-Treble Splash Audits (101–129)',
+    short: 'Neighbours',
+    title: 'Stamp 2 · Safe neighbours',
     color: '#f6d57a',
     mantra: 'Check BOTH neighbouring singles! On 104 (3d), T18 risks stray S1→103 (dead!) — switch to T19 (S3→101, S7→97) for zero traps!',
     targetReps: 4,
@@ -875,10 +830,10 @@ export const LEVEL_8_STAMPS = [
     stageId: 'LEVEL_8',
     index: 2,
     icon: '🚧',
-    short: '3·7 Bogeys',
-    title: 'Stamp 3 · The 7 Bogeys (147 Trick) & Teen Covers',
+    short: 'Avoid bogeys',
+    title: 'Stamp 3 · Avoid bogeys',
     color: '#f28b82',
-    mantra: 'In the 160s, ONLY 160, 161, 164, 167, 170 finish! Dodge the 7 bogeys (159, 162, 163, 165, 166, 168, 169) with Teen Cover S(10+d)!',
+    mantra: 'From 159 to 170, only 160, 161, 164, 167 and 170 can go in three. To leave 170 from the 180s, take 10 plus the last digit.',
     targetReps: 5,
     hasFlash: true,
   },
@@ -969,15 +924,51 @@ function singleBlank(score,targetD,choices,tip,method){
   return {score,targetD,prefix:score+' →',suffix:'→ '+targetD+' ('+left+')',
     answer:'S'+(score-left),choices,tip,method};
 }
+// Keep the calculation and the two-dart route on the answer side of
+// the card. A wrong first choice gets a correction for its actual gap.
+function leaveBlank(from,hit,method,choices,route,score=from){
+  const value=bedValue(hit),answer=String(from-value);
+  const rule=hit==='T20'||hit==='T19';
+  const face=hit==='25'?'Outer bull (25)':hit==='BULL'?'Bull (50)':hit;
+  const sum=rule?(from-100)+' + '+(100-value):from+' − '+value;
+  const tip=sum+' = '+answer+'. '+route;
+  return {score,from,hit,method,prefix:from+' − '+face+' =',suffix:'',answer,
+    choices:choices.map(String),tip};
+}
+
+export function leavePrompt(blank,choice){
+  const dart=bedValue(blank.hit),used=blank.from-Number(choice);
+  if(used===dart)return blank.tip;
+  if(blank.hit==='T19'&&used===60)return choice+' is after T20. T19 scores 3 less, so add 3 back.';
+  if(blank.hit==='S10'&&used===30)return choice+' is after T10. Take off the single this time.';
+  if(blank.hit==='25'&&used===20)return 'You took off 20. Take off another 5 for the outer bull.';
+  const bed=blank.hit==='BULL'?'Bull':blank.hit==='25'?'Outer bull':blank.hit;
+  const taken=String(used)===blank.answer?'':'You took off '+used+'. ';
+  const gap=Math.abs(used-dart);
+  return taken+bed+' scores '+dart+'. '+(used>dart?'Add back '+gap+'.':'Take off '+gap+' more.');
+}
+
+// On 103, T17 also has two safe neighbours but leaves 52 instead of 46.
+export function neighbourPrompt(blank, choice) {
+  const neighbours = getNeighborSectors(Number(choice.slice(1)));
+  const trap = neighbours.find(n => !isCheckoutable2Dart(blank.score - n));
+  if (blank.bothSides && trap) {
+    return `${choice} risks S${trap}. You can’t finish ${blank.score - trap} in two.`;
+  }
+  const left = blank.score - bedValue(choice);
+  const goal = blank.score - bedValue(blank.answer);
+  return `${trap ? '' : 'Both sides work. '}${choice} leaves ${left}. Try for ${goal}.`;
+}
+
 export function buildExtendedFillSlatePuzzle(stampId) {
   if (G44_STAMP_BY_ID[stampId]) return buildFillSlatePuzzle(stampId);
   if (stampId === 'l2_trebles') {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 2 TREBLES',
-      title: 'The ±3 Treble Anchor Ladder (60 · 45 · 30)',
-      mantra: 'Anchor on the 3 easy landmarks — T20 = 60, T15 = 45, T10 = 30 — then step ±3 to snap any treble in under 1 second!',
-      stripLabel: '10 ESSENTIAL TREBLES · GOLD = ANCHORS (60 / 45 / 30) · STEP BY ±3',
+      title: 'Trebles in steps of 3',
+      mantra: 'T20 scores 60, T15 scores 45 and T10 scores 30. Add or take off 3 points for each step.',
+      stripLabel: 'Start at 60, 45 or 30 and count in threes.',
       strip: [
         { score: 20, tag: 'T20=60', cls: 'rule' },
         { score: 19, tag: 'T19=57', cls: 'green' },
@@ -993,7 +984,7 @@ export function buildExtendedFillSlatePuzzle(stampId) {
       blanks: [
         { score: 19, prefix: 'T19  =  60 − 3  =', suffix: '', answer: '57', choices: ['57', '54', '51', '58'], tip: 'One step down from T20 (60): 60 − 3 = 57!' },
         { score: 17, prefix: 'T17  =  45 + 6  =', suffix: '', answer: '51', choices: ['51', '48', '54', '53'], tip: 'Two steps above T15 (45): 45 + 6 = 51!' },
-        { score: 14, prefix: 'T14  =  45 − 3  =', suffix: '(#1 tripwire!)', answer: '42', choices: ['42', '48', '39', '44'], tip: 'One step below T15 (45): 45 − 3 = 42! Never let T14 mug you off!' },
+        { score: 14, prefix: 'T14  =  45 − 3  =', suffix: '', answer: '42', choices: ['42', '48', '39', '44'], tip: 'One below T15. Take 3 off 45 to get 42.' },
         { score: 13, prefix: 'T13  =  30 + 9  =', suffix: '', answer: '39', choices: ['39', '36', '42', '38'], tip: 'Three steps above T10 (30): 30 + 9 = 39 (or 42 − 3)!' },
       ],
     };
@@ -1083,9 +1074,9 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 7 STAMP 1/4',
-      title: 'Rule of 40 (T20 Openers: Drop the 1, Add +40!)',
+      title: 'Start on T20 · Rule of 40',
       mantra: 'After T20 on 101–170, drop the first 1 and add 40. Check that the leave is a finish with the darts you have left.',
-      stripLabel: 'RULE OF 40 BRIDGES · DROP THE 1, ADD +40',
+      stripLabel: 'After T20, add 40 to the last two digits.',
       strip: [
         { score: 121, tag: '→ 61', cls: 'rule' },
         { score: 124, tag: '→ 64', cls: 'rule' },
@@ -1096,10 +1087,10 @@ export function buildExtendedFillSlatePuzzle(stampId) {
         { score: 170, tag: '→ 110', cls: 'bull' },
       ],
       blanks: [
-        { score: 124, prefix: '124 hit T20 → 24 + 40 =', suffix: '(60s FDI!)', answer: '64', choices: ['64', '60', '74', '54'], tip: 'Drop the 1 (24), add +40 = 64 → Rule of 25 (T14 D11)!' },
-        { score: 147, prefix: '147 hit T20 → 47 + 40 =', suffix: '(80s FDI!)', answer: '87', choices: ['87', '83', '77', '97'], tip: 'Drop the 1 (47), add +40 = 87 → Rule of 35 (T17 D18)!' },
-        { score: 131, prefix: '131 hit T20 → 31 + 40 =', suffix: '(70s Twin!)', answer: '71', choices: ['71', '73', '61', '81'], tip: 'Drop the 1 (31), add +40 = 71 → T13 D16!' },
-        { score: 170, prefix: '170 Big Fish! Hit T20 → 70 + 40 =', suffix: '(T20 Bull!)', answer: '110', choices: ['110', '100', '107', '104'], tip: 'Drop the 1 (70), add +40 = 110 → second T20 + Bullseye!' },
+        leaveBlank(124,'T20','T20 scores 60. Drop the first 1 and add 40 to the last two digits.',[64,60,74,54],'Try T14 then D11.'),
+        leaveBlank(147,'T20','Take 60 from 100. Add the 40 left over to 47.',[87,83,77,97],'Try T17 then D18.'),
+        leaveBlank(131,'T20','Last two digits plus 40. What have you left for two darts?',[71,73,61,81],'Try T13 then D16.'),
+        leaveBlank(170,'T20','The big fish. Your first dart hits T20. How many left?',[110,100,107,104],'Another T20 leaves bull.'),
       ],
     };
   }
@@ -1107,23 +1098,23 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 7 STAMP 2/4',
-      title: 'Single-Miss (−20 Add-Back) & 90–95 Bull/25',
-      mantra: 'Missed a checkout treble into S19–S15? Drop 20, then add back (S19=+1, S18=+2, S17=+3, S16=+4, S15=+5)! From 90–95, outer 25 leaves 65–70 and bull leaves 40–45.',
-      stripLabel: '−20 ADD-BACK LADDER & 90–95 CENTER SHORTCUTS',
+      title: 'Singles and bull',
+      mantra: 'Take off 20, then add 1 back for S19 or 2 for S18. From 90–95, outer bull leaves 65–70 and bull leaves 40–45.',
+      stripLabel: 'Take off a single or a bull',
       strip: [
         { score: 19, tag: '−20 +1', cls: 'rule' },
         { score: 18, tag: '−20 +2', cls: 'rule' },
         { score: 17, tag: '−20 +3', cls: 'rule' },
         { score: 16, tag: '−20 +4', cls: 'rule' },
         { score: 15, tag: '−20 +5', cls: 'rule' },
-        { score: 25, tag: '90s:+5', cls: 'green' },
-        { score: 50, tag: '90s:40+d', cls: 'bull' },
+        { score: 25, tag: '90→65', cls: 'green' },
+        { score: 50, tag: '90→40', cls: 'bull' },
       ],
       blanks: [
-        { score: 19, prefix: '116 missed T19 into S19 → −20, +1 =', suffix: '', answer: '97', choices: ['97', '95', '99', '96'], tip: '116 − 20 = 96, add back +1 = 97 (T19 D20)!' },
-        { score: 18, prefix: '104 missed T18 into S18 → −20, +2 =', suffix: '', answer: '86', choices: ['86', '84', '88', '82'], tip: '104 − 20 = 84, add back +2 = 86 (T18 D16)!' },
-        { score: 25, prefix: '93 hit Outer 25 → drop to 60s +5 =', suffix: '(60s FDI!)', answer: '68', choices: ['68', '63', '65', '73'], tip: '93 − 25 = 68 (T18 D7). On 95 the extra 5 carries over to 70.' },
-        { score: 50, prefix: '93 hit Inner Bull (50) → exact same last digit =', suffix: '', answer: '43', choices: ['43', '45', '48', '53'], tip: '90–95 hit Bull (50): leaves 40–45 with the EXACT same last digit → 43!' },
+        leaveBlank(116,'S19','Take off 20, then give yourself 1 back for single 19.',[97,95,99,96],'Try T19 then D20.',19),
+        leaveBlank(104,'S18','Single 18 is 2 short of 20. Take off 20 and add back 2.',[86,84,88,82],'Try T18 then D16.',18),
+        leaveBlank(93,'25','Outer bull scores 25. Subtract 20 first, then take off 5 more.',[68,63,65,73],'T18 leaves D7.',25),
+        leaveBlank(93,'BULL','The bull scores five tens. Take them off and keep the last digit.',[43,45,48,53],'Single 3 leaves tops.',50),
       ],
     };
   }
@@ -1131,9 +1122,9 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 7 STAMP 3/4',
-      title: 'Rule of 43 (T19 Openers: Drop 1, +40, +3!)',
+      title: 'Start on T19 · Rule of 43',
       mantra: 'T19 scores three less than T20. Drop the leading 1, add 40, then add another 3. Check whether the leave is a two-dart finish.',
-      stripLabel: 'RULE OF 43 BRIDGES · DROP THE 1, +40, +3',
+      stripLabel: 'After T19, add 43 to the last two digits.',
       strip: [
         { score: 123, tag: '→ 66', cls: 'rule' },
         { score: 126, tag: '→ 69', cls: 'rule' },
@@ -1143,10 +1134,10 @@ export function buildExtendedFillSlatePuzzle(stampId) {
         { score: 149, tag: '→ 92', cls: 'green' },
       ],
       blanks: [
-        { score: 126, prefix: '126 hit T19 → 26 + 40 + 3 =', suffix: '(T19 D6!)', answer: '69', choices: ['69', '66', '72', '63'], tip: '26 + 40 = 66, + 3 = 69 → Rule of 25 (T19 D6)!' },
-        { score: 129, prefix: '129 hit T19 → 29 + 40 + 3 =', suffix: '(T12 D18!)', answer: '72', choices: ['72', '69', '74', '68'], tip: '29 + 40 = 69, + 3 = 72 → Rule of 30 (T12 D18)!' },
-        { score: 133, prefix: '133 hit T19 → 33 + 40 + 3 =', suffix: '(T16 D14!)', answer: '76', choices: ['76', '73', '74', '78'], tip: '33 + 40 = 73, + 3 = 76 → Rule of 30 (T16 D14)!' },
-        { score: 139, prefix: '139 hit T19 → 39 + 40 + 3 =', suffix: '(T14 D20!)', answer: '82', choices: ['82', '79', '84', '86'], tip: '39 + 40 = 79, + 3 = 82 → T14 D20 (or Bull D16)!' },
+        leaveBlank(126,'T19','T19 scores 57. Drop the 1 and add 43 to the last two digits.',[69,66,72,63],'Try T19 then D6.'),
+        leaveBlank(129,'T19','Start like a T20. Add 40 to 29, then add 3 more for T19.',[72,69,74,68],'Try T12 then D18.'),
+        leaveBlank(133,'T19','T19 scores 3 less than T20. What does that leave?',[76,73,74,78],'Try T16 then D14.'),
+        leaveBlank(139,'T19','Your first dart hits T19. What have you left for two darts?',[82,79,84,86],'T14 leaves tops. Bull leaves D16.'),
       ],
     };
   }
@@ -1154,23 +1145,23 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 7 STAMP 4/4',
-      title: 'Two T19s and alternative openers',
-      mantra: 'Two T19s score 114. Take 14 off the last two digits to find what is left. For a different opener, check what the single would leave.',
-      stripLabel: 'TWO T19s & ALTERNATIVE OPENERS',
+      title: 'Two T19s or a switch?',
+      mantra: 'Two T19s score 114. Take 14 off the last two digits to find the points left for your double.',
+      stripLabel: 'Doubles after two T19s and other first darts',
       strip: [
         { score: 142, tag: '42−14=D14', cls: 'rule' },
         { score: 146, tag: '46−14=D16', cls: 'rule' },
         { score: 150, tag: '50−14=D18', cls: 'rule' },
         { score: 154, tag: '54−14=D20', cls: 'rule' },
-        { score: 108, tag: 'T18→54', cls: 'bull' },
-        { score: 122, tag: 'T18→68', cls: 'bull' },
-        { score: 128, tag: 'T18→74', cls: 'bull' },
+        { score: 108, tag: '54 left', cls: 'bull' },
+        { score: 122, tag: '68 left', cls: 'bull' },
+        { score: 128, tag: '74 left', cls: 'bull' },
       ],
       blanks: [
-        { score: 146, prefix: '146 (Two T19s = 114): 46 − 14 = 32 →', suffix: '', answer: 'D16', choices: ['D16', 'D18', 'D14', 'D20'], tip: '46 − 14 = 32 → Double 16! Zero heavy subtraction!' },
-        { score: 154, prefix: '154 (Two T19s = 114): 54 − 14 = 40 →', suffix: '', answer: 'D20', choices: ['D20', 'D18', 'D16', 'BULL'], tip: '54 − 14 = 40 → Tops (Double 20)!' },
-        { score: 142, prefix: '142 (Two T19s = 114): 42 − 14 = 28 →', suffix: '', answer: 'D14', choices: ['D14', 'D16', 'D12', 'D18'], tip: '42 − 14 = 28 → Double 14!' },
-        { score: 128, prefix: 'From 128, which treble', suffix: 'leaves 74, or 110 if it lands single?', answer: 'T18', choices: ['T18', 'T20', 'T19', 'T17'], tip: '128 → T18 leaves 74 (Rule of 30: T14 D16), and S18 leaves 110 (T20 Bull)!' },
+        { score: 146, prefix: '146 − 114 = 32 →', suffix: '', answer: 'D16', choices: ['D16', 'D18', 'D14', 'D20'], tip: '46 − 14 = 32. Finish on D16.' },
+        { score: 154, prefix: '154 − 114 = 40 →', suffix: '', answer: 'D20', choices: ['D20', 'D18', 'D16', 'BULL'], tip: '54 − 14 = 40 → Tops (Double 20)!' },
+        { score: 142, prefix: '142 − 114 = 28 →', suffix: '', answer: 'D14', choices: ['D14', 'D16', 'D12', 'D18'], tip: '42 − 14 = 28 → Double 14!' },
+        { score: 128, method: 'Switch trebles. Which one leaves 74 on the first dart, or 110 if it lands single?', prefix: '128 →', suffix: '→ 74', answer: 'T18', choices: ['T18', 'T20', 'T19', 'T17'], tip: 'T18 leaves 74. S18 leaves 110 for T20 and bull.' },
       ],
     };
   }
@@ -1178,7 +1169,7 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 8 STAMP 1/3',
-      title: 'Darts in hand · Set up the next visit',
+      title: 'Last dart · Set up a double',
       mantra: 'On your last dart, work back from a double you like. Check what a single miss would leave.',
       stripLabel: 'LAST-DART SETUPS',
       strip: [
@@ -1190,10 +1181,10 @@ export function buildExtendedFillSlatePuzzle(stampId) {
         { score: 88, tag: 'S20→68', cls: 'bull' },
       ],
       blanks: [
-        { score: 62, prefix: '1 dart left on 62 → bin T12! Hit', suffix: 'to leave D16 (32)', answer: 'T10', choices: ['T10', 'T12', 'T16', 'T20'], tip: 'With 1 dart left on 62, T10 (30) leaves D16 (32), and S10 leaves 52 (S20→D16)!' },
-        { score: 66, prefix: 'From 66, T10 lands single. That leaves', suffix: 'for the next visit.', answer: '56', choices: ['56', '36', '46', '60'], tip: 'T10 (30) on 66 leaves crisp D18 (36) — even S10 leaves 56!' },
-        { score: 70, prefix: '1 dart left on 70 → T10 leaves', suffix: '(and S10 leaves 60!)', answer: 'D20', choices: ['D20', 'D16', 'D18', 'D5'], tip: 'T10 (30) leaves Tops (40), whereas T20 would leave tiny D5 (10)!' },
-        { score: 64, prefix: '1 dart left on 64 → bin T14 (D11)! Go', suffix: '→ D8 (16)', answer: 'T16', choices: ['T16', 'T14', 'T20', 'T12'], tip: 'T16 (48) leaves D8 (16), and S16 leaves 48 (S16→D16)!' },
+        { score: 62, prefix: '62 →', suffix: '→ D16 (32)', answer: 'T10', choices: ['T10', 'T12', 'T16', 'T20'], tip: 'T10 leaves 32 for D16. S10 leaves 52 for S20, D16.' },
+        { score: 66, from: 66, hit: 'S10', method: 'One dart on 66. You aimed for T10 but hit the single. What’s left for your next visit?', prefix: '66 − S10 =', suffix: '', answer: '56', choices: ['56', '36', '46', '60'], tip: '66 − 10 = 56. The treble would leave 36 for D18.' },
+        { score: 70, prefix: '70 → T10 →', suffix: '', answer: 'D20', choices: ['D20', 'D16', 'D18', 'D5'], tip: '70 − 30 = 40. Finish on D20. A single 10 leaves 60.' },
+        { score: 64, prefix: '64 →', suffix: '→ D8 (16)', answer: 'T16', choices: ['T16', 'T14', 'T20', 'T12'], tip: 'T16 (48) leaves D8 (16), and S16 leaves 48 (S16→D16)!' },
       ],
     };
   }
@@ -1201,23 +1192,29 @@ export function buildExtendedFillSlatePuzzle(stampId) {
     return {
       stampId,
       kicker: 'CHALKBOARD DISCOVERY · LEVEL 8 STAMP 2/3',
-      title: '5-Treble Splash Audits (Check Both Wire Neighbours!)',
-      mantra: 'On 101–109 with 3 darts, check BOTH neighbouring singles! One stray wire into a 2-dart bogey (99/102/103/105/106/108/109) kills your shot at a double!',
-      stripLabel: '101–109 SPLASH-SAFE OPENERS',
-      strip: [
-        { score: 101, tag: 'T20/T19', cls: 'green' },
-        { score: 103, tag: 'T19', cls: 'rule' },
-        { score: 104, tag: 'T19/T16', cls: 'red', hole: true },
-        { score: 106, tag: 'T20', cls: 'rule' },
-        { score: 107, tag: 'T19', cls: 'rule' },
-        { score: 108, tag: 'T18/T16', cls: 'green' },
-        { score: 109, tag: 'T20*', cls: 'rule' },
-      ],
+      title: 'Safe neighbours',
+      mantra: 'Check the singles either side of your treble. If you hit one, can you still finish in two darts?',
+      stripLabel: 'The singles next door. In two darts, avoid 99, 102, 103, 105, 106, 108, 109 and anything over 110.',
+      strip: [20, 19, 18, 17, 16].map(score => ({
+        score, tag: getNeighborSectors(score).join(' and '), cls: 'rule',
+      })),
       blanks: [
-        { score: 104, prefix: 'On 104, which listed treble', suffix: 'leaves a two-dart finish after either neighbouring single?', answer: 'T19', choices: ['T19', 'T18', 'T20', 'T17'], tip: 'T19 on 104: S19→85, stray S3→101 (2d out!), stray S7→97 (2d out!) — zero traps!' },
-        { score: 106, prefix: 'On 106, which treble', suffix: 'leaves 46 and has 5 next door as a safety net?', answer: 'T20', choices: ['T20', 'T18', 'T19', 'T17'], tip: 'Lean slightly left onto the 20/5 wire: S20→86 and S5→101 are BOTH 2-dart finishes!' },
-        { score: 103, prefix: 'On 103, which treble', suffix: 'leaves 46 and has two safe neighbours?', answer: 'T19', choices: ['T19', 'T20', 'T18', 'T17'], tip: 'T20 on 103 risks S1→102 (dead!). T19 has zero neighbour traps!' },
-        { score: 109, prefix: 'On 109, which treble', suffix: 'leaves 49, with a safer miss to the left?', answer: 'T20', choices: ['T20', 'T19', 'T18', 'T17'], tip: 'Every treble on 109 has a danger — T20 biased left onto the 20/5 wire wins (S20→89, S5→104; dodge S1→108)!' },
+        { score: 104, bothSides: true, prefix: '104 · Aim at', suffix: '',
+          method: 'Which of these trebles leaves a finish in two after either single next door?',
+          answer: 'T19', choices: ['T19', 'T18', 'T20', 'T17'],
+          tip: 'S3 leaves 101. S7 leaves 97. Both go in two.' },
+        { score: 106, prefix: '106 →', suffix: '→ 46',
+          method: 'Which treble leaves 46? A miss into single 5 next door should still let you finish in two.',
+          answer: 'T20', choices: ['T20', 'T18', 'T19', 'T17'],
+          tip: 'S5 leaves 101 for T17 and bull. S1 leaves 105, a trap.' },
+        { score: 103, bothSides: true, prefix: '103 →', suffix: '→ 46',
+          method: 'Which treble leaves 46? Check that both singles next door leave finishes in two.',
+          answer: 'T19', choices: ['T19', 'T20', 'T18', 'T17'],
+          tip: 'S3 leaves 100. S7 leaves 96. Both go in two.' },
+        { score: 109, prefix: '109 →', suffix: '→ 49',
+          method: 'Which treble leaves 49? A miss to the left should still leave a finish in two.',
+          answer: 'T20', choices: ['T20', 'T19', 'T18', 'T17'],
+          tip: 'S5 on the left leaves 104. S1 leaves 108, which needs three.' },
       ],
     };
   }
@@ -1225,28 +1222,33 @@ export function buildExtendedFillSlatePuzzle(stampId) {
   return {
     stampId: 'l8_s3_bogey',
     kicker: 'CHALKBOARD DISCOVERY · LEVEL 8 STAMP 3/3',
-    title: 'The 7 Bogeys (147 Snooker Trick) & Teen Covers',
-    mantra: 'A bogey needs more than three darts. Avoid leaving 159 and learn which scores in the 160s can go. T20, T20, bull makes 170.',
-    stripLabel: '159–170 STRIP · GREEN = FINISH · RED = THE 7 IMPOSSIBLE BOGEYS!',
-    strip: [
-      { score: 159, tag: 'BOGEY', cls: 'red', hole: true },
-      { score: 160, tag: 'FINISH ✓', cls: 'green' },
-      { score: 161, tag: '1·4·7 ✓', cls: 'green' },
-      { score: 162, tag: 'BOGEY', cls: 'red', hole: true },
-      { score: 163, tag: 'BOGEY', cls: 'red', hole: true },
-      { score: 164, tag: '1·4·7 ✓', cls: 'green' },
-      { score: 165, tag: 'BOGEY', cls: 'red', hole: true },
-      { score: 166, tag: 'BOGEY', cls: 'red', hole: true },
-      { score: 167, tag: '1·4·7 ✓', cls: 'green' },
-      { score: 168, tag: 'BOGEY', cls: 'red', hole: true },
-      { score: 169, tag: 'BOGEY', cls: 'red', hole: true },
-      { score: 170, tag: 'BIG FISH', cls: 'bull' },
-    ],
+    title: 'Avoid bogeys',
+    mantra: 'Remember 1, 4, 7 for 161, 164 and 167. You can also finish 160 and 170 in three.',
+    summary: '189 and 179 both end in 9. S19 leaves 170 on 189 and 160 on 179.',
+    stripLabel: 'A bogey takes more than three darts. Look for the finishes ending in 1, 4 and 7.',
+    strip: Array.from({ length: 12 }, (_, i) => {
+      const score = 159 + i;
+      return BOGEY_NUMBERS.has(score)
+        ? { score, tag: 'Bogey', cls: 'red' }
+        : { score, tag: 'Finish', cls: 'green' };
+    }),
     blanks: [
-      { score: 189, prefix: '189 (1 dart left): Teen Cover', suffix: '→ leaves 170 (Big Fish!)', answer: 'S19', choices: ['S19', 'S20', 'S18', '25'], tip: '189 − 19 = 170! Whereas S20 would leave dead bogey 169!' },
-      { score: 188, prefix: '188 (1 dart left): NEVER 25 (leaves 163!) — play', suffix: '→ 170', answer: 'S18', choices: ['S18', '25', 'S20', 'S19'], tip: 'With 188 left, 25 leaves 163, a bogey. A single 18 leaves 170.' },
-      { score: 179, prefix: '179 (1 dart left): Teen Cover', suffix: '→ leaves 160 (T20 T20 D20!)', answer: 'S19', choices: ['S19', 'S17', 'S16', 'S20'], tip: '179 − 19 = 160! Leaving 162/163/159 would waste your next visit!' },
-      { score: 167, prefix: 'To finish 167 on the bull, the first two darts must score', suffix: 'between them.', answer: '117', choices: ['117', '114', '120', '107'], tip: '167 − 50 = 117. T20 and T19 score 117. Remember 1·4·7 for 161, 164 and 167.' },
+      { score: 189, targetLeave: 170, prefix: '189 →', suffix: '→ 170',
+        method: 'Last dart. To leave 170 from the 180s, add 10 to the last digit. Aim for that single.',
+        answer: 'S19', choices: ['S19', 'S20', 'S18', '25'],
+        tip: '189 − 19 = 170. S20 leaves 169, a bogey you can’t finish in three.' },
+      { score: 188, targetLeave: 170, prefix: '188 →', suffix: '→ 170',
+        method: 'Last dart again. You start one point lower. Which single leaves the same finish?',
+        answer: 'S18', choices: ['S18', '25', 'S20', 'S19'],
+        tip: '188 − 18 = 170. Here the outer bull leaves 163, a bogey.' },
+      { score: 179, targetLeave: 160, prefix: '179 →', suffix: '→ 160',
+        method: 'Last dart. This time leave 160. Count up from 160 to find your single.',
+        answer: 'S19', choices: ['S19', 'S17', 'S16', 'S20'],
+        tip: '179 − 19 = 160. The same single leaves 170 from 189.' },
+      { score: 167, targetLeave: 50, beforeBull: true, prefix: '167 −', suffix: '= Bull (50)',
+        method: 'Think 1, 4, 7 for 161, 164 and 167. On 167, what must your first two darts score to leave bull?',
+        answer: '117', choices: ['117', '114', '120', '107'],
+        tip: '167 − 50 = 117. T20 and T19 score 60 + 57, leaving bull.' },
     ],
   };
 }
@@ -1262,78 +1264,80 @@ export function buildExtendedCoasterFlashDeck(stampId, rng = Math.random) {
     return a;
   };
   if (stampId === 'l5_s2_wedges') {
+    // Keep the stamp's categories and draw. Ask for the actual targets so
+    // spotting "two ways out" alone can't answer three different questions.
     const buckets = [
-      { id: 'wedge', icon: '🍕', label: 'Wire or 10s', sub: 'Two ways out' },
-      { id: 'high', icon: '⬆️', label: 'Single 20', sub: 'Above T20' },
-      { id: 'no25', icon: '🚫', label: 'S13 or S17', sub: 'Avoid bull' },
+      { id: 'wedge', label: 'Two doubles' },
+      { id: 'high', label: 'High single 20' },
+      { id: 'no25', label: 'Single to leave D16' },
     ];
-    const items = shuffle([
-      { score: 46, bucket: 'wedge', goal: 'Keep D18 and tops in play', route: '10 / 6 wire', explain: 'S10 leaves D18. S6 leaves tops.' },
-      { score: 48, bucket: 'wedge', goal: 'Keep D16 and tops in play', route: '16 / 8 wire', explain: 'S16 leaves D16. S8 leaves tops.' },
-      { score: 50, bucket: 'wedge', goal: 'Keep D10 and tops in play', route: 'T10 or S10', explain: 'T10 leaves D10. S10 leaves tops.' },
-      { score: 52, bucket: 'high', goal: 'Leave D16 with a single', route: 'S20 → D16', explain: 'Aim high. T20 would bust.' },
-      { score: 56, bucket: 'high', goal: 'Leave D18 with a single', route: 'S20 → D18', explain: 'Aim high. T20 would bust.' },
-      { score: 49, bucket: 'no25', goal: 'Leave D16 with a single', route: 'S17 → D16', explain: 'Outer 25 leaves D12. Bull busts.' },
-      { score: 45, bucket: 'no25', goal: 'Leave D16 with a single', route: 'S13 → D16', explain: 'Outer 25 leaves D10. Bull busts.' },
-    ]).slice(0, 6);
-    return {
-      stampId,
-      kicker: 'PUB COASTER FLASH · BELOW-60 SAFETY BLITZ',
-      title: 'Find the setup',
-      prompt: 'Pick the play that fits the call.',
-      buckets,
-      cards: items,
+    const pairs = [
+      { id: 'S10/S6', label: 'Singles 10 and 6' },
+      { id: 'S16/S8', label: 'Singles 16 and 8' },
+      { id: 'T10/S10', label: 'Treble and single 10' },
+    ];
+    const singles = [13, 17, 20].map(n => ({ id: 'S' + n, label: 'Single ' + n }));
+    const pair = (score, answer, explain) => {
+      const [first, second] = answer.split('/');
+      const dbl = 'D' + (score - bedValue(first)) / 2;
+      return {
+        score, bucket: 'wedge', choices: pairs, answer,
+        goal: `Which pair sets up ${dbl} and tops (D20)?`,
+        route: `${first} → ${dbl}  /  ${second} → D20`, explain,
+      };
     };
+    const single = (score, dbl) => {
+      const leave = bedValue(dbl), n = score - leave;
+      const safety = n === 20 ? 'Aim above T20 to avoid a bust.' : 'A bull would bust.';
+      return {
+        score, bucket: n === 20 ? 'high' : 'no25', choices: singles, answer: 'S' + n,
+        goal: `Which single leaves ${dbl}?`, route: `S${n} → ${dbl}`,
+        explain: `${score} − ${n} = ${leave}. ${safety}`,
+      };
+    };
+    const cards = shuffle([
+      pair(46, 'S10/S6', 'Aim just inside the 10, next to 6.'),
+      pair(48, 'S16/S8', 'Aim just inside the 16, next to 8.'),
+      pair(50, 'T10/S10', 'Aim for T10. S10 leaves 40 for tops.'),
+      single(52, 'D16'), single(56, 'D18'), single(49, 'D16'), single(45, 'D16'),
+    ]).slice(0, 6);
+    return { stampId, title: 'Set up a double', buckets, cards };
   }
   if (stampId === 'l7_s4_two19') {
-    const buckets = [
-      { id: 't20', icon: '🌉', label: 'T20 (+40)', sub: 'Rule of 40 opener' },
-      { id: 't19', icon: '⚡', label: 'T19 (+43 / 2×19)', sub: 'Rule of 43 / −14' },
-      { id: 't18', icon: '🎯', label: 'T18 Opener', sub: 'Leaves clean 2d out' },
-    ];
-    const items = shuffle([
-      { score: 124, bucket: 't20', route: 'T20 → 64', explain: '124 opens T20 (+40 → 64 = T14 D11)!' },
-      { score: 145, bucket: 't20', route: 'T20 → 85', explain: '145 opens T20 (+40 → 85 = T15 D20)!' },
-      { score: 126, bucket: 't19', route: 'T19 → 69', explain: '126 opens T19 (+43 → 69 = T19 D6; T20 risks S20→106)!' },
-      { score: 129, bucket: 't19', route: 'T19 → 72', explain: '129 opens T19 (+43 → 72 = T12 D18; S19 leaves 110)!' },
-      { score: 122, bucket: 't18', route: 'T18 → 68', explain: '122 opens T18 → 68 (T18 D7), S18 leaves 104 (T18 Bull)!' },
-      { score: 128, bucket: 't18', route: 'T18 → 74', explain: '128 opens T18 → 74 (T14 D16), S18 leaves 110 (T20 Bull)!' },
-    ]);
-    return {
-      stampId,
-      kicker: 'PUB COASTER FLASH · 101–170 OPENER BLITZ',
-      title: 'Which Opening Treble Starts This Finish?',
-      prompt: 'T20 (+40), T19 (+43 / Two-T19), or T18? Slam the right coaster!',
-      buckets,
-      cards: items,
-    };
+    const buckets = [20, 19, 18].map(n => ({ id: 't' + n, label: 'Treble ' + n }));
+    // Several opening trebles can work in a leg. Specify the leave.
+    const cards = shuffle([124, 145, 126, 129, 122, 128]).map(score => {
+      const { open: [first], next } = TON_PLUS_BY_SCORE[score];
+      const points = bedValue(first), leave = score - points, single = 'S' + first.slice(1);
+      return {
+        score, bucket: first.toLowerCase(), goal: `Which treble leaves ${leave}?`,
+        route: [first, ...next].join(' → '),
+        explain: `${score} − ${points} = ${leave}. ${single} leaves ${score - bedValue(single)}.`,
+      };
+    });
+    return { stampId, title: 'First dart', buckets, cards };
   }
-  // l8_s3_bogey: Finish vs. Dead Bogey Blitz (159..170)!
   const buckets = [
-    { id: 'finish', icon: '🟢', label: 'REAL FINISH ✓', sub: 'Checkoutable in 3 darts' },
-    { id: 'bogey', icon: '🔴', label: 'DEAD BOGEY ✗', sub: 'Impossible in 3 darts!' },
+    { id: 'finish', label: 'Yes, a finish' },
+    { id: 'bogey', label: 'No, a bogey' },
   ];
   const finPick = shuffle([160, 161, 164, 167, 170]).slice(0, 3);
   const bogPick = shuffle([159, 162, 163, 165, 166, 168, 169]).slice(0, 3);
-  const cards = shuffle([...finPick, ...bogPick]).map(sc => {
-    const isBog = BOGEY_NUMBERS.has(sc);
-    const routes = { 160: 'T20 T20 D20', 161: 'T20 T17 BULL', 164: 'T20 T18 BULL', 167: 'T20 T19 BULL', 170: 'T20 T20 BULL' };
-    return {
-      score: sc,
-      bucket: isBog ? 'bogey' : 'finish',
-      route: isBog ? 'IMPOSSIBLE (BOGEY!)' : routes[sc],
-      explain: isBog
-        ? `${sc} is one of the 7 DEAD BOGEYS — impossible to check out in 3 darts!`
-        : `${sc} IS a real 3-dart finish (${routes[sc]}) — remember 160, 1·4·7 (161/164/167), and 170!`,
-    };
+  const cards = shuffle([...finPick, ...bogPick]).map(score => {
+    if (BOGEY_NUMBERS.has(score)) {
+      const bucket = 'bogey';
+      if (score === 159) return { score, bucket, route: '119 for tops or 109 for bull', explain: 'Two darts can’t score either total.' };
+      if (score === 162) return { score, bucket, route: '54 + 54 + 54 = 162', explain: 'Three T18s add up, but the last dart must be a double.' };
+      return { score, bucket, route: `${score} − 50 = ${score - 50}`,
+        explain: `You’d need ${score - 50} in two darts to leave bull. No pair does it.` };
+    }
+    const beds = { 160: ['T20', 'T20', 'D20'], 161: ['T20', 'T17', 'BULL'], 164: ['T20', 'T18', 'BULL'],
+      167: ['T20', 'T19', 'BULL'], 170: ['T20', 'T20', 'BULL'] }[score];
+    return { score, bucket: 'finish', route: beds.join(' → '), explain: `${beds.map(bedValue).join(' + ')} = ${score}.` };
   });
   return {
-    stampId: 'l8_s3_bogey',
-    kicker: 'PUB COASTER FLASH · 159–170 BOGEY BLITZ',
-    title: 'Real Finish or Dead Bogey?',
-    prompt: 'Chalker & oche reflex test — is this 159–170 score a real 3-dart finish or one of the 7 impossible bogeys?',
-    buckets,
-    cards,
+    stampId: 'l8_s3_bogey', title: 'Finish or bogey?',
+    prompt: 'Can you check out in three darts?', buckets, cards,
   };
 }
 
@@ -4451,7 +4455,7 @@ export function aimForWire(bed,point,bias){
   return xyToBed(x,y)?.code===bed.code?{x,y,shifted:true}:centre;
 }
 
-export function getDoubleMarkerBias(targetBedCode, dartsLeft = 1) {
+export function getDoubleMarkerBias(targetBedCode, dartsLeft = 1, publicScore = null) {
   if (!targetBedCode || (dartsLeft || 0) < 2) return null;
   const p = parseBedCode(targetBedCode);
   if (!p || p.ring !== 'D' || !p.sector || p.sector === 25) return null;
@@ -4467,7 +4471,9 @@ export function getDoubleMarkerBias(targetBedCode, dartsLeft = 1) {
     xyShift: { x: +(urx * 0.029).toFixed(4), y: +(ury * 0.029).toFixed(4) },
     btnLabel: '🎯 Outer marker [B]',
     tag: `OUTER MARKER ${targetBedCode}`,
-    cue: `Outer marker · Aim near the outside wire of ${targetBedCode}. A miss outside keeps the double.`,
+    cue: publicScore === p.value
+      ? `Outer marker · Aim near the outside wire of ${targetBedCode}. A miss outside keeps the double.`
+      : `Outer marker · Aim shifted towards the outside wire of ${targetBedCode}.`,
   };
 }
 
@@ -6017,7 +6023,7 @@ export const TREV_THEATER_LESSONS = {
       who: 'bev',
       label: '🍸 Bev (Proud Mum)',
       clipId: 'bev_voice_kev_frosties',
-      text: "Listen to my little boffin, love — muttering Rule of 25 into his Frosties! Gets his brains from my side; Trevor takes his shoes off to count past ten!",
+      text: "Gets his brains from my side. Trevor takes his shoes off to count past ten!",
     },
     ctaLabel: 'Start Stamp 1 (Greens & Bulls Slate) →',
     skipLabel: 'Skip Lesson (Already Learnt)',
@@ -7142,7 +7148,7 @@ export const KEV_BOARD_DEMOS = {
 
   kev_bogey_stat: {
     id: 'kev_bogey_stat',
-    title: '7 Bogeys (147 Trick) & Middle-Game Teen Cover',
+    title: 'Avoid bogeys',
     shortLabel: '7 Bogeys',
     clipId: 'kev_demo_bogey_0',
     defaultDurSec: 19.54,
@@ -7151,23 +7157,23 @@ export const KEV_BOARD_DEMOS = {
       {
         at: 0.04, clear: true,
         stepLabel: '1/3 · Three darts',
-        headline: 'These are the only finishes from 159 to 170.',
+        headline: 'Between 160 and 170, look for endings 1, 4 and 7.',
         callout: { text: '160 · 161 · 164 · 167 · 170' },
         overlays: {
           numberRings: [{ sector: 19, color: 0xffd76a, pulse: true }],
           highlights: [{ code: 'T20', color: 0xffd76a, opacity: 0.45 }, { code: 'BULL', color: 0x7ae09f, opacity: 0.55 }],
         },
         slate: {
-          header: 'THE 7 BOGEY NUMBERS',
-          big: '159·162·163·165',
-          sub: 'plus 166 · 168 · 169 (147 Trick!)',
-          lines: ['• Valid 160s: 160, 161, 164, 167, 170', '• Everything else + 159 is a dead bogey!'],
+          header: 'THREE-DART FINISHES',
+          big: '161 · 164 · 167',
+          sub: 'Remember the endings 1, 4 and 7.',
+          lines: ['• You can also finish 160 and 170.', '• 159 is a bogey. It needs more than three darts.'],
         },
       },
       {
         at: 0.48, clear: true,
         stepLabel: '2/3 · Last dart',
-        headline: 'Single 19 leaves a finish. Single 20 would leave 159.',
+        headline: 'S19 leaves 170 on 189 and 160 on 179.',
         darts: [{ bed: 'S19', ringHex: 0x7ae09f }],
         overlays: {
           numberRings: [{ sector: 19, color: 0x7ae09f, pulse: true }],
@@ -7175,10 +7181,10 @@ export const KEV_BOARD_DEMOS = {
         },
         callout: { text: '179 − 19 = 160', bed: 'S19', style: 'ok' },
         slate: {
-          header: 'UNIVERSAL TEEN COVER',
-          big: 'S(10 + d)',
-          sub: '189→S19=170 · 188→S18=170 · 179→S19=160',
-          lines: ['• Same rule in 220s, 260s & 300s!'],
+          header: 'SAME SINGLE, TWO FINISHES',
+          big: '189 − 19 = 170',
+          sub: '179 − 19 = 160',
+          lines: ['• S20 would leave 169 or 159. Both are bogeys.'],
         },
       },
       {

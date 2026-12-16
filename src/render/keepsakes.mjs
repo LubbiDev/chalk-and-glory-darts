@@ -1,7 +1,7 @@
 // Stage business. Props use the same knuckles and pivot as the live dart.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
 
-import {clasp,bead,swivel,pinRadius,bob,links,suspension} from './suspension.mjs?v=148';
+import {clasp,bead,swivel,pinRadius,bob,links,suspension} from './suspension.mjs?v=152';
 
 const PI=Math.PI, tau=PI*2;
 const brass='#cf730e', gold='#ffc24d', light='#fff4b1', well='#542815';
@@ -171,6 +171,15 @@ export function attachKeepsake(body,p,sculpt){
   return {
     dispose:()=>map.dispose(),hide,
     hinge:()=>item.getWorldPosition(v()),
+    // Dot and Lex take the watch into a closed hand. Let the
+    // elbow continue from the replay, then carry the whole suspension
+    // with the final wrist. The clasp and swing stay in register.
+    follow({upper,fore,hand}){
+      hand.quaternion.copy(upper.quaternion).multiply(fore.quaternion).invert().multiply(clip.quaternion);
+      const wrist=hand.position.clone().applyQuaternion(fore.quaternion).add(fore.position);
+      const shift=wrist.applyQuaternion(upper.quaternion).add(upper.position).sub(clip.position);
+      for(const part of pieces)part.position.add(shift);
+    },
     hang(arm,seconds,approach,concede=false){
       // Each motion has its own pendulum history, including a direct
       // seek from a loss to a win. Build the spare path on first use.

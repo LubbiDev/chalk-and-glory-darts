@@ -1,4 +1,4 @@
-import { audio } from './mix.mjs?v=148';
+import { audio } from './mix.mjs?v=152';
 
 // Edit points, in seconds, against the unpadded studio recording.
 // Sentence numbers are zero-based in the voice manifest.
@@ -39,6 +39,7 @@ export const clipEdits=Object.freeze({
   bev_voice_miss_honest:Object.freeze({liveOnly:true,start:5.063,duration:1.817,length:6.9008,db:0,caption:"Shake it off, next one's yours!"}),
   bev_voice_wire_dart3:Object.freeze({liveOnly:true,start:0,duration:1.31,length:6.402,db:-1.2,caption:"Right on the wire, love."}),
   bev_voice_rival_miss:Object.freeze({liveOnly:true,start:4.52,duration:1.8,length:6.338,db:0,caption:"Go put them out of their misery!"}),
+  bev_voice_chalker_warn:Object.freeze({liveOnly:true,start:3.505,duration:1.745,length:5.250125,db:0,caption:"Deep breath, sweetheart, you've got this!"}),
   bev_voice_nerves:Object.freeze({liveOnly:true,start:0,duration:1.016,length:5.7283,db:-0.4,caption:"Deep breath, darling!"}),
   wire_pull_1:Object.freeze({liveOnly:true,start:0,duration:1.71,length:4.4,db:-2,caption:"Snuck into the wrong bedroom there, mate!"}),
   wire_pull_2:Object.freeze({liveOnly:true,start:0,duration:1.63,length:4.5512,db:-0.8,caption:"Bit of a pull across the wire, pal."}),
@@ -62,10 +63,38 @@ export const clipEdits=Object.freeze({
   trev_downstairs_t19:Object.freeze({db:-1.4,start:0,duration:1.789,sentence:0}),
   trev_audit_good:Object.freeze({start:0,duration:.97,sentence:0}),
   // Keep the full explanation outside Match Night.
-  bev_voice_banked:Object.freeze({start:0,duration:2.676,sentence:0,liveOnly:true}),
+  // Keep each of Bev's everyday lines at her conversational register.
+  // These are complete, continuous phrases. A longer story still gets
+  // its complete dialogue only when the subtitle is an exact match.
+  bev_voice_scold_1:Object.freeze({full:"Dead right he will! Step aside, Trevor. Alright sweetheart, take a breath, stop rushing the sums, and stick the next arrow straight in!",passages:Object.freeze({
+    steady:Object.freeze({start:2.09,duration:2.13,length:7.827,db:0,caption:"Alright sweetheart, take a breath."}),
+  })}),
+  bev_voice_scold_2:Object.freeze({passages:Object.freeze({
+    trust:Object.freeze({start:4.808,duration:2.308,length:7.12,db:0,caption:"Trust your head, and show me husband how it's done!"}),
+  })}),
+  bev_voice_praise_2:Object.freeze({passages:Object.freeze({
+    way:Object.freeze({start:0,duration:1.3,length:4.42,db:0,caption:"That's the way, sweetheart!"}),
+  })}),
+  bev_voice_tilt_seagull:Object.freeze({full:"Leave 'em alone, Trevor, you're hovering over their shoulder like a seagull over a chip shop! You're doing lovely, darling — forget the last dart, drop your shoulders, and let your arm swing through.",passages:Object.freeze({
+    lovely:Object.freeze({start:4.522,duration:1.194,length:9.05,db:0,caption:"You're doing lovely, darling."}),
+  })}),
+  bev_voice_breath_pin:Object.freeze({full:"Yes! Look at that — cool as a cucumber! See, Trevor? Calm and steady — not waving your arms about like a man directing traffic at Heathrow!",passages:Object.freeze({
+    cool:Object.freeze({start:0,duration:2.410,length:8.123,db:0,caption:"Yes! Look at that — cool as a cucumber!"}),
+  })}),
+  bev_voice_kev_frosties:Object.freeze({passages:Object.freeze({
+    brains:Object.freeze({start:4.232,duration:3.68,length:7.92,db:0,caption:"Gets his brains from my side. Trevor takes his shoes off to count past ten!"}),
+  })}),
+  bev_voice_banked:Object.freeze({liveOnly:true,start:1.637,duration:1.039,length:6.5059583,db:0,passages:Object.freeze({
+    help:Object.freeze({start:2.668,duration:3.831,length:6.506,db:0,caption:"Call me over in Match Night or a Pub Trial whenever you want a steady hand on a big double!"}),
+  })}),
   flow_hot_1:Object.freeze({start:0,duration:2.52,sentence:0}),
   flow_hot_2:Object.freeze({start:0,duration:2.03,sentence:0})
 });
+
+// A plain bev_ prefix usually means Trev is talking about her.
+export function bevRecording(id){
+  return typeof id==='string'&&(id.startsWith('bev_voice_')||id.startsWith('bev_reply_'));
+}
 
 export class StudioClipEngine {
   constructor() {
@@ -82,7 +111,7 @@ export class StudioClipEngine {
     if (!clipId) return null;
     const source=Object.hasOwn(clipEdits,clipId)?clipEdits[clipId]:null;
     if(passage && !Object.values(source?.passages||{}).includes(passage))return null;
-    const cue=source?.passages?passage:source;
+    const cue=passage||(!source?.passages||source?.liveOnly?source:null);
     const edit=cue?.liveOnly&&!live?null:cue;
     const key=passage?clipId+':'+passage.start:edit?.liveOnly?clipId+':live':clipId;
     if (this.cache.has(key)) return this.cache.get(key);
@@ -91,7 +120,7 @@ export class StudioClipEngine {
       try {
         if (!audio.ctx && audio.enabled) audio.unlock();
         if (!audio.ctx) return null;
-        const resp = await fetch(`assets/trev_voice/${clipId}.mp3?v=148`);
+        const resp = await fetch(`assets/trev_voice/${clipId}.mp3?v=152`);
         if (!resp.ok) return null;
         const ab = await resp.arrayBuffer();
         let buf = await audio.ctx.decodeAudioData(ab.slice(0));
@@ -159,7 +188,7 @@ export class StudioClipEngine {
     if (onAudioMeta) { try { onAudioMeta(buf.duration); } catch (_) {} }
     this.lastPlayedId = clipId;
     this.lastPlayedAt = performance.now();
-    audio.playVoiceBuffer(buf, { rate: 1.0, onStart, onEnd, canStart: isCurrent ? canStart : null });
+    audio.playVoiceBuffer(buf, { rate: 1.0, onStart, onEnd, canStart });
     return true;
   }
 }

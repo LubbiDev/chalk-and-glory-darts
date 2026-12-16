@@ -1,4 +1,5 @@
 body.in-lab :is(.hud-layer,#trev-dock,#aim-beat-btn,#aim-tac-row,#aim-cancel-btn,#lesson-help,#pub-call,#tv-score,#relock-pill,#stage-cam){display:none!important}
+body.in-lab :is(#trev-theater,div.real-oche-backdrop):not(.open){display:none}
 body.in-lab .aim-gauge-panel .aim-actions{justify-content:center}
 body.in-lab #aim-oche-rhythm-pill{width:100%}
 body.in-lab .aim-actions::after{width:100%}
@@ -11,6 +12,18 @@ body.in-lab:has(#lab-detail[open]) #sight{visibility:hidden}
 .lab-menu,.lab-board{padding:8px 12px}
 .lab-menu{background:linear-gradient(100deg,#68411c45,transparent);border-bottom:1px solid #fce4ac33}
 .lab-menu>div{flex:1;text-align:left;margin:0 5px}
+/* WebKit's compact native control can ignore the minimum height.
+   Keep the platform picker and use a full-size face for the target. */
+#throw-lab .lab-menu select[data-lab=aim]{
+  -webkit-appearance:none;appearance:none;min-width:0;
+  background-image:linear-gradient(45deg,transparent 48%,#f5dfb4 50% 70%,transparent 72%),linear-gradient(-45deg,transparent 48%,#f5dfb4 50% 70%,transparent 72%);
+  background-repeat:no-repeat;background-size:6px 7px;
+  background-position:right 11px center,right 6px center;
+  padding-right:19px;min-height:38px;cursor:pointer
+}
+@media(forced-colors:active){
+  #throw-lab .lab-menu select[data-lab=aim]{appearance:auto;background-image:none;padding-right:1px}
+}
 .lab-menu strong{display:block;font:400 25px/.98 var(--club-face);text-transform:uppercase}
 :is(#throw-lab,#lab-detail) :is(button,select){flex-shrink:0;min-height:39px;cursor:pointer;border:1px solid #f5e1a754;color:#fff6dc;background:#112d28;border-radius:4px;font:700 14px/1 var(--club-text);padding:7px 13px}
 :is(#throw-lab,#lab-detail) :is(button:hover,select:hover,button:focus-visible,select:focus-visible){border-color:var(--jade);color:white;background-color:#185d4f}
@@ -65,7 +78,7 @@ body.oche-pulling.in-lab :is(.lab-menu,.lab-acts){opacity:.25;pointer-events:non
  body.left-handed #throw-lab{left:auto;right:max(6px,env(safe-area-inset-right))}
  #throw-lab .lab-menu,#throw-lab .lab-board,#throw-lab .lab-acts{display:grid;gap:4px}
  #throw-lab .lab-menu,#throw-lab .lab-acts{grid-template-columns:1fr 1fr}
- #throw-lab :is(button,select){font-size:12px;padding:4px;min-width:0;min-height:35px}
+ #throw-lab :is(button,select){font-size:12px;padding:4px;min-width:0;min-height:38px}
  #throw-lab [data-lab=aim]{width:100%}
  #throw-lab .lab-acts button{min-height:36px}
  #throw-lab .lab-live{min-height:72px}

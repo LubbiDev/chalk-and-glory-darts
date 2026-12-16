@@ -1,7 +1,7 @@
 // Board units, tip at the origin, local +Z towards the tail. Negative
 // pitch raises the flight. Clearance is a 3D test, independent of the
 // camera and of the player's line of sight through the folded vanes.
-import {rivalKit} from './rival-kit.mjs?v=148';
+import {rivalKit} from './rival-kit.mjs?v=152';
 
 // Distance from the shoulder of a pressed flight, half span. The
 // renderer and the four-vane sight test use the same outline.

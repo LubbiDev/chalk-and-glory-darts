@@ -1,8 +1,8 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
-import {paintNumbers} from './number-ring.mjs?v=148';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=152';
+import {paintNumbers} from './number-ring.mjs?v=152';
 import {
   R_INNER_BULL, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT, R_BOARD_EDGE,
-} from '../engine.mjs?v=148';
+} from '../engine.mjs?v=152';
 
 // Mobile-safe CPU-backed 2D canvas context: avoids Android Chrome GPU Skia surface eviction
 // (which silently wipes hardware-accelerated 2D canvases to transparent black on memory trim or resume!).
@@ -416,9 +416,9 @@ export function makeSisalBoardTextures(maxAnisotropy = 8, preferredSize = 2048, 
     // broadcast insert. The number ring starts at 1.953, leaving a slim
     // band of pressed fibre outside the double wire.
     function printRim(){
-      const county=kit==='county',club=kit==='club',old=!tour&&!county&&!club;
-      const ink=county?'#1a3744':club?'#14372f':tour?'#101216':'#251e17';
-      const foil=tour?'#eed097':county?'#f1cf87':'#c99556';
+      const home=kit==='home',county=kit==='county',club=kit==='club'||home,old=!tour&&!county&&!club;
+      const ink=home?'#142729':county?'#1a3744':club?'#14372f':tour?'#101216':'#251e17';
+      const foil=home?'#efd59e':tour?'#eed097':county?'#f1cf87':'#c99556';
       const ivory=old?'#f1dec2':'#fff5dd';
       const band=1.83*scaleV,inner=(R_DOUBLE_OUT+.012)*scaleV,outer=1.953*scaleV;
       ctx.save();ctx.translate(halfV,halfV);
@@ -490,7 +490,7 @@ export function makeSisalBoardTextures(maxAnisotropy = 8, preferredSize = 2048, 
         }
       }
       ctx.restore();
-      const name=county?'COUNTY':club?'THE CLUB':tour?'WORLD TOUR':'EAST END';
+      const name=home?'FREE THROW':county?'COUNTY':club?'THE CLUB':tour?'WORLD TOUR':'EAST END';
       const type=old?'Georgia, "Times New Roman", serif':'"Barlow Condensed", Arial, sans-serif';
       drawArcText('CHALK & GLORY',band+8,0,old?2:4,{
         font:'800 '+(old?65:tour?85:74)+'px '+type,fill:ivory

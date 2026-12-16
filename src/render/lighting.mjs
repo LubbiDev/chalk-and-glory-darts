@@ -1,4 +1,4 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=148';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=152';
 
 /**
  * Stage 2.5 Venue Mood definitions & Procedural Pub PMREM Lighting Controller.
@@ -172,6 +172,19 @@ export const VENUE_MOODS = {
 
 export const VENUE_MOOD_ORDER = ['boozer', 'sunday', 'league', 'ally_pally'];
 
+// A private practice room, never a selectable match venue. Keep the same
+// four lights and shadow map, with a white ring and warm room reflections.
+const homeLight={
+  ...VENUE_MOODS.boozer,id:'home',fogDensity:.004,
+  hemiSky:0xfff4de,hemiGround:0x473734,hemiInt:1.12,
+  spotColor:0xfff5e9,spotInt:28,lowerColor:0xf1f5ff,lowerInt:17,
+  rimColor:0xffe7c8,rimInt:.68,
+  shadowTint:[.98,.98,1],warmTint:[1.025,1,.985],
+  pmrem:{roomBg:0x1b1716,topLamp:0xfff9ef,windowL:0xd5e3ef,
+    windowR:0xffdda8,barBack:0x796955,coolAccent:0x807f88}
+};
+const lightingFor=id=>id==='home'?homeLight:VENUE_MOODS[id]||VENUE_MOODS.boozer;
+
 function buildPubPMREM(renderer, pmremSpec) {
   const pmremGen = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
@@ -338,7 +351,7 @@ export function createPubLightingRig({
   let activeMoodId = 'boozer';
 
   function applyMood(moodId = 'boozer') {
-    const mood = VENUE_MOODS[moodId] || VENUE_MOODS.boozer;
+    const mood = lightingFor(moodId);
     activeMoodId = mood.id;
 
     let envRT = pmremCache.get(mood.id);
@@ -395,7 +408,7 @@ export function createPubLightingRig({
   }
 
   function updateDynamic({ flowBoost = 0, curTension = 0, zSurge = 0, flicker = 1, clockSec = 0 }) {
-    const mood = VENUE_MOODS[activeMoodId] || VENUE_MOODS.boozer;
+    const mood = lightingFor(activeMoodId);
     mainSpot.intensity = (mood.spotInt + flowBoost * 8.5 + curTension * 10.5 + zSurge * 13.0) * flicker;
     boardLowerFill.intensity = mood.lowerInt + flowBoost * 3.5 + curTension * 2.2 + zSurge * 4.5;
     if (lampConeMat && lampConeMat.uniforms) {

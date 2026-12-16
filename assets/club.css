@@ -47,8 +47,8 @@
 .cl-pass .cl-lock,.cl-pass .cl-stars{position:absolute;top:18%;right:6%;font-size:14px}
 .cl-pass .cl-lock{opacity:.72}
 #cl-browse{padding:0 18px;font-size:17px;width:100%;margin-bottom:10px}
-.cl-bill{display:grid;grid-template-columns:48% 50%;gap:2%}
-.cl-config{grid-area:1/1;max-width:660px}
+.cl-bill{display:grid;grid-template-columns:minmax(352px,48%) 1fr;gap:2%}
+.cl-config{grid-area:1/1;max-width:660px;container:match / inline-size}
 .cl-config h1{font-size:clamp(48px,min(7vw,10vh),120px)!important}
 .cl-form{gap:7px;margin-bottom:2vh}
 .cl-form label,.cl-form b{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-size:clamp(13px,1.1vw,18px);color:#f5e4c2}
@@ -92,7 +92,7 @@
   #club-screen[data-arriving] .cl-poster img,.cl-walk .cl-act{animation-delay:.09s}
   @keyframes cl-dolly{from{opacity:.4;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
 }
-@media (max-aspect-ratio:6/5),(max-width:760px) and (orientation:portrait){
+@media (orientation:portrait),(max-aspect-ratio:6/5) and (height>560px){
   #club-screen{--pad:5vw;padding-block:max(2.2dvh,env(safe-area-inset-top)) max(3dvh,env(safe-area-inset-bottom))}
   #club-screen[open]{gap:1.5vh}
   #club-screen:before{background:linear-gradient(0deg,#03100f 12%,#02100fdb 54%,transparent 85%,#000a),url(matchroom/club.webp) 79% top/auto 61% no-repeat}
@@ -111,15 +111,15 @@
   #club-screen .cl-pass strong{font-size:clamp(16px,4.4vw,22px);max-width:56%}
   .cl-pass small{font-size:9px;min-width:20%;letter-spacing:.03em}
   .cl-pass .cl-lock,.cl-pass .cl-stars{top:50%;transform:translateY(-50%);right:4%;font-size:12px}
-  .cl-bill{display:flex;flex-direction:column;gap:1.6dvh;width:100%}
-  .cl-poster{height:clamp(100px,calc(70dvh - 315px),41vh);width:100%}
-  .cl-poster span{font-size:clamp(75px,16dvh,160px)}
+  .cl-bill{display:flex;flex-direction:column;align-self:stretch;justify-content:center;gap:1.6dvh;width:100%}
+  .cl-poster{flex:1 0 60px;max-height:41dvh;width:100%;container-type:size}
+  .cl-poster span{font-size:min(16dvh,160px,96cqh)}
   #club-screen .cl-config h1{font-size:clamp(36px,5.7dvh,68px)!important}
   .cl-form{margin-bottom:1vh}
   .cl-form label{gap:5px}
   .cl-form label:last-child{flex:1.12}
   #club-screen .cl-form select{padding:3px;min-height:40px;font-size:15px}
-  .cl-config{width:100%}
+  .cl-config{width:100%;max-width:none}
   #club-screen .cl-choices button{font-size:15px;min-height:max(40px,5.5dvh)}
   #club-screen p.cl-note{margin:1vh 0;font-size:13.5px}
   .cl-roster{gap:4px}
@@ -128,7 +128,7 @@
   .cl-face img,.cl-face svg{width:33vw;height:33vw}.cl-face strong{font-size:8vw}
   .cl-walk{gap:4vh}.cl-walk .cl-act{width:100%}.cl-walk .cl-caption{font-size:12px}
 }
-@media (max-height:560px) and (min-aspect-ratio:6/5){
+@media (max-height:560px) and (orientation:landscape){
   #club-screen{--pad:5vw;padding-block:2vh 3vh}
   #club-screen[open]{gap:1.5vh}.cl-top{padding-bottom:1px}
   .cl-profile svg{width:33px}.cl-profile strong{font-size:14px}
@@ -141,7 +141,7 @@
   #club-screen .cl-pass button{min-height:54px;gap:2px}
   #club-screen .cl-pass strong{font-size:16px}.cl-pass small{font-size:10px}
   .cl-pass .cl-lock,.cl-pass .cl-stars{top:10%;font-size:11px}
-  .cl-bill{grid-template-columns:55% 43%}.cl-form{margin-bottom:1vh}
+  .cl-bill{grid-template-columns:minmax(300px,55%) 1fr}.cl-form{margin-bottom:1vh}
   .cl-form label{font-size:12px;gap:5px}
   #club-screen .cl-form select{padding:2px;min-height:36px;font-size:15px}
   .cl-choices{margin:3px 0}
@@ -161,10 +161,33 @@
   .cl-roster{grid-area:2/2;align-self:end;gap:3px;z-index:1}
   #club-screen .cl-roster button{min-width:0;padding:0;height:44px;font-size:14px}
   .cl-roster :is(img,i){display:none}
-  #club-screen .cl-config .cl-caption{letter-spacing:.05em}
+}
+/* Make room for the longest scoring and form labels in either layout. */
+@container match (max-width:335px){
+  #club-screen .cl-config .cl-caption{letter-spacing:.05em;text-wrap:balance}
+  #club-screen .cl-config select:focus-visible{outline-offset:1px}
   #club-screen .cl-config .cl-act{gap:7px}
   #club-screen .cl-config .cl-act button{flex:1;gap:3px;padding-inline:6px}
   #club-screen .cl-config .cl-go{justify-content:space-evenly}
+}
+@container match (max-width:299px){
+  #club-screen .cl-form{gap:5px}
+  #club-screen .cl-form label{font-size:12px;gap:3px;min-width:min-content}
+  #club-screen .cl-form select{min-width:max-content;font-size:14px;letter-spacing:0;padding-inline:1px}
+}
+@media(max-width:560px) and (orientation:landscape){
+  #club-screen:is([data-page=match],[data-page=career]){--pad:max(2.5vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+}
+@media(max-width:560px) and (max-height:369px) and (min-aspect-ratio:6/5){
+  #club-screen[data-page=match][open],.cl-bill{grid-template-columns:1fr max(188px,40%)}
+  .cl-roster{gap:2px}
+}
+@media(max-height:530px) and (orientation:portrait){
+  #club-screen:is([data-page=match],[data-page=career]){padding-block:max(7px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom));gap:4px}
+  #club-screen :is(.cl-config,.cl-hero) .cl-act button{height:41px}
+  #club-screen .cl-pass button{min-height:41px}
+  #club-screen .cl-roster button{height:54px}
+  .cl-choices{margin-block:4px}
 }
 @media(max-width:360px) and (orientation:portrait){
   #club-screen .cl-form select{font-size:14px;padding-inline:2px}
@@ -525,13 +548,14 @@ dialog.mc-report{
   #club-screen .cl-detail.has-mini .cl-helps button:first-child{border-left:none;padding-left:0}
 }/* Keep the entire station selector in reach on short phones, including
    the longer Level 9 prerequisite and two-line station headings. */
-@media(max-height:610px) and (orientation:portrait){
+@media(max-height:610px) and (max-aspect-ratio:6/5){
   #club-screen[data-page=career] .cl-hero{margin-block:1vh 0}
   #club-screen[data-page=career] .cl-detail{margin-block:6px}
   #club-screen[data-page=career] h1{font-size:clamp(32px,10.5vw,38px)}
 }
 @media(max-height:345px) and (orientation:landscape){
   #club-screen[open][data-page=career]{gap:3px;padding-block:max(3px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
+  #club-screen[data-page=career][open] .cl-hero{width:min(100%,590px)}
   #club-screen[data-page=career] .cl-detail{margin-block:2px}
 }
 
@@ -549,17 +573,17 @@ dialog.mc-report{
 #club-screen .cl-stop .cl-drill:hover{border-color:currentColor;filter:brightness(1.2)}
 #club-screen .cl-stop button:focus-visible{outline-offset:-3px}
 .cl-due{background:var(--club-gold);color:#17180e;border-radius:2em;min-width:1.55em;padding:2px .3em;font:800 12px/1.2 var(--club-text);letter-spacing:0}
-@media(max-aspect-ratio:6/5),(max-height:560px){
+@media(max-aspect-ratio:6/5),(max-height:560px),(max-width:760px){
   #club-screen .cl-stop button{padding:3px 9px;gap:2px}
   #club-screen .cl-stop :is(.cl-lock,.cl-stars,.cl-open){position:absolute;top:5px;right:8px;transform:none;font-size:11px}
   .cl-stop .cl-lock{width:14px;height:14px}
   #club-screen .cl-rail button{gap:4px}
 }
 @media(max-width:700px) and (orientation:landscape){
-  .cl-stop{grid-template-columns:minmax(0,1fr) 62px}
-  #club-screen .cl-stop button{padding-inline:5px}
+  .cl-stop{grid-template-columns:minmax(0,1fr) clamp(58px,11vw,62px)}
+  #club-screen .cl-stop button{padding-inline:clamp(2px,calc(4vw - 16px),5px)}
   #club-screen .cl-stop .cl-drill{font-size:13px;padding:1px}
-  #club-screen .cl-stop :is(.cl-lock,.cl-stars,.cl-open){top:4px;right:4px;font-size:10px}
+  #club-screen .cl-stop :is(.cl-lock,.cl-stars,.cl-open){top:4px;right:4px;font-size:min(2vw,10px)}
   #club-screen .cl-stop small{font-size:9px;letter-spacing:.015em}
   #club-screen .cl-stop strong{font-size:14px}
 }

@@ -1,12 +1,12 @@
 // The same three throws can be watched in real time or at fifth speed.
 // This scene only consumes the visit clock. It never rolls, aims or scores.
-import * as T from '../../vendor/three/three.module.min.mjs?v=148';
+import * as T from '../../vendor/three/three.module.min.mjs?v=152';
 import { R_BOARD_EDGE,R_NUM_RING,R_OUTER_BULL,R_INNER_BULL,
-  R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT } from '../engine.mjs?v=148';
-import { makeSisalBoardTextures } from './textures.mjs?v=148';
-import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=148';
-import { followThrough } from '../game/film.mjs?v=148';
-import { pavilion,workshop } from './pavilion.mjs?v=148';
+  R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT } from '../engine.mjs?v=152';
+import { makeSisalBoardTextures } from './textures.mjs?v=152';
+import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=152';
+import { followThrough } from '../game/film.mjs?v=152';
+import { pavilion,workshop } from './pavilion.mjs?v=152';
 
 const v=(x,y,z)=>new T.Vector3(x,y,z),pi=Math.PI;
 
@@ -92,6 +92,74 @@ function matchBoard(wall){
   return pointWear(board.geometry);
 }
 
+// The replay starts focused on a moving dart. Shoot the set once,
+// then let the scored board come into focus before the dart reaches it.
+// Use the displayed colours so the lighting stays identical on the cut.
+function replayFocus(scene,gl){
+  const plate={value:null},radius={value:new T.Vector2()},amount={value:0};
+  const lens=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms:{plate,radius,amount},depthTest:false,depthWrite:false,
+    vertexShader:`
+      varying vec2 st;
+      void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}
+    `,
+    fragmentShader:`
+      varying vec2 st;
+      uniform sampler2D plate;
+      uniform vec2 radius;
+      uniform float amount;
+      void main(){
+        vec4 colour=texture2D(plate,st);
+        for(int i=0;i<12;i++){
+          float angle=2.39996*float(i),r=sqrt((float(i)+.55)/12.);
+          colour+=texture2D(plate,st+r*radius*vec2(cos(angle),sin(angle)));
+        }
+        gl_FragColor=colour/13.;
+        gl_FragColor.rgb*=1.-.19*amount;
+      }
+    `
+  }));
+  lens.frustumCulled=false;
+  lens.renderOrder=-1;
+  lens.layers.set(2);
+  scene.add(lens);
+  for(const part of scene.children)if(part.isLight)part.layers.enable(2);
+  const origin=new T.Vector2();
+  function clear(){
+    plate.value?.dispose();
+    plate.value=null;
+  }
+  gl.domElement.addEventListener('webglcontextlost',clear);
+  function shoot(camera,dart,pull){
+    const {width,height}=gl.domElement;
+    if(plate.value?.image.width!==width||plate.value.image.height!==height){
+      clear();
+      plate.value=new T.FramebufferTexture(width,height);
+      plate.value.minFilter=plate.value.magFilter=T.LinearFilter;
+    }
+    amount.value=pull;
+    const r=.007*Math.min(width,height)*pull;
+    radius.value.set(r/width,r/height);
+    const autoClear=gl.autoClear,view=camera.layers.mask,base=dart.layers.mask;
+    try{
+      // The room and fixed darts share one exposure. Reuse its depth
+      // to place the sharp dart over the softened, premultiplied set.
+      dart.layers.set(2);
+      gl.render(scene,camera);
+      gl.copyFramebufferToTexture(origin,plate.value);
+      gl.autoClear=false;
+      gl.shadowMap.autoUpdate=false;
+      camera.layers.set(2);
+      gl.render(scene,camera);
+    }finally{
+      camera.layers.mask=view;
+      dart.layers.mask=base;
+      gl.autoClear=autoClear;
+    }
+  }
+  return {shoot,clear};
+}
+
 export function decider(scene){
   const root=new T.Group(),wall=new T.Group(),lane=new T.Group();
   scene.add(root);
@@ -100,9 +168,15 @@ export function decider(scene){
   const score=pavilion(wall);
   const press=matchBoard(wall);
   let owner,marks,shots,landed=0;
+  let lens;
+  function follow(gl,camera,pull){
+    lens??=replayFocus(scene,gl);
+    lens.shoot(camera,shots[landed].dart,pull);
+  }
   function hide(release=false){
     root.visible=false;
     if(release){
+      lens?.clear();
       owner=marks=null;
       shots=null;landed=0;
       lane.clear();
@@ -146,7 +220,7 @@ export function decider(scene){
     for(let i=0;i<landed;i++)shots[i].dart.visible=pins;
     if(!pins)press(0);
   }
-  return {show,hide,mask,darts:()=>shots.map(q=>q.dart),clearMarks:()=>press(0)};
+  return {show,hide,mask,follow,darts:()=>shots.map(q=>q.dart),clearMarks:()=>press(0)};
 }
 
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -159,9 +233,14 @@ export function filmAngle(side,plan,actor,aspect,orbit,insets){
       // Start wide to show the distance. Cut on the forward extension.
       if(elapsed<travel-.098)side='full';
       else if(at.some(t=>elapsed>=t+travel-.098&&elapsed<t+travel+.336))side='board';
-    }else if(segment===2&&age>=.042)side=age>=followThrough?'flight':'extension';
+    }else if(segment===2){
+      // On short screens, cut after the fingertips part but before
+      // the point crosses the replay badge or sound controls.
+      const out=aspect<1.4?.042:.032-.011*smooth(((insets?.top||0)-.108)/.074);
+      if(age>=out)side=age>=followThrough?'flight':'extension';
+    }
   }
-  let target,pos,filmLens,shift,near=9;
+  let target,pos,filmLens,shift,pull,near=9;
   const width=Math.min(1,aspect);
   if(side==='full'){
     // On portrait phones turn slightly down the lane to keep both the
@@ -269,11 +348,15 @@ export function filmAngle(side,plan,actor,aspect,orbit,insets){
   }else if(side==='extension'){
     // The wrist relaxes after release. Stay on the throwing side so
     // that screen direction survives the cut from grip to extension.
-    const mid=105+actor.reach;
-    target=v(mid,13,13*hand);
-    const distance=Math.max(425,486/aspect);
-    pos=v(mid+distance*.142,24,-distance*.99*hand);
-    filmLens=31;
+    // A longer lens keeps the marker outside the line of the throw.
+    // Turn in for a full figure on portrait, including the back foot.
+    const portrait=1-smooth((aspect-.69)/.36);
+    const mid=138+.64*actor.reach-23*portrait;
+    const distance=Math.max(960,(1770-184*portrait)/aspect);
+    const angle=.314+.261*portrait;
+    target=v(mid,35+74*(insets?.top||0)-139*portrait,13*hand);
+    pos=v(mid+distance*Math.sin(angle),26,-distance*Math.cos(angle)*hand);
+    filmLens=16;
   }else if(side==='flight'){
     // A separate lens catches up with the deciding dart in the replay.
     // It can never read forward through an impact on the scoreboards.
@@ -288,12 +371,25 @@ export function filmAngle(side,plan,actor,aspect,orbit,insets){
     target.z*=hand;
     target.x+=4;
     const settle=smooth((t-.43)/.57);
-    target.lerp(v(boardFace,Y+3,0),settle);
-    const yaw=-1.836-.97*k,dist=(209+57*k)/width;
-    pos=v(Math.cos(yaw)*dist,18,Math.sin(yaw)*dist*hand).add(target);
+    // Steer only from the visible tip. Once it seats, the moving
+    // flights must never pull the frame around the stationary board.
+    const tip=v(shot.point,0,0).applyQuaternion(pose.quaternion);
+    const elevation=target.y+tip.y-Y;
+    // A compact transport leaves a gap between the score and sound
+    // buttons. Keep the high doubles and the previous pins in that gap.
+    const tight=smooth(((insets?.top||0)-.127)/.046);
+    const trim=(.45-.24*tight)*Math.min(elevation,0)+.12*tight*Math.max(elevation,0);
+    target.lerp(v(boardFace,Y+3+trim,22*tight*hand),settle);
+    const yaw=-1.836-.97*k,dist=(209+57*k+55*tight*settle)/width;
+    pull=1-smooth((t-.31)/.54);
+    // Start below the lane, clear of the marker and upper gallery.
+    // Rise into the established board angle before the point seats.
+    const low=.31+.24*(1-smooth((aspect-.59)/.5));
+    const rise=18-(18+low*dist)*(1-smooth((t-.24)/.54));
+    pos=v(Math.cos(yaw)*dist,rise,Math.sin(yaw)*dist*hand).add(target);
     filmLens=30;
     near=23;
   }else return null;
   const d=pos.clone().sub(target);
-  return {pos,target,angle:Math.atan2(d.z,d.x),dist:d.length(),filmLens,near,shift};
+  return {pos,target,angle:Math.atan2(d.z,d.x),dist:d.length(),filmLens,near,shift,pull};
 }

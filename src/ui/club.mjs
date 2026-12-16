@@ -1,27 +1,27 @@
-import {headshot} from './portraits.mjs?v=148';
-import {publicThrowScore,visitTurn} from '../game/routine.mjs?v=148';
-import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=148';
-import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=148';
-import { academyScout, scoutStats } from '../game/scouts.mjs?v=148';
-import { shortName, sideName, nextPartner } from './bulletin.mjs?v=148';
-import { scoringVisit } from './scorer.mjs?v=148';
-import { cricketPanel } from './festival.mjs?v=148';
-import {phoneHint} from './view-tip.mjs?v=148';
-import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=148';
-import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=148';
-import { reviewVisit } from '../game/film.mjs?v=148';
-import { openForm } from './form-book.mjs?v=148';
-import { average,percent } from '../game/scorecard.mjs?v=148';
-import { legReport } from '../game/review.mjs?v=148';
-import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=148';
+import {headshot} from './portraits.mjs?v=152';
+import {publicThrowScore,visitTurn} from '../game/routine.mjs?v=152';
+import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=152';
+import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=152';
+import { academyScout, scoutStats } from '../game/scouts.mjs?v=152';
+import { shortName, sideName, nextPartner } from './bulletin.mjs?v=152';
+import { scoringVisit } from './scorer.mjs?v=152';
+import { cricketPanel } from './festival.mjs?v=152';
+import {phoneHint} from './view-tip.mjs?v=152';
+import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=152';
+import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=152';
+import { reviewVisit } from '../game/film.mjs?v=152';
+import { openForm } from './form-book.mjs?v=152';
+import { average,percent } from '../game/scorecard.mjs?v=152';
+import { legReport } from '../game/review.mjs?v=152';
+import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=152';
 // A single route through the same ladder, trial and rival selections used by
 // the pause menu. Stage locks and progress always come from the save engine.
-import { BOT_PROFILES, FORM } from '../bots.mjs?v=148';
+import { BOT_PROFILES, FORM } from '../bots.mjs?v=152';
 import {
   MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, R_BOARD_EDGE, SECTORS, SECTOR_INDEX,
   matchTask, resolveMatchDart, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart, getRealOcheAdvice, isBogeyWatchScore, getBogeyCoverInfo,
   R_INNER_BULL, getNeighborSectors, xyToSectorNumber, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT
-} from '../engine.mjs?v=148';
+} from '../engine.mjs?v=152';
 
 export const stations = [
   ['LEVEL_0','Meet the board','Find the numbers, read the rings and finish on a double.'],
@@ -95,15 +95,15 @@ const seriesLabel = fmt => fmt === 'bo3' ? 'Best of 3' : 'Single leg';
 const mark = n => '<span class="cl-stars" aria-label="'+n+' of 3 stars">'+('★'.repeat(n))+'<i>'+('★'.repeat(3-n))+'</i></span>';
 const portraits = Object.values(BOT_PROFILES).sort((a,b)=>a.ladderOrder-b.ladderOrder);
 const ground = (g,r) => r === 'pub_shark' ? 'Ally Pally' : (g === '301di' || ['nervy_nigel','treble_hunter'].includes(r)) ? 'County League' : 'East End';
-export const rooms={career:'Darts Academy',match:'Match Night',season:'World Tour',events:'Club Nights',show:'Showtime',play:'Last Orders'};
+export const rooms={career:'Darts Academy',free:'Free Throw',match:'Match Night',board:'Real Board',events:'Club Nights',season:'World Tour',show:'Showtime',play:'Last Orders'};
 function head(mode,mastery) {
   const xp=Number(mastery.data.xp)||0;
   const home=document.body.classList.contains('in-lobby');
   const tabs=Object.entries(rooms);
   const label=home?'Home':'Back';
   const menu=home?`<nav aria-label="Choose a game">${tabs.map(([id,name])=>btn(id==='play'?'lastOrders':id,name,'',mode===id)).join('')}</nav>
-    <label class="cl-switch">${rooms[mode]} <b>⌄</b>
-      <select id="cl-games" aria-label="Choose a game">${tabs.map(([id,name])=>`<option value="${id}" ${mode===id?'selected':''}>${name}</option>`).join('')}</select></label>`:`<span class="cl-here">${rooms[mode]}</span>`;
+    <label class="cl-switch"><span>${rooms[mode]}</span> <b>⌄</b>
+      <select id="cl-games" data-pad-pick aria-label="Choose a game">${tabs.map(([id,name])=>`<option value="${id}" ${mode===id?'selected':''}>${name}</option>`).join('')}</select></label>`:`<span class="cl-here">${rooms[mode]}</span>`;
   return `<header class="cl-top">${btn('back','‹ <span>'+label+'</span>','cl-back')}${menu}
     <div class="cl-profile">${shield}<div><small>${xp.toLocaleString('en-GB')} XP · ${mastery.totalStars()} ★</small><strong>${mastery.getRank().cur.title}</strong></div></div></header>`;
 }
@@ -290,7 +290,10 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       if(id==='lastOrders')id='play';
       if(id===page)return;
       screen.close();
-      document.querySelector('.tour-tiles [data-room="'+id+'"]').click();
+      // The destination’s dialog should restore its own Home tile.
+      const tile=document.querySelector('.tour-tiles [data-room="'+id+'"]');
+      tile.focus({preventScroll:true});
+      tile.click();
       return;
     }
     if(id.startsWith('competition-')) category=id.slice(12);
@@ -367,8 +370,18 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
     }
     render();
   }
+  // A game switch starts a new screen. Browse first and confirm with
+  // Enter or A. A native picker choice already represents confirmation.
+  function previewGame(select,value){
+    select.value=value;
+    select.labels[0].querySelector('span').textContent=rooms[value];
+  }
+  function openGame(value){act(value==='play'?'lastOrders':value);}
+  screen.addEventListener('focusout',e=>{
+    if(e.target.id==='cl-games'&&e.target.value!==page)previewGame(e.target,page);
+  });
   screen.addEventListener('change',e=>{
-    if(e.target.id==='cl-games'){act(e.target.value==='play'?'lastOrders':e.target.value);return;}
+    if(e.target.id==='cl-games'){openGame(e.target.value);return;}
     if(e.target.id==='friendly-scoring'){scoring=e.target.value;preferStars=false;return;}
     if(e.target.id!=='rival-form'||!Object.hasOwn(FORM,e.target.value))return;
     mastery.data.rivalForm=e.target.value;
@@ -378,11 +391,28 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
   screen.addEventListener('click',e=>{const b=e.target.closest('[data-club]');if (b) act(b.dataset.club);});
   screen.addEventListener('cancel',e=>{e.preventDefault();act(page==='walk'?'cancelEvent':'back');});
   screen.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.target.id==='cl-games'){
+      const select=e.target;
+      if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+        e.preventDefault();
+        const step=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
+        const i=(select.selectedIndex+step+select.length)%select.length;
+        previewGame(select,select.options[i].value);
+      }else if(e.key==='Enter'&&select.value!==page){
+        e.preventDefault();
+        openGame(select.value);
+      }else if(e.key==='Escape'&&select.value!==page){
+        e.preventDefault();
+        previewGame(select,page);
+      }
+      return;
+    }
     if (e.target.tagName==='SELECT'||!['ArrowRight','ArrowLeft'].includes(e.key)) return;
-    const row=e.target.closest('.cl-act,.cl-top nav,.cl-choices,.cl-rail,.ev-tabs');
+    const row=e.target.closest('.cl-act,.cl-top,.cl-choices,.cl-rail,.ev-tabs,.cl-helps,.act-films,.cl-note');
     if(row){
       e.preventDefault();
-      const buttons=[...row.querySelectorAll('button')];
+      const buttons=[...row.querySelectorAll('button:enabled,#cl-games')].filter(b=>b.getClientRects().length);
       const at=buttons.indexOf(e.target);
       buttons[(at+buttons.length+(e.key==='ArrowRight'?1:-1))%buttons.length]?.focus();
       return;
@@ -619,9 +649,14 @@ export function seriesScore(match,format){
   const columns=[];
   if(sets)columns.push({title:'Sets',score:q.sets});
   if(legs)columns.push({title:rule?.multi?'Games':'Legs',score:q?.legs||[match.legsYou,match.legsRival]});
-  const goal=rule?.clear?'First to 3 · Two clear':sets?'First to '+rule.sets+' sets':
+  // At five apiece the next leg settles Matchplay. Only completed
+  // visits count towards a Quadruples tie-break while a call is open.
+  const trailing=rule?.clear?Math.min(...(q.legs||[0,0])):0;
+  const clear=trailing===5?'Deciding leg':trailing>=2?'Win by two':'First to 3 · Two clear';
+  const quad=match.festival?.history?.length>=6?'Extra visits':'Three visits';
+  const goal=rule?.clear?clear:sets?'First to '+rule.sets+' sets':
     legs?'First to '+(rule?.legs||2)+(rule?.multi?' games':' legs'):
-    match.festival?.kind==='quad'?'Three visits':match.festival?'Close all · At least level':
+    match.festival?.kind==='quad'?quad:match.festival?'Close all · At least level':
     match.doubleIn?'Double in & out':'Double out';
   return {columns,goal};
 }
@@ -646,6 +681,18 @@ export function atTheBoard(state){
     last.after===home&&!last.bust&&Number.isInteger(scored)&&
     scored>=0&&scored<=60*c.darts.length;
   return {line,chance,visit:confirmed?scored:null};
+}
+// The visit total already on the public scoresheet stays above its three
+// chips until the other player starts. Never solve a chalking prompt here.
+export function settledVisit(state){
+  const {challenge:c,match501:m}=state;
+  if(state.hintMode==='blind'||c?.kind!=='match501'||c.phase!=='throw'||!c.replySaved||
+    c.bust||c.onOche||c.inFlight||c.noPeekFdi||c.teamMate||c.darts?.length!==3||
+    m?.event?.kind!=='friendly'||m.event.scoring!=='auto'||m.finished||m.festival||m.event.partner)return null;
+  const row=m.playerRows?.at(-1);
+  if(!row||row.rem!==m.playerScore||row.rem!==c.liveRem||row.scored!==c.startScore-row.rem||
+    !Number.isInteger(row.scored)||row.scored<0||row.scored>180)return null;
+  return row.scored;
 }
 const scorePanel = globalThis.document?.getElementById('tv-score');
 const report = globalThis.document?.getElementById('tv-results');
@@ -681,6 +728,7 @@ export function updateBroadcast(state, rival) {
   if (turn) document.body.dataset.tvThrow='rival';
   else if (ch.phase==='throw' && !ch.noPeekFdi) document.body.dataset.tvThrow='player';
   const live=duel?atTheBoard(state):null;
+  const visit=live?.visit??(duel?settledVisit(state):null);
   const tray = [0,1,2].map(i=>'<i class="'+(shots?.[i]?'hit':'')+'">'+(shots?.[i]||'–')+'</i>').join('');
   const {columns,goal}=duel?seriesScore(m,state.matchFormat):{columns:[],goal:'Countdown'};
   const who=(pair&&ch.teamMate?ch.actor:duel?'You':'From');
@@ -694,7 +742,7 @@ export function updateBroadcast(state, rival) {
       (ch.liveRem>189 || shots.length===3)));
   const showingStart=unmarked || ch.phase==='miss_check' || ((ch.phase==='chalk_visit'||ch.phase==='chalk_rem') && home===ch.startScore);
   const first=showingStart&&duel?'From':summer?'Points':pair?squad?'Home':'Our pair':duel?m.doubleIn&&!m.playerIsIn?'Double in':'To go':'Chalk';
-  const caption=live?.visit!=null?'This visit · '+live.visit:duel&&scoringVisit(state)
+  const caption=visit!=null?'This visit · '+visit:duel&&scoringVisit(state)
     ?leg.replace(/(Set|Leg) (\d+)/g,'$1&nbsp;$2')+' &nbsp; / &nbsp; Visit&nbsp;'+(ch.phase==='mark_rival'?m.rivalRows?.length||1:m.visitNum)
     :counting&&turn?'From '+awayScore+' &nbsp; / &nbsp; Count '+name:unmarked ? (duel?'Visit '+m.visitNum:leg)+' &nbsp; / &nbsp; Pending' : leg+' &nbsp; / &nbsp; '+status;
   const span=(name,label,i)=>{
@@ -706,7 +754,7 @@ export function updateBroadcast(state, rival) {
   const picture=live&&rival.portrait&&columns.length===0?headshot(rival):'';
   scorePanel.toggleAttribute('data-threat',!!live?.line);
   scorePanel.toggleAttribute('data-out',!!live?.chance);
-  scorePanel.toggleAttribute('data-sum',live?.visit!=null);
+  scorePanel.toggleAttribute('data-sum',visit!=null);
   scorePanel.innerHTML=title+
     `<div class="tv-home">${span(who,first,0)}${cell(0)}<b${showingStart?' aria-label="'+(ch.phase==='miss_check'?'Before this dart, ':'Visit started on ')+home+', score pending"':''}>${home}</b></div>`+
     `<div class="tv-centre"><small>${caption}</small><div>${tray}</div></div>`+

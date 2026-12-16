@@ -1,7 +1,7 @@
 // Three shots in Throw Lab. No XP, checkout rules, saved scores or motor
 // diagnosis. A miss describes the recorded press, lift and actual tip.
-import { bedValue } from '../engine.mjs?v=148';
-import { positionName } from './footwork.mjs?v=148';
+import { bedValue } from '../engine.mjs?v=152';
+import { positionName } from './footwork.mjs?v=152';
 
 export const warmTargets=Object.freeze(['S20','T20','D16']);
 const onTime=release=>['Spot on','On time','Level'].includes(release);
@@ -16,6 +16,10 @@ export function lessonDart(shot){
     e.release?.endsWith('late')?'Late':e.release||'–';
   let tip;
   if(lift==='Held')tip='Release before the second green pass ends.';
+  else if(!e.stroke&&!pressed&&shot.press==='trim')tip=shot.input==='Timed'?
+    'You pressed on line. Pull straight down.':'You pressed on line. Keep the trim still.';
+  else if(!e.stroke&&!pressed&&shot.press==='late')tip='Press a touch sooner, as the marker enters green.';
+  else if(!e.stroke&&!pressed&&shot.press==='early')tip='Wait a touch longer before you press.';
   else if(!pressed&&['Left','Right'].includes(side)){
     const toward=side==='Left'?'right':'left';
     tip=e.stroke?'Finish a little further '+toward+'.':'Press when the marker is in the middle of the green strip.';
@@ -30,7 +34,12 @@ export function lessonDart(shot){
   else if(centre===aim&&hit!==aim)tip='Your line was good. The tip strayed across the wire.';
   else if(hit!==aim)tip='Aim a little further from the wire.';
   else tip='Keep that same release.';
-  return {aim,hit,pressed,lifted,line,lift,points:bedValue(hit),tip,side:positionName(shot.spot||0),
+  // Separate the first touch from the lift, including a steer that
+  // dragged an initially centred press out of the strip.
+  const start=pressed||e.stroke||lift==='Held'?line:shot.press==='late'?'Late press':
+    shot.press==='early'?'Early press':shot.press==='trim'?'Drift '+line.toLowerCase():line;
+  const end=lift==='Early'||lift==='Late'?lift+' lift':lift;
+  return {aim,hit,pressed,lifted,line,lift,start,end,points:bedValue(hit),tip,side:positionName(shot.spot||0),
     clean:pressed&&lifted,matched:aim===hit};
 }
 export function firstVisitReview(shots){
@@ -67,6 +76,12 @@ export function warmCue({shots,aim,sight,position=0,landed=true,flick=false,touc
   if(!i)return {tag,text:flick?'Pull to TURN. Flick up. Lift at the start.':
     touch?'Press on green. Pull past PAUSE. Lift on green.':'Press on green. Pull past PAUSE. Or hold Space on green. Lift on green.'};
   const prev=lessonDart(shots[i-1]);
+  if(!flick&&!shots[i-1].execution?.stroke&&!prev.pressed&&prev.lift!=='Held'&&shots[i-1].press){
+    const text=shots[i-1].press==='early'?'Wait a beat before pressing.':
+      shots[i-1].press==='late'?'Press sooner, as it enters green.':
+      shots[i-1].input==='Timed'?'On line at first. Pull straight.':'On line at first. Ease off trim.';
+    return {tag,text:aim==='D16'?'D16 is 32. '+text:text};
+  }
   if(i===1&&aim==='T20'){
     if(prev.lift==='Held'&&!flick)return {tag,text:'Thin red. Lift on the first or second green pass.'};
     return {tag,text:!prev.pressed?(flick?'Thin red. Flick straight back to the start.':'Thin red. Press when the line is green.'):
