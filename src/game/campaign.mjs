@@ -1,10 +1,10 @@
 // A save has the tables on opening day + a compact list of results. All
 // draws, including other boards and events you miss, are replayable.
-import {withNumbers} from './scorecard.mjs?v=180';
-import {FORM} from '../bots.mjs?v=180';
-import {leagueSizes,programme,pointsPerWin} from './programme.mjs?v=180';
-import {cast,player,leagueCast,seasonCast,random,mix,balancedOpener,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=180';
-import {makeRace,fieldFor,freezeCut,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=180';
+import {withNumbers} from './scorecard.mjs?v=183';
+import {FORM} from '../bots.mjs?v=183';
+import {leagueSizes,programme,pointsPerWin} from './programme.mjs?v=183';
+import {cast,player,leagueCast,seasonCast,random,mix,balancedOpener,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=183';
+import {makeRace,fieldFor,freezeCut,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=183';
 
 const tierOf=leagues=>leagues.findIndex(div=>div.includes(player));
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
@@ -12,7 +12,7 @@ const cleanForm=form=>Object.hasOwn(FORM,form)?form:'league';
 const validSeed=n=>valid(n)&&n<=4294967295;
 const max=4294967296;
 const cache=new WeakMap();
-const signature=t=>[t.seed,t.year,t.form,t.fieldVersion,t.castSize,t.throwOrder,t.rankingRule,t.log.length,t.partner,...t.squad].join('/');
+const signature=t=>[t.seed,t.year,t.form,t.fieldVersion,t.castSize,t.throwOrder,t.rankingRule,t.tourFormat,t.proFrom,t.log.length,t.partner,...t.squad].join('/');
 
 export function newCampaign(form='league',rng=Math.random){
   const seed=Math.floor(rng()*max)>>>0;
@@ -20,6 +20,11 @@ export function newCampaign(form='league',rng=Math.random){
   const squad=mix(cast,seed+30).slice(0,3);
   return {v:3,fieldVersion:2,castSize:cast.length,throwOrder:1,rankingRule:1,seed,form:level,year:1,division:0,partner:squad[0],squad,
     leagues,invited:leagues[4].slice(0,8),log:[],history:[],trail:[]};
+}
+// A new professional save opts in. Existing unmarked saves replay their
+// whole year, even if it was paused at the opening fixture.
+export function newProCampaign(form,rng){
+  return {...newCampaign(form,rng),tourFormat:1};
 }
 function startDate(t,s){
   const event=s.dates[s.months.length];
@@ -60,14 +65,17 @@ function ticket(t,s,pair){
   const {event:e,live}=a;
   const rule=eventRule(a,live.length),rival=pair.find(id=>id!==player);
   const {sets,legs}=seriesState(live,rule);
+  if(rule.deciding)rule.clear=sets.every(n=>n===rule.sets-1);
   const {game,start,headcount}=rule;
   const team=sideFor(a,player,headcount),opponents=sideFor(a,rival,headcount);
   const opener=openingThrow(t,a,pair);
-  const unit=rule.multi?'Game':'Leg';
+  const unit=rule.multi||game==='cricket'?'Game':'Leg';
   const round=[rule.title,rule.sets>1?'Set '+(sets[0]+sets[1]+1):null,
     rule.legs>1?unit+' '+(legs[0]+legs[1]+1):null].filter(Boolean).join(' · ');
-  return {kind:'tour',edition:3,month:e.index,id:t.seed,year:t.year,index:s.index,
-    rival,first:live.length%2?!opener:opener,game,mood:e.mood,form:t.form,from:start,away:start,
+  const order=e.tourFormat&&rule.sets>1?sets[0]+sets[1]+legs[0]+legs[1]:live.length;
+  return {kind:'tour',edition:3,...(e.tourFormat?{tourFormat:1}:{}),...(e.proFrom?{proFrom:e.proFrom}:{}),
+    month:e.index,id:t.seed,year:t.year,index:s.index,
+    rival,first:order%2?!opener:opener,game,mood:e.mood,form:t.playForm||t.form,from:start,away:start,
     title:e.title,partner:team[1]||null,other:opponents[1]||null,team,opponents,sets,legs,
     round,rule,subtitle:e.format,special:['quad','cricket'].includes(game)?game:null};
 }
@@ -138,7 +146,7 @@ function legRow(row,q){
 function commit(t,booking,data){
   if(t?.v!==3)return null;
   const s=campaignState(t),q=s.next;
-  if(!q||['edition','kind','month','id','year','index','rival','game','partner'].some(k=>q[k]!==booking?.[k])||
+  if(!q||['edition','tourFormat','proFrom','kind','month','id','year','index','rival','game','partner'].some(k=>q[k]!==booking?.[k])||
      ['team','opponents'].some(k=>q[k].join('/')!==booking[k]?.join('/')))return null;
   const clean=legRow({...data,event:q.month,rival:q.rival,game:q.game},q);
   if(!clean)return null;
@@ -169,7 +177,35 @@ export function rankingOnRenewal(t,s){
   return t.rankingRule===1||!t.trail[0]||s.dates.every(e=>
     Object.values(t.trail[0][e.code]||{}).every(n=>n<=awardLimit(e)));
 }
-export function nextCampaign(t,form){
+export function canUpgrade(t,s){
+  return ![s.earned,t.trail[0]].some(row=>row&&retiredPoints(row));
+}
+// Offer a one-way change only after replaying a separate candidate. Neither
+// the existing profile nor the device's interval card is edited here.
+export function longerMatches(t,paused=false){
+  if(t?.v!==3||t.tourFormat)return null;
+  const s=campaignState(t);
+  if(!s.next)return null;
+  // The Queue can simulate several boards before your first turn.
+  const held=!!paused||t.log.at(-1)?.event===s.months.length;
+  const completed=s.months.length,from=completed+Number(held);
+  if(from===s.dates.length)return {error:'Finish this event first. You can choose longer matches at year end.'};
+  if(t.trail.some(retiredPoints))return {error:'Your rankings still include points from a retired event. Keep this calendar until they expire.'};
+  const requested={...t,tourFormat:1,...(from?{proFrom:from}:{})};
+  const candidate=readCampaign(requested);
+  const replay=campaignState(candidate);
+  // The reader canonicalises the order of fields in a year-end record.
+  const same=(a,b)=>a===b||a&&b&&typeof a==='object'&&typeof b==='object'&&
+    Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&
+    Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
+  if(!candidate||!same(candidate,requested)||
+     !same(replay.months.slice(0,completed),s.months)||held&&(!same(s.next,replay.next)||!same(s.active,replay.active))){
+    return {error:'Could not verify your results. Your calendar is unchanged.'};
+  }
+  const removed=s.dates.slice(from).filter(e=>e.code==='fish'||e.code==='queue');
+  return {candidate,held,removed,first:replay.dates[from],next:held?null:replay.next};
+}
+export function nextCampaign(t,form,professional=t?.tourFormat===1){
   const s=campaignState(t);
   if(!s||s.next)return null;
   const r=s.stats.you,up=movement(s,player);
@@ -179,6 +215,9 @@ export function nextCampaign(t,form){
   const next={...newCampaign(form,random(t.seed+1931)),year:t.year+1,division:up,leagues:nextTables(s),
     invited:invites(s),trail:[s.earned,...t.trail].slice(0,2),partner:t.partner,squad:t.squad.slice(),
     history:[record,...t.history].slice(0,20)};
+  // Unusual old imports can carry points on the two retired dates. Let
+  // those points expire on their original anniversary before switching.
+  if(professional&&canUpgrade(t,s))next.tourFormat=1;
   if(!rankingOnRenewal(t,s))delete next.rankingRule;
   return next;
 }
@@ -187,18 +226,20 @@ export function nextCampaign(t,form){
 // Imports may come from a newer save or a damaged local journal. Validate
 // before touching the live game. A truncated log fails the locker check.
 const listOf=(list,size,allowed)=>Array.isArray(list)&&list.length===size&&new Set(list).size===size&&list.every(id=>allowed.includes(id));
+const retiredPoints=year=>['fish','queue'].some(code=>Object.values(year[code]||{}).some(Boolean));
 export function readCampaign(raw){
   const eligible=seasonCast(raw);
   if(!eligible)return null;
   const roster=[player,...eligible],league=[player,...leagueCast];
   if(!raw||raw.v!==3||!validSeed(raw.seed)||!valid(raw.year)||!raw.year||raw.year>999999||
      !Object.hasOwn(FORM,raw.form)||!listOf(raw.invited,8,roster)||!listOf(raw.squad,3,eligible)||
-     !eligible.includes(raw.partner)||!Array.isArray(raw.log)||raw.log.length>1200||
+     !eligible.includes(raw.partner)||!Array.isArray(raw.log)||raw.log.length>(raw.tourFormat===1?3000:1200)||
      !Array.isArray(raw.leagues)||raw.leagues.length!==leagueSizes.length||
      !raw.leagues.every((d,i)=>listOf(d,leagueSizes[i],league))||!listOf(raw.leagues.flat(),league.length,league)||
      raw.division!==tierOf(raw.leagues)||!Array.isArray(raw.trail)||raw.trail.length!==Math.min(2,raw.year-1))return null;
   const t={v:3,year:raw.year,seed:raw.seed,division:raw.division,form:raw.form,
     partner:raw.partner,squad:raw.squad.slice(),leagues:raw.leagues.map(row=>row.slice()),invited:raw.invited.slice(),log:[],history:[],trail:[]};
+  if(typeof raw.playForm==='string'&&Object.hasOwn(FORM,raw.playForm))t.playForm=raw.playForm;
   // Older saves omit this key. Keep their draw model for the whole year.
   if(raw.fieldVersion===2)t.fieldVersion=2;
   if(raw.throwOrder===1)t.throwOrder=1;
@@ -206,7 +247,16 @@ export function readCampaign(raw){
     if(raw.rankingRule!==1)return null;
     t.rankingRule=1;
   }
+  if(raw.tourFormat!==undefined){
+    if(raw.tourFormat!==1)return null;
+    t.tourFormat=1;
+  }
+  if(raw.proFrom!==undefined){
+    if(!t.tourFormat||!valid(raw.proFrom)||!raw.proFrom||raw.proFrom>=programme(t.year).length)return null;
+    t.proFrom=raw.proFrom;
+  }
   if(raw.castSize!==undefined)t.castSize=raw.castSize;
+  // Historical titles may include both retired dates.
   const dates=programme(t.year),codes=dates.map(e=>e.code);
   for(const recent of raw.trail){
     if(!recent||typeof recent!=='object'||Array.isArray(recent))return null;
@@ -221,6 +271,7 @@ export function readCampaign(raw){
       }
       year[code]=clean;
     }
+    if(t.tourFormat&&retiredPoints(year))return null;
     t.trail.push(year);
   }
   for(const h of (Array.isArray(raw.history)?raw.history:[]).slice(0,20)){
@@ -237,6 +288,8 @@ export function readCampaign(raw){
     append(t,s,clean);
     t.log.push(clean);
   }
+  // A protected interval can be one date ahead of the last result.
+  if(t.proFrom>s.months.length+1)return null;
   keep(t,s);
   return t;
 }

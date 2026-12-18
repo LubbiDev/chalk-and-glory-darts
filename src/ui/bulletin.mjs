@@ -1,10 +1,10 @@
 // Compact score lines shared by the result screen and the yearbook.
-import {eventFor,groupTable,fixtureGame} from '../game/season.mjs?v=180';
-import {divisionTable,pools,finalPlaces} from '../game/draws.mjs?v=180';
-import {weeklyTable,movement,raceList,slamRoutes} from '../game/race.mjs?v=180';
-import {divisionNames} from '../game/programme.mjs?v=180';
-import {rivalById} from '../game/circuit.mjs?v=180';
-import {dressVisit} from '../game/exhibition.mjs?v=180';
+import {eventFor,groupTable,fixtureGame} from '../game/season.mjs?v=183';
+import {divisionTable,pools,finalPlaces} from '../game/draws.mjs?v=183';
+import {weeklyTable,movement,raceList,slamRoutes} from '../game/race.mjs?v=183';
+import {divisionNames} from '../game/programme.mjs?v=183';
+import {rivalById} from '../game/circuit.mjs?v=183';
+import {dressVisit} from '../game/exhibition.mjs?v=183';
 export const shortName=id=>id==='you'?'You':rivalById(id)?.short||'To play';
 export const prizeText=n=>'£'+n.toLocaleString('en-GB');
 
@@ -81,6 +81,17 @@ export function entryStatus(s,e){
   }
   return qualification(s,s.book[source]);
 }
+// Evaluate all possible final scores on a long-distance board. Never
+// promise the player a result based only on a best-of-three scoreline.
+function requirement(lines,target,cut,prize){
+  const wins=lines.filter(line=>line.score[0]===target);
+  const needed=(test)=>wins.filter(line=>test(...line.places)<=cut).at(-1)?.score;
+  const sure=needed(Math.max),possible=needed(Math.min);
+  if(sure)return (sure[1]===target-1?'A win':'Win '+sure.join('–')+(sure[1]?' or better':''))+
+    (sure[1]===target-1?' secures ':' for ')+prize;
+  if(!possible)return 'Outside the cut · Play for world points';
+  return (possible[1]===target-1?'Win':'Win '+possible.join('–')+(possible[1]?' or better':''))+' and wait for the other boards';
+}
 export function poolPrize(s){
   const lines=finalPlaces(s);
   if(!lines)return '';
@@ -90,6 +101,7 @@ export function poolPrize(s){
   const possible=lines.flatMap(line=>line.places);
   if(Math.max(...possible)<=cut)return 'Already through to the '+next;
   if(Math.min(...possible)>cut)return 'Out · A win still earns world points';
+  if(!swiss&&s.active.event.tourFormat)return requirement(lines,s.next.rule.legs,cut,'a quarter-final place');
   if(Math.max(...win.places)<=cut)return 'Win to reach the '+next;
   if(Math.min(...lose.places)<=cut)return 'Your place depends on the other boards';
   return win.help?'You and '+rivalById(win.help).name+' both need to win':'Win and wait on the other boards';
@@ -99,6 +111,7 @@ function lastMatch(s,weekly,size){
   const places=lines.flatMap(line=>line.places);
   const best=Math.min(...places),worst=Math.max(...places);
   function chase(cut,prize){
+    if(s.active.event.tourFormat)return requirement(lines,s.next.rule.legs,cut,prize);
     const wins=lines.filter(line=>line.score[0]===2);
     const sure=line=>Math.max(...line.places)<=cut;
     const possible=line=>Math.min(...line.places)<=cut;
@@ -226,7 +239,7 @@ export function dateResult(s,d){
 }
 export function matchScore(q){
   return [(q.rule.sets>1?'Sets '+q.sets.join('–'):''),
-    q.rule.legs>1?(q.rule.multi?'Games ':'Legs ')+q.legs.join('–'):''].filter(Boolean).join(' · ');
+    q.rule.legs>1?(q.rule.multi||q.special?'Games ':'Legs ')+q.legs.join('–'):''].filter(Boolean).join(' · ');
 }
 // The walk-off line belongs to the end of the match. These shorter replies
 // cover a rival dropping the opener, taking it and the first break between sets.
@@ -295,6 +308,16 @@ const breaks=[
   ['One more set and we’re done.','I can see the finish now.','One set away.']
 ];
 function reply(q,next,won,set,match){
+  const line=rivalReply(q,next,won,set,match);
+  if(q.edition===3&&/\b(?:Kev|Trev|Bev)\b/i.test(line)){
+    if(q.rival==='big_dave')return 'I’ll give the next lad a go as well.';
+    if(q.rival==='mo')return 'Rewind that. I want another look.';
+    if(q.rival==='frank')return 'And a one, and a two, and a…';
+    return won?'You read that well.':'Found my range.';
+  }
+  return line;
+}
+function rivalReply(q,next,won,set,match){
   const r=rivalById(q.rival),side=won?0:1;
   if(match)return (won?r.beaten:r.victory)||locals[r.id]?.[side];
   const sets=next.sets[0]+next.sets[1],legs=next.legs[0]+next.legs[1];
@@ -303,11 +326,13 @@ function reply(q,next,won,set,match){
   if(!set&&!sets&&legs===1)return line?.[side];
   const score=set?next.sets:next.legs;
   if(score[0]===score[1]){
-    if(set)return score[0]+1===q.rule.sets?'One set for the match.':'A set each. Long night ahead.';
-    if(q.rule.clear&&score[0]===5)return 'Five each. Next leg takes it.';
+    if(set)return score[0]+1===q.rule.sets?'One set for the match.':
+      score[0]===1?'A set each. Long night ahead.':score[0]+' sets apiece. Back level.';
+    if(q.rule.clear&&score[0]+1===(q.rule.limit??6))return (score[0]===5?'Five':score[0])+' each. Next leg takes it.';
     return levelLines[side][(q.month+sets+score[0])%levelLines[side].length];
   }
   if(set&&score[side]<score[1-side])return won?'You’re still in it, then.':'That’s one back. I’ll take it.';
+  if(set&&score[side]+1<q.rule.sets)return won?'You’ve got the lead. Plenty of time yet.':'I’m ahead. Long way to go.';
   if(set)return breaks[side][(q.month+sets)%breaks[side].length];
   // Keep this deterministic across saves. A change of sets or an extended
   // Matchplay tie-break advances the rival’s usual on-stage remarks.
@@ -320,7 +345,7 @@ function reply(q,next,won,set,match){
 function settledScore(q,won,bySets){
   const score=(bySets?q.sets:q.legs).slice();
   score[won?0:1]++;
-  return score.join('–')+(bySets?' sets':q.rule.multi?' games':' legs');
+  return score.join('–')+(bySets?' sets':q.rule.multi||q.special?' games':' legs');
 }
 // The settled draw gives the exact match length even in a short season.
 // Use the player's log for the leg order because bracket sides can swap.
@@ -332,7 +357,8 @@ function setCards(q,log,day){
   if(!length)return '';
   const cards=[],legs=[0,0];
   for(const row of log.slice(q.index+1-length,q.index+1)){
-    if(++legs[row.won]===q.rule.legs){
+    const deciding=q.rule.deciding&&cards.length===2*(q.rule.sets-1);
+    if(++legs[row.won]>=q.rule.legs&&(!deciding||legs[row.won]>=legs[1-row.won]+2||legs[row.won]===q.rule.limit)){
       cards.push(legs.join('–'));
       legs.fill(0);
     }
@@ -380,7 +406,7 @@ export function tourResult(booking,result,s,playerWon,log){
   const event=eventFor(booking);
   const final=s.campaign?event.code==='final':event.kind==='world';
   const set=!result.newRound&&booking.rule.sets>1&&next?.sets.some((n,i)=>n>booking.sets[i]);
-  const unit=result.newRound?'Match':set?'Set':booking.rule.multi?'Game':'Leg';
+  const unit=result.newRound?'Match':set?'Set':booking.rule.multi||booking.special?'Game':'Leg';
   let headline=unit+(playerWon?' won':' lost');
   const quote=booking.partner||event.track==='team'||event.kind==='pairs'?undefined:
     reply(booking,next,playerWon,set,result.newRound);

@@ -1,5 +1,5 @@
-import { addTempo, tempoReport } from './tempo.mjs?v=180';
-import { missDistance } from './nearest.mjs?v=180';
+import { addTempo, tempoReport } from './tempo.mjs?v=183';
+import { missDistance } from './nearest.mjs?v=183';
 
 // Each round is local to the board. Scoring depends only on actual
 // arrivals. The optional input readout cannot change the result.

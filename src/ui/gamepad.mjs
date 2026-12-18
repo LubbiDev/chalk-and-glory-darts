@@ -1,5 +1,5 @@
-import {readPad,padDirection,stickSector,stickThrow} from '../game/pad-input.mjs?v=180';
-import {createPadNav,padBoardFor} from './pad-nav.mjs?v=180';
+import {readPad,padDirection,stickSector,stickThrow} from '../game/pad-input.mjs?v=183';
+import {createPadNav,padBoardFor} from './pad-nav.mjs?v=183';
 
 // Buttons are edge-triggered. A held button, a lost connection or a
 // menu transition cannot carry a throw into the next dart. The host owns

@@ -1,8 +1,8 @@
 // Tournament primitives. Results on other boards use a seeded model fitted
 // to the scouting reports. Every human fixture still runs dart by dart.
-import { firstField, secondField } from './field.mjs?v=180';
-import { scoutStats } from './scouts.mjs?v=180';
-import { gateScores } from './programme.mjs?v=180';
+import { firstField, secondField } from './field.mjs?v=183';
+import { scoutStats } from './scouts.mjs?v=183';
+import { gateScores } from './programme.mjs?v=183';
 
 export const player='you';
 // Keep the original deck order even when a new scouting report is
@@ -105,9 +105,13 @@ export function pools(a){
 // Every remaining player appears on one board. For a given score on
 // ours, each other match can put zero, one or two more players above us.
 // Combining those counts avoids replaying up to 1,024 complete tables.
-const finishes=[[2,0],[2,1],[1,2],[0,2]];
-function leaguePlaces(s,weekly){
-  const rows=weekly?tableRows(s.weekly,s.nights):divisionTable(s,s.division);
+function scorelines(target){
+  const wins=Array.from({length:target},(_,i)=>[target,i]);
+  return wins.concat(wins.slice().reverse().map(([a,b])=>[b,a]));
+}
+function leaguePlaces(s,weekly,group){
+  const finishes=scorelines(s.next.rule.legs);
+  const rows=group|| (weekly?tableRows(s.weekly,s.nights):divisionTable(s,s.division));
   const index=rows.findIndex(r=>r.id===player);
   const offset=rows.length===8&&index>=4?4:0;
   const pool=rows.length===8?rows.slice(offset,offset+4):rows;
@@ -154,6 +158,10 @@ export function finalPlaces(s){
   if(!s?.campaign||!s.next)return null;
   const a=s.active,{kind,code}=a.event;
   if(code==='n9'||kind==='block'&&s.league.length===17)return leaguePlaces(s,code==='n9');
+  if(a.rounds.length===2&&kind==='groups'&&a.event.tourFormat){
+    const group=pools(a).find(rows=>rows.some(row=>row.id===player));
+    return leaguePlaces(s,false,group);
+  }
   if(a.rounds.length===2&&(kind==='groups'||kind==='swiss'))return poolPlaces(a);
   return null;
 }
@@ -221,8 +229,12 @@ export function eventRule(a,gameNo){
   const game=games?games[gameNo]:e.kind==='queue'?String(gateScores[n]):e.game;
   const headcount=e.kind==='squad'?[1,2,3,4,1][gameNo]:e.kind==='club'?4:
     e.kind==='pairs'||e.kind==='atlantic'&&gameNo===0?2:1;
-  const legs=(e.kind==='groups'&&n>=3)||(['swiss','euro','redraw'].includes(e.kind)&&final)?2:e.legs;
-  return {title:roundLabel(e,n,pairs.length),game,sets:e.sets,legs,clear:e.kind==='clear',multi:!!games,
+  const target=e.distances?.[n];
+  const sets=e.sets>1&&target?target:e.sets;
+  const legs=target?(e.sets>1?e.legs:target):(e.kind==='groups'&&n>=3)||(['swiss','euro','redraw'].includes(e.kind)&&final)?2:e.legs;
+  return {title:roundLabel(e,n,pairs.length),game,sets,legs,clear:e.kind==='clear',multi:!!games,
+    ...(e.tourFormat&&e.kind==='clear'?{limit:legs+3}:{}),
+    ...(e.tourFormat&&(e.code==='world'||e.code==='final')?{deciding:true,limit:6}:{}),
     headcount,start:parseInt(game,10)||0};
 }
 export function seriesState(live,rule){
@@ -231,7 +243,10 @@ export function seriesState(live,rule){
   for(const g of live){
     const i=g.won;
     count[i]++;
-    if(++legs[i]>=rule.legs&&(!rule.clear||legs[i]>=legs[1-i]+2||legs[i]===6)){
+    // A booking exposes clear for the current set. A full scorecard
+    // must reconstruct that condition separately for each earlier set.
+    const margin=rule.deciding?sets.every(v=>v===rule.sets-1):rule.clear;
+    if(++legs[i]>=rule.legs&&(!margin||legs[i]>=legs[1-i]+2||legs[i]===(rule.limit||6))){
       if(++sets[i]===rule.sets){won=i;break;}
       legs.fill(0);
     }
@@ -266,7 +281,9 @@ export function otherBoard(a,pair,board,form,fieldVersion){
     else{
       const r=eventRule(a,live.length);
       const [left,right]=pair.map(id=>strength(sideFor(a,id,r.headcount),r,form,ratings));
-      const first=live.length%2?-1:1;
+      const score=a.event.tourFormat&&r.sets>1?seriesState(live,r):null;
+      const order=score?score.sets[0]+score.sets[1]+score.legs[0]+score.legs[1]:live.length;
+      const first=order%2?-1:1;
       const margin=(left-right)/(r.start>=301?13:18)+first*.18;
       won=Number(rng()>=1/(1+Math.exp(-margin)));
     }

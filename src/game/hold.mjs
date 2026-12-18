@@ -3,6 +3,11 @@
 export const skinKeys=['one','two','three','four','five'];
 export const gripPositions=['front','centre','rear'];
 export const contacts=[2,3,4];
+// Repeating a setup is a coaching cue. Neither the pose nor the number of
+// finger contacts multiplies accuracy or changes the scoring geometry.
+export const stances=['side','angled','square'];
+export const readStance=value=>stances.includes(value)?value:'angled';
+export const stanceName=value=>['Side-on','Angled','Square'][stances.indexOf(readStance(value))];
 
 export function readHold(value){
   return {

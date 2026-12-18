@@ -1,11 +1,12 @@
-import {rivalById} from '../game/circuit.mjs?v=180';
-import {nextAct,scalps} from '../game/exhibition.mjs?v=180';
-import {eventFor,fixtureGame,tourState} from '../game/season.mjs?v=180';
-import {stations,rooms,homeRival} from './club.mjs?v=180';
-import {savedVisit} from './interval.mjs?v=180';
-import {venueScene} from './campaign.mjs?v=180';
+import {tourSlot} from '../game/interval.mjs?v=183';
+import {rivalById} from '../game/circuit.mjs?v=183';
+import {nextAct,scalps} from '../game/exhibition.mjs?v=183';
+import {eventFor,fixtureGame,tourState} from '../game/season.mjs?v=183';
+import {stations,rooms,homeRival} from './club.mjs?v=183';
+import {savedVisit} from './interval.mjs?v=183';
+import {venueScene} from './campaign.mjs?v=183';
 
-const leagueName=(q,e)=>[e.date||e.month,e.venue||'World Tour'].join('  /  ');
+const leagueName=(q,e)=>q.edition===3?[e.date||e.month,e.venue||'World Tour'].join('  /  '):'Pub Challenge  /  '+e.month;
 const rivalName=r=>r.name.replaceAll('"','');
 function opponent(q,r){
   return q?.team?.length>1?'Your side v '+r.short+'’s side':'You v '+rivalName(r);
@@ -48,10 +49,10 @@ function feature(mode,mastery){
     return {place:'club',key:'Darts Academy  /  Lesson '+n+' of 12',title,score:'Mental maths · Real board skills',copy};
   }
   if(mode==='season'){
-    const q=tourState(data.tour)?.next;
+    const q=tourState(tourSlot(data,3))?.next;
     if(q)return fixture(q);
-    return {place:'tour',key:'Career  /  World Tour',title:'Road to the Palace',score:'53 dates  ·  5 divisions',
-      copy:'Play a full season or take the short tour. Earn your place at Alexandra Palace.'};
+    return {place:'tour',key:'Pro season  /  World Tour',title:'Road to the Palace',score:'51 dates  ·  5 divisions',
+      copy:'Start with a tour card. Win league matches and qualify for the majors.'};
   }
   if(mode==='free'){
     return {place:'home',key:'Free Throw  /  Home board',title:'At your own pace',score:'Solo  ·  Against a bot  ·  Two players',
@@ -62,6 +63,8 @@ function feature(mode,mastery){
       copy:'Play on your physical board. Mark one dart at a time or enter a whole visit.'};
   }
   if(mode==='events'){
+    const q=tourState(tourSlot(data,2))?.next;
+    if(q)return fixture(q);
     return {place:'entrance',rv:rivalById('dot'),key:'Club Nights  /  Deciders',title:'Against the clock',
       score:'You 68   –   32 Dot',copy:'Dot’s waiting on double 16. Try five deciders, a league or a cup.'};
   }
@@ -152,14 +155,15 @@ export function createFoyer({lobby,mastery,intervals,portrait,reduce}){
     const recent=intervals.recent,card=mode?intervals.get(mode):recent?.card;
     const [stage,lesson]=classroom(mastery);
     const trained=mastery.totalStars()||mastery.getPips(stage)||stage!=='LEVEL_0';
-    const q=tourState(mastery.data.tour)?.next;
-    const home=recent?.mode||(q?'season':'career');
-    const tab=mode||home;
+    const q=tourState(mastery.data.tour)?.next||tourState(mastery.data.secondTour)?.next;
+    const home=recent?.mode||(q?q.edition===3?'season':'pub':'career');
+    const competition=home==='pub'?'Pub Challenge':rooms[home];
+    const tab=mode||(home==='pub'?'events':home);
     const data=card?interrupted(tab,card):mode?feature(mode,mastery):q?fixture(q):null;
     const resume=!!recent;
     const first=!resume&&!q&&!trained;
     lobby.toggleAttribute('data-first',first);
-    opening=resume?'resume':q?'season':stage==='LEVEL_9'?'career':'lesson';
+    opening=resume?'resume':q?home:stage==='LEVEL_9'?'career':'lesson';
     lobby.toggleAttribute('data-feature',!!data);
     lobby.toggleAttribute('data-browse',!!mode);
     lobby.toggleAttribute('data-artist',!!data?.rv);
@@ -175,9 +179,9 @@ export function createFoyer({lobby,mastery,intervals,portrait,reduce}){
     call.hidden=resume||!!mode;
     last.hidden=!resume||!!mode;
     last.textContent='Resume leg';
-    if(resume)last.setAttribute('aria-label','Resume '+rooms[home]+' against '+rivalById(recent.card.rival).name);
+    if(resume)last.setAttribute('aria-label','Resume '+competition+' against '+rivalById(recent.card.rival).name);
     call.textContent=q?'Match day':stage==='LEVEL_9'?'Open Academy':trained?'Continue lesson':'First lesson';
-    subtitle.textContent=mode?'':resume?'Saved here  ·  '+rooms[home]:q?'World Tour  ·  Year '+mastery.data.tour.year:lesson;
+    subtitle.textContent=mode?'':resume?'Saved here  ·  '+competition:q?competition+'  ·  Year '+q.year:lesson;
     lens.replaceChildren();
     if(!data)return;
     venue.dataset.place=data.place;

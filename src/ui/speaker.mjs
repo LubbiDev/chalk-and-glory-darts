@@ -15,19 +15,17 @@ export function refreshSpeakers(audio, touch=window.matchMedia('(pointer:coarse)
   const elSoundPill=document.getElementById('sound-pill');
   const elMSoundBtn=document.getElementById('m-sound-btn');
   const verb = touch ? 'Tap' : 'Click';
-  const titleTxt = on
-    ? 'Pub sound ON — click to mute (granular audio & voice options in Menu → Settings)'
-    : `${verb} to turn pub sound ON (granular audio & voice options in Menu → Settings)`;
+  const titleTxt = `${verb} to ${on?'mute':'enable'} game sound. Menu → Options → Sound`;
   if (elSoundPill) {
     elSoundPill.textContent = on ? '🔊' : '🔇';
     elSoundPill.classList.toggle('on', on);
     elSoundPill.title = titleTxt;
-    elSoundPill.setAttribute('aria-label', on ? 'Mute pub sound' : 'Enable pub sound');
+    elSoundPill.setAttribute('aria-label', on ? 'Mute game sound' : 'Enable game sound');
   }
   if (elMSoundBtn) {
     elMSoundBtn.textContent = on ? '🔊' : '🔇';
     elMSoundBtn.classList.toggle('active', on);
     elMSoundBtn.title = titleTxt;
-    elMSoundBtn.setAttribute('aria-label', on ? 'Mute pub sound' : 'Enable pub sound');
+    elMSoundBtn.setAttribute('aria-label', on ? 'Mute game sound' : 'Enable game sound');
   }
 }

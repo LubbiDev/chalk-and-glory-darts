@@ -1,6 +1,6 @@
-import { bedValue, SECTORS } from '../engine.mjs?v=180';
-import { canFinish } from './academy.mjs?v=180';
-import { leg, dart } from './drill-checkout.mjs?v=180';
+import { bedValue, SECTORS } from '../engine.mjs?v=183';
+import { canFinish } from './academy.mjs?v=183';
+import { leg, dart } from './drill-checkout.mjs?v=183';
 
 const partner=card=>({group:'partner',partner:true,house:true,...card});
 const game=(extra={})=>({player:0,scores:[0,0],outcome:null,...extra});

@@ -1,12 +1,13 @@
-import { markerMethod } from './chalker.mjs?v=180';
-import { onTour, scoringVisit } from './scorer.mjs?v=180';
-import { visitSaying } from '../game/lingo.mjs?v=180';
-import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=180';
-import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=180';
-import { mastery } from '../game/mastery.mjs?v=180';
-import { audio, formatRichPubText } from '../audio/mix.mjs?v=180';
-import { trevClips, clipEdits, bevRecording } from '../audio/voices.mjs?v=180';
-import { TREV_IMG_URI, castPortraitUrl } from './trev-portrait.mjs?v=180';
+import { markerMethod } from './chalker.mjs?v=183';
+import { onTour, scoringVisit } from './scorer.mjs?v=183';
+import { visitSaying } from '../game/lingo.mjs?v=183';
+import { professional } from '../game/commentary.mjs?v=183';
+import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=183';
+import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=183';
+import { mastery } from '../game/mastery.mjs?v=183';
+import { audio, formatRichPubText } from '../audio/mix.mjs?v=183';
+import { trevClips, clipEdits, bevRecording } from '../audio/voices.mjs?v=183';
+import { TREV_IMG_URI, castPortraitUrl } from './trev-portrait.mjs?v=183';
 
 const _castDeps = {
   getState: () => ({}),
@@ -464,6 +465,7 @@ export class CoachTrev {
     try{window.speechSynthesis?.cancel();}catch{/* Device voice unavailable. */}
   }
   speakNow(text, clipId = null, onClipEnded = null, onAudioMeta = null, { forceReplay = false, speaker = null, live = false, onStart = null } = {}) {
+    if(!this.onDuty)return;
     if (!this.voiceOn || !audio.enabled) return;
     const who=this.inferSpeaker(speaker,clipId);
     trevClips.cancelPending();
@@ -499,7 +501,7 @@ export class CoachTrev {
       trevClips.play(clipId, {
         forceReplay: forceReplay || !!cue?.lesson, live: live || !!cue?.lesson, isCurrent, passage,
         onAudioMeta,
-        onStart: () => { started=true;this.followVoice();onStart?.(); },
+        onStart: () => { started=true;this.voiceSource=audio.voiceSrc;this.followVoice();onStart?.(); },
         onEnd: () => { this._setTalking(false);onClipEnded?.(started); },
         onFallback: () => { this._setTalking(false);onClipEnded?.(false); },
       });
@@ -632,6 +634,38 @@ export class CoachTrev {
     this.bevBanterIdx = 0;
     this.syncCastDock();
   }
+  get onDuty(){
+    const booking=_state().booking;
+    return !booking?.boardOnly && !booking?.throwOff && !professional(booking);
+  }
+  syncDuty(){
+    const away=!this.onDuty;
+    document.body.toggleAttribute('data-cast-away',away);
+    this.elDock.inert=away;
+    document.getElementById('desk-coaches').disabled=away;
+    const voices=document.getElementById('drawer-voice-btn');
+    if(voices)voices.hidden=away;
+    const flow=document.querySelector('.flow-meter-wrap');
+    if(flow){
+      this.flowTitle??=flow.title;
+      flow.title=away?'Quick, accurate calls build Flow and make the green zone more forgiving.':this.flowTitle;
+    }
+    if(!away)return;
+    // Stop only family speech. Preserve the desk, effects and player settings.
+    this.cancelExchange();
+    this.bar?.stop();
+    trevClips.cancelPending();
+    if(this.voiceSource&&this.voiceSource===audio.voiceSrc)audio.stopVoice();
+    this.voiceSource=null;
+    if(this._activeUtterance||this.browserStart)this.stopReader();
+    this._setTalking(false);
+    clearTimeout(this.bubbleAutoTimer);
+    this.clearRoutingNotice();
+    this.dismissBubble();
+    this.elStage.classList.remove('m-coach-unread');
+    this.elText.replaceChildren();
+    this.elActs.replaceChildren();
+  }
   syncCastDock() {
     const metKev = Boolean(typeof mastery !== 'undefined' && mastery && mastery.data && mastery.data.metKev);
     const metBev = Boolean(typeof mastery !== 'undefined' && mastery && mastery.data && mastery.data.metBev);
@@ -642,6 +676,7 @@ export class CoachTrev {
     });
   }
   unlockCast(who) {
+    if(!this.onDuty)return false;
     if (typeof mastery === 'undefined' || !mastery || !mastery.data) return;
     let changed = false;
     if (who === 'kev' && !mastery.data.metKev) { mastery.data.metKev = true; changed = true; }
@@ -650,6 +685,7 @@ export class CoachTrev {
     this.syncCastDock();
   }
   canUseKev() {
+    if(!this.onDuty)return false;
     if (typeof mastery !== 'undefined' && mastery && mastery.data && mastery.data.metKev) return true;
     const st = _state();
     return Boolean(
@@ -658,6 +694,7 @@ export class CoachTrev {
     );
   }
   canUseBev() {
+    if(!this.onDuty)return false;
     if (typeof mastery !== 'undefined' && mastery && mastery.data && mastery.data.metBev) return true;
     const st = _state();
     return Boolean(
@@ -706,7 +743,7 @@ export class CoachTrev {
     return this._activeExchangeTag === 'alt_handover' && Date.now() < (this._altHandoverUntil || 0);
   }
   sayExchange(steps = [], { allowInGhost = false, tag = null } = {}) {
-    if (!steps || !steps.length) return;
+    if (!this.onDuty || !steps || !steps.length) return;
     this.cancelExchange();
     const mySeq = this.exchangeSeq;
     let captionsOnly = !this.voiceOn || !audio.enabled;
@@ -1008,6 +1045,7 @@ export class CoachTrev {
     });
   }
   triggerBevFinishingHandover() {
+    if(!this.onDuty)return;
     this.unlockCast('bev');
     if (typeof mastery !== 'undefined' && mastery && mastery.data) {
       mastery.data.bevFinishingIntroDone = true;
@@ -1115,6 +1153,7 @@ export class CoachTrev {
     this.say(edit.caption,{holdMs:Math.max(2100,edit.duration*1000+320),...opts,clipId:id,shortRead:true});
   }
   say(text, { shortRead = false, calculation = false, speaker = null, mood = '', holdMs = 0, actions = [], speak = true, forceOpen = false, allowInGhost = false, clipId = null, demoId = null, fromExchange = false, onClipEnded = null, onAudioMeta = null } = {}) {
+    if(!this.onDuty)return;
     const live=['match501','countdown301'].includes(_state().challenge?.kind);
     // The next speaker answers the whole line, even at the match board.
     const take=(shortRead||(live&&!fromExchange))&&clipId&&clipEdits[clipId]?.caption;
@@ -1320,13 +1359,14 @@ export class CoachTrev {
     return chosen;
   }
   sayDeck(deckKey, { textOverride = null, ...opts } = {}) {
+    if(!this.onDuty)return;
     const item = this.pickFresh(deckKey);
     if (!item || (item.cid === 'kev_praise_2' && this.elText?.textContent === item.txt)) return;
     this.say(textOverride || item.txt, { speaker: item.who || null, ...opts, clipId: item.cid });
   }
 
   onBigFish170(key = '') {
-    if (_state().ghostMode) return false;
+    if (!this.onDuty || _state().ghostMode) return false;
     const now = Date.now();
     if (key && this._lastFishKey === key && now - (this._lastFishAt || 0) < 9000) return false;
     if (now - (this._lastFishAt || 0) < 2500) return false;
@@ -1395,6 +1435,7 @@ export class CoachTrev {
   }
 
   onVisit(total,codes=[],busted=false,{allowInGhost=false,checkout=false}={}) {
+    if(!this.onDuty)return false;
     if (_state().ghostMode && !allowInGhost) return false;
     if(checkout&&!busted&&total===170&&codes.join('/')==='T20/T20/BULL')
       return this.bar?.play('fish',{allowInGhost,checkout:true}) || false;
@@ -1404,6 +1445,7 @@ export class CoachTrev {
   }
 
   onAltRouteHandover(tradeoff, { force = false } = {}) {
+    if(!this.onDuty)return false;
     if (!tradeoff || _state().ghostMode) return false;
     const ch = _state().challenge;
     if(ch?.kind==='match501')
@@ -1453,6 +1495,7 @@ export class CoachTrev {
   }
 
   onKevRoutingInterjection(audit, { allowDemo = true } = {}) {
+    if(!this.onDuty)return false;
     if (!audit || _state().ghostMode) return false;
     this.unlockCast('kev');
     const demoId = (audit.demoId && KEV_BOARD_DEMOS[audit.demoId]) ? audit.demoId : null;
@@ -1480,6 +1523,7 @@ export class CoachTrev {
   }
 
   _canFireLore(key, cooldownMs = 7000) {
+    if(!this.onDuty)return false;
     if (_state().ghostMode) return false;
     this._loreTimes = this._loreTimes || {};
     const now = Date.now();
@@ -1687,6 +1731,7 @@ export class CoachTrev {
   }
 
   onMistake(reason, ch) {
+    if(!this.onDuty)return;
     if (_state().ghostMode) return;
     this.missStreak = (this.missStreak || 0) + 1;
     this.recent.push({ ok: false, fast: false, bell: false });
@@ -1783,6 +1828,7 @@ export class CoachTrev {
   }
 
   onBellTimeout() {
+    if(!this.onDuty)return;
     if (_state().ghostMode || _castDeps.inAssessment()) return;
     this.missStreak = (this.missStreak || 0) + 1;
     this.recent.push({ ok: false, fast: false, bell: true });
@@ -1811,6 +1857,7 @@ export class CoachTrev {
   }
 
   onCorrect(ms, ch, { rankedUp = null, stageCleared = false } = {}) {
+    if(!this.onDuty)return;
     if (_state().ghostMode) return;
     this.missStreak = 0;
     const prof = _castDeps.currentProfile();
@@ -1906,6 +1953,7 @@ export class CoachTrev {
   }
 
   maybeSuggestPace() {
+    if(!this.onDuty)return false;
     const now = performance.now();
     if (now - this.lastPaceTipAt < 32000) return false;
     const last4 = this.recent.slice(-4);

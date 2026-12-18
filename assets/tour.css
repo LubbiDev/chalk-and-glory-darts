@@ -47,7 +47,7 @@
 .bill-list b{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#0e0618ec 45%);padding:16px 0 6px;font:700 clamp(15px,1.45vw,27px)/1 var(--club-face);letter-spacing:.055em}
 .bill-list i{position:absolute;top:2px;right:5px;color:#ffdc8c;text-shadow:0 0 5px black;font-style:normal}
 #club-screen .bill-list button:hover{border-color:white}
-#club-screen[data-special][data-page=walk]{display:grid;grid-template-rows:1fr;place-items:center}
+#club-screen[data-special][data-page=walk]{grid-template-rows:1fr;place-items:center}
 #club-screen[data-special][data-page=walk]:before{background:linear-gradient(0deg,#090419ca,transparent 90%),url(matchroom/showtime.webp) center/cover}
 .act-ready{text-align:center;display:flex;flex-direction:column;align-items:center;gap:3vh;width:100%;text-shadow:1px 3px 9px #080519}
 .act-ready h2{font:400 min(8.2vw,14vh)/1.15 Anton;text-transform:uppercase;transform:skew(-6deg);margin:0}

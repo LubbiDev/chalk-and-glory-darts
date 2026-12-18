@@ -1,15 +1,15 @@
 // The player chooses the observation. These cards never read a camera,
 // classify a body movement or use a game result to grade a real throw.
-import {openFive} from './five-board.mjs?v=180';
-import {readFive,bedName} from '../game/five-note.mjs?v=180';
-import {challengeResult} from '../game/board-handoff.mjs?v=180';
-import {boardFocus,boardRoutine} from '../game/board-routines.mjs?v=180';
-import {cueFor,suggestPractice} from '../game/board-advice.mjs?v=180';
-import {boardTracker,logBoard,nextRound} from '../game/board-tracker.mjs?v=180';
-import {isCheckoutable3Dart} from '../engine.mjs?v=180';
-import {game} from '../game/drill-library.mjs?v=180';
-import {targetName} from './chase-phone.mjs?v=180';
-import {formatFilmTime} from './throw-film.mjs?v=180';
+import {openFive} from './five-board.mjs?v=183';
+import {readFive,bedName} from '../game/five-note.mjs?v=183';
+import {challengeResult} from '../game/board-handoff.mjs?v=183';
+import {boardFocus,boardRoutine} from '../game/board-routines.mjs?v=183';
+import {cueFor,suggestPractice} from '../game/board-advice.mjs?v=183';
+import {boardTracker,logBoard,nextRound} from '../game/board-tracker.mjs?v=183';
+import {isCheckoutable3Dart} from '../engine.mjs?v=183';
+import {game} from '../game/drill-library.mjs?v=183';
+import {targetName} from './chase-phone.mjs?v=183';
+import {formatFilmTime} from './throw-film.mjs?v=183';
 
 const button=(key,label,extra='')=>`<button type="button" data-card="${key}" ${extra}>${label}</button>`;
 const doubles=Array.from({length:20},(_,i)=>'D'+(20-i)).concat('BULL');

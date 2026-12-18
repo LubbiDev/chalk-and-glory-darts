@@ -8,7 +8,7 @@ import {
   isProEvOptimalOpener,
   getProEvMasterclassDeck,
   SHORTCUT_EFFICIENCY_PCT,
-} from './pro-routes.mjs?v=180';
+} from './pro-routes.mjs?v=183';
 
 export const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export const SECTOR_INDEX = Object.fromEntries(SECTORS.map((s, i) => [s, i]));
@@ -4991,6 +4991,21 @@ export function getRealOcheAdvice(rawScore, rawDartsLeft = 3, favDouble = 'D20')
         };
       }
     }
+    // A less familiar double (95) or the bull (101, 104, 107, 110) can
+    // still be left directly. Keep the scoring option as an alternative.
+    const chart = G44_BY_SCORE[rem];
+    if (dartCnt === 1 && chart) {
+      const [bed, out] = [chart.route, ...chart.alts].find(([, b]) => b !== 'BULL') || chart.route;
+      const leave = rem - bedValue(bed);
+      const target = out === 'BULL' ? 'the bull' : out;
+      const single = bed.slice(1);
+      return {
+        route: [bed], alts: bed === 'T20' ? [] : [['T20']],
+        headline: `${bed} → leave ${leave} for ${target}`,
+        cue: `One dart left. ${bed} leaves ${leave} for ${target} next visit.`,
+        missRecovery: `S${single} leaves ${rem - Number(single)} next visit.`,
+      };
+    }
     for (const tryBed of ['T20', 'T19', 'T18', 'S20', 'S19']) {
       const left = rem - bedValue(tryBed);
       if (left >= 2 && !BOGEY_NUMBERS.has(left)) {
@@ -5160,18 +5175,19 @@ export function getRealOcheAdvice(rawScore, rawDartsLeft = 3, favDouble = 'D20')
     const isRedOutlaw = RED_OUTLAW_SCORES.includes(score);
     const route = g ? g.route.slice() : ['T20', `D${(score - 60) / 2}`];
     const alts = g ? g.alts.map(a => a.slice()) : [];
-    const openParsed = parseBedCode(route[0]);
-    const missBed = route[0] === 'BULL' ? parseBedCode('25') : parseBedCode('S' + (openParsed.sector || 20));
-    const missRem = score - missBed.value;
-    const missInfo = slipRecoveryInfo(score, openParsed, missBed, Math.max(1, dartsLeft - 1));
-    let missText = `If ${missBed.code} hits → ${missRem} left`;
-    if (missInfo && missInfo.followUp) {
-      missText = `If ${missBed.code} hits → ${missRem} left (${missInfo.followUp})`;
-    } else if (isCheckoutable1Dart(missRem)) {
-      missText = `If ${missBed.code} hits → ${missRem} left (${missRem === 50 ? 'BULL' : 'D' + (missRem / 2)})!`;
-    } else if (missRem <= 60 && dartsLeft >= 3) {
-      const rec = preferredDoubleSetup(missRem, fav);
-      if (rec) missText = `If ${missBed.code} hits → ${missRem} left (${rec.single} → ${rec.targetD})`;
+    // Each treble here has a single that leaves 50–80. Use the very
+    // same plan as entering that single in practice, one dart further on.
+    const single = 'S' + parseBedCode(route[0]).sector;
+    const left = score - bedValue(single);
+    const [aim, out] = getRealOcheAdvice(left, dartsLeft - 1, fav).route;
+    let missText = `${single} leaves ${left}. `;
+    if (dartsLeft === 3) {
+      missText += `Two darts left. ${aim} → ${out} wins.` + (left === 50 ? ' Bull also wins in one.' : '');
+    } else if (left === 50) {
+      missText += 'One dart left. Bull wins.';
+    } else {
+      const next = left - bedValue(aim);
+      missText += `One dart left. ${aim} leaves ${next} for D${next / 2} next visit.`;
     }
     return {
       score, dartsLeft, favDouble: fav,
@@ -6968,6 +6984,7 @@ export const KEV_BOARD_DEMOS = {
     practice: {
       mode: 'numpad',
       prompt: 'You hit single 18 from 84. What’s left?',
+      scoreDarts: 1, scoreFrom: 84,
       expected: 66,
       eqLabel: '84 − S18 =',
       hint: 'Drop 20 from 84 (= 64), then add +2 back → 66!',
@@ -7048,6 +7065,7 @@ export const KEV_BOARD_DEMOS = {
     practice: {
       mode: 'numpad',
       prompt: 'You hit treble 20 from 145. What’s left?',
+      scoreDarts: 1, scoreFrom: 145,
       expected: 85,
       eqLabel: '145 − T20 =',
       hint: 'Drop the leading 1 from 145 (= 45), then 45 + 40 = 85!',
@@ -7413,6 +7431,7 @@ export const KEV_BOARD_DEMOS = {
         {
           stepBadge: 'PART 1/3 · TEST THE 2-DART ANCHOR',
           prompt: 'What do T17 and S17 score together?',
+          scoreDarts: 2,
           expected: 68,
           eqLabel: 'T17 + S17 =',
           hint: 'T17 (51) + S17 (17) = 4 × 17 = 68! Type 68 on the Pub Till!',
@@ -7438,6 +7457,7 @@ export const KEV_BOARD_DEMOS = {
         {
           stepBadge: 'PART 2/3 · COUNT ON WITH DART 3',
           prompt: 'The pair scored 68. Add a single 7.',
+          scoreDarts: 3,
           expected: 75,
           eqLabel: '68 + S7 (7) =',
           hint: 'You already locked T17 + S17 = 68 — just add 7: 68 + 7 = 75!',
@@ -7463,6 +7483,7 @@ export const KEV_BOARD_DEMOS = {
         {
           stepBadge: 'PART 3/3 · 18s ANCHOR + 3RD DART',
           prompt: 'T18 and S18 make 72. Add a single 5.',
+          scoreDarts: 3,
           expected: 77,
           eqLabel: 'T18 + S18 (72) + S5 =',
           hint: 'T18 + S18 is ALWAYS 72! Add S5 (5): 72 + 5 = 77!',
@@ -7614,6 +7635,7 @@ export const KEV_BOARD_DEMOS = {
         {
           stepBadge: 'PART 3/3 · ADD THE +33 CARRY-OVER BACK',
           prompt: 'Give 33 back to 124. What’s left to score?',
+          scoreDarts: 3, scoreFrom: 224,
           expected: 157,
           eqLabel: 'Part 3 · 124 + 33 =',
           hint: '124 + 30 = 154, then + 3 = 157! Type 157 on the Pub Till!',
@@ -7695,6 +7717,7 @@ export const KEV_BOARD_DEMOS = {
     practice: {
       mode: 'numpad',
       prompt: 'Treble 20, treble 19 and single 16. What did you score?',
+      scoreDarts: 3,
       expected: 133,
       eqLabel: 'T20 + T19 + S16 =',
       hint: 'T20 (60) + T19 (57) = 117; +20 = 137, minus 4 = 133!',
@@ -7762,6 +7785,7 @@ export const KEV_BOARD_DEMOS = {
     practice: {
       mode: 'numpad',
       prompt: 'How much is treble 16 worth?',
+      scoreDarts: 1,
       expected: 48,
       eqLabel: 'T16 (3 × 16) =',
       hint: '3 × 16 = 30 + 18 = 48! Type 48 on the Pub Till!',
@@ -7820,6 +7844,7 @@ export const KEV_BOARD_DEMOS = {
     practice: {
       mode: 'numpad',
       prompt: 'How much is double 17 worth?',
+      scoreDarts: 1,
       expected: 34,
       eqLabel: 'D17 (2 × 17) =',
       hint: '2 × 17 = 34 — type 34 on the Pub Till!',
@@ -9130,12 +9155,13 @@ export function getStageUnlockReward(stageId) {
   return map[stageId] || 'Next Pub Level';
 }
 
-export function createAdaptivePlacementState() {
+export function createAdaptivePlacementState(checkpoint=false) {
   return {
-    currentRung: 1, // Start at Level 1 (Doubles) — neutral entry check
-    maxShots: 10,
+    // Four untimed calls already covered Levels 0–3 in the Academy.
+    currentRung: checkpoint ? 4 : 1,
+    maxShots: checkpoint ? 6 : 10,
     shotsTaken: 0,
-    passed: {},
+    passed: checkpoint ? {0:true,1:true,2:true,3:true} : {},
     failed: {},
     triedCount: {},
     history: [],

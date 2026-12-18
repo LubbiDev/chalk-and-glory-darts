@@ -1,17 +1,17 @@
-import {headshot} from './portraits.mjs?v=180';
-import {routeStrip,diary,playedMatches,tourFinishes} from './diary.mjs?v=180';
-import {worldPanel,worldAction} from './world-ranking.mjs?v=180';
-import {tourDrill,exampleOut} from '../game/academy.mjs?v=180';
-import {programme,acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=180';
-import {cast,divisionTable,pools,roundLabel,knockoutName,seriesState} from '../game/draws.mjs?v=180';
-import {raceList,weeklyTable,pointsList,byPurse,movement,invites,slamRoutes,nextCut,titleColumn} from '../game/race.mjs?v=180';
-import {canSelect,newCampaign,selectSide,withdraw} from '../game/campaign.mjs?v=180';
-import {position,tourState,nextYear,fixtureGame,groupTable,pairsFor,queueScores,newTour,calendar as shortDates,acts as shortActs} from '../game/season.mjs?v=180';
-import {rivalNotes} from '../game/rivalry.mjs?v=180';
-import {rivalById} from '../game/circuit.mjs?v=180';
-import {DIFFICULTY_PROFILES} from '../game/config.mjs?v=180';
-import {scoutStats} from '../game/scouts.mjs?v=180';
-import {partnerDouble,dateResult,entryStatus,qualification,consequences,tableBrief,poolPrize,matchScore,prizeText as money,shortName as short} from './bulletin.mjs?v=180';
+import {headshot} from './portraits.mjs?v=183';
+import {routeStrip,diary,playedMatches,tourFinishes} from './diary.mjs?v=183';
+import {worldPanel,worldAction} from './world-ranking.mjs?v=183';
+import {tourDrill,exampleOut} from '../game/academy.mjs?v=183';
+import {programme,acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=183';
+import {cast,divisionTable,pools,roundLabel,knockoutName,seriesState} from '../game/draws.mjs?v=183';
+import {raceList,weeklyTable,pointsList,byPurse,movement,invites,slamRoutes,nextCut,titleColumn} from '../game/race.mjs?v=183';
+import {canSelect,newProCampaign,nextCampaign,canUpgrade,longerMatches,selectSide,withdraw} from '../game/campaign.mjs?v=183';
+import {position,tourOrder,setTourForm,tourState,eventFor,fixtureGame,groupTable,pairsFor,queueScores,newTour,calendar as shortDates,acts as shortActs} from '../game/season.mjs?v=183';
+import {rivalNotes} from '../game/rivalry.mjs?v=183';
+import {rivalById} from '../game/circuit.mjs?v=183';
+import {DIFFICULTY_PROFILES} from '../game/config.mjs?v=183';
+import {scoutStats} from '../game/scouts.mjs?v=183';
+import {partnerDouble,dateResult,entryStatus,qualification,consequences,tableBrief,poolPrize,matchScore,prizeText as money,shortName as short} from './bulletin.mjs?v=183';
 
 const btn=(action,label,cls='',pressed,disabled=false)=>`<button type="button" class="${cls}" data-world="${action}"${pressed!=null?' aria-pressed="'+pressed+'"':''}${disabled?' disabled':''}>${label}</button>`;
 const go=(id,label,disabled)=>btn(id,label+' <b>›</b>','wt-go',null,disabled);
@@ -28,7 +28,7 @@ export const formLabels=Object.fromEntries(Object.entries(formNames).map(([level
   const mean=estimates.reduce((sum,row)=>sum+row[level][0],0)/estimates.length;
   return [level,name+' · '+Math.round(mean)+' avg'];
 }));
-const pick=(value,locked=false)=>`<label class="cg-level">Rival form <select id="wt-form" ${locked?'disabled title="Rival form is fixed for this year"':'title="Estimated three-dart average across all '+estimates.length+' opponents"'}>${options(value,formLabels)}</select></label>`;
+const pick=(value,locked=false)=>`<label class="cg-level">Rival form <select id="wt-form" ${locked?'disabled title="Continue to change difficulty on match day"':'title="Estimated three-dart average across all '+estimates.length+' opponents"'}>${options(value,formLabels)}</select></label>`;
 const tag=text=>`<span class="wt-tag">${text}</span>`;
 const iconDate=e=>!e.date?`<time>${e.month.slice(0,3)}</time>`:`<time>${e.date.split(' ').join(' <small>')}</small></time>`;
 const cover=(scene,html,cls='')=>`<section class="cg-cover ${cls}" data-place="${scene}">${html}</section>`;
@@ -55,28 +55,25 @@ function entryLine(s,e){
   if(e.track==='qualifier')return 'Qualification · No world points';
   return 'Prize money · No world points';
 }
-function choice(t,other,form,edition,difficulty){
-  const find=v=>[t,other].find(r=>r?.v===v);
-  const record=find(edition),full=edition===3;
-  const either=(long,short)=>`<span aria-hidden="${!full}">${long}</span><span aria-hidden="${full}">${short}</span>`;
-  function brief(v){
-    const saved=find(v),next=saved&&tourState(saved).next;
-    return saved?'Year '+saved.year+' · '+(next?next.title+'<br>'+next.round:'Season complete'):
-      v===3?'Open at the World Masters. Climb from the pub league, pick a partner and qualify for Alexandra Palace.':
-      'One event a month. Chase a top seed through knockouts, a 170 sprint and teams before the December final.';
-  }
+function choice(form,edition,difficulty){
+  const full=edition===3;
+  const schedule=full?programme(1,1).length+' dates':shortDates.length+' events';
   return `<section class="cg-opening">
-    ${tag('Career &nbsp; / &nbsp; Timing · '+(DIFFICULTY_PROFILES[difficulty]?.short||'Adaptive'))}
-    <h1>World <i>Tour</i></h1>
-    <div class="cg-formats">${btn('edition-3','Full season<small>53 dates</small>','',full)}
-    ${btn('edition-2','Short tour<small>12 events</small>','',!full)}</div>
-    <p class="cg-pitch">${either(brief(3),brief(2))}</p>
-    <div class="cg-start">${pick(record?.form||form,!!record)}${go(record?'continue':full?'begin':'short',record?'Continue':'Start year 1')}</div>
-    ${link('calendar',(full?'See all 53 dates':'See all 12 events')+' &nbsp; ›')}
-    <small class="cg-pitch">${t||other?'Each tour keeps its own save.':either(
-      'Call your scores. Play or skip each date. Progress saves after every leg.',
-      'Call your scores. Play all 12 events. Progress saves after every leg.')}</small>
+    ${tag((full?'Career':'Club Nights')+' &nbsp; / &nbsp; Timing · '+(DIFFICULTY_PROFILES[difficulty]?.short||'Adaptive'))}
+    <h1>${full?'World <i>Tour</i>':'Pub <i>Challenge</i>'}</h1>
+    <p class="cg-pitch">${full?'Open at the World Masters. League matches are first to 6 legs. Qualify for Alexandra Palace and play for the world title.':
+      'One pub event a month. Play quick knockouts, the Big Fish Classic and The Queue for a place in the December final.'}</p>
+    <div class="cg-start">${pick(form)}${go(full?'begin':'short','Start year 1')}</div>
+    ${link('calendar','See all '+schedule+' &nbsp; ›')}
+    <small class="cg-pitch">Leave between legs. Return through ${full?'World Tour':'Pub Challenge'} to continue.</small>
     </section>`;
+}
+function distance(q){
+  const r=q.rule;
+  if(r.sets>1)return 'First to '+r.sets+' sets · '+r.legs+' legs per set';
+  if(r.legs===1)return '';
+  const unit=r.multi||q.special?'games':'legs';
+  return 'First to '+r.legs+' '+unit+(r.clear?' · Two clear':'');
 }
 // Only completed, played singles count. A team captain, a walkover and
 // the individual legs of a set are not extra meetings with a rival.
@@ -189,7 +186,7 @@ export function matchBrief(s){
   let pressure='';
   if(a.live.length){
     const [you,them]=[0,1].map(won=>seriesState([...a.live,{won}],q.rule).won!==null);
-    const unit=q.rule.multi?'game':'leg';
+    const unit=q.rule.multi||q.special?'game':'leg';
     pressure=you&&them?'Deciding '+unit:you?'One '+unit+' from victory':them?'Must win this '+unit:'';
   }
   return {route,prize,pressure,record};
@@ -222,24 +219,41 @@ export function matchDay(s,paused,checkout){
   const people=side?q.team.map(familiar).join(' + ')+' &nbsp; v &nbsp; '+q.opponents.map(familiar).join(' + '):
     q.partner?'You + '+familiar(q.partner)+' &nbsp; v &nbsp; '+familiar(q.rival)+' + '+familiar(q.other):'';
   const subject=team&&!singles?r.short+'’s '+(q.team?.length>2?'team':'pair'):r.name;
-  const [avg,,doubles]=scoutStats[q.rival][q.form];
-  let prior=team?'Opposing captain':q.special?'Your rival':avg+' est. avg · '+doubles+'% doubles';
+  const rank=tourOrder(s).indexOf(q.rival)+1;
+  const savedForm=paused?.match?.form;
+  const difficultyNote=paused?'Saved '+(q.rule.multi||q.special?'game':'leg')+' stays on '+formNames[savedForm||q.form]+'.':
+    rank?'Higher ranks throw tighter groups.':'Unranked guest · standard form';
+  let prior=team?'Opposing captain':'Your rival';
   if(record){
     const {wins,losses}=record;
     prior=(wins===losses?'Level ':wins>losses?'You lead ':r.short+' leads ')+Math.max(wins,losses)+'–'+Math.min(wins,losses)+' this year';
   }
+  if(rank)prior=(s.campaign?'World #':'Rank #')+rank+(record||team?' · '+prior:'');
   const note=record?.last||people||(!q.special&&rivalNotes(q.rival)?.love)||
-    (s.campaign?'Trev · <q>'+e.story+'</q>':e.story);
+    (s.campaign?r.strategy||r.tagline||e.venue:e.story);
   const game=q.rule.multi||q.special;
   const cue=paused?(game?'Game':'Leg')+' in progress':q.first?'You throw first':r.short+' throws first';
   const score=matchScore(q);
-  const details=s.campaign?badge(e):e.month+' &nbsp; / &nbsp; '+shortActs[e.act];
+  const details=s.campaign?badge(e):'Pub Challenge · '+e.month;
+  const race=e.distances&&distance(q);
+  const hint=q.rule.deciding?'Deciding set by two. Sudden death at 5–5.':
+    q.rule.clear?'Sudden death at '+(q.rule.limit-1)+'–'+(q.rule.limit-1)+'.':
+    q.game.endsWith('di')?'Double or bull to open and finish.':
+    q.special?'Close 20 to 15 and bull, level or ahead.':
+    q.partner?'Alternate visits. You lead.':'Double out.';
+  const classic=s.campaign&&!q.tourFormat?s.dates.at(-1).tourFormat?
+    'Classic event · Longer matches follow. ':link('lengths','Classic calendar · Use longer matches ›'):'';
   return `<main class="md-fixture"><section>
     ${tag(details)}${title(e)}
     <strong>${q.round} &nbsp; / &nbsp; ${fixtureGame(q)}</strong>
-    <p>${e.rules}</p>
+    <p>${race?'<b>'+race+'</b> · '+hint:classic+e.rules}</p>
     <div class="md-score">${score?'<b>'+score+'</b>':''}<span>${cue}</span>${pressure?'<em>'+pressure+'</em>':''}</div>
     <div class="md-stakes"><b>${route}</b><span>${prize}</span></div>
+    <div class="md-level">
+      <label for="wt-difficulty">${paused?'Next '+(game?'game':'leg')+' difficulty':'Rival difficulty'}</label>
+      <select id="wt-difficulty" aria-describedby="wt-adjust">${options(q.form,formNames)}</select>
+      <span id="wt-adjust" aria-live="polite">${difficultyNote}<b id="wt-unsaved" hidden> This tab only.</b></span>
+    </div>
     <div class="cg-start">${go('play',(paused?'Resume ':'Play ')+(game?'game':'leg'))}${select}${s.campaign||!q.partner?btn('draw',s.campaign?'Draw':'Event draw'):''}${warmUp(checkout)}${s.campaign?link('rest','Withdraw'):''}</div>
   </section>
   <aside><img alt="" src="${r.portrait}">
@@ -258,6 +272,7 @@ function throwAgain(c,compact=false){
 }
 function wrapUp(t,s,checkout,visits,form){
   const change=movement(s,'you'),r=s.stats.you,champ=s.book.final;
+  const upgrade=!t.tourFormat&&canUpgrade(t,s);
   const line=change===t.division?'Staying in ':change>t.division?'Promoted to ':'Relegated to ';
   const rank=divisionTable(s,t.division).findIndex(row=>row.id==='you')+1;
   const league='Finished #'+rank+' in the '+divisionNames[t.division];
@@ -280,10 +295,22 @@ function wrapUp(t,s,checkout,visits,form){
     </div>
     ${visits.length?`<aside><strong>Throw it again</strong>
       <small>Practice only. Results stand.</small>${visits.map(v=>throwAgain(v)).join('')}</aside>`:''}
-    <div class="yr-actions">${pick(form)}${go('again','Start year '+(t.year+1))}
+    <div class="yr-actions">${pick(form)}${go('again',(upgrade?'Start 51-date year ':'Start year ')+(t.year+1))}
+      ${upgrade?link('classic','Keep classic lengths'):''}
       ${warmUp(checkout,true)}${link('diary','Tour diary ›')}</div>
-    <small class="yr-note">Points and honours carry over.${visits.length?' Try these throws before starting Year '+(t.year+1)+'.':''}</small>
+    <small class="yr-note">${upgrade?'New season · Longer matches, no Big Fish or Queue. ':''}Points and honours carry over.${visits.length?' Try these throws before starting Year '+(t.year+1)+'.':''}</small>
   </section>`;
+}
+function reviewLengths(s,plan){
+  const {error,first,removed,held,next}=plan;
+  const change=error?'':held?'Finish '+s.next.title+' under its current rules. New lengths start on '+first.date+' at '+first.title+'.':
+    next?'Next up on '+eventFor(next).date+' · '+next.title+' · '+(distance(next)||next.subtitle)+'.':
+    'New lengths start on '+first.date+' at '+first.title+'.';
+  const retired=!error&&removed.length?' You’ll skip '+removed.map(e=>e.title).join(' and ')+'.':'';
+  return `<section class="cg-opening cg-warning">${tag('Year '+s.year+' · Classic calendar')}<h2>Longer matches?</h2>
+    ${error?'<p role="alert">'+error+'</p>':`<p><b>${change}</b>${retired}</p>
+    <p>Your results and honours stay.${held?' Any saved leg stays too.':''} Future draws may change. League ties still count every leg. This switch is permanent.</p>`}
+    <div class="cg-start">${go('keep-lengths','Keep classic')}${error?'':btn('apply-lengths','Switch lengths')}</div></section>`;
 }
 function rest(s,paused){
   const e=s.active.event;
@@ -318,7 +345,7 @@ function calendar(s,all,i,checkout,visit){
   const result=award?money(award.purse)+(award.points?' · +'+award.points+(award.points===1?' world pt':' world pts'):''):'';
   const winner=d?.champion&&!d.win?(d.team.length>1?'Winners · '+d.team.map(familiar).join(' + '):'Champion · '+name(d.champion)):'';
   // The Bristol and Singapore dates share a single slot in the two-year programme.
-  const alternate=e.code==='august'&&programme(e.kind==='atlantic'?2:1)[i];
+  const alternate=e.code==='august'&&programme(e.kind==='atlantic'?2:1,e.tourFormat,e.proFrom)[i];
   const gate=entryStatus(s,e),change=consequences(s,d);
   let status=gate?(gate.booked?'Qualified':'Not in draw')+' · '+gate.why:'';
   if(gate?.source.event.code==='playin')status=gate.booked?gate.source.entered?'Won the Cardiff play-in':'Invited to the Premier League':
@@ -330,13 +357,13 @@ function calendar(s,all,i,checkout,visit){
   else label=status||(d&&!change?dateResult(s,d):!d?e.gate:'');
   const detail=monthly?(e.merit?e.merit+' ranking points for the winner':'Non-ranking · Prize money only'):
     [label,change||(active||e.code==='slam'&&d?.entered)&&status,d?result:gate&&!gate.booked?'':alternate?'Prize money · No world points':entryLine(s,e)].filter(Boolean).join(' · ');
-  const main=active?go('home','Match day'):d?go('draw','Results'):s?btn('home','Back to '+(s.next?'match':'season')):go('back','Choose tour');
+  const main=active?go('home','Match day'):d?go('draw','Results'):s?btn('home','Back to '+(s.next?'match':'season')):go('back','Back to start');
   const ref=e.kind==='euro'||e.code==='dortmund'?'euro':e.kind==='pairs'?'pairs':e.track==='league'?'league':e.kind==='night'?'weekly':'world';
   return `<div class="cg-planner">
     <nav class="cg-periods" aria-label="Part of season">${buttons}</nav>
     <div class="cg-agenda${monthly?' cg-monthly':''}"><div class="cg-days" aria-label="Dates">${days}</div>
     ${cover(monthly?shortPlaces[e.kind]:venueScene(e),`<div class="cg-blurb">
-      ${tag(monthly?e.month+' &nbsp; / &nbsp; Short tour':badge(e))}
+      ${tag(monthly?e.month+' &nbsp; / &nbsp; Pub Challenge':badge(e))}
       ${title(e,'h2')}
       <strong>${e.format}</strong>
       <p>${e.rules}</p>
@@ -432,7 +459,7 @@ function teamPage(s,t,chosen){
     btn('remove-'+i,(i+2)+' · '+short(chosen[i])+' ×','cg-member'):'<span>'+(i+2)+' · —</span>').join(' ');
   const field=cast.filter(id=>s.stats[id]).sort((x,y)=>name(x).localeCompare(name(y))).map(id=>{
     const i=chosen.indexOf(id);
-    const [avg,,dbl]=scoutStats[id][t.form];
+    const [avg,,dbl]=scoutStats[id][t.playForm||t.form];
     const full=squad&&chosen.length===cap&&i<0;
     return btn('select-'+id,`${art(id)}<span>${name(id)}<small>${avg} avg · ${dbl}% doubles<em>Likes ${partnerDouble(id)}</em></small></span><b>${i>=0?(squad?i+2:'✓'):'+'}</b>`,'',i>=0,full);
   }).join('');
@@ -455,7 +482,7 @@ function honours(t,s){
   return `<section class="cg-book cg-archive"><div class="cg-analysis"><section>${tag('Year '+t.year+' &nbsp; / &nbsp; Your record')}
     <h2>Honours</h2><strong>${s.stats.you.titles} titles &nbsp; / &nbsp; ${money(s.stats.you.cash)}</strong>
     <p>${s.stats.you.won} singles wins from ${s.stats.you.played} matches. ${s.stats.you.earned} world points earned this year.</p>
-    ${btn('choose','Switch tours')}</section>
+    </section>
     <div class="cg-prizes">${list||'<p>Lift a trophy to add it here. Your table finishes and qualifying results are in the calendar.</p>'}${archive}</div>
   </div></section>`;
 }
@@ -464,17 +491,18 @@ function top(t,s,page,back){
   const nav=setup?'':`<nav aria-label="Career">${Object.entries({home:s.next?'Match day':'Year end',calendar:'Calendar',table:'Standings',archive:'Honours',players:'Players'}).map(([id,item])=>btn(id,item,'',page===id)).join('')}</nav>`;
   const rank=s?position(s):0,points=s?.stats.you.points;
   return `<header>${btn('back','‹ &nbsp; '+(back?'Back':'Home'))} ${page==='home'&&s?.next?btn('journal','Diary ›','td-mini'):''}${nav}${setup?btn('commentary','Commentary','cg-mic')+btn('players',cast.length+' players ›'):
-    `<div class="wt-position"><b>${s.months.length||t.trail.length?'#'+rank:'–'}</b><div>Year ${t.year} · ${t.form}<small>${points} ${points===1?'pt':'pts'} · ${money(s.stats.you.cash)}</small></div></div>`}</header>`;
+    `<div class="wt-position"><b>${s.months.length||t.trail.length?'#'+rank:'–'}</b><div>Year ${t.year} · <span data-tour-form>${t.playForm||t.form}</span><small>${points} ${points===1?'pt':'pts'} · ${money(s.stats.you.cash)}</small></div></div>`}</header>`;
 }
 
 export function createCalendar({screen,mastery,audio,launch,players,practice,drill,tryVisit,refresh,leave,shortTour,saved,resume,clearSave}){
-  let page,edition,form,tier,tab,selected,chosen,previewDates,hasBack,fromShort,pending,viaDiary,fromDate;
-  function begin(section='home',back=false,short=false){
-    const t=mastery.data.tour;
-    hasBack=back;fromShort=short;viaDiary=false;fromDate=null;
-    edition=3;form=t?.form||mastery.data.rivalForm;
-    page=!t||short?'choose':section;tab='league';tier=short?0:t?.division||0;previewDates=null;
-    selected=t&&!short?Math.min(tourState(t).months.length,programme(t.year).length-1):0;
+  let page,edition,form,tier,tab,selected,chosen,previewDates,hasBack,pending,viaDiary,fromDate;
+  let review;
+  function begin(section='home',back=false,version=3){
+    const t=mastery.data.tour?.v===version?mastery.data.tour:null;
+    hasBack=back;viaDiary=false;fromDate=null;
+    edition=version;form=t?.playForm||t?.form||mastery.data.rivalForm;
+    page=t?section:'choose';tab='league';tier=t?.division||0;previewDates=null;
+    selected=t?Math.min(tourState(t).months.length,programme(t.year,t.tourFormat,t.proFrom).length-1):0;
     paint();
   }
   function visits(t,s){
@@ -483,7 +511,7 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
     return tourFinishes(t,s,page==='calendar'?s.dates[selected]:null);
   }
   function paint(focus,keepScroll=false){
-    const t=mastery.data.tour,other=mastery.data.secondTour,active=t?.v===3&&!previewDates;
+    const t=mastery.data.tour,active=edition===3&&t?.v===3&&!previewDates;
     const s=active?tourState(t):null;
     const dates=previewDates||s?.dates;
     const i=selected,e=s?.active?.event;
@@ -491,21 +519,22 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
     const paused=!!pending;
     const checkout=practice&&!paused&&tourPractice(t,s,page==='calendar'?dates[i]:null);
     const old=keepScroll?screen.querySelector('.cg-squad,.cg-days')?.scrollTop:0;
-    const stage=page==='choose'?'tour':page==='home'||page==='diary'||page==='rest'?e?venueScene(e):s?.book.final.win?'trophy':'palace':page==='archive'?'trophy':'grandstand';
+    const stage=page==='choose'?'tour':page==='home'||page==='diary'||page==='rest'||page==='lengths'?e?venueScene(e):s?.book.final.win?'trophy':'palace':page==='archive'?'trophy':'grandstand';
     screen.dataset.section=page;
     screen.dataset.scene='world';
     screen.dataset.place=stage;
-    const root=page==='home'||page==='choose'&&!t;
+    const root=page==='home'||page==='choose';
     let body;
-    if(page==='choose')body=choice(t,other,form,edition,mastery.data.difficulty);
+    if(page==='choose')body=choice(form,edition,mastery.data.difficulty);
     else if(page==='diary')body=diary(t,s,drill&&!paused?tourDrill(s):null);
     else if(page==='calendar')body=calendar(s,dates,i,checkout,visits(t,s)[0]);
     else if(page==='table')body=standings(t,s,tab,tier);
     else if(page==='archive')body=honours(t,s);
     else if(page==='partner')body=teamPage(s,t,chosen);
+    else if(page==='lengths')body=reviewLengths(s,review);
     else if(page==='rest')body=rest(s,paused);
     else if(page==='draw')body=draw(s,i);
-    else if(s.next)body=matchDay(s,paused,checkout)+routeStrip(t,s);
+    else if(s.next)body=matchDay(s,pending,checkout)+routeStrip(t,s);
     else body=wrapUp(t,s,checkout,visits(t,s),form);
     screen.innerHTML=top(t,s,page,!root||hasBack)+body;
     if(page==='table'&&tab==='world')worldAction(screen,'locate-mine');
@@ -535,7 +564,7 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
   function setTour(next){
     if(!next)return;
     const data=mastery.data;
-    if(data.tour?.v!==next.v)data.secondTour=data.tour;
+    if(data.tour&&data.tour.v!==next.v)data.secondTour=data.tour;
     data.tour=next;
     mastery.save();refresh();audio.playJukeboxCoinClack();
     if(next.v===2)shortTour();
@@ -543,10 +572,10 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
   }
   function handle(action){
     if(page==='table'&&tab==='world'&&worldAction(screen,action))return;
-    const t=mastery.data.tour,s=t?.v===3&&!previewDates?tourState(t):null;
+    const t=mastery.data.tour,s=edition===3&&t?.v===3&&!previewDates?tourState(t):null;
     const all=previewDates||s?.dates;
     let focus;
-    if(action==='players'||action==='opponent')return players(s?.next?.rival||'rory',t?.form);
+    if(action==='players'||action==='opponent')return players(s?.next?.rival||'rory',t?.playForm||t?.form);
     if(previewDates&&action!=='back'&&!/^(act|month)-\d+$/.test(action))return;
     // Standings and results opened from a calendar card return to that
     // card, even if the player changed tables or arrived via the diary.
@@ -586,18 +615,37 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
       return;
     }
     if(page==='diary'&&(action.startsWith('month-')||action==='rank-world'||action==='archive'))viaDiary=true;
-    if(action==='back'){
-      if(page==='home'||page==='choose'&&!t)return leave();
-      if(page==='choose'&&fromShort)return shortTour();
+    if(action==='lengths'&&page==='home'&&s?.next&&!t.tourFormat){
+      review=longerMatches(t,!!saved?.());
+      page='lengths';
+      return paint();
+    }
+    if(action==='apply-lengths'&&page==='lengths'&&review?.candidate){
+      // Check the interval again. A newly paused leg protects this entire
+      // event, so the player must see that new boundary before consenting.
+      const plan=longerMatches(t,!!saved?.());
+      if(!plan)return begin('home',hasBack);
+      if(JSON.stringify(plan)!==JSON.stringify(review)){review=plan;return paint();}
+      mastery.data.tour=plan.candidate;
+      if(!mastery.save()){
+        mastery.data.tour=t;
+        review={error:'Could not save the switch. Your calendar is unchanged.'};
+        return paint();
+      }
+      refresh();
+      return begin('home',hasBack);
+    }
+    if(action==='back'||action==='keep-lengths'){
+      if(page==='lengths')focus='lengths';
+      if(page==='home'||page==='choose')return leave();
       if(viaDiary&&['calendar','table','archive'].includes(page)){page='diary';viaDiary=false;}
       else if(page==='draw'&&selected!==s?.months.length)page='calendar';
       else if(previewDates){page='choose';previewDates=null;focus='calendar';}
       else page='home';
     }else if((action==='diary'||action==='journal')&&s)page='diary';
-    else if(action==='begin')return setTour(newCampaign(form));
-    else if(action==='short')return setTour(newTour(form));
-    else if(action==='continue')return setTour(t?.v===edition?t:mastery.data.secondTour);
-    else if(action==='again')return setTour(nextYear(t,form));
+    else if(action==='begin'&&page==='choose'&&edition===3)return setTour(newProCampaign(form));
+    else if(action==='short'&&page==='choose'&&edition===2)return setTour(newTour(form));
+    else if(action==='again'||action==='classic')return setTour(nextCampaign(t,form,action==='again'));
     else if(action==='play'&&s?.next){
       if(!pending&&saved?.())return paint();
       screen.close();
@@ -623,17 +671,15 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
       else if(chosen.includes(id))chosen=chosen.filter(x=>x!==id);
       else if(chosen.length<3)chosen.push(id);
 
-    }else if(action.startsWith('edition-'))edition=Number(action.slice(8));
-    else if(action.startsWith('month-')){selected=Number(action.slice(6));page='calendar';}
+    }else if(action.startsWith('month-')){selected=Number(action.slice(6));page='calendar';}
     else if(action.startsWith('act-'))selected=all.find(e=>e.act===Number(action.slice(4))).index;
     else if(action.startsWith('rank-')){tab=action.slice(5);page='table';}
-    else if(['home','calendar','archive','table','draw','choose','rest'].includes(action)){
+    else if(['home','calendar','archive','table','draw','rest'].includes(action)){
       if(page==='choose'&&action==='calendar'){
-        previewDates=edition===2?shortDates:programme((t?.v===3?t:mastery.data.secondTour)?.year);
+        previewDates=edition===2?shortDates:programme(1,1);
         selected=0;focus='act-0';
       }
       if(page==='home'&&action==='draw')selected=s.months.length;
-      if(action==='choose')edition=t?.v===3?2:3;
       page=action;
     }
     if(page==='home'){viaDiary=false;selected=Math.min(s.months.length,all.length-1);}
@@ -651,12 +697,22 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
   // Escape is one step back through the diary. Browsers can force a
   // native dialog close after repeated cancel events on the same modal.
   screen.addEventListener('keydown',ev=>{
-    if(screen.dataset.scene!=='world'||(!viaDiary&&!fromDate&&page!=='diary'&&!screen.querySelector('#wr-book:not([hidden])')))return;
+    if(screen.dataset.scene!=='world'||(!viaDiary&&!fromDate&&page!=='diary'&&page!=='lengths'&&!screen.querySelector('#wr-book:not([hidden])')))return;
     if(ev.key!=='Escape'||ev.target.matches('select'))return;
     ev.preventDefault();
     if(!ev.repeat)handle('back');
   });
   screen.addEventListener('change',ev=>{
+    // Both editions share the match-day selector. Keep the focused control
+    // in place so arrow keys can move through all five choices.
+    if(ev.target.id==='wt-difficulty'&&setTourForm(mastery.data.tour,ev.target.value)){
+      form=ev.target.value;
+      screen.querySelector('[data-tour-form]').textContent=form;
+      // A full or unavailable store still permits play in this tab.
+      screen.querySelector('#wt-unsaved').hidden=mastery.save();
+      refresh();
+      return;
+    }
     if(screen.dataset.scene!=='world')return;
     if(ev.target.id==='wt-form')form=ev.target.value;
     if(ev.target.id==='cg-tier'){

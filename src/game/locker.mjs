@@ -1,7 +1,7 @@
 // Keep the original key and raw JSON readable by older copies of the pub.
 // A rolling copy protects normal play. A separate restore point survives
 // subsequent saves after a deliberate import or reset.
-import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=180';
+import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=183';
 
 export const backupKey = STORAGE_KEY + '.previous';
 export const undoKey = STORAGE_KEY + '.before-restore';
@@ -29,7 +29,7 @@ export function encodeProfile(player, now = Date.now()) {
 }
 
 const protectedKeys = new Set([...Object.getOwnPropertyNames(Object.prototype), 'prototype']);
-function checkTree(value, depth=0) {
+function checkTree(value, proLogs, depth=0) {
   expect(depth < 14);
   if (value == null || bool(value) || finite(value)) return;
   if (typeof value === 'string') {
@@ -38,14 +38,14 @@ function checkTree(value, depth=0) {
     return;
   }
   if (Array.isArray(value)) {
-    expect(value.length <= 1024);
-    for (const item of value) checkTree(item, depth+1);
+    expect(value.length <= (proLogs.has(value) ? 3000 : 1024));
+    for (const item of value) checkTree(item, proLogs, depth+1);
     return;
   }
   expect(map(value));
   for (const [k,v] of Object.entries(value)) {
     expect(!protectedKeys.has(k) && k.length <= 256 && !/[<>"'&\\\u0000-\u001f]/u.test(k));
-    checkTree(v, depth+1);
+    checkTree(v, proLogs, depth+1);
   }
 }
 const enums = {
@@ -61,7 +61,10 @@ const enums = {
 function checkProfile(d) {
   expect(map(d) && map(d.items) && map(d.records) && map(d.levelStars) && count(d.xp),
     'That file is not a player save. Choose a file exported from the locker.');
-  checkTree(d);
+  // Only first-to-six league seasons and their long majors may exceed
+  // the ordinary array bound. Keep the file, depth and row checks intact.
+  const proLogs=new Set([d.tour,d.secondTour].filter(t=>t?.v===3&&t.tourFormat===1).map(t=>t.log));
+  checkTree(d,proLogs);
   for (const [k,options] of Object.entries(enums)) if (k in d) expect(options.includes(d[k]));
   for (const k of ['bestStreak','streak','totalCorrect','totalAttempts','unlockedMaxIdx','gauntlet170Best','firstPintCompletedCount'])
     if (k in d) expect(count(d[k]));

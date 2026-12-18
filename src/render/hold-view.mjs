@@ -1,8 +1,8 @@
 // The kit borrows the board renderer only for one requested frame.
 // Leave its canvas, live meshes, input clock and camera alone.
-import * as T from '../../vendor/three/three.module.min.mjs?v=180';
-import {firstGrip} from './grip.mjs?v=180';
-import {vaneProfile} from '../game/grouping.mjs?v=180';
+import * as T from '../../vendor/three/three.module.min.mjs?v=183';
+import {firstGrip} from './grip.mjs?v=183';
+import {vaneProfile} from '../game/grouping.mjs?v=183';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const finite=(x,otherwise=0)=>Number.isFinite(x)?x:otherwise;

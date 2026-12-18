@@ -1,7 +1,7 @@
-import {throughEye,bodyProfile} from '../game/footwork.mjs?v=180';
-import {vaneProfile} from '../game/grouping.mjs?v=180';
-import {boardIrradiance,kitFor} from '../render/board-kit.mjs?v=180';
-import {BOARD_MM,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL} from '../engine.mjs?v=180';
+import {throughEye,bodyProfile} from '../game/footwork.mjs?v=183';
+import {vaneProfile} from '../game/grouping.mjs?v=183';
+import {boardIrradiance,kitFor} from '../render/board-kit.mjs?v=183';
+import {BOARD_MM,R_DOUBLE_OUT,R_DOUBLE_IN,R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL} from '../engine.mjs?v=183';
 
 function drawWires(lens,half,k,ax,ay,stock){
   // Same world coordinates as the scoring engine. Round pub wire and
@@ -303,14 +303,17 @@ export function inLieWindow(dart,aim){
   }
   return false;
 }
-export function drawLie(canvas,board,edge,aim,darts,side){
-  const ctx=canvas.getContext('2d'),half=canvas.width/2,span=lieHalf,k=half/span;
+// The learning windows can magnify the entire view, including the dart,
+// ink and wires. A dot covered at match scale must stay covered here.
+export function drawLie(canvas,board,edge,aim,darts,side,zoom=1){
+  const ctx=canvas.getContext('2d'),half=canvas.width/2,span=lieHalf/zoom,k=half/lieHalf;
   const face=board.image,s=face.width/(2*edge),crop=2*span*s;
   ctx.fillStyle='#071719';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(face,(edge+aim.x-span)*s,(edge-aim.y-span)*s,crop,crop,0,0,canvas.width,canvas.height);
-  drawWires(ctx,half,k,aim.x,aim.y,kitFor(document.body.dataset.ground));
+  drawWires(ctx,half,k*zoom,aim.x,aim.y,kitFor(document.body.dataset.ground));
   ctx.save();
   ctx.translate(half,half);
+  ctx.scale(zoom,zoom);
   const ring=(r,stroke,width)=>{
     ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();
   };

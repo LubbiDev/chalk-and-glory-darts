@@ -1,9 +1,9 @@
-import {playsFor} from '../game/exhibition.mjs?v=180';
-import {portraitAttrs} from './portraits.mjs?v=180';
+import {playsFor} from '../game/exhibition.mjs?v=183';
+import {portraitAttrs} from './portraits.mjs?v=183';
 // Menus display the same fixture objects the match engine consumes.
-import {eventFor,fixtureGame,gameName} from '../game/season.mjs?v=180';
-import {matchScore} from './bulletin.mjs?v=180';
-import {nights, rivalById, pairings, champions, table, competitionName, roundName, fixture, callback} from '../game/circuit.mjs?v=180';
+import {eventFor,fixtureGame,gameName} from '../game/season.mjs?v=183';
+import {matchScore} from './bulletin.mjs?v=183';
+import {nights, rivalById, pairings, champions, table, competitionName, roundName, fixture, callback} from '../game/circuit.mjs?v=183';
 const name=id=>id==='you'?'You':rivalById(id)?.short||'To play';
 const initials=id=>id==='you'?'<span class="ev-person">You</span>':`<img class="ev-person" ${portraitAttrs(rivalById(id))} alt="">`;
 const button=(key,label,active=false,cls='')=>`<button type="button" data-club="${key}" class="${cls}" aria-pressed="${active}">${label}</button>`;
@@ -60,7 +60,7 @@ function standings(s){
 }
 export function eventPage(data,kind,night){
   const ledger=data.ledger, s=ledger[kind], cup=kind==='cup';
-  const tabs=`<nav class="ev-tabs" aria-label="Club competitions">${Object.entries({night:'Deciders',cup:'East End Open',league:'Pub league'}).map(([k,label])=>button('competition-'+k,label,kind===k)).join('')}</nav>`;
+  const tabs=`<nav class="ev-tabs" aria-label="Club competitions">${Object.entries({night:'Deciders',cup:'East End Open',league:'Pub league'}).map(([k,label])=>button('competition-'+k,label,kind===k)).join('')}<button type="button" data-club="pubChallenge" title="Twelve monthly events including Big Fish and The Queue">Pub Challenge <b aria-hidden="true">›</b></button></nav>`;
   if(kind==='night')return tabs+deciders(night,ledger);
   const next=fixture(s), winners=s?champions(s):[], won=winners.includes('you');
   const title=competitionName[kind];

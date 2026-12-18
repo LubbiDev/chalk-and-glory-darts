@@ -1,9 +1,9 @@
 // The five league tables decide movement between divisions. European
 // wins and pairs wins each book a different final. Only world points
 // confer a seed. Money has no influence on any of those four decisions.
-import {secondField} from './field.mjs?v=180';
-import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=180';
-import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=180';
+import {secondField} from './field.mjs?v=183';
+import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=183';
+import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=183';
 
 export const women=['pub_shark','sal','ice','dot','mo','nell','marge','ida','vera','nora','pearl','rhea','ada','pat','ivy','flo','tess','joy','zap'];
 export const slamRoutes=['masters','open','lake','n12','cricket','salzburg','matchplay','women','gp','dortmund','clash'];
@@ -220,7 +220,7 @@ export function makeRace(t){
   }
   const rivals=mix(cast.filter(id=>id!==t.partner),t.seed+935);
   const pairs=Object.fromEntries([[player,t.partner],...chunks(rivals,2).slice(0,7)].map(p=>[p[0],p]));
-  return {campaign:true,rankingRule:t.rankingRule,entries,stats,year:t.year,seed:t.seed,dates:programme(t.year),leagues:t.leagues,
+  return {campaign:true,rankingRule:t.rankingRule,entries,stats,year:t.year,seed:t.seed,dates:programme(t.year,t.tourFormat,t.proFrom),leagues:t.leagues,
     division:t.division,league:[],weekly:null,nights:[],pairs,book:{},cuts:{},moves:{},months:[],index:0,active:null,next:null,earned:{}};
 }
 

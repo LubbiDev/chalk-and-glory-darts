@@ -1,12 +1,12 @@
-import {headshot} from './portraits.mjs?v=180';
+import {headshot} from './portraits.mjs?v=183';
 // The diary is a view of the existing ledger. No extra save, random draws
 // or projected results. A place decided on the boards stays decided.
-import {canFinish} from '../game/academy.mjs?v=180';
-import {acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=180';
-import {contenders,pointsList,weeklyTable,nextCut} from '../game/race.mjs?v=180';
-import {finalPlaces} from '../game/draws.mjs?v=180';
-import {rivalById} from '../game/circuit.mjs?v=180';
-import {entryStatus,qualification,shortName} from './bulletin.mjs?v=180';
+import {canFinish} from '../game/academy.mjs?v=183';
+import {acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=183';
+import {contenders,pointsList,weeklyTable,nextCut} from '../game/race.mjs?v=183';
+import {finalPlaces} from '../game/draws.mjs?v=183';
+import {rivalById} from '../game/circuit.mjs?v=183';
+import {entryStatus,qualification,shortName} from './bulletin.mjs?v=183';
 
 const player=id=>id==='you'?'You':rivalById(id).name;
 const small=id=>shortName(id).slice(0,1)+shortName(id).slice(1).toLowerCase();
@@ -209,7 +209,7 @@ export function diary(t,s,lesson){
   const matches=playedMatches(s),last=lastGame(s,matches),prior=t.history[0],other=elsewhere(s,latest);
   const next=nextDates(t,s),champ=s.book.final;
   const tag='Year '+t.year+' &nbsp; / &nbsp; '+(s.next?'Date '+(e.index+1)+' of '+s.dates.length:'Complete');
-  const note=s.next?'<q>'+e.story+'</q><small>Trev · '+e.venue+'</small>':
+  const note=s.next?e.title+' · '+s.next.round+'<small>'+e.venue+' · '+e.date+'</small>':
     (champ.win?'You won the world title.':player(champ.champion)+' won the world title.');
   const start=!last&&prior?seasonStart(t):null;
   const previous=last?storyRow(last.e,last.id?last.e.title:last.head,last.text,last.id):

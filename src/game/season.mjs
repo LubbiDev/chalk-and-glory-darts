@@ -1,14 +1,14 @@
 // The tour is a sequence of actual legs. A season seed and the player's
 // results reconstruct the draw. Reopening a save cannot reroll a table.
-import { withNumbers } from './scorecard.mjs?v=180';
-import { atForm, BOT_IDS, FORM, simulateBotMatchVisit } from '../bots.mjs?v=180';
-import { CAST, dressVisit } from './exhibition.mjs?v=180';
-import { rivalById } from './circuit.mjs?v=180';
+import { withNumbers } from './scorecard.mjs?v=183';
+import { atForm, BOT_IDS, FORM, simulateBotMatchVisit } from '../bots.mjs?v=183';
+import { CAST, dressVisit } from './exhibition.mjs?v=183';
+import { rivalById } from './circuit.mjs?v=183';
 
-import {leagueCast,seasonCast,balancedOpener} from './draws.mjs?v=180';
-import {programme} from './programme.mjs?v=180';
-import {pointsList,movement} from './race.mjs?v=180';
-import {campaignState,readCampaign,recordCampaignLeg,selectSide,nextCampaign} from './campaign.mjs?v=180';
+import {leagueCast,seasonCast,balancedOpener} from './draws.mjs?v=183';
+import {programme} from './programme.mjs?v=183';
+import {pointsList,movement} from './race.mjs?v=183';
+import {campaignState,readCampaign,recordCampaignLeg,selectSide,nextCampaign} from './campaign.mjs?v=183';
 
 // End-of-visit calls are always part of Tour x01. The two optional
 // drills are deliberately independent of Academy and Match Night.
@@ -16,7 +16,7 @@ export function tourCalls(value){
   return {mark:value?.mark===true,miss:value?.miss===true};
 }
 export function eventFor(q){
-  return q?.edition===3?programme(q.year)[q.month]:calendar[q?.month];
+  return q?.edition===3?programme(q.year,q.tourFormat,q.proFrom)[q.month]:calendar[q?.month];
 }
 export function fixtureGame(q){
   if(q.team?.length===1&&eventFor(q)?.track==='team')return 'Singles '+gameName[q.game];
@@ -87,9 +87,28 @@ export function newTour(form='league',rng=Math.random){
   const seed=Math.floor(rng()*4294967296);
   return {v:2,fieldVersion:2,castSize:roster.length,throwOrder:1,castSeed:seed,form:Object.hasOwn(FORM,form)?form:'league',year:1,division:0,seed,log:[],history:[],partner:null};
 }
-export function tourBot(id,form){
-  const bot=rivalById(id);
-  return atForm(bot,form);
+// Other boards replay at the original form, even after a player changes
+// their own opposition. Changing that seed input would rewrite the draw.
+export function setTourForm(t,form){
+  if(!t||typeof form!=='string'||!Object.hasOwn(FORM,form))return false;
+  const s=tourState(t);
+  if(!s.next)return false;
+  if(form===t.form)delete t.playForm;
+  else t.playForm=form;
+  // The result screen also holds this booking for its Next leg shortcut.
+  s.next.form=form;
+  return true;
+}
+export function tourOrder(s){
+  return rankings(s).map(row=>row.id);
+}
+export function tourBot(id,form,order){
+  const bot=atForm(rivalById(id),form);
+  const place=order?.indexOf(id)??-1;
+  // First to last shifts grouping by ±10% around the chosen form.
+  // Leave aim, nerve, finishing floor and unranked guests alone.
+  if(place>=0&&order.length>1)bot.scatterScale*=.9+.2*place/(order.length-1);
+  return bot;
 }
 // Stride round a fixed deck so all players get bookings within three
 // seasons. The seven league places rotate independently of the event draw.
@@ -336,7 +355,7 @@ function ticket(t,s){
   const round=rule.title+(rule.legs===2?' · '+(rule.sets===2?'Set '+(sets[0]+sets[1]+1)+' · ':'')+'Leg '+(legs[0]+legs[1]+1):'');
   const opener=openingThrow(t,a,pair);
   return {kind:'tour',month:event.index,id:t.seed,year:t.year,index:s.index,
-    rival,first:live.length%2?!opener:opener,game:rule.game,mood:event.mood,form:t.form,
+    rival,first:live.length%2?!opener:opener,game:rule.game,mood:event.mood,form:t.playForm||t.form,
     from:rule.start,away:rule.start,title:event.title,partner,other:a.other,sets,legs,
     round,rule,subtitle:event.format,special:['quad','cricket'].includes(event.kind)?event.kind:null};
 }
@@ -410,6 +429,7 @@ export function readTour(raw){
   const eligible=seasonCast(raw);
   if(!eligible)return null;
   const t={v:2,castSeed:raw.castSeed,seed:raw.seed,form:raw.form,year:raw.year,division:raw.division,log:[],history:[],partner:eligible.includes(raw.partner)?raw.partner:null};
+  if(typeof raw.playForm==='string'&&Object.hasOwn(FORM,raw.playForm))t.playForm=raw.playForm;
   if(raw.fieldVersion===2)t.fieldVersion=2;
   if(raw.throwOrder===1)t.throwOrder=1;
   if(raw.castSize!==undefined)t.castSize=raw.castSize;

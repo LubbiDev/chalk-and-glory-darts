@@ -1,13 +1,14 @@
 // The phone is also the marker. The in-play strip has the same two scores,
 // colour and target as the large screen opened with the Scores button.
-import { BOT_PROFILES } from '../bots.mjs?v=180';
-import { HOME_FORMS } from '../game/home-bot.mjs?v=180';
-import { CAST } from '../game/exhibition.mjs?v=180';
-import { pairRoutes } from '../game/black-white.mjs?v=180';
-import { bedValue } from '../engine.mjs?v=180';
+import { BOT_PROFILES } from '../bots.mjs?v=183';
+import { HOME_FORMS } from '../game/home-bot.mjs?v=183';
+import { CAST } from '../game/exhibition.mjs?v=183';
+import { pairRoutes } from '../game/black-white.mjs?v=183';
+import { bedValue } from '../engine.mjs?v=183';
 
 const games={
   free:['Free Throw','Pick a bed and throw as long as you like.'],
+  pace:['Compare paces','Try two timed deliveries over four visits.'],
   chase:['Chase your three','Beat your first three darts on the same bed.'],
   clock:['Doubles Clock','Hit D1 through D20 in order.'],
   finish:['Pick a finish','Keep trying the same three-dart finish.'],
@@ -32,13 +33,13 @@ export function shell(title,content,close='Close',back=''){
     ${content}<i class="hp-bar" aria-hidden="true"></i></div>`;
 }
 export function library(mode,active,more=''){
-  const row=id=>phoneButton('pick-'+(id==='pairs'?'colours':id),`<i aria-hidden="true">${({free:'∞',chase:'3+3',clock:'D1',ladder:'+1',finish:'40',pairs:'◐','301':'301'})[id]}</i>
+  const row=id=>phoneButton('pick-'+(id==='pairs'?'colours':id),`<i aria-hidden="true">${({free:'∞',chase:'3+3',pace:'A/B',clock:'D1',ladder:'+1',finish:'40',pairs:'◐','301':'301'})[id]}</i>
     <span><strong>${gameName(id)}</strong><small>${games[id][1]}</small></span><b aria-hidden="true">›</b>`,'class="hp-game"'+(mode===id?' aria-current="true"':''));
   const group=ids=>'<div class="hp-games">'+ids.map(row).join('')+'</div>';
   return shell('Practice games',
     (active?phoneButton('close','Continue '+gameName(mode)+' ›','class="hp-go"'):'')+more+
     band('Against a bot or a friend')+group(['pairs','301'])+
-    band('Solo practice')+group(['free','chase','clock','finish','ladder']));
+    band('Solo practice')+group(['free','chase','pace','clock','finish','ladder']));
 }
 export function opponentsPanel(config){
   const bots=!config.two;

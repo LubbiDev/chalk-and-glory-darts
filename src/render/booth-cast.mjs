@@ -1,15 +1,15 @@
 // Des and Monty have independent portrait fits on the player animation
 // cage. The set's +X is towards the lens and +Z is screen left.
-import * as T from '../../vendor/three/three.module.min.mjs?v=180';
-import {group,sculpt,makeArm} from './players.mjs?v=180';
-import {modelFace} from './face.mjs?v=180';
-import {fitFor} from './fit.mjs?v=180';
-import {poseNormals} from './form.mjs?v=180';
-import {studioHem} from './drape.mjs?v=180';
-import {studioDress} from './tailor.mjs?v=180';
-import {sweep} from './groom.mjs?v=180';
-import {hair} from './booth-groom.mjs?v=180';
-import {boothFaces} from './booth-fits.mjs?v=180';
+import * as T from '../../vendor/three/three.module.min.mjs?v=183';
+import {group,sculpt,makeArm} from './players.mjs?v=183';
+import {modelFace} from './face.mjs?v=183';
+import {fitFor} from './fit.mjs?v=183';
+import {poseNormals} from './form.mjs?v=183';
+import {studioHem} from './drape.mjs?v=183';
+import {studioDress} from './tailor.mjs?v=183';
+import {sweep} from './groom.mjs?v=183';
+import {hair} from './booth-groom.mjs?v=183';
+import {boothFaces} from './booth-fits.mjs?v=183';
 
 const {cos,sin,PI}=Math;
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
@@ -105,13 +105,13 @@ export function announcer(scene,atlas,des){
   const shape=boothFaces[id], [u,v,du,dv]=shape.uv;
   // Both images share a single GPU upload, with independent landmarks.
   const p={id,full:!des,female:false,width:des?1.045:1.145,has:k=>k==='crop',
-    skin:des?'#995032':'#f5a076',hair:des?'#39333c':'#af410d',trim:gold,
+    skin:des?'#ecab85':'#f5a076',hair:des?'#39333c':'#af410d',trim:gold,
     cloth:des?'#182035':'#144038',sleeve:des?'#172139':'#eccda9',
     pants:des?'#1c2333':'#282030',
     paint:{map:atlas.map,amount:atlas.amount,cell:{value:new T.Vector3(0,0,1)}},
     scan:{...shape,uv:[u*.5+(des?0:.5),v,du*.5,dv]},
     sculpt:{width:des?.97:1.067,length:des?1.03:.96,jaw:des?.23:.59,
-      nose:des?.9:1.09,smile:.15,age:des?.71:.36,iris:des?0x955020:0x6b9d80}};
+      nose:des?.9:1.09,smile:.15,age:des?.71:.36,iris:des?0x628393:0x6b9d80}};
   p.fit=fitFor(p);p.fit.crown=des?.862:.853;p.fit.chin=des?26.77:26.58;
   const root=group(scene),spine=group(root,0,-101,0);
   const body=sculpt(spine,0,101,0,parts=>studioDress(parts,p));
@@ -123,7 +123,7 @@ export function announcer(scene,atlas,des){
     if(des)spectacles(head,parts);
   });
   // The full sleeves stop at the wrist on Des and below the elbow on Monty.
-  const armData={...p,skin:des?'#874930':'#e7976c'};
+  const armData={...p,skin:des?'#d59976':'#e7976c'};
   const arms=[side,-side].map(s=>makeArm(body,armData,s,gold));
   for(const a of arms)if(a.dart)a.dart.visible=false;
   prepareVoice(rig,des);

@@ -1171,3 +1171,37 @@ body #trev-theater.ae-active .theater-main{
  #club-screen .cl-top nav{left:46%;gap:1.18vw}
  #club-screen .cl-top nav button{font-size:clamp(14px,1.21vw,24px);letter-spacing:.025em}
 }
+/* Keep the five groups within reach above the choices in a paused game. */
+#drawer-backdrop #drawer-body[data-panel=settings]{scroll-padding-block-start:72px}
+#drawer-body .settings-switch{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:sticky;top:-1px;z-index:5;
+  gap:3px;padding:3px;background:#081b17;box-shadow:0 -16px 0 #081b17,0 7px 15px #03110d55;border-radius:6px
+}
+#drawer-body .settings-switch button{
+  cursor:pointer;min-width:0;min-height:44px;border:1px solid #d0e5d21c;border-radius:4px;
+  padding:3px 2px;background:#142c26;color:#d0dace;font:700 clamp(14px,1.25vw,18px)/1.2 var(--club-face);
+  text-transform:uppercase;letter-spacing:.03em
+}
+#drawer-body .settings-switch button[aria-pressed=true]{color:#211704;background:var(--club-metal);border-color:#ffeabd}
+#drawer-body [data-settings-page]{display:flex;flex-direction:column;gap:10px}
+#drawer-body [data-settings-page][hidden]{display:none!important}
+#drawer-body [data-settings-page] .setting-row{flex-wrap:wrap;align-items:center;margin:0;border-radius:6px}
+#drawer-body [data-settings-page] .setting-row>div:first-child{flex:1 1 13rem;min-width:0}
+#drawer-body .choice-note{margin-top:3px;font:600 13px/1.38 var(--club-text);color:#c3d4cc}
+#drawer-body [data-settings-page] .seg-group{gap:4px;flex:1 1 auto;min-width:0}
+#drawer-body [data-settings-page] .seg-btn{flex:1 0 auto;min-height:42px;max-width:100%;min-width:0}
+#drawer-body [data-settings-page] .seg-btn[aria-pressed=true]{background:#1b4a3c;color:#e1ffed;border-color:#92eaca88;box-shadow:inset 0 -2px #92eaca}
+#drawer-body [data-settings-page] .setting-row>span:first-child{font:700 15px/1.34 var(--club-text)}
+@media(max-width:550px),(max-height:490px){
+ #drawer-body [data-settings-page]{gap:8px}
+ #drawer-body [data-settings-page] .seg-btn{min-height:44px;padding-inline:7px}
+ #drawer-body .settings-switch{gap:2px;padding:2px}
+ #drawer-body .settings-switch button{letter-spacing:0;font-size:clamp(13px,3.5vw,16px)}
+}
+/* Settings include timing and sound already. Keep the extra height for choices. */
+#drawer-backdrop:has(#drawer-body[data-panel=settings]) .drawer-quick-actions{display:none}
+@media(max-height:450px){
+  #drawer-backdrop #drawer-body[data-panel=settings]{padding-block:4px 12px;gap:5px}
+  #drawer-body [data-settings-page] .setting-row{padding:7px 9px;gap:6px 10px}
+  #drawer-body .settings-switch{box-shadow:none}
+}

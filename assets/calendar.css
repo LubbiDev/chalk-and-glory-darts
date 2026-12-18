@@ -470,6 +470,7 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
 #tour-calendar .md-fixture>section .cg-title{font-size:clamp(44px,min(6vw,9.6vh),138px);margin:.15em 0 .25em}
 #tour-calendar .md-fixture>section .cg-title.long{font-size:clamp(38px,min(5.16vw,8.5vh),122px)}
 #tour-calendar .md-fixture>section .cg-title.short{font-size:clamp(46px,min(7.2vw,11vh),170px)}
+#tour-calendar[data-scene=world] .md-fixture [data-world=lengths]{display:flex;margin-bottom:.35em;color:var(--gold);padding:0 .3em;min-height:36px;border-color:currentColor;background:#160e0680}
 #tour-calendar .md-fixture>section p{max-width:52ch;margin:.65em 0 .85em}
 .md-score{display:flex;align-items:center;gap:.65em;flex-wrap:wrap;color:#eff6f4;font:700 1.14em/1.12 var(--club-face);text-transform:uppercase;letter-spacing:.035em}
 .md-score b{color:#92f6d4;font-variant-numeric:tabular-nums}
@@ -478,6 +479,28 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
 .md-stakes{margin-top:1.2em;border-left:3px solid #f5c675;padding:.35em 0 .35em 1em;display:grid;gap:4px;background:linear-gradient(90deg,#041a25ce,transparent 90%)}
 .md-stakes b{font:700 1.33em/1.16 var(--club-face);letter-spacing:.025em}
 .md-stakes span{font-size:.93em;color:#d4e2e8}
+.md-level{display:flex;align-items:center;gap:.7em;margin-top:.75em;font-weight:700}
+.md-level span{font-size:.88em;font-weight:400;color:#d4e2e8}
+#tour-calendar #wt-difficulty{font-size:1.05em;min-height:44px;padding:4px .55em;letter-spacing:.02em;text-transform:none;color:#92f6d4}
+@media(max-width:850px),(max-height:590px){
+ .md-level{font-size:13px;gap:7px;margin-top:6px;line-height:1.15}
+ .md-level label{max-width:5em}
+ #tour-calendar #wt-difficulty{font-size:15px;padding-inline:6px}
+}
+@media(max-height:590px){
+ .md-level{margin-top:3px}
+ .md-level+.cg-start{margin-top:5px}
+ #tour-calendar .md-fixture:has(.md-level)>section p{margin:.22em 0 .28em}
+ #tour-calendar #wt-difficulty{min-height:36px}
+}
+@media(orientation:landscape) and (max-width:645px){
+ #tour-calendar:has(.md-level)>header .wt-position div{display:none}
+ #tour-calendar:has(.md-level)>header button{white-space:nowrap;padding-inline:7px}
+ #tour-calendar:has(.md-level){padding-inline:3vw;font-size:13px}
+ #tour-calendar .md-fixture:has(.md-level){line-height:1.2}
+ #tour-calendar .md-fixture:has(.md-level)>section p{margin:.23em 0}
+ .md-fixture:has(.md-level) .md-stakes{margin-top:4px}
+}
 .md-fixture>aside{align-self:stretch;display:flex;position:relative;align-items:end;justify-content:center;isolation:isolate}
 .md-fixture>aside>img{position:absolute;inset:0;width:100%;height:96%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 15px #03101880);mask-image:linear-gradient(black 77%,transparent);z-index:-1}
 #tour-calendar .md-fixture [data-world=opponent]{

@@ -1,7 +1,7 @@
-import { bedToXY, R_BOARD_EDGE, bedValue, STAGE_STAMPS } from '../engine.mjs?v=180';
-import { LEVEL_TRIAL_TARGETS, PRACTICE_PIPS_NEEDED } from '../game/config.mjs?v=180';
-import { festivalPoint } from '../game/festival.mjs?v=180';
-import { lessons as academy, keys, festivalLessons } from '../game/lessons.mjs?v=180';
+import { bedToXY, R_BOARD_EDGE, bedValue, STAGE_STAMPS } from '../engine.mjs?v=183';
+import { LEVEL_TRIAL_TARGETS, PRACTICE_PIPS_NEEDED } from '../game/config.mjs?v=183';
+import { festivalPoint } from '../game/festival.mjs?v=183';
+import { lessons as academy, keys, festivalLessons } from '../game/lessons.mjs?v=183';
 
 const lessons={...academy,...festivalLessons};
 const kindLevel = {board_basics:0,double_val:1,double_find:1,halving:1,treble_val:2,treble_find:2,
@@ -29,7 +29,7 @@ function series(rule,bo3,special){
 export function matchLesson({event,startScore,doubleIn,playerIsIn},{bo3,showtime,auto,away}){
   const rule=event?.rule;
   const room=event?.situation?'Pressure leg':
-    ({friendly:'Friendly',night:'Decider',cup:'East End Open',league:'Pub league',tour:'World Tour'})[event?.kind]
+    ({friendly:'Friendly',night:'Decider',cup:'East End Open',league:'Pub league',tour:event?.edition===3?'World Tour':'Pub Challenge'})[event?.kind]
     ||(showtime?'Showtime':'Match Night');
   const special=event?.special;
   const fixture={room,series:series(rule,bo3,special)};
@@ -42,7 +42,8 @@ export function matchLesson({event,startScore,doubleIn,playerIsIn},{bo3,showtime
       call:cricket?'Call only extra points on targets your rival still has open.':'Call each visit’s total. No double finish.'};
   }
   const start=Number(startScore);
-  const target=rule?.clear?'Win at least three legs and lead by two. At 5–5 the next leg wins. ':
+  const cap=(rule?.limit||6)-1;
+  const target=rule?.clear?'Win at least '+rule.legs+' legs and lead by two. At '+cap+'–'+cap+' the next leg wins. ':
     rule?.sets>1?'Win '+Number(rule.legs)+' legs to take a set. ':'';
   if(event?.partner){
     const team=event.team?.length||2;

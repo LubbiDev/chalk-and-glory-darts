@@ -1,10 +1,14 @@
 // Darts in hand, the chosen bed and the physical landing are three
 // different facts. A good decision can miss. A poor one can get lucky.
-import {parseBedCode,bedValue,resolve501Dart,getRealOcheAdvice,audit501Decision,matchMaximumOn,nineDartLine,canLeaveFinish,BOGEY_NUMBERS,isBogeyWatchScore,getBogeyCoverInfo} from '../engine.mjs?v=180';
-import {exampleOut,canFinish,tryBed} from './academy.mjs?v=180';
-import {call,exchange} from './calls.mjs?v=180';
-import {wireReview} from './review.mjs?v=180';
-import {rivalById} from './circuit.mjs?v=180';
+import {parseBedCode,bedValue,resolve501Dart,getRealOcheAdvice,audit501Decision,matchMaximumOn,nineDartLine,canLeaveFinish,BOGEY_NUMBERS,isBogeyWatchScore,getBogeyCoverInfo} from '../engine.mjs?v=183';
+import {exampleOut,canFinish,tryBed} from './academy.mjs?v=183';
+import {call,exchange} from './calls.mjs?v=183';
+import {wireReview} from './review.mjs?v=183';
+import {programme} from './programme.mjs?v=183';
+import {rivalById} from './circuit.mjs?v=183';
+
+// The locker, pause screen and commentary box all edit the same preference.
+export const boothModes=Object.freeze({stadium:'Tour & club',all:'All matches',captions:'Text only',off:'Off'});
 
 const legal=/^(?:[SDT](?:[1-9]|1\d|20)|BULL|25)$/;
 const fmt=n=>n===50?'bull':n===40?'tops':'D'+n/2;
@@ -37,7 +41,7 @@ function trade(from,code,n,away){
 const label={choice:'The choice',execution:'The throw',risk:'The cover',positive:'Good thinking',info:'The route'};
 
 export function reviewChoice(shot){
-  if(!shot||shot.lab||shot.special||shot.opening)return null;
+  if(!shot||shot.lab||shot.special||shot.opening||shot.ignoredNotIn)return null;
   const {from,left,aim,hit}=shot;
   if(!Number.isSafeInteger(from)||from<2||from>230||![1,2,3].includes(left)||
     !legal.test(aim)||(!legal.test(hit)&&hit!=='MISS'))return null;
@@ -117,7 +121,7 @@ export function reviewChoice(shot){
   }
   if(!actual.isWin&&!canFinish(from,1)&&canFinish(rem,1)&&rem%4===0){
     if(from===56&&aim==='S16')return proof('switch','56 − 16 = 40. Tops is D20.','positive',3,['S16','D20']);
-    return proof('double',aim+' leaves '+fmt(rem)+'. The single still leaves D'+rem/4+'.','positive',1,[aim,'D'+rem/2]);
+    return proof('double',aim+' leaves '+fmt(rem)+'. At D'+rem/2+', S'+rem/2+' leaves D'+rem/4+'.','positive',1,[aim,'D'+rem/2]);
   }
   return null;
 }
@@ -159,16 +163,16 @@ export function matchAdvice(rem,left,aim,away,name,fav,settings){
 // Blackpool still requires a break. At 5–5 the next leg decides it.
 function scoreline(e){
   const pair=a=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isSafeInteger(n)&&n>=0);
-  const {legs,sets,clear}=e?.rule||{};
+  const {legs,sets,clear,limit=6}=e?.rule||{};
   return e?.kind==='tour'&&Number.isInteger(legs)&&legs>0&&Number.isInteger(sets)&&sets>0&&
     pair(e.legs)&&pair(e.sets)&&e.sets.every(n=>n<sets)&&
-    (clear?Math.max(...e.legs)<6&&(Math.max(...e.legs)<legs||Math.abs(e.legs[0]-e.legs[1])<2):e.legs.every(n=>n<legs));
+    (clear?Number.isSafeInteger(limit)&&limit>=legs&&Math.max(...e.legs)<limit&&(Math.max(...e.legs)<legs||Math.abs(e.legs[0]-e.legs[1])<2):e.legs.every(n=>n<legs));
 }
 function stakes(e,side){
   if(!scoreline(e))return null;
   const {legs,sets,rule}=e;
   const win=legs[side]+1;
-  if(win<rule.legs||rule.clear&&win<legs[1-side]+2&&win!==6)return null;
+  if(win<rule.legs||rule.clear&&win<legs[1-side]+2&&win!==(rule.limit??6))return null;
   return sets[side]+1===rule.sets?'match':'set';
 }
 export function isTitleDart(e,side=0){
@@ -220,8 +224,8 @@ function nextLeg(e){
   if(!scoreline(e))return null;
   const {legs,sets,rule}=e,played=legs[0]+legs[1],completed=sets[0]+sets[1];
   if(rule.clear&&legs[0]===legs[1]){
-    if(legs[0]===5)return 'sudden';
-    if(legs[0]===4)return 'fourAll';
+    if(legs[0]+1===(rule.limit??6))return 'sudden';
+    if((rule.limit??6)===6&&legs[0]===4)return 'fourAll';
     if(legs[0]>=rule.legs-1)return 'extra';
     if(!played)return 'clear';
   }
@@ -238,17 +242,30 @@ function nextLeg(e){
   return 'nextLeg';
 }
 
+// A World Tour date is a professional booking, even at a pub venue.
+// An older short season has no edition tag and keeps its club cast.
+export function professional(event){
+  if(event?.kind==='tour')return event.edition===3;
+  return !!event?.coverage?.level&&!['pub','home'].includes(event.coverage.level);
+}
 export function onAir(event,mode){
-  if(mode==='off'||!event)return false;
+  if(mode==='off'||!event||event.throwOff||event.boardOnly)return false;
+  if(event.kind==='tour'&&Number.isInteger(event.month))return professional(event)||mode==='all';
+  if(event.coverage)return professional(event);
   if(event.kind==='friendly')return mode==='all';
   return ['tour','night','cup','league'].includes(event.kind);
 }
 export function introduction(m){
   const e=m.event;
-  if(!e)return null;
-  const board=[e.title,e.round].filter(Boolean).join(' · ');
+  if(!e||e.first===false||m.finished||m.dartsThrown||m.awayDarts)return null;
+  if(e.throwOff||e.boardOnly)return null;
+  let board=[e.title,e.round].filter(Boolean).join(' · ');
   if(['quad','cricket'].includes(e.special))return call(e.special,board);
   const leg=nextLeg(e);
+  if(e.rule?.clear&&e.rule.limit&&e.rule.limit!==6){
+    if(leg==='sudden')return talk('sudden','des','pressure','Sudden death. One leg to settle it.',board,6);
+    if(leg==='clear')return talk('margin','monty','route','First to '+e.rule.legs+', by two. Sudden death at '+(e.rule.limit-1)+' each.',board);
+  }
   if(leg==='sudden'||leg==='lastGame')return call(leg,board,5);
   if(leg==='decider'||(isTitleDart(e)&&isTitleDart(e,1))||e.kind==='night')return call('decider',board,4);
   if(leg)return call(leg,m.doubleIn?board+' · Double in':board,3);
@@ -257,6 +274,197 @@ export function introduction(m){
   if(e.kind==='league'||/^Match \d+ of 18/.test(e.round))return call('league',board);
   if(e.mood==='ally_pally')return call('stage',board,2);
   return call(m.legNum>1?'nextLeg':'opening',board);
+}
+
+const talk=(id,speaker,beat,line,detail,priority=5)=>({id:'cast-'+id,speaker,beat,line,detail,priority});
+const named=m=>{
+  const name=rivalById(m.event.rival)?.short;
+  return name?name[0]+name.slice(1).toLowerCase():'Your opponent';
+};
+const tally=pair=>pair.join('–');
+const point=n=>n===50?'Bull':n===40?'Tops':'Double '+n/2;
+const scoreText=b=>(b.sets?'Sets '+tally(b.sets)+' · ':'')+'Legs '+tally(b.legs);
+
+export function boothBoard(m){
+  const e=m?.event;
+  if(!e||m.festival||typeof e.first!=='boolean'||e.throwOff||e.boardOnly||e.partner||e.special)return null;
+  if(e.kind==='tour'&&professional(e)&&scoreline(e)&&!e.rule.multi){
+    const date=programme(e.year,e.tourFormat)[e.month];
+    const code=date?.code==='final'?'world':date?.track==='major'?date.code:null;
+    return {code,sets:e.rule.sets>1?e.sets.slice():null,legs:e.legs.slice(),stakes:[0,1].map(i=>stakes(e,i)||'leg'),
+      final:e.rule.title==='Final',semi:e.rule.title==='Semi-final',sudden:nextLeg(e)==='sudden',clear:!!e.rule.clear,
+      place:[e.title,e.round].filter(Boolean).join(' · ')};
+  }
+  return null;
+}
+
+export function boothOpening(m,b,firstFinal){
+  if(!b||m.finished||m.dartsThrown||m.awayDarts)return null;
+  const {sets,legs,stakes,sudden,semi,code,clear,final}=b;
+  const start=m.event.first?'You have the throw.':named(m)+' throws first.';
+  const both=stakes.every(x=>x==='match');
+  let line,id='opening',priority=4;
+  if(semi&&code==='world'&&stakes.includes('match')){
+    const debut=stakes.findIndex((s,i)=>s==='match'&&firstFinal?.[i]===true&&!m.event.night);
+    line=debut===0?'One leg from your first world final.':debut===1?named(m)+' is one leg from a first world final.':
+      both?'One leg for a place in the world final.':stakes[0]==='match'?'You’re a leg from the world final.':named(m)+' needs one leg for the world final.';
+    id='worldSemi';priority=6;
+  }else if(both){
+    const prize=final?'the title':'the match';
+    line=(sudden?'Sudden death. ':'')+'One leg for '+prize+'. '+start;
+    id=sudden?'sudden':'decider';priority=6;
+  }else if(sets?.every(n=>n===2)&&legs.every(n=>n===2)){
+    line='Two sets each, two legs each. '+(clear?'You need two clear legs.':start);id='twoAll';
+  }else if(stakes.includes('match')){
+    const prize=final?'the title':'the match';
+    line=stakes[0]==='match'?'A leg here wins you '+prize+'.':named(m)+' needs one leg for '+prize+'.';
+    id='matchPoint';
+  }else if(stakes.includes('set')){
+    line=stakes.every(s=>s==='set')?'One leg for the set. '+start:
+      stakes[0]==='set'?'Win this leg and the set is yours.':named(m)+' is a leg from the set.';
+    id='setPoint';
+  }else if(m.doubleIn){
+    line=(code==='gp'&&final?'Grand Prix final. ':'')+'First double or bull counts.';id='entry';
+  }else if(clear&&!legs[0]&&!legs[1]&&m.event.kind==='tour'){
+    const {rule}=m.event;
+    line='First to '+rule.legs+', by two. Sudden death at '+((rule.limit??6)-1)+' each.';id='margin';
+  }else if(!legs[0]&&!legs[1]){
+    line=(code==='matchplay'?'Blackpool. ':sets?'Set '+(sets[0]+sets[1]+1)+'. ':'')+start;
+  }else if(clear&&legs[0]===legs[1]){
+    line=tally(legs)+'. Still level. Win by two.';id='margin';
+  }else return null;
+  return talk(id,'des','pressure',line,b.place,priority);
+}
+
+// An opener can be deferred by a call, a pause or a fast first throw.
+// Once that throw has gone, use the fixture alone. Never reveal a live total.
+export function tourOpening(m,b){
+  if(m?.event?.kind!=='tour'||!professional(m.event)||m.finished)return null;
+  const e=m.event,place=[e.title,e.round].filter(Boolean).join(' · ');
+  // These reminders apply throughout a specialist game and use only its rules.
+  if(e.special)return call(e.special,place,4);
+  if(e.partner)return call('team',place,4);
+  if(!m.dartsThrown&&!m.awayDarts){
+    const code=programme(e.year,e.tourFormat)[e.month]?.code;
+    if(code==='queue')return talk('queue','des','pressure','One leg. Lose it and you’re out.',place);
+    if(code==='pub'&&m.doubleIn&&e.rule?.legs===1)return talk('pub','des','pressure','One leg. Double or bull to start and finish.',place);
+    if(e.game==='170'&&b&&!b.stakes.includes('match'))
+      return talk('fish','monty','route','Two treble twenties leave the bull. Miss one and you play on.',place);
+    if(b?.sets&&b.legs.every(n=>!n)&&b.sets.every(n=>!n)&&!m.doubleIn&&e.rule.legs>1)
+      return talk('sets','des','call',e.rule.legs+' legs for a set. '+e.rule.sets+' sets for '+(b.final?'the title.':'the match.'),place);
+    const first=boothOpening(m,b);
+    if(first)return first;
+    if(e.rule?.multi)return call(nextLeg(e)||'opening',place,4);
+  }
+  return talk('tour','des','call',e.title||'World Tour',e.round,4);
+}
+
+// Called at the first public opportunity after both opening visits.
+// A later turn or an opening double makes this observation stale.
+export function boothOutside(leg){
+  if(!leg?.doubleIn||leg.posted!==2||leg.open.some(Boolean)||leg.done)return null;
+  return talk('outside','monty','call','Six darts, Des. Neither of them’s started!',
+    'Neither player is in · '+tally(leg.scores),6);
+}
+
+export const majorPressure=b=>!!b?.code&&b.stakes.some(s=>s==='set'||s==='match');
+
+export function boothDart(m,b,side,rem,ordinary,count=0){
+  // Keep a nine or a big fish. Otherwise let the marker and the impacts
+  // carry the countdown. A rival's queued visit tells us nothing yet.
+  if(majorPressure(b)&&!['setup','eight','fishDart'].includes(ordinary?.id)){
+    if(count>=2||side&&count>0||
+       ['both','waiting','waitingBull','level','barrel','recovery','matchAgain','setAgain'].includes(ordinary?.id))return null;
+    // With three in hand an odd double or the bull may be split.
+    // On 38 wait for S6, S18 or the direct win before calling a route.
+    if(!count&&canFinish(rem,1)&&(rem===50||rem>=6&&rem%4===2))return null;
+  }
+  if(!b||(side?m.rivalIsIn:m.playerIsIn)===false||!canFinish(rem,1)||!['set','match'].includes(b.stakes[side])||
+    ['setup','eight','fishDart','reprieve','recovery','matchAgain','setAgain','last'].includes(ordinary?.id))return ordinary;
+  const prize=b.stakes[side]==='set'?'the set':b.semi&&b.code==='world'?'a place in the world final':
+    b.final?'the title':'the match';
+  const line=(side?named(m)+' needs '+point(rem).toLowerCase():point(rem))+' for '+prize+'.';
+  const other=side?m.playerScore:m.rivalScore;
+  const waiting=(side?m.playerIsIn:m.rivalIsIn)!==false&&canFinish(other,3);
+  const split=majorPressure(b)&&!side&&count===1;
+  const detail=(split?'Two darts':scoreText(b))+(waiting?' · '+(side?'You':named(m))+' on '+other:'');
+  const cue=talk((side?'away':'home')+b.stakes[side]+rem,'des','pressure',line,detail,6);
+  if(split&&waiting)cue.checkPace=true;
+  return cue;
+}
+
+export function boothFinish(m,won,partner,visit,b,leg){
+  const normal=finishCall(m,won,partner,visit);
+  if(!b||partner||['nine','awayNine'].includes(normal.id))return normal;
+  const side=won?0:1,card=outCard(m,won,visit),done=leg?.done;
+  const confirmed=card&&done&&done.side===side&&done.checkout===card.out&&done.stake===b.stakes[side];
+  const held=side===(m.event.first?0:1),stake=b.stakes[side];
+  const who=won?'You':named(m);
+  const consequence=stake==='leg'?'the leg':stake==='set'?'the set':
+    b.semi&&b.code==='world'?'a place in the world final':b.final?'the title':'the match';
+  const action=held?'hold':'break';
+  const detail=card?card.detail:b.place;
+  if(card?.out===170&&['bigfish','awayFish'].includes(normal.id))return normal;
+  const verb=action+(won?'':'s'),result=who+' '+verb+' throw';
+  // Keep the question before impact and answer it after the score is posted.
+  // Never infer a missed double from the leave or the target suggested by a guide.
+  if(confirmed&&done.punished){
+    const n=done.earlier.misses.length;
+    const missed=done.earlier.misses.includes('BULL')?'A miss on the bull. ':
+      n===1?'One missed double. ':n===2?'Two missed doubles. ':'Three missed doubles. ';
+    const close=stake==='leg'?result:who+' '+verb+' to take '+consequence;
+    const reply=talk('reply','monty','roar',missed+card.out+' out! '+close+'!',detail,9);
+    if(done.steal&&b.stakes.every(x=>x==='leg')){
+      const arena=['matchplay','gp','world'].includes(b.code);
+      return exchange('steal',reply,{out:card.out,rival:won?m.event.rival:'You',arena});
+    }
+    return reply;
+  }
+  // Keep the earned exchanges for spending two visits in the madhouse or
+  // taking out 120 in the twenties. Never play them over the deciding leg.
+  if(b.stakes.every(x=>x==='leg')&&['escape','shanghai'].includes(normal.theme))return normal;
+  const score=card&&card.out>=100?card.out+' out. ':'';
+  if(stake==='leg')return talk(action,'des','call',score+result+'.',detail,7);
+  return talk(action,'des','roar',score+who+' '+verb+' to take '+consequence+'!',detail,9);
+}
+
+// Only public impacts can change an opponent's cue.
+const rivalBed=/^(?:[SDT](?:[1-9]|1\d|20)|BULL|25|MISS)$/;
+const double=code=>code==='BULL'||code[0]==='D';
+export function rivalCue(m,ch){
+  if(!m||!ch||m.finished||m.festival||ch.kind!=='match501'||
+     !m.event||m.event.special||m.event.partner||m.event.boardOnly||m.event.throwOff||
+     ch.skipping||ch.visitHold||ch.countAway||ch.noPeekFdi||ch.teamMate||ch.actor||ch.inFlight||
+     ch.phase!=='throw'&&!(ch.phase==='chalk_rem'&&ch.replySaved))return null;
+  const tray=ch.onOche,ignored=ch.ignoredAtOche??0,start=ch.rivalFrom;
+  if(!Array.isArray(tray)||tray.length>=3||!Number.isSafeInteger(start)||start<2||
+     start!==m.rivalScore||m.rivalIsIn===false||m.doubleIn&&m.rivalIsIn!==true||
+     !Number.isInteger(ignored)||ignored<0||ignored>tray.length||ignored&&!m.doubleIn)return null;
+  // Replay only public impacts. A zero, one, overshoot or bust reset
+  // cannot become another opportunity even when the scoreplate lingers.
+  let rem=start;
+  for(const [i,hit] of tray.entries()){
+    if(typeof hit!=='string'||!rivalBed.test(hit))return null;
+    if(i<ignored){if(double(hit))return null;continue}
+    if(i===ignored&&(ignored||m.doubleIn&&start===m.event.away)&&!double(hit))return null;
+    rem-=bedValue(hit);
+    if(rem<2)return null;
+  }
+  if(ignored&&ignored===tray.length||rem!==ch.awayLive)return null;
+  if(rem!==50&&(rem>40||rem%2))return null;
+  const target=rem===50?'Bull':'D'+rem/2;
+  const name=rivalById(m.event.rival)?.short||'Opponent';
+  const detail=name+'   ·   '+target;
+  if(tray.length===2){
+    const six=rivalNine(m);
+    if(six?.n===6&&six.rem===start&&!ignored)
+      return call(rem===24?'setup':'eight',detail+' for a nine-darter',8);
+    if(start===170&&tray.every(code=>code==='T20')&&rem===50)
+      return call('fishDart',detail+' for 170',7);
+  }
+  const stake=checkoutStake(m,1);
+  if(!['set','match','title'].includes(stake))return null;
+  return call(stake==='match'?'matchChance':stake+'Dart',detail+' for the '+stake,6);
 }
 
 // Only the final landing of an opposing visit appends evidence.
@@ -287,6 +495,7 @@ function pendingNine(m){
   const line=nineDartLine(m);
   if(!line)return null;
   const {n,rem}=line;
+  if(n===6&&(m.playerScore!=null&&m.playerScore!==rem||m.totalScored!=null&&m.totalScored!==501-rem))return null;
   if(n===6&&rivalNine(m)?.n===6)return call('race',rem+' v '+m.rivalScore+'   ·   Six darts each',8);
   if(n===6)return call('perfect','6 / 9   ·   '+(rem===141?'Two maximums':rem+' left'),7);
   if(n===8)return call(rem===24?'setup':'eight','8 / 9   ·   One dart at '+fmt(rem),8);
@@ -354,6 +563,9 @@ export function bustCall(m){
   const {from,hit,aim}=shot;
   const result=resolve501Dart(from,row.rem,parseBedCode(hit));
   if(!result.isBust)return null;
+  const prize=checkoutStake(m);
+  if(deciding(prize)&&m.playerIsIn!==false&&!shot.ignoredNotIn&&canFinish(from,1)&&
+     aim===(from===50?'BULL':'D'+from/2))return call(prize+'Miss',aim+' missed   ·   Back to '+row.rem,6);
   const id=result.rawRem===1?'odd':result.rawRem===0?'straight':hit===aim?'bust':'miss';
   return call(id,hit+' on '+from+'   ·   Back to '+row.rem,6);
 }
@@ -362,11 +574,14 @@ export function bustCall(m){
 // never leak an answer into the visit or subtraction exercise.
 export function visitCall(m,ch){
   const codes=ch.scoringDarts||ch.darts||[];
-  if(m.finished||m.festival||m.event?.special||!codes.length||ch.bust||ch.noPeekFdi||
+  if(m.finished||m.festival||m.event?.special||m.playerIsIn===false||!codes.length||ch.bust||ch.noPeekFdi||
      ch.onOche||ch.actor||ch.teamMate||ch.phase&&ch.phase!=='throw'&&!(ch.phase==='chalk_rem'&&ch.replySaved)||
      !Number.isInteger(m.playerScore)||m.playerScore<2||ch.expectedRem!=null&&m.playerScore!==ch.expectedRem)return null;
+  if(!Array.isArray(codes)||codes.length>3||codes.some(c=>c!=='MISS'&&!legal.test(c)))return null;
+  const scored=codes.reduce((sum,code)=>sum+bedValue(code),0);
+  if(ch.visitTotal!=null&&ch.visitTotal!==scored||ch.startScore!=null&&ch.startScore-scored!==m.playerScore)return null;
   const nine=pendingNine(m);
-  if(nine)return nine;
+  if(nine&&m.dartsThrown===6)return codes.length===3&&codes.every((code,i)=>code===m.review[i+3].hit)?nine:null;
   const lost=lostNine(m,codes,ch.visitTotal);
   if(lost)return lost;
   const detail=codes.join('  ·  ')+'   /   '+ch.visitTotal;
@@ -384,12 +599,13 @@ export function visitCall(m,ch){
 // The clock, the camera and the cues have no influence on shot choice,
 // spread, doubles, the achievements or the opponent's random stream.
 export function atOche(m,ch){
-  if(!ch||m.finished||m.festival||m.event?.special||ch.noPeekFdi||ch.phase!=='throw'||ch.onOche||ch.actor||
+  if(!ch||m.finished||m.festival||m.event?.special||ch.noPeekFdi||ch.phase!=='throw'||ch.onOche||ch.actor||ch.teamMate||ch.skipping||ch.inFlight||
      ch.bust||m.playerIsIn===false||!Array.isArray(ch.darts))return null;
   const left=3-ch.darts.length,rem=ch.liveRem;
   if(left<1||!Number.isInteger(rem)||rem<2)return null;
   const nine=pendingNine(m);
-  if(nine&&m.dartsThrown===8&&left===1&&rem===m.review.at(-1).after)return nine;
+  if(nine&&m.dartsThrown===8&&left===1&&rem===m.review.at(-1).after&&
+     ch.darts.every((hit,i)=>hit===m.review[i+6].hit))return nine;
   const goal=left+' dart'+(left===1?'':'s')+'   /   '+rem+' left';
   if(left===1&&ch.darts.every(code=>code==='T20')&&!ch.dartEntries?.some(d=>d.ignoredNotIn)){
     if(rem===50)return call('fishDart','One dart   /   50 left',6);
@@ -432,6 +648,27 @@ export function atOche(m,ch){
   if(danger&&canFinish(rem,3))return call('both',waiting,4);
   if(m.awayDarts&&m.dartsThrown&&m.rivalIsIn!==false&&m.rivalScore===rem)return call('level','All square',2);
   return null;
+}
+// A new reply can begin with an empty tray. A reset may also reuse the
+// same dart count. The label belongs to the original turn only.
+export function cueStamp(m,turn,context){
+  return {m,turn,context,thrown:m.dartsThrown,away:m.awayDarts,visit:m.visitNum,score:m.playerScore,
+    rival:m.rivalScore,tray:turn?.onOche?.length,own:turn?.darts?.length};
+}
+export function currentCue(prior,m,ch){
+  if(!prior||!m||!ch||prior.m!==m||prior.turn&&prior.turn!==ch)return false;
+  if(prior.context==='end')return !!m.finished;
+  if(prior.context==='tour')return !m.finished&&!ch.inFlight&&!ch.skipping&&!ch.noPeekFdi&&ch.phase==='throw'&&
+    prior.visit===m.visitNum&&prior.thrown===m.dartsThrown&&prior.away===m.awayDarts&&
+    prior.tray===ch.onOche?.length&&prior.own===ch.darts?.length;
+  if(ch.inFlight||ch.skipping||ch.actor||ch.teamMate||ch.noPeekFdi)return false;
+  if(prior.context==='rival')return !m.finished&&!ch.countAway&&!ch.visitHold&&
+    prior.visit===m.visitNum&&prior.away===m.awayDarts&&prior.rival===m.rivalScore&&
+    Array.isArray(ch.onOche)&&ch.onOche.length===prior.tray;
+  if(prior.own!=null&&prior.own!==ch.darts?.length)return false;
+  if(m.finished||prior.visit!==m.visitNum||prior.thrown!==m.dartsThrown||prior.away!==m.awayDarts||
+      ch.onOche)return false;
+  return prior.context!=='marked'||!!ch.darts?.length&&prior.score===m.playerScore;
 }
 export function perfectLeg(m){
   return m.dartsThrown===9&&nineDartLine(m)?.n===9;
@@ -640,9 +877,9 @@ export function targets(from,left,aim,hit,analysis=reviewChoice({from,left,aim,h
 function analysed(shot,previous){
   const {from,left,aim,hit,after,won,bust,opening}=shot;
   const props={from,left,aim,hit,ordinal:shot.ordinal,label:won?'Game shot':'Dart '+shot.ordinal};
-  if(opening){
-    const scored=from!==after;
-    return call(scored?'in':'opener',scored?hit+' opened the scoring.':hit+' didn’t count. Start with a double or bull.',3,{...props,opening});
+  if(opening||shot.ignoredNotIn){
+    const scored=!shot.ignoredNotIn&&from!==after;
+    return call(scored?'in':'opener',scored?hit+' opened the scoring.':hit+' didn’t count. Start with a double or bull.',3,{...props,opening:true});
   }
   const analysis=reviewChoice(shot);
   if(analysis)return analysis;
@@ -667,7 +904,7 @@ export function reviewMoments(m,played){
   if(m.festival)return [];
   const win=!!last?.won;
   for(let i=0;i<shots.length;i++){
-    const shot=shots[i];
+    const shot=shots[i].ignoredNotIn?{...shots[i],opening:true}:shots[i];
     if(shot.special||shot.lab||!legal.test(shot.aim))continue;
     const info=analysed(shot,shots.slice(Math.max(0,i-2),i));
     const title=shot.from+' left',note=shot.won?'Game shot':shot.bust?'Bust':shot.after+' left';

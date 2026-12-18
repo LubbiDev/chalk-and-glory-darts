@@ -1,13 +1,13 @@
 // One tab, one unfinished game. A card holds setup and actual landed beds
 // only. Scores, turns and steals always come from the rules.
-import { BOT_PROFILES } from '../bots.mjs?v=180';
-import { HOME_FORMS } from './home-bot.mjs?v=180';
-import { isCheckoutable3Dart } from '../engine.mjs?v=180';
-import { CAST } from './exhibition.mjs?v=180';
-import { playerKey } from './config.mjs?v=180';
-import { checksum } from './locker.mjs?v=180';
-import { startPairs, landPairs } from './black-white.mjs?v=180';
-import { startHomeMatch, landHomeMatch } from './home-mark.mjs?v=180';
+import { BOT_PROFILES } from '../bots.mjs?v=183';
+import { HOME_FORMS } from './home-bot.mjs?v=183';
+import { isCheckoutable3Dart } from '../engine.mjs?v=183';
+import { CAST } from './exhibition.mjs?v=183';
+import { playerKey } from './config.mjs?v=183';
+import { checksum } from './locker.mjs?v=183';
+import { startPairs, landPairs } from './black-white.mjs?v=183';
+import { startHomeMatch, landHomeMatch } from './home-mark.mjs?v=183';
 
 const key = playerKey('chalk_glory_home_v1');
 const rivals = new Set([...Object.keys(BOT_PROFILES), ...CAST.map(p => p.id)]);

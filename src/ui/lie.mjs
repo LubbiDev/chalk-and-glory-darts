@@ -1,9 +1,9 @@
-import {entryOptions,entryChoice,angleText,baseAngle,angles,elevation} from '../game/entry.mjs?v=180';
-import {delivery} from '../game/delivery.mjs?v=180';
-import {lineOfSight,positionName} from '../game/footwork.mjs?v=180';
-import {markerLessons,markerView,markChoice} from '../game/markers.mjs?v=180';
-import {lieRows,lieSummary,viewOf,contactText} from '../game/lie.mjs?v=180';
-import {lieCamera} from '../render/lie-camera.mjs?v=180';
+import {entryOptions,entryChoice,angleText,baseAngle,angles,elevation} from '../game/entry.mjs?v=183';
+import {delivery} from '../game/delivery.mjs?v=183';
+import {lineOfSight,positionName} from '../game/footwork.mjs?v=183';
+import {markerLessons,markerView,markChoice} from '../game/markers.mjs?v=183';
+import {lieRows,lieSummary,viewOf,contactText} from '../game/lie.mjs?v=183';
+import {lieCamera} from '../render/lie-camera.mjs?v=183';
 
 const button=(code,content,props='')=>`<button type="button" data-lie="${code}" ${props}>${content}</button>`;
 const pick=(key,content,on)=>button(key,content,'aria-pressed="'+on+'"');
@@ -19,13 +19,16 @@ const fraction=n=>Math.round(n*10)/10;
 
 // This is the player's own preferred angle, not a score multiplier. The
 // practice and replay paths never start a second leg or replace a save.
-export function openLie({mastery,studio,trigger,shots=[],index,lesson=false,practise,readOnly=false}){
+export function openLie({mastery,onSave,studio,trigger,shots=[],index,lesson=false,practise,readOnly=false}){
   if(document.getElementById('lie-lab'))return;
   const rows=lieRows(shots),group=lieSummary(rows);
   let at=index??rows.length-1;
   const has=rows.length>0;
-  let mode=has?'visit':lesson?'read':'throw',profile=!lesson,side=has?rows[at].side:0;
-  let preview=entryChoice(mastery.data.entryStyle),saveNote='';
+  // Reviewing a recorded dart can move the camera without editing a
+  // player's starting spot. Keep the My throw draft across tab changes.
+  const home=()=>mastery.data.ocheSide;
+  let spot=home(),preview=entryChoice(mastery.data.entryStyle),saved;
+  let mode=has?'visit':lesson?'read':'throw',profile=!lesson,side=has?rows[at].side:spot;
   let n=0,correct=0,answer=null,choice='',tried=false,done=false;
   const total=markerLessons.length;
   const root=document.createElement('dialog');
@@ -69,7 +72,9 @@ export function openLie({mastery,studio,trigger,shots=[],index,lesson=false,prac
   function preference(){
     const flight=mastery.data.delivery;
     const pitch=delivery(flight).pitch;
-    const selected=entryChoice(mastery.data.entryStyle)===preview;
+    const current=entryChoice(mastery.data.entryStyle);
+    const moved=spot!==home(),changed=preview!==current;
+    const selected=!moved&&!changed;
     const angle=baseAngle(preview,pitch),label=angleText(angle);
     const m=markerLessons[0],darts=[{...m.darts[0],...angles(angle,0,.35)}];
     const state=visibility[lineOfSight(darts,m.point,side)];
@@ -84,12 +89,14 @@ export function openLie({mastery,studio,trigger,shots=[],index,lesson=false,prac
     const tip=profile?'The point scores. The tail changes what you can see. Compare the same single 20 from the oche.':
       state==='Clear'?'You can see the gold spot below your first dart. Keep the point as a marker.':
       'That single 20 hides the gold spot. Step left or right to open the view.';
-    const status=saveNote||(!selected?'Preview only · '+entryOptions[entryChoice(mastery.data.entryStyle)]+' still in use.':
-      preview==='natural'?'In use · Float sits higher, Drive flatter.':'In use · A different release or contact can change the lie.');
-    return caption('Set your usual angle',entryOptions[preview])+
+    const setup=entryOptions[current]+' · '+positionName(home())+' spot';
+    const status=!selected?'Preview only. In use · '+setup:saved===false?
+      'This session only. Check Player locker.':(saved?'Saved · ':'In use · ')+setup;
+    const save=moved?(changed?'Save angle &amp; spot':'Save starting spot'):'Save dart angle';
+    return caption('Dart angle &amp; starting spot',entryOptions[preview])+
       `<p>${tip}</p><div class="lie-styles">${line('Usual angle',styles)}</div>`+
-      note(status)+line('Use this setup',selected?
-        (practise?go('practise','Throw three at T20  ›'):go('return','Back to practice')):go('save','Use '+entryOptions[preview]));
+      note(status,selected&&saved!==undefined?(saved?'yes':'no'):'')+line('Use this setup',selected?
+        (practise?go('practise','Throw three at T20  ›'):go('return','Back to practice')):go('save',save));
   }
   function recorded(){
     const row=rows[at],view=viewOf(rows,at,side);
@@ -173,16 +180,20 @@ export function openLie({mastery,studio,trigger,shots=[],index,lesson=false,prac
     if(code.startsWith('mode-')){
       if(mode===code.slice(5))return;
       mode=code.slice(5);profile=mode!=='read';
-      side=mode==='visit'?rows[at].side:0;
+      side=mode==='visit'?rows[at].side:spot;
     }
-    if(code.startsWith('style-')){preview=entryChoice(code.slice(6));saveNote='';}
-    if(code==='save'&&!readOnly){
-      mastery.data.entryStyle=preview;
-      saveNote=mastery.save()?'Saved · '+entryOptions[preview]+' for future throws.':'Using this angle for now. Couldn’t save to this device.';
+    if(code.startsWith('style-'))preview=entryChoice(code.slice(6));
+    if(code==='save'&&mode==='throw'&&!readOnly){
+      const setup={entryStyle:preview};
+      if(spot!==home())setup.ocheSide=spot;
+      saved=onSave(setup);
       code=practise?'practise':'return';
     }
     if(code==='eye'||code==='side')profile=code==='side';
-    if(code.startsWith('step'))side=Number(code.slice(4));
+    if(code.startsWith('step')){
+      side=Number(code.slice(4));
+      if(mode==='throw')spot=side;
+    }
     if(code.startsWith('dart-')){at=Number(code.slice(5));side=rows[at].side;}
     if(code.startsWith('call-')){
       choice=code.slice(5);answer=null;

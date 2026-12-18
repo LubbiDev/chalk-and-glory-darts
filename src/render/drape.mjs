@@ -1,7 +1,7 @@
 // Pose-space cloth correctives. The joint and the fingertips are solved
 // first. Move the seam, underlying chest and bias folds together, leaving
 // all the original hand and flight anchors alone.
-import * as T from '../../vendor/three/three.module.min.mjs?v=180';
+import * as T from '../../vendor/three/three.module.min.mjs?v=183';
 const {abs,sin,cos}=Math;
 function ramp(t){return t<0?0:t>1?1:t*t*(3-2*t);}
 const g=(x,w)=>Math.exp(-((x/w)**2));

@@ -1,3 +1,5 @@
+/* The numeric scorer, visit controls and Flow meter stay in place. */
+body[data-cast-away] :is(#pub-call,#trev-dock,#desk-coaches,#bev-bank-pill,#aim-bev-btn){display:none!important}
 /* Kev's match-room monitor. Everything is local to the practice dialog. */
 #kev-room{
   --ivory:#fff3dc;--mint:#90efca;--gold:#ffda8b;--key:#b5ead933;--sub:#cedfd4;

@@ -1,11 +1,11 @@
-import {castPortraitUrl} from './trev-portrait.mjs?v=180';
-import {openFive} from './five-board.mjs?v=180';
-import {coachBoard} from './coach-board.mjs?v=180';
-import {reviewThrows,routineResult} from '../game/throw-coach.mjs?v=180';
-import {throwTape,methodLabel,goalLabel,guidedPractice} from '../game/coach-tape.mjs?v=180';
-import {coachRoutine} from '../game/coach-routines.mjs?v=180';
-import {game} from '../game/drill-library.mjs?v=180';
-import {targetName} from './chase-phone.mjs?v=180';
+import {castPortraitUrl} from './trev-portrait.mjs?v=183';
+import {openFive} from './five-board.mjs?v=183';
+import {coachBoard} from './coach-board.mjs?v=183';
+import {reviewThrows,routineResult} from '../game/throw-coach.mjs?v=183';
+import {throwTape,methodLabel,goalLabel,guidedPractice} from '../game/coach-tape.mjs?v=183';
+import {coachRoutine} from '../game/coach-routines.mjs?v=183';
+import {game} from '../game/drill-library.mjs?v=183';
+import {targetName} from './chase-phone.mjs?v=183';
 
 const btn=(id,text,attrs='')=>`<button type="button" data-kev="${id}" ${attrs}>${text}</button>`;
 const tally=(name,n,total)=>`<div><b>${n}<small> / ${total}</small></b><span>${name}</span></div>`;
@@ -56,11 +56,11 @@ function lesson(r,run,actionable,warning){
       <p>${evidence}</p></div>
     </div>
     ${run?comparison(run):numbers(r)}
+    ${busy&&warning?'<p class="kc-warning">'+warning+'</p>':''}
     <div class="kc-tip"><small>${retry?'For the retry':cue}</small>
       <p>${retry?result.retryTip:advice.tip}</p></div>
     ${actionable?busy?
       `<p class="kc-goal"><b>Goal</b> · ${run.review.goal.text} Use ${methodLabel(run.review)}.</p>
-      ${run.wrong?'<p class="kc-warning">'+run.reason+'</p>':''}
       ${btn('close','Back to practice',main)}${btn('free','End practice')}`:
       `<p class="kc-goal"><b>${retry?'Same goal':completed?'Next goal':'Goal'}</b> · ${next.goal.text} <span>${methodLabel(next)} · Aim ${next.target}</span></p>
         ${warning?'<p class="kc-warning">'+warning+'</p>':''}

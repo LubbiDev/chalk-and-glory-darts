@@ -1,32 +1,56 @@
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
 // Short lessons, full recall and board practice share the same referee.
 // No clock and no stars here. A clean answer opens the next layer.
-import {bedValue} from '../engine.mjs?v=180';
-import {castPortraitUrl} from './trev-portrait.mjs?v=180';
-import {lessons,lessonPair,explainPair} from '../game/rim-lessons.mjs?v=180';
-import {buildFrom,buildsFor,explainBuild} from '../game/treble-bridges.mjs?v=180';
-import {legalPairs} from '../game/route-book.mjs?v=180';
-import {rounds} from '../game/rim-rounds.mjs?v=180';
-import {finishStatus,recordRecall,sanitiseProgress} from '../game/finish-progress.mjs?v=180';
-import {savedSpot,saveSpot} from '../game/practice-book.mjs?v=180';
+import {bedValue} from '../engine.mjs?v=183';
+import {castPortraitUrl} from './trev-portrait.mjs?v=183';
+import {lessons,lessonPair,explainPair,rimPairs} from '../game/rim-lessons.mjs?v=183';
+import {buildFrom,buildsFor,explainBuild} from '../game/treble-bridges.mjs?v=183';
+import {legalPairs} from '../game/route-book.mjs?v=183';
+import {rounds} from '../game/rim-rounds.mjs?v=183';
+import {finishStatus,recordRecall,sanitiseProgress} from '../game/finish-progress.mjs?v=183';
+import {savedSpot,saveSpot} from '../game/practice-book.mjs?v=183';
 import {chart,openers,shape,title,topic,remembered,listFor,reviewFor,nextScore,startOf,comparePairs,
-  recallDeck,leaveDeck,returnDeck,gradeVisit,leaveTip,revisit,splitChoices,checkPair,diagnose,singleSlip} from '../game/finish-course.mjs?v=180';
+  recallDeck,leaveDeck,returnDeck,gradeVisit,leaveTip,revisit,splitChoices,checkPair,finishDecision,diagnose,singleSlip} from '../game/finish-course.mjs?v=183';
 
 const action=(id,label,attr='')=>`<button type="button" data-fc="${id}" ${attr}>${label}</button>`;
 const go=(id,label,attr='')=>action(id,label,'class="rb-go" '+attr);
 const pressed=value=>'aria-pressed="'+!!value+'"';
 const label=code=>code==='BULL'?'Bull':code==='25'?'Outer 25':code;
 const chain=codes=>codes.map(label).join(' → ');
+function noFinishReply(n,first,opener){
+  const {kind,left,reset,out,setup,next,target,withTwo}=finishDecision(n,first,opener);
+  const bed=label(first),lead=bed+' leaves '+left+'. ';
+  const double=code=>code==='BULL'?'the red bull':code;
+  if(kind==='live')return {title:'Still a finish',text:lead+'You can win on '+double(out)+' with your last dart.'};
+  if(kind==='bust')return {title:'Bust',text:bed+(left?' leaves one.':' takes all '+n+' without a double.')+' Back to '+reset+'.'};
+  const aim=label(setup)+' leaves '+next+(target?' for '+double(target):'')+' next visit.';
+  const contrast=withTwo?'With two darts left on '+left+', '+chain(withTwo)+' would win.':'From '+left+', no dart leaves a double or bull.';
+  return {title:'No finish this visit',text:lead+'One dart left. '+aim,contrast};
+}
 const face=codes=>`<canvas width="600" height="600" role="img" aria-label="${chain(codes)||'Dartboard'}"></canvas>`;
 const kev=mood=>`<img class="fc-kev" alt="" src="${castPortraitUrl('kev',mood||'neutral')}">`;
 const pick=(id,val,text,attr='')=>action(id,text,'data-val="'+val+'" '+attr);
 const points=codes=>codes.map((c,i)=>`<b class="${i===codes.length-1?'fc-out':i===0&&codes.length===3?'fc-start':''}">${label(c)}<small>${bedValue(c)} pts</small></b>`).join('<i aria-hidden="true">›</i>');
 const stat=(n,total=44)=>`<span class="fc-count">${n}<span> / ${total}</span></span>`;
-const page=(title,body,back='map',backTitle='Map')=>`<div class="fc-page">
-  <div class="fc-bar">${action(back,'‹ '+backTitle)}<small>${title}</small></div>${body}</div>`;
+const page=(title,body,back='map',backTitle='Map',jump='')=>`<div class="fc-page">
+  <div class="fc-bar">${action(back,'‹ '+backTitle)}${jump}<small>${title}</small></div>${body}</div>`;
 const step=(line,i)=>`<li><span>${i+1}</span>${line}</li>`;
 const difficulty=n=>shape(n)==='easy'||n===95;
 const kinds=['easy','25','30','35','hard','bull'];
-const legend=['Quick wins','Rule of 25','Rule of 30','Rule of 35','Tricky five','95 on bull'];
+const legend=['Easy squares','Rule of 25','Rule of 30','Rule of 35','Hard triangles','95 on bull'];
+const shapeLabel=n=>shape(n)==='easy'?'Easy square':shape(n)==='hard'?'Hard triangle':title(n);
+// The shapes describe recall difficulty. They do not decide which sums
+// work. For a rim sum r, the treble is n − 2r and the double is 3r − n.
+function rimLimit(n){
+  if(n>=81&&n<=84)return 'The rule of 25 stops at 70. On '+n+', the rule of 30 needs T'+(n-60)+
+    ' and the rule of 35 needs D'+(105-n)+'. The rim only goes up to 20.';
+  if(n===95)return 'Keep 50 for the red bull. It has no rim number, so use the points instead of a rim rule.';
+  if(shape(n)!=='hard')return '';
+  const [rule]=rimPairs(n);
+  if(!rule)return 'Even the rule of 35 stops at 90. Twice 35 plus 20 makes 90. For '+n+' you’d need T'+(n-70)+'. Try T19 instead.';
+  const [a,b]=rule.pair;
+  return 'This triangle also fits the rule of '+rule.sum+'. Try '+chain(rule.pair)+'. On the rim, '+a.slice(1)+' + '+b.slice(1)+' = '+rule.sum+'.';
+}
 const leftPad=n=>String(n).padStart(2,'0');
 const states=(s,n,o)=>reviewFor(s,o).includes(n)?'due':remembered(s,n,o)?'done':'new';
 const tally=h=>h.filter(x=>x==='good').length;
@@ -93,7 +117,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       '<span class="fc-empty" aria-hidden="true"></span>':
       pick('gap',99,'99','class="fc-tile" data-kind="gap" aria-label="Why is 99 missing?"');
     const text=opener?mapScore(k):k;
-    return pick('tile',k,'<span>'+text+'</span>','class="fc-tile" data-kind="'+look+'" data-state="'+state+'" aria-label="'+text+', '+title(k)+', '+desc+'"');
+    return pick('tile',k,'<span>'+text+'</span>','class="fc-tile" data-kind="'+look+'" data-state="'+state+'" aria-label="'+text+', '+shapeLabel(k)+', '+desc+'"');
   }
   function map(focus='',error=''){
     quiz=bonus=null;
@@ -105,7 +129,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     const cue=prize?(opener?'Try another opening treble or play a bonus round.':'Now add a treble. Turn your 60 finish into 120 with T20.'):
       opener?`${opener} scores ${bedValue(opener)}. Take it off, then call the two darts you know.`:
       done()||due?'Study a group, then call both darts from memory. Any legal two-dart finish counts.':
-        'Start with the squares. Learn a few finishes, then try them from memory. Finish on a double or red bull.';
+        'Start with the easy squares. Triangles are the toughest. Finish on a double or red bull.';
     const tabs=`<nav class="fc-tabs" aria-label="Learning track">
       ${pick('track','two','Two darts',pressed(!opener))}
       ${s.unlocked?openers.map(o=>pick('track',o,'+ '+o,pressed(opener===o))).join(''):action('unlock','Three darts · '+done()+'/44')}
@@ -157,6 +181,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
   }
   function study(keep=false){
     quiz=bonus=null;
+    const atEnd=keep&&body.scrollTop>0&&body.scrollTop+body.clientHeight>=body.scrollHeight-1;
     const l=selected(),order=lessons.indexOf(l)+1;
     const pairs=comparePairs(n);
     const pair=pairs[at]||pairs[0],primary=at===0;
@@ -170,11 +195,13 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
        ${pairs.map((p,i)=>pick('route',i,chain(p),pressed(i===at))).join('')}</div></div>`:'';
     const allStarts=third.length>1?`<div class="fc-change"><small>Other ways into ${value}</small><div class="fc-row">
       ${third.map(r=>pick('compare',r.opener,r.opener+' leaves '+r.leave,pressed(r.opener===opener))).join('')}</div></div>`:'';
-    const why=b?`${opener} scores ${bedValue(opener)}. Start on ${value} and you’re back to ${n}.`:primary?l.intro:`You can also take out ${n} this way. Compare it with ${chain(pairs[0])}.`;
-    const shortcut=b?b.split:primary?l.why:'Check what the single leaves before you choose.';
+    const why=b?`${opener} scores ${bedValue(opener)}. Start on ${value} and you’re back to ${n}. ${b.split}`:
+      primary?rimLimit(n)||l.intro+' '+l.why:
+      `Compare this with ${chain(pairs[0])}. What happens if you miss?`;
+    const badge=b?'Three darts · '+opener:shapeLabel(n);
     const note=b?b.miss:e.miss;
     const copy=`<div class="fc-chapter">
-      <div class="fc-head"><div><small>${b?'Three darts · '+opener:title(n)}</small><h3>${b?'Get back to '+n:l.title}</h3></div>
+      <div class="fc-head"><div><small data-kind="${shape(n)}"><i aria-hidden="true"></i>${badge}</small><h3>${b?'Get back to '+n:l.title}</h3></div>
         <div class="fc-picks" aria-label="Scores in this group">${group}</div></div>
       <div class="fc-columns">
       <div class="fc-picture">
@@ -184,7 +211,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
         ${more}${allStarts}
         ${opener?'':pick('spot',n,'Spot '+n+' after a treble ›','class="fc-spot-study"')}
       </div>
-      <section class="fc-reading"><p>${why} ${shortcut}</p>
+      <section class="fc-reading" id="fc-steps" aria-label="How to finish ${value}" tabindex="-1"><p>${why}</p>
         <div class="fc-sum"><small>${e.rule}${b?' · '+n+' left':''}</small>
           <ol>${e.steps.map(step).join('')}</ol></div>
         <div class="fc-miss"><em>${b?'If the first dart hits the single':'If you miss the ring'}</em><p>${note}</p></div>
@@ -193,7 +220,11 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       ${go('lesson','Call these '+l.scores.length+' ›')}</div>`;
     context.onStudy?.(n);
     if(opener)context.onStudy?.(value);
-    draw(page('Lesson '+leftPad(order)+' / '+lessons.length,copy),pair,keep?'[data-fc="route"][aria-pressed="true"]':'',keep);
+    const jump=action('steps','See why ↓','aria-controls="fc-steps"');
+    draw(page('Lesson '+leftPad(order)+' / '+lessons.length,copy,'map','Map',jump),pair,keep?'[data-fc="route"][aria-pressed="true"]':'',keep);
+    // An alternative can have a longer calculation. Keep its miss above
+    // the action row if the reader had already reached the last line.
+    if(atEnd)body.scrollTop=body.scrollHeight;
   }
   function guide(added=false){
     quiz=bonus=null;
@@ -318,7 +349,9 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     quiz={name,mode,cards,i:0,history:[],mistakes:[],unlocked:false};
     nextCall();
   }
+  const entry=scoreEditor();
   function nextCall(){
+    entry.clear();
     if(quiz.i===quiz.cards.length)return quiz.spot?spotResult():result(quiz.name,quiz.history);
     const card=quiz.cards[quiz.i],first=quiz.spot?card.opener:opener;
     n=quiz.spot?card.leave:card;
@@ -345,6 +378,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     quiz.assisted=true;
     context.onStudy?.(quiz.start);context.onStudy?.(n);
     if(quiz.split){
+      entry.clear();
       quiz.choices=splitChoices(n,quiz.first);
       quiz.digits='';
     }else{
@@ -356,11 +390,15 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
   }
   function put(code){
     const q=quiz;
-    if(q.reply||q.split)return;
+    if(q.reply||q.split||code===null&&q.answer.length!==1)return;
     if(q.answer.length===0){
-      q.answer.push(code);q.ring='D';call('[data-fc="bed"][data-val="'+code.slice(1)+'"]');return;
+      const number=code==='25'||code==='BULL'?'20':code.slice(1);
+      q.answer.push(code);q.ring='D';call('[data-fc="bed"][data-val="'+number+'"]');return;
     }
-    q.answer.push(code);
+    // Leave the pair incomplete for the referee. A good read of a missed
+    // finish is useful practice, but only a legal pair earns a recall.
+    const decision=code===null?noFinishReply(n,q.answer[0],q.first):null;
+    if(!decision)q.answer.push(code);
     const card=q.cards[q.i];
     const grade=q.spot?gradeVisit(card,{leave:q.leave,pair:q.answer,choices:!!q.choices,help:q.help}):null;
     const right=grade?grade.rightPair:checkPair(n,q.answer);
@@ -371,13 +409,13 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     const clean=grade?grade.clean:right&&!q.assisted,was=s.unlocked;
     const text=right?(chain(q.answer)===chain(lessonPair(n))?'':'That works too. ')+
       q.answer.map(code=>bedValue(code)).join(' + ')+' = '+n+'.':
-      diagnose(n,q.answer);
+      decision?.text||diagnose(n,q.answer,q.first);
     if(grade){q.results.push({card,...grade,pair});settleReturn(grade.clean);}
     else record(q.answer,q.assisted);
     if(!was&&s.unlocked)q.unlocked=true;
     q.history.push(clean?'good':right&&(!grade||grade.rightLeave)?'help':'bad');
     if(!clean)q.mistakes.push(n);
-    q.reply={right,clean,pair,text,rescue:!!rescue};
+    q.reply={right,clean,pair,text,rescue:!!rescue,decision};
     context.onStudy?.(q.start);context.onStudy?.(n);
     call();
   }
@@ -393,29 +431,28 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
   }
   function bedPad(){
     const q=quiz,second=q.answer.length;
-    const rings=second?'':`<div class="fc-picks fc-rings">
-      ${['T','D','S'].map((r,i)=>pick('ring',r,['Treble','Double','Single'][i],pressed(r===q.ring))).join('')}
-    </div>`;
+    const rings=second?action('undo','‹ Change first')+action('no-out','No finish','aria-label="No finish this visit"'):
+      ['T','D','S'].map((r,i)=>pick('ring',r,['Treble','Double','Single'][i],pressed(r===q.ring))).join('');
     const keys=Array.from({length:20},(_,i)=>pick('bed',20-i,q.ring+(20-i))).join('');
-    return `${rings}<div class="fc-keys">${keys}</div>
+    return `<div class="fc-picks fc-rings">${rings}</div><div class="fc-keys">${keys}</div>
       <div class="fc-tools fc-bottom">
-        ${second?action('undo','‹ Change first'):pick('bull','25','Outer 25')}
+        ${second?'':pick('bull','25','Outer 25')}
         ${pick('bull','BULL','Red bull')}
         ${q.help?'':action('help','Show route')}
       </div>`;
   }
   function call(focus=''){
     const q=quiz,{start:value,first:opener,reply}=q;
-    const prompt=q.split?'What’s left after '+opener+'?':q.answer.length?'Finish on a double or bull':'Call the first of two darts';
+    const prompt=q.split?entry.warning||'What’s left after '+opener+'?':q.answer.length?'One dart left. Can you finish?':'Call the first of two darts';
     const hint=!q.help?[]:q.answer.length===0?lessonPair(n):
       legalPairs(n).find(([first])=>first===q.answer[0])||[q.answer[0]];
     const clue=q.help?(hint.length===2?'Try '+chain(hint)+(q.spot?'.':'. Review later.'):
-      label(hint[0])+' leaves no double. Change first.') :'';
+      label(hint[0])+(n-bedValue(hint[0])<2?' busts.':' leaves no double or bull.')+' Change first.') :'';
     const pins=reply?reply.pair:q.help?hint:q.answer;
     const overall=opener&&!q.split?`<em>${value} − ${bedValue(opener)} = ${n}</em>`:'';
-    const wrongBed=q.spot&&reply&&!reply.right?' data-wrong="'+(reply.rescue?'last':'setup')+'"':'';
+    const wrongBed=reply&&!reply.right&&(q.spot||reply.decision)?' data-wrong="'+(reply.rescue?'last':'setup')+'"':'';
     const first=q.split&&!q.spot?'':`<div class="fc-rack"${wrongBed}>${opener?'<b>'+opener+'</b>':''}
-        <b>${label(q.answer[0]||'–')}</b><b>${label(q.answer[1]||'–')}</b></div>`;
+        <b>${label(q.answer[0]||'–')}</b><b>${reply?.decision?'No finish':label(q.answer[1]||'–')}</b></div>`;
     const scoreLabel=q.spot?(q.split?'Started on':'After '+opener):opener&&!q.split?'Two left':'You need';
     const slate=`<div class="fc-story">
        <div><small>${scoreLabel}</small><strong>${q.split?value:n}</strong>${overall}${first}</div>
@@ -426,16 +463,20 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     let choices;
     if(reply){
       const keep=q.spot?'Keep '+label(reply.pair[0]):'Keep your first dart';
-      const msg=reply.clean?'Game shot':reply.right?(q.spot&&q.wrongLeave?'Right pair, wrong leave':'In with help'):reply.rescue?keep:'Try this route';
+      const msg=reply.decision?reply.decision.title:reply.clean?'Game shot':reply.right?(q.spot&&q.wrongLeave?'Right pair, wrong leave':'In with help'):reply.rescue?keep:'Try this route';
       const tip=q.spot&&!reply.rescue?leaveTip(n,reply.pair):'';
-      const detail=tip||(!reply.right||q.help?explainPair(n,reply.pair,difficulty(n)).steps[q.spot?1:0]:'');
-      const mark=reply.clean?'Full visit · Without help':q.wrongLeave?'Leave corrected':q.assisted?'With help':'Check the pair';
+      const detail=reply.decision?'':
+        tip||(!reply.right||q.help?explainPair(n,reply.pair,difficulty(n)).steps[q.spot?1:0]:'');
+      const spotted=reply.decision&&!reply.rescue&&!q.assisted;
+      const mark=reply.clean?'Full visit · Without help':q.wrongLeave?'Leave corrected':q.assisted?'With help':
+        spotted?'Right call · Review the pair':'Check the pair';
       choices=`<div class="fc-why" role="status"><h3>${msg}</h3>
-        <p>${reply.text}</p></div>
+        <p>${reply.text}</p>${reply.decision?.contrast?'<p>'+reply.decision.contrast+'</p>':''}</div>
+        ${reply.decision&&!reply.rescue?'<small>Try this pair from '+n+'</small>':''}
         <div class="fc-chain">${points(reply.pair)}</div>
         ${detail?'<p>'+detail+'</p>':''}
-        ${opener&&!q.spot?'<p class="fc-miss">'+singleSlip(n,opener).cue+'</p>':''}
-        <em>${q.spot?(q.i===0&&q.returnNote||mark):reply.clean?'Recalled · '+done()+' / 44':'In your review list'}</em>
+        ${opener&&!q.spot&&!reply.decision?'<p class="fc-miss">'+singleSlip(n,opener).cue+'</p>':''}
+        <em>${q.spot?(q.i===0&&q.returnNote||mark):reply.clean?'Recalled · '+done()+' / 44':spotted?'Right call · Pair on review list':'In your review list'}</em>
         ${go('next',q.i+1===q.cards.length?'Your score ›':'Next call ›')}`;
     }else{
       choices=`<h4>${prompt}</h4>${badMath}
@@ -455,6 +496,13 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     if(!b||b.disabled)return;
     const {fc:id,val}=b.dataset;
     if(id==='chart')return showChart();
+    if(id==='steps'){
+      const steps=body.querySelector('#fc-steps');
+      body.scrollTop=body.scrollHeight;
+      const next=b.classList.contains('pad-focus')?body.querySelector('[data-fc="lesson"]'):steps;
+      next.focus({preventScroll:true});
+      return;
+    }
     if(id==='map')return map();
     if(id==='track'||id==='next-track')return switchTrack(val);
     if(id==='games')return games();
@@ -518,13 +566,17 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     if(id==='help')return askHelp();
     if(id==='split')return sayLeave(+val);
     if(id==='digit'||id==='backspace'){
-      if(id==='backspace')quiz.digits=quiz.digits.slice(0,-1);
-      else if(quiz.digits.length<3)quiz.digits=(quiz.digits==='0'?'':quiz.digits)+val;
+      quiz.digits=entry.edit(quiz.digits,id==='backspace'?'⌫':val,quiz.start,1);
       return call(id==='digit'?'[data-fc="digit"][data-val="'+val+'"]':'[data-fc="backspace"]');
     }
-    if(id==='check')return sayLeave(+quiz.digits);
+    if(id==='check')return entry.ready(quiz.digits,quiz.start,1)?sayLeave(+quiz.digits):call();
     if(id==='ring'){quiz.ring=val;return call('[data-fc="ring"][aria-pressed="true"]');}
-    if(id==='undo'){const ring=quiz.answer[0]?.[0];quiz.answer=[];quiz.ring=['T','D','S'].includes(ring)?ring:'T';return call();}
+    if(id==='undo'){
+      const [first]=quiz.answer,bull=first==='25'||first==='BULL';
+      quiz.answer=[];quiz.ring=bull?'T':first[0];
+      return call(bull?'[data-fc="bull"][data-val="'+first+'"]':'[data-fc="bed"][data-val="'+first.slice(1)+'"]');
+    }
+    if(id==='no-out')return put(null);
     if(id==='bed'||id==='bull')return put(id==='bull'?val:quiz.ring+val);
   },{signal});
   session.root.addEventListener('keydown',e=>{

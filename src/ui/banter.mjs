@@ -1,5 +1,5 @@
-import {pubBook,sceneFor} from '../game/lingo.mjs?v=180';
-import {trevClips,clipEdits,bevRecording} from '../audio/voices.mjs?v=180';
+import {pubBook,sceneFor} from '../game/lingo.mjs?v=183';
+import {trevClips,clipEdits,bevRecording} from '../audio/voices.mjs?v=183';
 // Independent of the coaching bubble. The commentary can never close an
 // exercise, move a button or consume the player's next throw.
 export function createBanter({mastery,cast,audio,coach}){
@@ -71,6 +71,7 @@ export function createBanter({mastery,cast,audio,coach}){
   // Keep the current sentence intact. A later score replaces only the
   // waiting reaction. Menus, replays and stage changes can still stop it.
   function deferWhileSpeaking(task){
+    if(coach.onDuty===false)return false;
     if(!speaking())return false;
     running=true;
     const ticket=++serial;
@@ -95,6 +96,7 @@ export function createBanter({mastery,cast,audio,coach}){
     if(serial===source.ticket)afterSpeech(++serial,0,stop);
   }
   function play(id,{sample=false,allowInGhost=false,checkout=false,current=null,rival=false,reaction=null,bed='',liveVisit=false}={}){
+    if(coach.onDuty===false)return false;
     if((!reaction&&!(id in pubBook))||(!sample && (mastery.data.quietBar||(!allowInGhost&&document.body.classList.contains('in-lobby')))))return false;
     // In a live leg, give the score before the opponent steps up.
     // Bev's reply only follows the full line about the roof.

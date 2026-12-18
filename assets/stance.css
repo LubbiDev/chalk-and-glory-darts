@@ -180,3 +180,97 @@ body:is(.in-lobby,.in-orders)>dialog#stance-guide[open]{visibility:visible!impor
   #stance-guide .st-tips h3{font-size:18px;margin-bottom:2px}
   #stance-guide .st-tips{gap:5px}
 }
+
+/* The practice round lives in this dialog. Save and Trev return with the mat. */
+#stance-guide.st-reading .st-setup{display:none!important}
+#stance-guide .st-lie-row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#stance-guide .st-lie-row #st-answer{min-height:0}
+#stance-guide [data-st=read]{
+  min-height:40px;flex:none;white-space:nowrap;padding:5px 10px;font-size:clamp(15px,1.45vw,20px);
+  color:var(--st-mint);border-color:#9df2cd91;background:#08251f
+}
+#stance-guide .lie-reader{
+  --lie-gap:clamp(9px,2.2dvh,22px);--lie-inner:clamp(10px,2vw,21px);
+  text-align:center;padding-top:var(--lie-gap)
+}
+#stance-guide .lie-score{
+  display:flex;align-items:center;justify-content:center;gap:var(--lie-inner);
+  text-transform:uppercase;letter-spacing:.055em;color:var(--st-gold);
+  font:800 clamp(12px,1.32vw,17px)/1.2 var(--club-text)
+}
+#stance-guide .lie-score span:not([hidden]){display:flex;align-items:center;gap:4px}
+#stance-guide .lie-score i{
+  display:grid;place-items:center;width:1.55em;height:1.55em;background:#041914;color:var(--st-cream);
+  border:1px solid #97d7b551;border-radius:50%;font-style:normal
+}
+#stance-guide .lie-reader h3{
+  justify-content:center;margin:var(--lie-gap) var(--st-pad);font-size:clamp(24px,3vw,42px)
+}
+#stance-guide .lie-windows{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--lie-inner);
+  margin-inline:auto;padding:0 var(--st-pad);max-width:880px
+}
+#stance-guide .lie-windows button{
+  flex-direction:column;gap:8px;padding:clamp(9px,1.85dvh,18px) 5px;
+  font-size:clamp(19px,2.3vw,30px);opacity:1;
+  border:1px solid #94d3be57;background:linear-gradient(160deg,#1e5145,#0d2923 74%);
+  box-shadow:inset 0 0 0 3px #07211d7a,0 5px 16px #0002
+}
+#stance-guide .lie-windows canvas{
+  display:block;aspect-ratio:1;width:min(90%,29dvh,212px);height:auto;margin-bottom:6px;
+  border-radius:50%;box-shadow:0 0 0 2px #0b1514,0 0 0 4px #c6965e,0 6px 12px #0008
+}
+#stance-guide .lie-windows span{
+  font:800 clamp(14px,1.45vw,18px)/1 var(--club-text);color:#ffbf9d;
+  min-height:1em;text-transform:none;letter-spacing:0
+}
+#stance-guide .lie-windows span:empty{visibility:hidden}
+#stance-guide .lie-windows [data-view=open]{background:linear-gradient(160deg,#2b5947,#14332a);border-color:#92f8caa8}
+#stance-guide .lie-windows [data-view=open] span{color:var(--st-mint)}
+#stance-guide .lie-windows [data-picked]{outline:3px solid var(--st-gold);outline-offset:1px}
+#stance-guide .lie-windows :disabled{cursor:default;filter:none;transform:none}
+#stance-guide .lie-reader p{
+  display:grid;align-content:center;color:#e9f3e4;max-width:58ch;padding-inline:var(--st-pad);
+  margin:var(--lie-gap) auto;min-height:2.8em;text-wrap:balance
+}
+#stance-guide .lie-reader footer{justify-content:space-between}
+#stance-guide .lie-reader footer button{flex:0 1 auto;min-width:min(40vw,190px)}
+@media(max-width:480px),(max-height:450px){
+  #stance-guide [data-st=read]{padding-inline:7px;font-size:15px;min-height:36px}
+  #stance-guide .st-lie-row{gap:5px}
+  #stance-guide .lie-reader{--lie-inner:8px}
+  #stance-guide .lie-score{font-size:11px}
+  #stance-guide .lie-windows button{gap:5px;padding:12px 3px 9px}
+  #stance-guide .lie-windows canvas{width:min(85%,27dvh)}
+  #stance-guide .lie-reader p{font-size:14px;min-height:4.05em}
+  #stance-guide .lie-reader footer button{flex:1;min-width:0;min-height:42px}
+}
+@media(orientation:landscape) and (max-height:460px){
+  #stance-guide .lie-reader{--lie-gap:clamp(4px,1.35dvh,8px)}
+  #stance-guide .lie-reader h3{font-size:21px}
+  #stance-guide .lie-windows button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:7px}
+  #stance-guide .lie-windows b{align-self:end}
+  #stance-guide .lie-windows span{align-self:start}
+  #stance-guide .lie-windows canvas{grid-row:1/3;width:min(14vw,26dvh);margin:3px}
+  #stance-guide .lie-reader p{max-width:68ch;min-height:2.56em}
+  #stance-guide .lie-reader footer button{flex:none;min-width:30vw;min-height:36px}
+}
+
+/* Reserve the launch row while preserving the two-column landscape layout. */
+@media(orientation:portrait) and (max-height:710px){
+  #stance-guide:not(.st-coaching) .st-mat{width:min(100%,37.5dvh)}
+  #stance-guide .st-spots button{padding-block:5px}
+}
+#stance-guide .lie-reader[data-step=choose] [data-read=action]{
+  color:var(--st-cream);border-color:#94d3be78;background:linear-gradient(160deg,#1e5145,#0d2923);
+  box-shadow:inset 0 -2px #0002
+}
+#stance-guide .lie-score strong:empty{display:none}
+#stance-guide .lie-score [data-result=now]{border-color:var(--st-gold);box-shadow:inset 0 0 0 2px #082117;background:var(--st-gold)}
+#stance-guide .lie-score [data-result=yes]{background:var(--st-mint);color:#09251f}
+#stance-guide .lie-score [data-result=no]{background:#ffbf9d;color:#391f12}
+#stance-guide .lie-reader[data-step=choose] .lie-windows b{transform:translateY(.4em)}
+@media(orientation:landscape) and (max-height:460px){
+  #stance-guide .lie-reader[data-step=choose] .lie-windows b{transform:none;grid-row:1/3;align-self:center}
+  #stance-guide .lie-windows span:empty{display:none}
+}

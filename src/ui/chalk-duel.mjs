@@ -1,6 +1,7 @@
-import {chalkDuel} from '../game/chalk-duel.mjs?v=180';
-import {BOT_PROFILES} from '../bots.mjs?v=180';
-import {FAMILY_CAST} from './cast.mjs?v=180';
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
+import {chalkDuel} from '../game/chalk-duel.mjs?v=183';
+import {BOT_PROFILES} from '../bots.mjs?v=183';
+import {FAMILY_CAST} from './cast.mjs?v=183';
 
 const stages={
   LEVEL_4:['Level 4','Check what’s left after each visit.'],
@@ -46,6 +47,7 @@ export function openChalkDuel({stage,trigger=document.activeElement,onFinish,onC
   dialog.id='chalk-duel';
   dialog.setAttribute('aria-labelledby','cd-title');
   dialog.setAttribute('aria-describedby','cd-task');
+  const input=scoreEditor();
   let editing=-1,digits='',finish=null;
   const part=(value,s)=>opening?'scored':first&&value===0?'game shot':first&&value===s.start?'no score':'left';
   const mark=(call,s)=>[call.value,part(call.value,s),league?(call.finish?'finish':'bogey'):''].filter(k=>k!=='').join(' ');
@@ -88,12 +90,14 @@ export function openChalkDuel({stage,trigger=document.activeElement,onFinish,onC
       <div class="cd-controls">${extra}${button('back','Back')}${button('post','Call','disabled')}</div>
     </div>`;
   }
+  const editPrompt=()=>league?'Enter the score left and choose Finish or Bogey.':'Enter your correction for '+name(editing)+'.';
   function draw(){
+    input.clear();
     const {sides}=game.pair;
     const ready=!!sides[0].truth,done=game.result(),entry=editing!==-1;
     const waiting=sides.findIndex(s=>!s.answer);
     const n=sides.filter(s=>s.right).length;
-    const guide=entry?(league?'Enter the score left and choose Finish or Bogey.':'Enter your correction for '+name(editing)+'.'):done?
+    const guide=entry?editPrompt():done?
       (done.next?'Practise next · '+done.next:'Six out of six. The chalk’s yours.') :
       ready?['Both slipped past you.','You got one right.','You got both right.'][n]:sides.some(s=>s.answer)?'Now check '+name(waiting)+'’s call.':prompt;
     const summary='aria-describedby="cd-task cd-col-0 cd-col-1"';
@@ -122,7 +126,7 @@ export function openChalkDuel({stage,trigger=document.activeElement,onFinish,onC
     for(const el of dialog.querySelectorAll('[aria-pressed]')){
       el.setAttribute('aria-pressed',String(finish===(el.dataset.duel==='finish')));
     }
-    dialog.querySelector('[data-duel=post]').disabled=!digits||(league&&finish===null);
+    dialog.querySelector('[data-duel=post]').disabled=!digits||!!input.warning||(league&&finish===null);
   }
   function commit(i,call){
     if(!game.submit(i,call))return;
@@ -139,17 +143,24 @@ export function openChalkDuel({stage,trigger=document.activeElement,onFinish,onC
       dialog.querySelector(`[data-player="${i}"] [data-duel=edit]`).focus();
       return;
     }
+    const from=opening?null:game.pair.sides[editing].start;
     if(k==='post'){
+      if(!input.ready(digits,from)){
+        if(input.warning)dialog.querySelector('#cd-task').textContent=input.warning;
+        return;
+      }
       if(digits&&(!league||finish!==null))commit(editing,{value:Number(digits),finish});
       return;
     }
+    if(['clear','zero','bust'].includes(k))input.clear();
     if(k==='clear')digits='';
     else if(k==='finish'||k==='bogey')finish=k==='finish';
-    else if(k==='erase')digits=digits.slice(0,-1);
+    else if(k==='erase')digits=input.edit(digits,'⌫');
     else if(k==='bust')digits=String(game.pair.sides[editing].start);
     else if(k==='zero')digits='0';
-    else if(/^\d$/.test(k)&&digits.length<3)digits=String(Number(digits+k));
+    else if(/^\d$/.test(k))digits=input.edit(digits,k,from);
     else return;
+    dialog.querySelector('#cd-task').textContent=input.warning||editPrompt();
     update();
   }
   for(const type of ['pointerdown','pointerup','click','keydown','keyup']){

@@ -164,3 +164,17 @@
 @container(max-width:225px){
   .board-guide .board-change{padding-inline:1px;gap:3px}
 }
+/* Current choices stay visible when a fitting dialog returns. */
+#recovery-dialog .gear-state{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 7px}
+#recovery-dialog .gear-state h3{margin:0}
+#recovery-dialog .gear-state [data-gear-state]{font:600 13px/1.2 var(--club-text);color:#9ce8c9;text-align:right}
+#recovery-dialog .gear-state .warning{color:#ffb685}
+#recovery-dialog .locker-fit [data-safe]{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) 12px;gap:8px;text-align:left;margin-top:4px;padding:6px 13px;background:linear-gradient(105deg,#253e35,#102722);border-color:#ffe1ad38}
+#recovery-dialog .locker-fit strong{font:700 14px/1.25 var(--club-text);color:#f5d69e;letter-spacing:0;text-transform:none;text-align:right}
+#recovery-dialog .locker-setup i{font:400 23px/1 var(--club-text);justify-self:end;color:#f6d28e}
+#recovery-dialog .locker-setup:hover{border-color:#efc372;background:#22483a}
+#recovery-dialog .gear-choice:has([data-option=grip]) [role=group]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:400px),(max-height:400px){
+  #recovery-dialog .locker-fit [data-safe]{padding:5px 8px;gap:5px;font-size:17px;min-height:44px}
+  #recovery-dialog .locker-fit strong{font-size:13px}
+}

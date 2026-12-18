@@ -1,4 +1,4 @@
-import { buildCroupierSnap } from '../engine.mjs?v=180';
+import { buildCroupierSnap } from '../engine.mjs?v=183';
 
 // In the second shift the marker has to distinguish a checkout from a
 // bogey. Keep the entire range through 179 manual, including near misses.
@@ -23,6 +23,7 @@ export function acceptsEntry(state,expected){
 export function entryGuide(state,columns){
   if(!state.challenge||state.challenge.kind==='chalker'||state.ghostMode||state.numDeltaText)
     return {note:'',call:'CALL',edit:'⌫'};
+  if(state.numIssue)return {note:'',call:'Edit score',edit:'⌫ Edit'};
   const text=state.numInput||'';
   if(!text)return {note:state.autoCall?'Correct answers go straight in':'',call:'CALL',edit:'⌫'};
   const note=text.length>=columns?'Full · Edit or Call':'Edit or Call to submit';

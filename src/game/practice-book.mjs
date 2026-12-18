@@ -1,6 +1,6 @@
 // Short practice games never confer level stars or guess at a player's
 // match ability. Only first decisions go in this personal practice record.
-import { GOLDEN_44 } from '../engine.mjs?v=180';
+import { GOLDEN_44 } from '../engine.mjs?v=183';
 
 const limit = (n, max=99999) => Number.isSafeInteger(n) && n>0 ? Math.min(max,n) : 0;
 const stages = new Set([...Array.from({length:10},(_,i)=>'LEVEL_'+i),'CHALKER_301','CHALKER_501']);

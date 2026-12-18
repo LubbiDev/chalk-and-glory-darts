@@ -1,4 +1,4 @@
-import {validBed} from './drill-session.mjs?v=180';
+import {validBed} from './drill-session.mjs?v=183';
 
 // Shared with Free Throw after it has counted the three actual darts.
 const rewards=[-1,1,3,5];

@@ -1,7 +1,7 @@
 // The box is modelled in the players' coordinates. Wood, enamel and
 // steel share the same geometry batches. Only the chair and pencil move.
-import * as T from '../../vendor/three/three.module.min.mjs?v=180';
-import {sculpt} from './players.mjs?v=180';
+import * as T from '../../vendor/three/three.module.min.mjs?v=183';
+import {sculpt} from './players.mjs?v=183';
 
 const {sin,cos,PI}=Math,vec=(...v)=>new T.Vector3(...v);
 const brass='#d79038',gold='#f8bf58',ebony='#13161c',russet='#55261b';

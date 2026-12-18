@@ -1,8 +1,9 @@
-import {createFoyer} from './foyer.mjs?v=180';
-import {recallPhase} from '../game/transfer.mjs?v=180';
-import {scalps} from '../game/exhibition.mjs?v=180';
-import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=180';
-import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=180';
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
+import {createFoyer} from './foyer.mjs?v=183';
+import {recallPhase} from '../game/transfer.mjs?v=183';
+import {scalps} from '../game/exhibition.mjs?v=183';
+import { dealOrders, startOrder, callOrder, playOrder, orderHint, orderReview } from '../game/orders.mjs?v=183';
+import { bedToXY, parseBedCode, bedValue } from '../engine.mjs?v=183';
 
 const byId = id => document.getElementById(id);
 const button = (action, text, style = '') => '<button class="'+style+'" data-room="'+action+'">'+text+'</button>';
@@ -16,6 +17,7 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
   const photo = lobby.querySelector('[data-room=play] img');
   const cover=createFoyer({lobby,mastery,intervals,portrait,reduce});
   let mode = 'lobby', series, visit, input, sector, hint, busy, won, lost, review, history, ended;
+  const scoreInput=scoreEditor();
   let keyTarget = '', previousFrame = null;
   function frame() {
     const r = boardWindow.getBoundingClientRect();
@@ -61,7 +63,7 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
   }
   function next() {
     reset();
-    input = hint = keyTarget = '';
+    scoreInput.clear();input = hint = keyTarget = '';
     sector = 0;
     busy = true;
     visit = startOrder(series[history.length]);
@@ -98,7 +100,10 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
     }
   }
   function submit() {
-    if (input === '') return;
+    if(!scoreInput.ready(input,visit.deal.start,1)){
+      if(scoreInput.warning)deck.querySelector('.order-instruction p').textContent=scoreInput.warning;
+      return;
+    }
     visit = callOrder(visit, Number(input));
     input = '';
     if (visit.phase === 'count') {
@@ -201,7 +206,7 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
       if (id === 'play') { start(); return; }
       if (!audio.ctx) audio.unlock();
       soundChanged();
-      if (id === 'resume' || id === 'season' || id === 'trophies' || id === 'lingo' || id === 'career' || id === 'match' || id === 'show' || id === 'events') { browse(id); return; }
+      if (id === 'test' || id === 'resume' || id === 'pub' || id === 'season' || id === 'trophies' || id === 'lingo' || id === 'career' || id === 'match' || id === 'show' || id === 'events') { browse(id); return; }
       show('career');
       startCareer(id);
       return;
@@ -213,8 +218,10 @@ export function createMatchroom({ audio, mastery, intervals, portrait, reduce, s
       if (id === 'redo' && ended && missed().length) start(missed());
     } else if (visit.phase === 'count') {
       if (id === 'call') { submit(); return; }
-      if (id === 'delete') input = input.slice(0,-1);
-      else if (/^\d$/.test(id) && input.length < 3) input += id;
+      if(id==='delete'||/^\d$/.test(id)){
+        input=scoreInput.edit(input,id==='delete'?'⌫':id,visit.deal.start,1);
+        deck.querySelector('.order-instruction p').textContent=scoreInput.warning||hint||'Call what’s left. Finish in two darts or Dave scores.';
+      }
       byId('mr-value').textContent = input || '?';
       announce.textContent = input;
     } else if (id === 'hint') cue();

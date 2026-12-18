@@ -51,6 +51,10 @@ body.in-lab:has(#lab-detail[open]) #sight{visibility:hidden}
 #lab-detail footer{margin:14px 0 0;color:var(--jade)}
 .lab-buttons{flex-wrap:wrap;row-gap:10px}
 .lab-buttons button{flex:1}
+#lab-detail:has([data-fit-label]) :is(button,select){min-height:44px}
+#lab-detail .lab-pair{align-items:stretch}
+#lab-detail .lab-pair button{white-space:normal;line-height:1.24;min-width:0}
+#lab-detail .lab-pair [data-fit-label]{display:block;font-size:13px;color:var(--jade);margin-top:4px;font-weight:600}
 body.oche-pulling.in-lab :is(.lab-menu,.lab-acts){opacity:.25;pointer-events:none}
 @media(max-width:780px),(max-height:500px){
  #throw-lab{top:max(4px,env(safe-area-inset-top))}
@@ -94,6 +98,10 @@ body.lab-precise:has(#replay[open]) #optic footer::after{visibility:hidden}
 body.left-handed.phone-landscape.aim-open .hud-top .brand-plate,body.left-handed.phone-landscape.aim-open .hud-top .prompt-plate,body.left-handed.phone-landscape.aim-open .land-mini-slate{grid-column:3}
 body.left-handed.phone-landscape.aim-open .right-stack{grid-column:1;align-items:flex-start}
 body.left-handed.phone-landscape #aim-gauge-panel{right:auto;left:max(8px,env(safe-area-inset-left))}
+/* The practice pad docks at 960px, before the wider desktop layout. */
+@media(min-width:960px) and (max-width:1079px){
+ body.in-lab.left-handed:not(.phone-landscape,[data-split]) #aim-gauge-panel{left:max(10px,env(safe-area-inset-left));right:auto}
+}
 @media(min-width:1080px){
  body.left-handed :is(#aim-gauge-panel,#numpad-panel){left:16px;right:auto;transform:none}
  body.left-handed:is(.aim-open,.numpad-open) #trev-dock{left:auto;right:17px}

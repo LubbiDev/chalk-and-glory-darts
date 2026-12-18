@@ -1,5 +1,5 @@
-import {adjacentPairs,lessonPair,rimPairs} from './rim-lessons.mjs?v=180';
-import {tryOpening} from './treble-bridges.mjs?v=180';
+import {adjacentPairs,lessonPair,rimPairs} from './rim-lessons.mjs?v=183';
+import {tryOpening} from './treble-bridges.mjs?v=183';
 
 // Marks show the example in the explanation. Leave the board clear for
 // questions about impossible pairs and scores that cannot be checked out.

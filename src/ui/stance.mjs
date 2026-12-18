@@ -1,7 +1,9 @@
-import { R_BOARD_EDGE, R_TREBLE_IN, R_TREBLE_OUT } from '../engine.mjs?v=180';
-import { lineOfSight, positionName, SIDE_SLOPE } from '../game/footwork.mjs?v=180';
-import { drawLie } from './optic.mjs?v=180';
-import { TREV_IMG_URI } from './trev-portrait.mjs?v=180';
+import { R_BOARD_EDGE, R_TREBLE_IN, R_TREBLE_OUT } from '../engine.mjs?v=183';
+import { lineOfSight, positionName, SIDE_SLOPE } from '../game/footwork.mjs?v=183';
+import { createLieReader } from './read-lie.mjs?v=183';
+import { stances,readStance,stanceName } from '../game/hold.mjs?v=183';
+import { drawLie } from './optic.mjs?v=183';
+import { TREV_IMG_URI } from './trev-portrait.mjs?v=183';
 
 // The low single from sim/routine-check. Move the eye, never the point
 // or the dart. Both the verdict and the picture use the live Move model.
@@ -39,10 +41,10 @@ function spareFace(){
 
 // The right shoe is drawn toe up. Reflect it for the other foot, then
 // reflect the pair together for a left-handed thrower. Angles illustrate
-// comfortable alternatives and never change an aim or a save.
+// comfortable alternatives. Foot angle is a remembered practice cue.
 const angles=[
   {name:'Side-on',front:[98,-88],back:[229,-63],cue:foot=>'Set your '+foot+' foot along the line. Keep both feet steady.'},
-  {name:'Angled',front:[124,-43],back:[228,-24],cue:foot=>'Start near centre, '+foot+' foot forward. Use both feet for balance.'},
+  {name:'Angled',front:[124,-43],back:[228,-24],cue:foot=>'Lead with your '+foot+' foot. Balance on both feet.'},
   {name:'Square',front:[132,-6],back:[174,-10],cue:()=>'Face the board. Stay balanced through the follow-through.'}
 ];
 const gradient=(name,light,mid,dark,down=false)=>`<linearGradient id="st-${name}" x2="${down?0:1}" y2="${down?1:0}">
@@ -107,7 +109,7 @@ function overhead(left,eye){
     </g>
     <g font-size="29" text-anchor="middle">
       <text x="${left?90:510}" y="246" fill="#a3ffdb">Steady</text>
-      <text x="${left?508:92}" y="137" fill="#ffedc8">Balance</text>
+      <text x="${left?508:92}" y="108" fill="#ffedc8">Balance</text>
     </g>
     <path class="st-ray" stroke="#ffda7e" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
     <g class="st-dot"><circle r="12" stroke="#ffe0a1" stroke-width="2" fill="#081613"/>
@@ -145,7 +147,7 @@ function overhead(left,eye){
   </svg>`;
 }
 
-export function openStance({trigger=document.activeElement,leftHanded=false,homeSide=0,
+export function openStance({trigger=document.activeElement,leftHanded=false,homeSide=0,homePose,
   onSave=()=>{},onPractice=null,board}={}){
   const previous=document.getElementById('stance-guide');
   if(previous?.open)return previous;
@@ -168,10 +170,10 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
   </header>
   <div class="st-panels">
     <section>
-      <h3 class="st-setup">Find a comfortable stance</h3>
+      <h3 class="st-setup">Your foot angle</h3>
       <h3 class="st-example">Same line, different feel</h3>
       ${overhead(leftHanded,eye)}
-      <div class="st-angle st-setup" role="radiogroup" aria-label="Example stance">
+      <div class="st-angle st-setup" role="radiogroup" aria-label="Foot angle to remember">
         ${angles.map(({name},i)=>`<button type="button" role="radio" data-pose="${i}">${name}</button>`).join('')}
       </div>
       <p id="st-shape" class="st-setup" aria-live="polite"></p>
@@ -193,18 +195,19 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
       <p class="st-note"></p>
       <div class="st-spots" role="radiogroup" aria-label="Starting spot on the oche" aria-describedby="st-spot-keys">
         <span class="st-keys" id="st-spot-keys">Use Q and E or the arrow keys to compare the sight of treble 20. Save to set the starting spot for every visit.</span>${sideButtons}</div>
-      <p id="st-answer" aria-live="polite"></p>
+      <div class="st-lie-row"><p id="st-answer" aria-live="polite"></p>
+        <button type="button" data-st="read">Read the lie ›</button></div>
     </section>
   </div>
   <footer class="st-example"><span>Try this at the board. Your saved spot stays put.</span>
     <button type="button" data-st="back">‹ Back to my spot</button></footer>
-  <footer class="st-setup"><span id="st-explain">Use <b>Move</b> in a leg to shift for one visit.</span>
+  <footer class="st-setup"><span id="st-explain" role="status">Save angle &amp; spot. <b>Move</b> shifts one visit.</span>
     <button type="button" data-st="save" aria-describedby="st-where st-explain"></button>
     ${practice?'<button type="button" data-st="practice" aria-describedby="st-where st-explain">Save &amp; practise ›</button>':''}
   </footer>`;
   let side=spots.includes(homeSide)?homeSide:0;
   const face={image:board?.width&&board?.height?board:spareFace()};
-  let lesson=0,pose=1;
+  let lesson=0,pose=stances.indexOf(readStance(homePose));
   const mat=at('.st-mat'),originalDescription=mat.getAttribute('aria-label');
   function turnFoot(turned){
     dialog.classList.toggle('st-turned',turned);
@@ -221,7 +224,9 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
     turnFoot(false);
     at(show?'[data-st=turn]':'[data-st=tips]').focus({preventScroll:true});
   }
+  const reader=createLieReader(dialog,{face,mark,example:low,leftHanded});
   function back(){
+    if(reader.close())return;
     if(dialog.classList.contains('st-coaching'))return tips(false);
     leave();
   }
@@ -233,7 +238,7 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
       const b=at('[data-spot="'+i+'"]');
       b.dataset.view=lineOfSight(darts,mark,i);
       b.querySelector('span').textContent=labels[b.dataset.view];
-      drawLie(b.querySelector('canvas'),face,R_BOARD_EDGE,mark,darts,i);
+      drawLie(b.querySelector('canvas'),face,R_BOARD_EDGE,mark,darts,i,1.55);
     }
   }
   function showFeet(){
@@ -243,7 +248,7 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
     const {front:[fy],back:[by]}=angles[pose];
     at('.st-feet').setAttribute('transform','translate('+dx+' 0)');
     at('[data-arrow=front]').setAttribute('d',`M510 213V202L${(pose===0?417:402)+dx} ${fy+(pose===0?32:54)}`);
-    at('[data-arrow=back]').setAttribute('d',`M92 146V154L${195+dx} ${by-(pose===0?36:47)}`);
+    at('[data-arrow=back]').setAttribute('d',`M92 116V122L${195+dx} ${by-(pose===0?36:47)}`);
     at('.st-ray').setAttribute('d',`M${eye+x} 165L${eye} 23`);
     at('.st-dot').setAttribute('transform',`translate(${eye} 23)`);
     at('.st-eye').setAttribute('transform',`translate(${eye+x} 165)`);
@@ -268,20 +273,36 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
       at('#st-answer').textContent=clear.includes(side)?
         (lesson===3?'Clear between the flights. Stay put.':'Clear. Same target, same throw.'):
         'Gold dot hidden. Try '+(clear.length>1?'either side':positionName(clear[0]).toLowerCase())+'.';
-      at('[data-st=save]').textContent='Save '+positionName(side).toLowerCase();
-      if(practice)at('[data-st=practice]').setAttribute('aria-label','Save & practise from '+positionName(side).toLowerCase());
     }
+    const label=stanceName(stances[pose])+' · '+positionName(side).toLowerCase();
+    const temporary=dialog.dataset.temporary===pose+'-'+side;
+    const describe=(action,text)=>{
+      const b=at('[data-st='+action+']');
+      b.textContent=text;
+      b.setAttribute('aria-label',text.replace(' ›','')+' · '+label+(temporary?' · this session only':''));
+    };
+    describe('save',temporary?'Done':'Save setup');
+    if(practice)describe('practice',temporary?'Practise ›':'Save & practise ›');
     showFeet();
   }
   sight();
-  select('pose',1);
+  select('pose',pose);
   select('spot',side);
   function leave(action){
     if(!dialog.isConnected)return;
+    if(action==='save'||action==='practice'){
+      const choice=pose+'-'+side;
+      if(dialog.dataset.temporary!==choice&&onSave(side,stances[pose])===false){
+        dialog.dataset.temporary=choice;
+        at('#st-explain').textContent='This session only. Check Player locker.';
+        select('spot',side);
+        at('[data-st=close]').setAttribute('aria-label','Close');
+        return;
+      }
+    }
     dialog.close();
     dialog.remove();
     if(trigger?.isConnected)trigger.focus({preventScroll:true});
-    if(action==='save'||action==='practice')onSave(side);
     if(action==='practice')onPractice?.();
   }
   for(const name of ['pointerdown','pointerup','keyup'])dialog.addEventListener(name,e=>e.stopPropagation());
@@ -290,6 +311,7 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
   dialog.addEventListener('click',e=>{
     e.stopPropagation();
     const b=e.target.closest('button');
+    if(b?.dataset.st==='read')return reader.open();
     if(b?.dataset.st==='tips')return tips(true);
     if(b?.dataset.st==='back')return tips(false);
     if(b?.dataset.st==='turn')return turnFoot(!dialog.classList.contains('st-turned'));
@@ -313,7 +335,7 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
     if(e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.repeat&&[' ','Enter'].includes(e.key))return e.preventDefault();
     if(e.key==='Escape'){e.preventDefault();return back();}
-    if(dialog.classList.contains('st-coaching'))return;
+    if(reader.key(e)||dialog.classList.contains('st-coaching'))return;
     const step={q:-1,e:1}[e.key.toLowerCase()];
     if(step){e.preventDefault();return select('spot',Math.max(-1,Math.min(1,side+step)),true);}
     const group=e.target.closest('[role=radiogroup]');
@@ -328,6 +350,6 @@ export function openStance({trigger=document.activeElement,leftHanded=false,home
   });
   document.body.append(dialog);
   dialog.showModal();
-  at('[data-pose="1"]').focus({preventScroll:true});
+  at('[data-pose][aria-checked="true"]').focus({preventScroll:true});
   return dialog;
 }

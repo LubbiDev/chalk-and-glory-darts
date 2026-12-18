@@ -1,5 +1,5 @@
-import { bedValue, parseBedCode, resolve501Dart } from '../engine.mjs?v=180';
-import { canFinish, exampleOut, tryBed } from './academy.mjs?v=180';
+import { bedValue, parseBedCode, resolve501Dart } from '../engine.mjs?v=183';
+import { canFinish, exampleOut, tryBed } from './academy.mjs?v=183';
 
 export const day=86400000;
 export const areas=['Ring values','Visit totals','Subtraction','Bust calls','Miss recovery','Checkouts'];
@@ -32,14 +32,14 @@ const choose=(a,i)=>a[i%a.length];
 const list=a=>a.join(' + ');
 const scores=a=>list(a.map(value))+' = '+a.reduce((s,c)=>s+value(c),0);
 const visit=i=>['T'+n(18-3*i),'S'+n(6+7*i),'D'+n(7+5*i)];
-const number=(title,text,request,expected,explain)=>({title,text,request,type:'number',expected,explain});
+const number=(title,text,request,expected,explain,from=null,darts=3)=>({title,text,request,type:'number',expected,explain,from,darts});
 const out=(start,left,title='Checkouts')=>({
   title,text:start+' left',request:'Choose a route in '+left+' darts or fewer. Finish on a double or bull.',
   type:'route',start,left,explain:'One way is '+exampleOut(start,left).join(' → ')+'.'
 });
 function ring(code){
   const label=({D:'Double',T:'Treble',S:'Single'})[code[0]],score=value(code);
-  return number(areas[0],code,'How many points does this bed score?',score,label+' '+code.slice(1)+' scores '+score+'.');
+  return number(areas[0],code,'How many points does this bed score?',score,label+' '+code.slice(1)+' scores '+score+'.',null,1);
 }
 function add(i){
   const codes=visit(i);
@@ -48,7 +48,7 @@ function add(i){
 function subtract(i){
   const before=241+(i*59)%238;
   const used=visit(i).reduce((s,c)=>s+value(c),0);
-  return number(areas[2],before+' − '+used,'What score is left?',before-used,before+' − '+used+' = '+(before-used)+'.');
+  return number(areas[2],before+' − '+used,'What score is left?',before-used,before+' − '+used+' = '+(before-used)+'.',before);
 }
 function judge(i){
   // The final bed alternates a non-double zero, a score, leaving one, a
@@ -63,12 +63,12 @@ function judge(i){
   for(const code of codes){res=resolve501Dart(rem,start,parseBedCode(code));rem=res.newRem;}
   const reason=res.isBust?(res.rawRem===0?'Zero on a single':res.rawRem===1?'One left':'Over the score')+'. Bust. Restore '+start+'.':
     res.isWin?'A double took the score to zero. Game shot.':start+' − '+codes.map(value).join(' − ')+' = '+rem+'.';
-  return number(areas[3],'On '+start+' · '+codes.join(' → '),'What goes on the slate now? Enter the score left, the starting score for a bust, or 0 for a win.',rem,reason);
+  return number(areas[3],'On '+start+' · '+codes.join(' → '),'What goes on the slate now? Enter the score left, the starting score for a bust, or 0 for a win.',rem,reason,start,codes.length);
 }
 function recovery(i){
   const hit=16-(i*3)%15,rem=choose([56,62,60,64,52,70,58,76,54,68,63,66,57,74,65,72,59],i);
   return number(areas[4],'On '+(rem+hit)+' · S'+hit,'You missed the treble. What is left with two darts in hand?',rem,
-    (rem+hit)+' − '+hit+' = '+rem+'. You could play '+exampleOut(rem,2).join(' → ')+'.');
+    (rem+hit)+' − '+hit+' = '+rem+'. You could play '+exampleOut(rem,2).join(' → ')+'.',rem+hit,1);
 }
 function possible(i,left){
   const pool=left===3?[166,167,168,164,162,163,159,170,165,161,169,160]:[105,107,102,103,109,110,99,100,108,104,106,98];
@@ -80,7 +80,7 @@ function possible(i,left){
 function doubleIn(i){
   const a='T'+n(15+3*i),b='D'+n(16-i),c='S'+n(4+7*i);
   return number('Double In',[a,b,c].join(' → '),'You have yet to open. How many points count?',value(b)+value(c),
-    'Only the opening double and what follows count. '+scores([b,c])+'.');
+    'Only the opening double and what follows count. '+scores([b,c])+'.',null,2);
 }
 export function roundQuestions(i){
   const score=choose([64,71,76,69,83,70,61,84,78,63,77,73,88,87,79,82,81,89,66,85],i);
@@ -98,7 +98,7 @@ export function stationQuestion(id,i){
       if(beds.length===1)return ring(beds[0]);
       const full=beds.length===3;
       return number('Treble totals',list(beds),full?'Call the whole visit.':'How much for both darts?',
-        beds.length*3*rim,scores(beds)+'. '+(full?'Three trebles score nine':'Two trebles score six')+' lots of '+rim+'.');
+        beds.length*3*rim,scores(beds)+'. '+(full?'Three trebles score nine':'Two trebles score six')+' lots of '+rim+'.',null,beds.length);
     }
     case 3: return add(seed);
     case 4: return subtract(seed);

@@ -1,6 +1,6 @@
 // The cabinet consumes confirmed events only. No dependency on a camera,
 // toast, voice line, AI plan, seeded demonstration or local wall clock.
-import { nineDartLine,resolveMatchDart,isPossible3DartVisit,isCheckoutable1Dart,isCheckoutable2Dart,isCheckoutable3Dart } from '../engine.mjs?v=180';
+import { nineDartLine,resolveMatchDart,isPossible3DartVisit,isCheckoutable1Dart,isCheckoutable2Dart,isCheckoutable3Dart } from '../engine.mjs?v=183';
 export const shelves=['Pub tales','At the oche','On the chalk','Bright lights'];
 export const tiers=['Bronze','Silver','Gold','Legend'];
 export const places={academy:'Darts Academy',match:'Match Night',show:'Showtime',club:'Club Nights',career:'Career',orders:'Last Orders',lab:'Throw Lab',board:'Real board',legacy:'Earlier save'};
@@ -35,7 +35,7 @@ const list=[
   ['league',30,2,'Top of the table','Finish first in the pub league.','Someone’s pinched the fixture list for a souvenir.'],
   ['show',21,2,'Curtain call','Beat all eight Showtime guests in their exhibition legs.','The dressing room has fallen strangely quiet.',8],
   ['debut',31,0,'On tour','Complete a Career event, win or lose.','You’ve earned your first line in the almanac.'],
-  ['queue',28,2,'Last at the oche','Win The Queue on the World Tour.','Kev’s taken his coins back. You’re still throwing.'],
+  ['queue',28,2,'Last at the oche','Win The Queue in Pub Challenge.','Kev’s taken his coins back. You’re still throwing.'],
   ['world',29,3,'Champion of the world','Win the World Championship final in Career.','Trev, Bev and Kev have caught the last train to come and see you.'],
 ];
 export const medals=list.map(([id,art,tier,name,task,flavour,goal=1],i)=>({id,art,tier,name,task,flavour,goal,shelf:i>>3}));

@@ -1,14 +1,14 @@
 // Local, short-lived scorecards. Portable files contain the permanent
 // player record only. Never load a leg from another draw into this one.
-import { rivalById, fixture, decider } from './circuit.mjs?v=180';
-import { tourState,tourCalls } from './season.mjs?v=180';
-import { rivalNotes } from './rivalry.mjs?v=180';
-import { reviewVisit } from './film.mjs?v=180';
-import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=180';
-import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=180';
-import { playerKey } from './config.mjs?v=180';
-import { checksum } from './locker.mjs?v=180';
-import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=180';
+import { rivalById, fixture, decider } from './circuit.mjs?v=183';
+import { tourState,tourOrder,tourCalls } from './season.mjs?v=183';
+import { rivalNotes } from './rivalry.mjs?v=183';
+import { reviewVisit } from './film.mjs?v=183';
+import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=183';
+import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=183';
+import { playerKey } from './config.mjs?v=183';
+import { checksum } from './locker.mjs?v=183';
+import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=183';
 
 export const rooms=['season','events','match','show'];
 export const intervalKey=room=>playerKey('chalk_glory_table_v1.'+room);
@@ -73,7 +73,7 @@ export function replyStream(seed,version){
 }
 export function newSeed(rng=Math.random){return Math.floor(rng()*4294967296);}
 export function sameFixture(a,b){
-  return !!a&&!!b&&['edition','kind','id','year','month','index','game','rival','partner','other'].every(k=>a[k]===b[k])&&
+  return !!a&&!!b&&['edition','tourFormat','proFrom','kind','id','year','month','index','game','rival','partner','other'].every(k=>a[k]===b[k])&&
     ['team','opponents'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
 }
 function currentEvent(event,d){
@@ -173,6 +173,13 @@ export function readCard(raw,room,d){
       const live=currentEvent(m.event,d);
       if(!sameFixture(m.event,live)||c.rival!==live.rival||c.game!==live.game||c.match.startScore!==live.from)return null;
       m.event={...live,first:m.event.first===true};
+      // The next leg can have a different difficulty. Keep the interrupted
+      // leg on its original form, including pre-ranking replies.
+      if(live.kind==='tour'){
+        m.event.form=m.form;
+        if(Array.isArray(m.tourOrder))m.tourOrder=tourOrder(tourState(d.tour));
+        else delete m.tourOrder;
+      }else delete m.tourOrder;
     }else if(!['301','301di','501'].includes(c.game)||m.startScore!==(c.game==='501'?501:301))return null;
     // Keep the scoring rhythm of an interrupted leg, including the
     // original marking rules on old cards which predate Tour choices.
@@ -228,26 +235,47 @@ export function encodeCard(state,rival,turn='you',seed=0,now=Date.now(),replyVer
   });
   return checksum(raw)+raw;
 }
+// The calendar keeps the selected competition in tour. Home shows both
+// competitions without changing that selection or persisting a hover.
+export function tourSlot(data,edition){
+  return [data.tour,data.secondTour].find(t=>t?.v===edition);
+}
 export function scorecards(mastery){
-  const key=room=>intervalKey(room==='season'&&mastery.data.tour?.v===3?'season.full':room);
-  function clear(room){
+  const key=(room,edition)=>intervalKey(room==='season'&&edition===3?'season.full':room);
+  function clear(room,edition=mastery.data.tour?.v){
     if(!mastery.journal.current())return;
-    try {localStorage.removeItem(key(room));}catch{/* storage disabled */}
+    try {localStorage.removeItem(key(room,edition));}catch{/* storage disabled */}
   }
-  function retrieve(room){
-    try {return readCard(localStorage.getItem(key(room)),room,mastery.data);}
-    catch{return null;}
+  function retrieve(room,edition=mastery.data.tour?.v){
+    try {
+      const data=mastery.data;
+      const context=room==='season'?{tour:tourSlot(data,edition)}:data;
+      return readCard(localStorage.getItem(key(room,edition)),room,context);
+    }catch{return null;}
+  }
+  function activateTour(edition){
+    const data=mastery.data;
+    if(!mastery.journal.current())return false;
+    if(data.tour?.v===edition)return true;
+    if(data.secondTour?.v!==edition)return false;
+    [data.tour,data.secondTour]=[data.secondTour,data.tour];
+    if(mastery.save())return true;
+    [data.tour,data.secondTour]=[data.secondTour,data.tour];
+    return false;
   }
   function put(state,rival,turn='you',seed=0,replyVersion){
     const m=state.match501;
     if(!m||!mastery.journal.current())return false;
     const room=roomFor(m.event,state.showId);
+    // v2 bookings predate the edition field. Never write their visit to the pro card.
+    const edition=m.event?.edition===3?3:2;
+    if(room==='season'&&mastery.data.tour?.v!==edition)return false;
     const raw=encodeCard(state,rival,turn,seed,Date.now(),replyVersion);
     if(!raw)return false;
-    try{localStorage.setItem(key(room),raw);return true;}
+    try{localStorage.setItem(key(room,edition),raw);return true;}
     catch{return false;}
   }
-  return {get:retrieve,put,clear,reset(){
+  return {get:retrieve,put,clear,activateTour,reset(){
     if(!mastery.journal.current())return;
     for(const room of [...rooms.filter(r=>r!=='season'),'season.full','season']){
       try{localStorage.removeItem(intervalKey(room));}catch{/* storage disabled */}

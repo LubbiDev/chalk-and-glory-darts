@@ -1,6 +1,7 @@
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
 import {
   areas, practiceFor, stations, recallPhase, roundQuestions, stationQuestion, assess, recordAnswer, total
-} from '../game/transfer.mjs?v=180';
+} from '../game/transfer.mjs?v=183';
 
 const btn=(id,title,attrs='')=>`<button type="button" data-test="${id}" ${attrs}>${title}</button>`;
 const main='class="sc-go"';
@@ -53,7 +54,9 @@ export function createChecks({mastery,audio,report,guide}){
         <div class="sc-actions">${btn('begin',go+' ›',main)}${weak>=0?btn('review','Review '+areas[weak]):btn('close','Back')}</div>
       </section>${progress()}</div>`,'overview');
   }
+  const score=scoreEditor();
   function next(){
+    score.clear();
     q=index>=0?stationQuestion(stations[index],c.practice[index]):roundQuestions(c.rounds)[c.answers.length];
     ring='S';entry='';beds=[];last=false;graded=null;stage='active';note='';
     render();
@@ -134,16 +137,20 @@ export function createChecks({mastery,audio,report,guide}){
       if(id.startsWith('option'))submit(Number(id.slice(-1)));
       return;
     }
-    if(id.startsWith('ring')&&q.type==='route'){
+    if(q.type==='number'&&(/^\d$/.test(id)||id==='⌫')){
+      entry=score.edit(entry,id,q.from,q.darts);
+      note=score.warning;
+    }else if(id.startsWith('ring')&&q.type==='route'){
       ring=id.slice(4);if(ring==='25'||ring==='BULL')entry='';
     }else if(/^\d$/.test(id)){
-      if(entry.length<(q.type==='route'?2:3))entry=String(Number(entry+id));
+      if(entry.length<2)entry=String(Number(entry+id));
       if(['25','BULL'].includes(ring))ring='S';
     }else if(id==='⌫'){entry=entry.slice(0,-1);}
     else if(id==='Call'){
       const bull=ring==='25'||ring==='BULL';
       if(q.type==='route'&&!bull&&!(+entry>=1&&+entry<=20))note='Enter 1 to 20, or choose 25 or Bull.';
       else if(!entry&&!bull)note='Enter a score first.';
+      else if(q.type==='number'&&!score.ready(entry,q.from,q.darts))note=score.warning;
       else {submit(q.type==='route'?[...beds,ring+entry]:Number(entry));return;}
     }
     updateInput();

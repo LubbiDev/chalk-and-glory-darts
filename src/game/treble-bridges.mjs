@@ -1,5 +1,5 @@
-import {bedValue, BOGEY_NUMBERS, GOLDEN_44, isCheckoutable2Dart} from '../engine.mjs?v=180';
-import {lessonPair} from './rim-lessons.mjs?v=180';
+import {bedValue, BOGEY_NUMBERS, GOLDEN_44, isCheckoutable2Dart} from '../engine.mjs?v=183';
+import {lessonPair} from './rim-lessons.mjs?v=183';
 
 // Keep each familiar finish together. These are examples for the lesson,
 // never a list of the only openers a player may throw.

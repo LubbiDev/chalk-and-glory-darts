@@ -1,13 +1,13 @@
 // The menu has a stable order. The list is also the allow-list for resuming
 // a scorecard. A save can select a card but can never load another module.
-import {cards as climbs} from './drill-finish.mjs?v=180';
-import {cards as routes} from './drill-routes.mjs?v=180';
-import {cards as doubles} from './drill-doubles.mjs?v=180';
-import {cards as scores} from './drill-scoring.mjs?v=180';
-import {cards as rivals} from './drill-partner.mjs?v=180';
-import {cards as events} from './drill-events.mjs?v=180';
-import {cards as courses} from './drill-courses.mjs?v=180';
-import {cards as grid} from './drill-grid.mjs?v=180';
+import {cards as climbs} from './drill-finish.mjs?v=183';
+import {cards as routes} from './drill-routes.mjs?v=183';
+import {cards as doubles} from './drill-doubles.mjs?v=183';
+import {cards as scores} from './drill-scoring.mjs?v=183';
+import {cards as rivals} from './drill-partner.mjs?v=183';
+import {cards as events} from './drill-events.mjs?v=183';
+import {cards as courses} from './drill-courses.mjs?v=183';
+import {cards as grid} from './drill-grid.mjs?v=183';
 
 export const games=[...climbs,...routes,...courses,...grid,...doubles,...scores,...rivals,...events];
 const index=new Map(games.map(c=>[c.id,c]));

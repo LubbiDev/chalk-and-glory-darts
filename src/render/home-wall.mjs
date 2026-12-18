@@ -1,6 +1,6 @@
 // The spare room. One board unit is 100 mm, measured from the sisal face.
 // Static contact and window light keep this independent of the venue rigs.
-import * as T from '../../vendor/three/three.module.min.mjs?v=180';
+import * as T from '../../vendor/three/three.module.min.mjs?v=183';
 
 const wall=-.40, tau=2*Math.PI;
 const printX=-5.08, printY=.28, printW=2.58, printH=3.58, tilt=.019;

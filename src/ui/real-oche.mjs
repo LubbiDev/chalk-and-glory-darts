@@ -1,7 +1,7 @@
-import { boardHandoff } from '../game/board-handoff.mjs?v=180';
-import { finishVisit, canFinish } from '../game/academy.mjs?v=180';
-import { physicalResults } from '../game/physical.mjs?v=180';
-import { modelPlan } from '../game/route-guide.mjs?v=180';
+import { boardHandoff } from '../game/board-handoff.mjs?v=183';
+import { finishVisit, canFinish } from '../game/academy.mjs?v=183';
+import { physicalResults } from '../game/physical.mjs?v=183';
+import { modelPlan } from '../game/route-guide.mjs?v=183';
 /* ============================================================================
    OCHE LIGHT — "At the Real Board" Live Oche Companion (src/ui/real-oche.mjs)
    Physical dartboard scorer, live per-dart route & miss-rule coach,
@@ -18,12 +18,15 @@ import {
   parseBedCode,
   resolveMatchDart,
   getRealOcheAdvice,
-} from '../engine.mjs?v=180';
+} from '../engine.mjs?v=183';
 import {
   SHORTCUT_EFFICIENCY_PCT,
   getProEvComparison,
-} from '../pro-routes.mjs?v=180';
+} from '../pro-routes.mjs?v=183';
 
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
+
+const visitKeys = scoreEditor();
 const QUICK_VISITS = [26, 41, 45, 60, 81, 85, 100, 140];
 const QUICK_LOOKUPS = [170, 129, 107, 99, 84, 74, 68, 50, 49, 32];
 const DART_NUMS = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
@@ -89,6 +92,7 @@ function pushUndo() {
 }
 
 function resetLeg(startScore = comp.startScore) {
+  visitKeys.clear();
   const s = Math.max(2, Math.min(1001, Math.round(Number(startScore) || 501)));
   comp.startScore = s;
   comp.score = s;
@@ -114,6 +118,7 @@ function setStatus(msg, tone = 'cue') {
 }
 
 function undoLastAction() {
+  visitKeys.clear();
   if(comp.pendingSub){
     comp.pendingSub=null;comp.entryBuf='';
     setStatus('Visit cancelled. Enter the total again.','cue');renderCompanion();return;
@@ -339,6 +344,7 @@ function applyVisitScore(rawVal, dartsUsed) {
     chooser.showModal();
     return;
   }
+  visitKeys.clear();
   stepRealOcheVisit(comp, rawVal, { onBeforeMutate: pushUndo, dartsUsed });
   renderCompanion();
 }
@@ -362,6 +368,33 @@ function commitVisitTotal(val, remAfter) {
     setStatus(`Chalked ${val} → ${remAfter} left.`, 'ok');
   }
   renderCompanion();
+}
+
+// Visit entry and the mental-chalk quiz share one keypad. A visit is capped
+// at 180. In the quiz it is the *change* that is capped. Checkout lookup
+// and custom starting scores have their own keypads and limits.
+function showVisitEntry(){
+  const bar=elBody.querySelector('.roc-entry-bar');
+  if(!bar)return;
+  const quiz=comp.pendingSub;
+  const warning=visitKeys.warning;
+  const lab=bar.querySelector('.roc-entry-lbl');
+  lab.textContent=warning||(quiz?`WHAT’S LEFT (${quiz.before} − ${quiz.scored})?`:'VISIT SCORE · BUST = 0');
+  bar.toggleAttribute('data-refused',!!warning);
+  bar.querySelector('[data-rocsubmit]').disabled=!!warning;
+  bar.querySelector('#roc-entry-num').textContent=comp.entryBuf||'0';
+}
+function typeVisitKey(k){
+  if(k==='CLR'){visitKeys.clear();comp.entryBuf='';}
+  else comp.entryBuf=visitKeys.edit(comp.entryBuf,k,comp.pendingSub?.before??null);
+  showVisitEntry();
+}
+function chalkEntry(){
+  // Never chalk the prefix of a rejected score, even via a hardware key.
+  const text=comp.entryBuf||(comp.pendingSub?'':'0');
+  if(!visitKeys.ready(text,comp.pendingSub?.before??null)){showVisitEntry();return;}
+  if(comp.pendingSub)submitSubQuizAnswer();
+  else applyVisitScore(Number(text));
 }
 
 function submitSubQuizAnswer() {
@@ -704,7 +737,7 @@ function renderCompanion() {
       ? `
         <div class="roc-entry-bar">
           <div class="roc-entry-val ${comp.pendingSub ? 'quiz' : ''}">
-            <span class="roc-entry-lbl">${comp.pendingSub ? `WHAT'S LEFT (${comp.pendingSub.before} − ${comp.pendingSub.scored})?` : 'VISIT SCORE · BUST = 0'}</span>
+            <span class="roc-entry-lbl" role="status" aria-atomic="true"></span>
             <strong id="roc-entry-num">${comp.entryBuf || '0'}</strong>
           </div>
           <button type="button" class="roc-submit-btn" data-rocsubmit="1">${comp.pendingSub ? 'Check ✓' : 'Chalk ✓'}</button>
@@ -782,6 +815,7 @@ function renderCompanion() {
   });
 
   bindBodyHandlers();
+  showVisitEntry();
 }
 
 function chooseOpeningScore(){
@@ -914,6 +948,7 @@ function bindBodyHandlers() {
       setStatus('Finish or undo this visit before changing input.','warn');
       renderCompanion();return;
     }
+    visitKeys.clear();
     switchRealOcheInputMode(comp, b.dataset.rocinput);
     renderCompanion();
   }));
@@ -931,19 +966,10 @@ function bindBodyHandlers() {
   elBody.querySelectorAll('[data-rocpreset]').forEach(b => b.addEventListener('click', () => {
     applyVisitScore(parseInt(b.dataset.rocpreset, 10));
   }));
-  const subBtn = elBody.querySelector('[data-rocsubmit]');
-  if (subBtn) subBtn.addEventListener('click', () => {
-    if (comp.pendingSub) submitSubQuizAnswer();
-    else applyVisitScore(comp.entryBuf === '' ? 0 : parseInt(comp.entryBuf, 10));
-  });
+  elBody.querySelector('[data-rocsubmit]')?.addEventListener('click',chalkEntry);
   elBody.querySelectorAll('[data-rockey]').forEach(b => b.addEventListener('click', e => {
     if (e.detail) elBackdrop.focus({preventScroll:true});
-    const k = b.dataset.rockey;
-    if (k === 'CLR') comp.entryBuf = '';
-    else if (k === '⌫') comp.entryBuf = comp.entryBuf.slice(0, -1);
-    else if (comp.entryBuf.length < (comp.pendingSub?4:3)) comp.entryBuf += k;
-    const out = document.getElementById('roc-entry-num');
-    if (out) out.textContent = comp.entryBuf || '0';
+    typeVisitKey(b.dataset.rockey);
   }));
   elBody.querySelectorAll('[data-rocring]').forEach(b => b.addEventListener('click', () => {
     comp.ringMod = b.dataset.rocring;
@@ -997,7 +1023,7 @@ function handleCompanionKey(e) {
   if ((comp.tab==='lookup'||comp.inputMode==='visit') && /^\d$|^Backspace$/.test(e.key)) {
     elBackdrop.focus({preventScroll:true});
   }
-  if (e.key >= '0' && e.key <= '9') {
+  if (/^\d$/.test(e.key)) {
     e.preventDefault();
     e.stopImmediatePropagation();
     if (comp.tab === 'lookup') {
@@ -1006,9 +1032,7 @@ function handleCompanionKey(e) {
       if (Number.isFinite(val) && val >= 2 && val <= 501) comp.lookupScore = val;
       renderCompanion();
     } else if (comp.inputMode === 'visit') {
-      if (comp.entryBuf.length < (comp.pendingSub?4:3)) comp.entryBuf += e.key;
-      const out = document.getElementById('roc-entry-num');
-      if (out) out.textContent = comp.entryBuf || '0';
+      typeVisitKey(e.key);
     }
     return;
   }
@@ -1021,17 +1045,14 @@ function handleCompanionKey(e) {
       if (Number.isFinite(val) && val >= 2 && val <= 501) comp.lookupScore = val;
       renderCompanion();
     } else if (comp.inputMode === 'visit') {
-      comp.entryBuf = comp.entryBuf.slice(0, -1);
-      const out = document.getElementById('roc-entry-num');
-      if (out) out.textContent = comp.entryBuf || '0';
+      typeVisitKey('⌫');
     }
     return;
   }
   if (e.key === 'Enter' && comp.tab === 'live' && comp.inputMode === 'visit') {
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (comp.pendingSub) submitSubQuizAnswer();
-    else applyVisitScore(comp.entryBuf === '' ? 0 : parseInt(comp.entryBuf, 10));
+    chalkEntry();
   }
 }
 
@@ -1067,10 +1088,15 @@ export function isRealOcheOpen() {
   return Boolean(comp.open);
 }
 
-export function openRealOcheCompanion({ favDouble = 'D20', tab = 'live', onFavDoubleChange = null, onClose = null, record=null,stats=null } = {}) {
+export function openRealOcheCompanion({ favDouble = 'D20', tab = 'live', lookup=null, onFavDoubleChange = null, onClose = null, record=null,stats=null } = {}) {
   if (!ensureDom()) return false;
   comp.favDouble = FAV_DOUBLES.includes(favDouble) ? favDouble : 'D20';
   comp.tab = tab === 'lookup' ? 'lookup' : 'live';
+  if(comp.tab==='lookup'&&Number.isInteger(lookup?.score)&&lookup.score>=2&&lookup.score<=501&&[1,2,3].includes(lookup.darts)){
+    comp.lookupScore=lookup.score;
+    comp.lookupDarts=lookup.darts;
+    comp.lookupBuf='';
+  }
   comp.onFavDoubleChange = onFavDoubleChange;
   comp.onClose = onClose;
   comp.record=record;comp.stats=stats;

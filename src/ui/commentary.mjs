@@ -1,14 +1,15 @@
-import {voices,replyHold,createCallSheet} from '../game/calls.mjs?v=180';
-import {atOche,finishCall,visitCall,bustCall,introduction,onAir,studioExamples,studioVisit,targets,whatIf,reviewMoments} from '../game/commentary.mjs?v=180';
-import {createCommentarySound,articulation,readTime,recordedCalls} from '../audio/broadcast.mjs?v=180';
-import {resultFrame} from './cabinet.mjs?v=180';
-import {createBooth} from '../render/booth.mjs?v=180';
+import {voices,replyHold,createCallSheet} from '../game/calls.mjs?v=183';
+import {postedVisits} from '../game/visit-memory.mjs?v=183';
+import {boothModes,tourOpening,boothBoard,boothOpening,boothDart,majorPressure,boothOutside,boothFinish,rivalCue,atOche,cueStamp,currentCue,visitCall,bustCall,introduction,onAir,studioExamples,studioVisit,targets,whatIf,reviewMoments} from '../game/commentary.mjs?v=183';
+import {createCommentarySound,articulation,readTime,recordedCalls} from '../audio/broadcast.mjs?v=183';
+import {resultFrame} from './cabinet.mjs?v=183';
+import {createBooth} from '../render/booth.mjs?v=183';
 
-const modeNames={stadium:'Tour & club',all:'All matches',captions:'Captions',off:'Off'};
+
 const modeText={
-  stadium:'World Tour and Club Nights. Your two callers leave the Academy to Trev, Bev and Kev.',
-  all:'Hear from Des and Monty in friendlies and competitive matches.',
-  captions:'Follow the action with subtitles in World Tour and Club Nights.',
+  stadium:'World Tour and Club Nights. The booth camera appears when there’s room.',
+  all:'Add friendlies to the coverage. The booth camera appears when there’s room.',
+  captions:'World Tour and Club Nights with the live camera off.',
   off:'No live commentary. Replay analysis stays available.'
 };
 const stopFor=new Set(['miss_check','mark_rival','oche_prep','festival_count']);
@@ -23,7 +24,7 @@ function text(panel,cue){
 }
 const strip=(badge='')=>`<div class="air-strip">${badge}<b class="air-name"></b><q></q></div>`;
 const settings=`<div class="air-settings"><label>Live commentary
-  <select aria-label="Live commentary" data-air-mode>${Object.entries(modeNames).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')}</select></label>
+  <select aria-label="Live commentary" data-air-mode>${Object.entries(boothModes).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')}</select></label>
   <button type="button" data-air="sound"></button></div>`;
 const studio=`<header><div><small>Chalk &amp; Glory Darts</small><h2 id="air-heading">The commentary box</h2></div>
   <button type="button" data-air="close" aria-label="Close commentary">Close ×</button></header>
@@ -58,7 +59,7 @@ const studio=`<header><div><small>Chalk &amp; Glory Darts</small><h2 id="air-hea
 
 // One stage, one sound source and one clock for both the live cutaways
 // and the analyst's desk. Never create a WebGL context per visit.
-export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
+export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit,onLine}){
   const dialog=document.createElement('dialog');
   dialog.id='air-desk';dialog.setAttribute('aria-labelledby','air-heading');
   dialog.innerHTML=studio;
@@ -75,10 +76,17 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
   const sound=createCommentarySound(audio,()=>coach.voiceOn&&(dialog.open||mode()!=='captions'));
   const live=m=>!!m&&onAir(m.event,mode());
   let renderer,ready=false,failed=false,warming=null,sequence=0,scene=null,raf=0;
-  let moments=[],index=0,returnFocus=null,returnDart=null,prior=null,match=null,lastEvent='',lastKey='';
+  let moments=[],index=0,returnFocus=null,returnDart=null,prior=null,match=null,lastKey='';
   const chooseLine=createCallSheet(),results=new WeakMap();
   let lastEnd=-1e5,lastCue=null,region='',underReview=false,ending=null;
-  const remembered=new Map();
+  const remembered=new Map(),visits=postedVisits(boothBoard);
+  let unseenSix=null;
+  let visible=false,firstLook=null,openingDue=true;
+  function notify(cue){
+    if(!cue&&!visible)return;
+    visible=!!cue;
+    try{onLine?.(cue)}catch{/* Optional sound must never interrupt scoring. */}
+  }
   const now=()=>performance.now();
   const still=()=>reducedMotion.matches||mastery.data.stillCamera;
   const small=()=>window.innerWidth<600||window.innerHeight<450;
@@ -106,7 +114,7 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
   // There is time for shader compilation in the tournament lobby. Never
   // pay the first-use cost while a release is in progress.
   function prepare(){
-    if(warming||failed||mode()==='off')return;
+    if(warming||failed||mode()==='off'||mode()==='captions')return;
     if('requestIdleCallback' in window)window.requestIdleCallback(()=>{
       if(!document.hidden&&document.querySelector('#tour-calendar[open],#players-lounge[open],#club-screen[open]'))warm();
     });
@@ -114,7 +122,9 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
   function stop(){
     sequence++;
     cancelAnimationFrame(raf);raf=0;
-    if(scene?.panel===card)lastEnd=now();
+    if(document.hidden)firstLook=null;
+    if(scene?.panel===card&&scene.everShown)lastEnd=now();
+    notify(null);
     sound.stop();scene=null;region='';
     unmount();
     card.hidden=true;
@@ -150,12 +160,16 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
   }
   async function line(a,i){
     const token=++sequence;
-    a.cue=a.list[i];a.i=i;
+    if(a.panel===card){
+      notify(null);
+      card.hidden=true;document.body.removeAttribute('data-on-air');
+    }
+    a.cue=a.list[i];a.i=i;a.shown=false;
     const cue=a.cue;
     a.start=null;a.take=null;a.lastDraw=-1;a.paused=false;
     const take=sound.load(cue.id);
     if(i+1<a.list.length)sound.load(a.list[i+1].id);
-    if(a.panel===card&&!warming&&!failed)warm();
+    if(a.panel===card&&mode()!=='captions'&&!warming&&!failed)warm();
     if(a.panel===dialog){
       play.textContent='Pause';play.disabled=true;
       await warm();
@@ -166,7 +180,8 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
     if(token!==sequence||scene!==a)return;
     if(a.panel===card&&coach.bar?.active){stop();return;}
     a.talk=readTime(cue.line);
-    if(data&&sound.start(data)){a.take=data;a.talk=data.clip.duration;}
+    if(a.panel===card)a.data=data;
+    else if(data&&sound.start(data)){a.take=data;a.talk=data.clip.duration;}
     a.duration=a.talk+(i+1<a.list.length?.11:a.panel===dialog?.25:Math.max(.42,Math.min(2.3,(cue.detail||'').length*.041)));
     if(cue.beat==='reply'&&!still())a.duration=Math.max(a.duration,a.talk+replyHold);
     a.start=now();
@@ -211,7 +226,7 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
     const enabled=audio.enabled&&coach.voiceOn;
     hide(soundButton,!takes);
     soundButton.textContent=enabled?'Mute voices':'Enable voices';
-    title(dialog,'.air-note',modeText[mode()]+(takes&&!enabled?' Voices muted.':''));
+    title(dialog,'.air-note',modeText[mode()]+(!takes?' No recorded commentary voices.':!enabled?' Voices muted.':''));
   }
   let host=null,exercise=null,selectedBed=null;
   function answer(code,inspect=false){
@@ -390,6 +405,11 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
       const stage=document.getElementById('stage-cam').getBoundingClientRect();
       if(portrait){
         left=10;top=stage.top+12;width=w*.42-6;room=stage.height-24;
+      }else if(h<=540){
+        // The short split layout puts the scores below the throwing arm.
+        // Use the vacated name strip above the player, in either stance.
+        const r=score.getBoundingClientRect();
+        left=r.left;top=Math.max(4,h-r.bottom);width=r.width;room=Math.min(80,r.top-top-4);
       }else{
         width=Math.min(366,w*.362);left=document.body.dataset.booth==='left'?12:w-width-12;
         top=h-Math.min(103,.19*h);room=h-top-6;
@@ -412,7 +432,7 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
         room=Math.min(room,(cam?.height?cam.top:h*.626)-top-5);
       }
     }
-    const showImage=ready&&(m.finished?room>=94&&width>340:
+    const showImage=mode()!=='captions'&&ready&&(m.finished?room>=94&&width>340:
       room>=145&&!aim&&!opponent&&(horizontal?width>341:room>=width*9/16+102));
     card.dataset.position=pos;
     card.dataset.shape=horizontal?'row':'column';
@@ -438,14 +458,16 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
     else document.body.removeAttribute('data-on-air');
     if(scene)scene.lastDraw=-1;
   }
-  function deliver(m,cue,context='action'){
+  function deliver(m,cue,context='action',turn,stamp){
     if(!cue||dialog.open||!live(m)||document.hidden)return false;
     const perfect=['perfect','eight','setup','nine','race','awayNine','waitingNine'].includes(cue.id);
     if(coach.bar?.active&&!perfect)return false;
     const t=now(),finish=context==='end',pressure=cue.priority>=6;
-    if(!finish&&lastCue===cue.id&&t-lastEnd<12000)return false;
-    if(!finish&&!pressure&&(scene||t-lastEnd<3200))return false;
-    if(!finish&&(remembered.get(cue.id)||0)>t)return false;
+    if(!finish&&context!=='tour'){
+      if(lastCue===cue.id&&t-lastEnd<12000)return false;
+      if(!pressure&&(scene||t-lastEnd<3200))return false;
+      if((remembered.get(cue.id)||0)>t)return false;
+    }
     if(scene?.panel===card&&scene.list[0]?.priority>cue.priority&&!finish)return false;
     const active=sound.clock()!==null;
     if(perfect){
@@ -455,56 +477,107 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
       coach.cancelExchange?.();
       if(!active&&audio.voiceSrc)audio.stopVoice();
     }else if(!active&&audio.voiceSrc&&coach.voiceOn&&audio.enabled&&!finish)return false;
-    lastCue=cue.id;
-    remembered.set(cue.id,t+(pressure?5500:23000));
-    prior={m,context,thrown:m.dartsThrown,visit:m.visitNum};
-    const lead=chooseLine(cue,finish);
-    if(finish)results.set(m,lead);
+    prior=cueStamp(m,turn,context);
+    const lead=chooseLine(cue,finish,false);
     start(card,lead.reply?[lead,lead.reply]:[lead]);
-    return true;
+    if(scene)scene.ticket={cue,finish,stamp};
+    return !!scene;
+  }
+  function publish(a){
+    if(a.shown)return;
+    a.shown=true;a.everShown=true;a.start=now();
+    if(a.i===0){
+      const {cue,finish,stamp}=a.ticket;
+      chooseLine(cue,finish);
+      lastCue=cue.id;
+      if(cue.id==='perfect')unseenSix=null;
+      remembered.set(cue.id,a.start+(cue.priority>=6?5500:23000));
+      if(stamp)lastKey=stamp;
+      if(prior.context==='tour')openingDue=false;
+      if(finish)results.set(prior.m,a.cue);
+    }
+    if(a.data&&sound.start(a.data)){
+      a.take=a.data;
+      a.duration+=a.take.clip.duration-a.talk;
+      a.talk=a.take.clip.duration;
+    }
+    const {id,speaker,line,beat,detail,priority}=a.cue;
+    notify({id,speaker,line,beat,detail,priority,context:prior.context,duration:a.duration,
+      audible:!!a.take});
+  }
+  function begin(m,options){
+    if(m!==match){
+      if(ending?.m!==m)ending=null;
+      match=m;lastKey='';firstLook=null;openingDue=true;
+      if(scene?.panel===card&&prior?.m!==m)stop();
+    }
+    return visits.begin(m,options);
+  }
+  function reset(){
+    if(scene?.panel===card)stop();
+    ending=null;prior=null;match=null;lastKey='';lastCue=null;lastEnd=-1e5;
+    remembered.clear();visits.reset();firstLook=null;unseenSix=null;
   }
   function frame(m,ch,blocked,aim,flying){
+    if(firstLook&&(blocked||dialog.open||document.hidden||!live(m)||ch?.noPeekFdi))firstLook=null;
+    if(!live(m))openingDue=true;
+    if(unseenSix&&(unseenSix.m!==m||!live(m)||m.dartsThrown!==6||m.finished))unseenSix=null;
     if(dialog.open)return;
     if(!live(m)||blocked||!ch||ch.kind!=='match501'||document.hidden){
       ending=null;
       if(scene)stop();
       return;
     }
-    if(m!==match){
-      if(ending?.m!==m)ending=null;
-      match=m;lastEvent=lastKey='';
-      if(scene&&prior?.m!==m)stop();
-    }
+    if(m!==match)begin(m);
     const rival=!!ch.onOche||!!ch.actor;
-    const sameDart=prior?.m===m&&prior.thrown===m.dartsThrown&&prior.visit===m.visitNum;
-    // The simulation plans the whole reply up front. Only onOche reports
-    // actual impacts. A skip or a change of thrower can replace the turn.
-    const handedOff=ch.onOche?.length||ch.skipping||ch.actor||ch.teamMate||!ch.darts?.length;
-    const marked=sameDart&&prior.context==='marked'&&!handedOff;
-    if(scene&&prior?.context==='marked'&&!marked)stop();
-    // A route or pressure call expires on landing, even if the new
-    // total produces no replacement call and the next dart is ready.
-    if(scene&&prior?.context!=='end'&&!sameDart)stop();
-    if(!m.finished&&(stopFor.has(ch.phase)||scoreFor.has(ch.phase)&&!marked||ch.noPeekFdi)){
+    if(scene&&!currentCue(prior,m,ch))stop();
+    const marked=scene&&prior.context==='marked';
+    const handover=rival&&ch.phase==='chalk_rem'&&ch.replySaved;
+    if(!m.finished&&(stopFor.has(ch.phase)||scoreFor.has(ch.phase)&&!marked&&!handover||ch.noPeekFdi)){
       if(scene)stop();
       return;
     }
+    // Reserve one visible introduction per fixture or switch-on, including
+    // an away start with manual marking. No numbers from unmarked darts.
+    if(openingDue&&!scene&&!m.finished&&!aim&&!flying&&!ch.inFlight&&!ch.skipping&&!ch.visitHold&&
+       ch.phase==='throw'&&!ch.onOche?.length&&!ch.bust&&(rival||!ch.replySaved)){
+      const welcome=tourOpening(m,visits.board(m));
+      if(!welcome)openingDue=false;
+      else deliver(m,welcome,'tour',ch,[rival?'r':'p',m.visitNum,m.dartsThrown,m.awayDarts,ch.darts?.length||0].join('/'));
+    }
     if(m.finished){
+      if(ending&&now()-ending.showAt>4000)ending=null;
       const banner=document.getElementById('levelup-banner').classList.contains('show');
       if(!banner||document.body.classList.contains('hold-finish')){if(scene)stop();return;}
-      if(ending?.m===m&&now()>=ending.showAt){
-        const {cue}=ending;ending=null;
-        deliver(m,cue,'end');
+      if(ending?.m===m&&now()>=ending.showAt&&deliver(m,ending.cue,'end'))ending=null;
+    }else if(!flying&&!ch.inFlight&&!ch.skipping&&!ch.actor&&!ch.teamMate&&!ch.visitHold&&
+             (ch.phase==='throw'||handover)&&(rival?!ch.countAway:!ch.replySaved&&!ch.bust)){
+      const count=(rival?ch.onOche:ch.darts)?.length;
+      const board=visits.board(m);
+      // Observe only the uninterrupted space before the player's first
+      // aim. Never hold play or look at a future release to fit a line.
+      if(!rival&&count===0&&majorPressure(board)){
+        if(firstLook?.turn!==ch||firstLook.visit!==m.visitNum)
+          firstLook={turn:ch,visit:m.visitNum,start:now(),ms:0};
+        if(aim)firstLook.closed=true;
+        if(!firstLook.closed)firstLook.ms=now()-firstLook.start;
       }
-    }else if(!rival&&!flying&&ch.phase==='throw'&&!ch.bust&&ch.darts.length<3){
-      const stamp=[m.visitNum,m.dartsThrown,m.awayDarts,ch.darts.length].join('/');
-      if(stamp!==lastKey){
-        lastKey=stamp;
-        const opener=!lastEvent&&!m.dartsThrown&&!m.awayDarts;
-        lastEvent=stamp;
-        const cue=atOche(m,ch),first=opener&&introduction(m);
-        const take=first&&(!cue||first.priority>=cue.priority)?first:cue;
-        if(take)deliver(m,take);
+      const stamp=[rival?'r':'p',m.visitNum,m.dartsThrown,m.awayDarts,count].join('/');
+      if(count<3&&stamp!==lastKey&&scene?.ticket?.stamp!==stamp){
+        const opening=!count&&!m.dartsThrown&&!m.awayDarts;
+        const first=opening&&m.event?.edition!==3&&(board?boothOpening(m,board,visits.firstFinal(m)):!rival&&introduction(m));
+        const missed=board&&!count&&m.doubleIn&&boothOutside(visits.read(m));
+        let cue=rival?(board&&rivalCue(m,ch)):atOche(m,ch);
+        // Portrait marking can leave no space for the six-dart call.
+        // Use the next clear oche only if it has never reached the screen.
+        if(!cue&&!rival&&!count&&unseenSix&&ch.liveRem===unseenSix.score&&m.playerScore===ch.liveRem)
+          cue=unseenSix.cue;
+        if(board&&cue)cue=boothDart(m,board,rival?1:0,rival?ch.awayLive:ch.liveRem,cue,count);
+        if(cue?.checkPace&&(firstLook?.turn!==ch||firstLook.visit!==m.visitNum||
+           firstLook.ms<1000*readTime(cue.line)))cue=null;
+        const take=missed||(first&&(!cue||first.priority>=cue.priority)?first:cue);
+        if(take)deliver(m,take,rival?'rival':'action',ch,stamp);
+        else lastKey=stamp;
       }
     }
     if(!scene)return;
@@ -513,21 +586,38 @@ export function createCommentary({mastery,audio,coach,reducedMotion,tryVisit}){
     }
     if(scene.start==null)return;
     slot(m,aim&&!m.finished,rival);
+    if(card.hidden){
+      if(scene.shown||m.finished)stop();
+      return;
+    }
+    if(card.getClientRects?.().length===0)return;
+    publish(scene);
     tick(now());
   }
   return {
-    prepare,open,live,frame,stop,throwExample,
+    prepare,open,live,frame,stop,throwExample,begin,post:visits.post,reset,
     // Include the clean landing shot and audio preparation in the same
     // reservation as the call. No one-frame gap for a portrait trophy.
     get holdingResult(){return !!ending||scene?.panel===card&&prior?.context==='end';},
     get showing(){return dialog.open;},
-    scored(m,ch){return deliver(m,visitCall(m,ch),'marked');},
-    bust(m){return deliver(m,bustCall(m),'marked');},
+    scored(m,ch){
+      const cue=visitCall(m,ch);
+      if(majorPressure(visits.board(m))&&['setMiss','matchMiss','high'].includes(cue?.id))return false;
+      const delivered=deliver(m,cue,'marked',ch);
+      if(delivered&&cue.id==='perfect')unseenSix={m,cue,score:m.playerScore};
+      return delivered;
+    },
+    bust(m){
+      if(majorPressure(visits.board(m)))return false;
+      return deliver(m,bustCall(m),'marked');
+    },
     result(m,won,partner,visit){
       // Let the winning dart settle on screen before starting the
       // reaction so that the first half-second is visible and audible.
       stop();
-      ending={m,cue:finishCall(m,won,partner,visit),showAt:now()+(won&&!still()?840:0)};
+      const board=visits.board(m)??boothBoard(m);
+      const cue=boothFinish(m,won,partner,visit,board,visits.read(m));
+      ending={m,cue,showAt:now()+(won&&!still()?840:0)};
     }
   };
 }

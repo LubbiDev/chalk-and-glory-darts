@@ -1,6 +1,7 @@
-import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=180';
-import { bedValue } from '../engine.mjs?v=180';
-import { threeTrebles } from '../game/treble-table.mjs?v=180';
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
+import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=183';
+import { bedValue } from '../engine.mjs?v=183';
+import { threeTrebles } from '../game/treble-table.mjs?v=183';
 
 const labels={visit:'Add a visit',leave:'Subtract',finish:'Check out'};
 // Keep the last operation for the player. A rounded subtraction is useful
@@ -132,6 +133,10 @@ const rate=r=>r.history.length?r.history.filter(Boolean).length+' / '+r.history.
 export function createAcademy(mastery,audio,checks,board,throwFinish){
   const box=document.getElementById('academy');
   let book,card,k,entry,ring,beds,done,feedback,helped,rem,left,last,deck=null;
+  const score=scoreEditor();
+  let scorePrompt='';
+  const bounds=()=>k==='leave'?[card.q[0]]:card.kind==='quad'?[null,3,80*card.q.length]:
+    card.kind==='marks'?[null,3,3*card.q.length]:[null,card.q.length];
   const seen=new WeakMap(),aided=new WeakSet();
   // The skill buttons recreate task wrappers but reuse the open question.
   // Keep separate deck cards independent even if their sums are identical.
@@ -174,7 +179,7 @@ export function createAcademy(mastery,audio,checks,board,throwFinish){
       '<div class="ac-tally">The result stands. '+(card.kind==='marks'?'When both sides close a bed, any surplus is blocked.':card.kind?'These points only count in this event.':'Only the first try counts in My Practice.')+'</div></section>';
   }
   function reset(next,assisted=false){
-    picker=null;proof=null;
+    picker=null;proof=null;score.clear();
     card=next; k=next.k;entry='';beds=[];done=false;feedback='';methodOpen=false;helped=assisted||seen.has(card)||aided.has(aidKey());
     [rem,left]=card.q;
     ring=k==='finish'?startRing(rem,left):'S';
@@ -240,6 +245,7 @@ export function createAcademy(mastery,audio,checks,board,throwFinish){
     const question=route?(done?q[0]+(last?' finish':' to finish'):rem+' left'):card.kind?card.terms.join(' + '):k==='visit'?q.join(' + '):q.join(' − ');
     const blocks=card.blocked?.some(Boolean);
     const request=blocks?'Blocked per dart · '+card.blocked.join(' / ')+'. How many marks count?':ask[card.kind]||(route?'Double or bull · '+left+' dart'+(left===1?'':'s')+' left':k==='visit'?'What was the visit worth?':'What’s left?');
+    scorePrompt=request;
     const h=r.history, slips=h.length-h.filter(Boolean).length;
     const label=card.source==='Recall'?'24-hour recall':card.source;
     const {goal,method}=practiceMethod(card,rem,left);
@@ -263,7 +269,7 @@ export function createAcademy(mastery,audio,checks,board,throwFinish){
     const atHome=showNine&&throwFinish&&!document.querySelector('dialog[open]:not(#academy,#club-screen)');
     box.innerHTML=side+(picker?pickView():proof?proofView():'<section class="ac-test"><small>'+label+' &nbsp; / &nbsp; '+
       (card.warmup?(card.kind==='opening'?'Double in':eventName[card.kind]||labels[k]):card.kind?'Visit '+card.visit+' · '+eventName[card.kind]:labels[k])+'</small>'+
-      '<div class="ac-question" aria-live="polite"><h3>'+question+'</h3><p>'+(done?feedback:request)+'</p></div>'+
+      '<div class="ac-question" aria-live="polite"><h3>'+question+'</h3><p>'+(done?feedback:score.warning||request)+'</p></div>'+
       (done?'<div class="ac-answer">'+(last?'✓ '+(helped?'Worked through':'Unaided'):'One to practise')+
         (showNine?btn('nine','Could it end a nine? ›'):'')+'</div>'+
         (atHome?btn('oche','Try this at the oche <b>'+q[0]+' · '+q[1]+(q[1]===1?' dart':' darts')+' ›</b>'):'')+
@@ -355,16 +361,21 @@ export function createAcademy(mastery,audio,checks,board,throwFinish){
       aided.add(aidKey());
       helped=true;methodOpen=!methodOpen;render();return;
     }
-    if(id.startsWith('ring') && k==='finish'){
+    if(k!=='finish'&&(/^\d$/.test(id)||id==='⌫')){
+      entry=score.edit(entry,id,...bounds());
+      box.querySelector('.ac-question p').textContent=score.warning||scorePrompt;
+    }else if(id.startsWith('ring') && k==='finish'){
       ring=id.slice(4);
       if(['25','BULL'].includes(ring))entry='';
     } else if(id==='⌫')entry=entry.slice(0,-1);
     else if(/^\d$/.test(id)){
-      if(entry.length<(k==='finish'?2:k==='leave'&&card.q[0]>=1000?4:3))entry=String(Number(entry+id));
+      if(entry.length<2)entry=String(Number(entry+id));
       if(!ring || ['25','BULL'].includes(ring))ring='S';
     } else if(id==='Enter'){
       if(k!=='finish'){
-        if(!entry)return;
+        if(!score.ready(entry,...bounds())){
+          box.querySelector('.ac-question p').textContent=score.warning||scorePrompt;return;
+        }
         const correct=card.total??answer(k,card.q);
         const diff=Number(entry)-correct;
         const amount=Math.abs(diff);

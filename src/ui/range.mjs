@@ -1,15 +1,17 @@
-import {openFilmRoom} from './film-room.mjs?v=180';
-import {createCoachRoom} from './coach-room.mjs?v=180';
-import { createHomeBoard } from './home-board.mjs?v=180';
-import { phoneButton } from './practice-phone.mjs?v=180';
-import {warmTargets,warmCue,lessonDart} from '../game/first-visit.mjs?v=180';
-import {firstVisitCard} from './first-visit.mjs?v=180';
-import {boardCard,cycleBoard,rooms} from './venues.mjs?v=180';
-import { finishVisit } from '../game/academy.mjs?v=180';
-import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=180';
-import { showTwentyResult } from './twenty.mjs?v=180';
-import { plotVisit } from './group.mjs?v=180';
-import { rangeReview, rangeStats, rangeExport, withoutSpread, livePracticeCue, practiceReplayCue } from '../game/range.mjs?v=180';
+import {paceNow} from '../game/pace-trial.mjs?v=183';
+import {setupLabels} from '../game/setup-trial.mjs?v=183';
+import {openFilmRoom} from './film-room.mjs?v=183';
+import {createCoachRoom} from './coach-room.mjs?v=183';
+import { createHomeBoard } from './home-board.mjs?v=183';
+import { phoneButton } from './practice-phone.mjs?v=183';
+import {warmTargets,warmCue,lessonDart} from '../game/first-visit.mjs?v=183';
+import {firstVisitCard} from './first-visit.mjs?v=183';
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=183';
+import { finishVisit } from '../game/academy.mjs?v=183';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=183';
+import { showTwentyResult } from './twenty.mjs?v=183';
+import { plotVisit } from './group.mjs?v=183';
+import { rangeReview, rangeStats, rangeExport, withoutSpread, livePracticeCue, practiceReplayCue } from '../game/range.mjs?v=183';
 
 const byId=id=>document.getElementById(id);
 const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;
@@ -20,12 +22,12 @@ const fmt=v=>v.toFixed(1)+' mm';
 
 // A trace lives in this visit. Keeping multiple visits and downloading a
 // session are both explicit actions. Nothing leaves this browser.
-export function createRange({boardLayout,aim,exit,again,replay,guard,change,slates,flick,venue,touch,stance,setGrip,sight,texture,testAtBoard,controls,angles,launchBot,matchDrill}) {
+export function createRange({boardLayout,aim,exit,again,replay,guard,change,slates,flick,venue,touch,stance,setGrip,sight,texture,testAtBoard,controls,angles,launchBot,matchDrill,readSetup}) {
   const root=byId('throw-lab'),panel=byId('lab-detail');
   const find=(q)=>root.querySelector(q);
   let ground='pub',visiting=false;
   let summary=null,plan=null,cancelled=false,visit=null,out=null;
-  let warm=false,slow=false,beginLeg=null;
+  let warm=false,slow=false,beginLeg=null,academyBack=null;
   let rounds=[],shots=[],index=0,log=[],logging=false,spread=true,current='T20',landed=true;
   const targets=[...new Set(beds)].map(b=>`<option value="${b}">${b}</option>`).join('');
   root.innerHTML=`<div class="lab-menu">
@@ -40,7 +42,7 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
     <div class="lab-acts">${button('stance','Set feet','aria-haspopup="dialog" hidden')}${button('trace','Trace','disabled')}${button('warm','Warm-up','hidden')}${button('replay','Replay','disabled')}${button('free','Free aim','hidden')}${button('pace','½ speed','aria-pressed="false" hidden')}${button('again','Re-aim','class="lab-go"')}</div>
   </div>`;
   const moveSlot=find('.lab-acts');
-  let coachLog=[],phone,coach,backToResult=null;
+  let coachLog=[],phone,coach,backToResult=null,pace=null;
   function film(trigger,sample=false){
     if(root.hidden||!landed||!guard())return;
     openFilmRoom({trigger,sample,related:ground==='home'&&phone.canCoach?plan=>{
@@ -53,14 +55,20 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
     document.body.classList.toggle('lab-precise',!spread);
     phone.guide(guide);
   },exercise:plan=>phone.exercise(plan),free:code=>phone.free(code)});
+  function practiceCue(spot){
+    if(!phone.guided)return null;
+    const player=readSetup?.();
+    return phone.guided.cue(player&&{controls:{hold:player.hold,stance:player.stance},
+      hand:player.leftHanded?'left':'right',spot:spot??sight().position,delivery:player.delivery,flick:player.flick,noSpread:!spread});
+  }
   function showCoach(run=null,warning=''){
     if(root.hidden||!landed||!guard()||coach.active)return;
     if(panel.open)panel.close();
     const history=run?(run.progress.length?run.progress:run.original):coachLog;
-    coach.open({history,run,home:ground==='home',warning});
+    coach.open({history,run,home:ground==='home',warning:practiceCue()?.detail||warning});
   }
   phone=createHomeBoard({
-    root,panel,guard,controls,texture,render:label,launch:launchBot,currentAim:()=>current,
+    root,panel,guard,controls,texture,sight,render:label,launch:launchBot,currentAim:()=>current,
     hasCoach:()=>coachLog.some(shot=>!shot.controls.interrupted),onCoach:showCoach,clearCoach:()=>{coachLog=[];},
     prepare(bed,xy,player){
       shots=[];index=0;summary=null;plan=null;cancelled=false;landed=true;
@@ -151,7 +159,12 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
   }
   function label() {
     if(ground==='home'){
-      if(root.classList.contains('home-board'))phone.update({current,cancelled,flick:flick(),touch:touch(),pad:sight().pad,landed});
+      pace=phone.trial?paceNow(phone.trial):null;
+      document.body.classList.toggle('lab-precise',!!pace||!spread);
+      if(root.classList.contains('home-board')){
+        const {pad,position}=sight();
+        phone.update({current,cancelled,flick:flick(),touch:touch(),pad,landed,cue:practiceCue(position)});
+      }
       return;
     }
     const last=shots.at(-1);
@@ -201,11 +214,11 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
     find('[data-lab=stance]').hidden=!canStand;
     find('[data-lab=trace]').hidden=canStand;
     find('[data-lab=trace]').textContent=summary?'Review':'Trace';
-    const pace=warm&&!cancelled&&!summary&&!flick();
-    find('[data-lab=pace]').hidden=!pace;
+    const canSlow=warm&&!cancelled&&!summary&&!flick();
+    find('[data-lab=pace]').hidden=!canSlow;
     find('[data-lab=pace]').setAttribute('aria-pressed',String(slow));
     find('[data-lab=pace]').title=slow?'Return the markers to full speed':'Slow the moving markers in this warm-up';
-    find('[data-lab=again]').hidden=pace;
+    find('[data-lab=again]').hidden=canSlow;
     find('[data-lab=again]').textContent=visit?.series&&summary?nextLabel():out?.done?'Retry '+visit.q[0]:shots.length===3?'New visit':'Re-aim';
     find('[data-lab=aim]').value=current;
     find('.lab-menu label').hidden=!!out?.done||!!visit?.series;
@@ -228,10 +241,11 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
     find('.lab-menu strong').textContent=ground==='home'?'Free Throw':warm?'Warm-up':visit?.series?'Treble 20':'Throw Lab';
     root.classList.toggle('lab-warm',warm);
     find('[data-lab=exit]').classList.toggle('lab-go',!!beginLeg);
-    find('[data-lab=exit]').textContent=backToResult?'‹ Result':beginLeg?'Start leg':visit?.fromCalls?'‹ Calls':visit?.analysis?'‹ Analysis':visit?.booth?'‹ Booth':visit?.tour?'‹ Tour':visit?'‹ Route':visiting?'‹ Room':'‹ Home';
+    find('[data-lab=exit]').textContent=academyBack?'‹ Academy':backToResult?'‹ Result':beginLeg?'Start leg':visit?.fromCalls?'‹ Calls':visit?.analysis?'‹ Analysis':visit?.booth?'‹ Booth':visit?.tour?'‹ Tour':visit?'‹ Route':visiting?'‹ Room':'‹ Home';
   }
   function open(id='pub',fromLocker=false,exercise=null){
     backToResult=null;
+    academyBack=exercise?.academyBack||null;
     slow=false;visiting=fromLocker;warm=!!exercise?.warm;beginLeg=exercise?.beginLeg||null;
     visit=warm?null:exercise;rounds=[];
     const finish=!!visit&&!visit.series;
@@ -247,16 +261,16 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
     document.body.classList.add('in-lab');
   }
   function close(){
-    coach.close();coachLog=[];
+    coach.close();coachLog=[];pace=null;
     if(ground==='home')phone.stop();
     if(panel.open)panel.close();
     slip.hidden=root.hidden=true;document.body.classList.remove('in-lab','lab-precise');
     rounds=[];log=[];shots=[];summary=null;plan=null;logging=false;
-    const back=backToResult||visit?.back,home=ground==='home'?'free':visit?.home;
+    const back=academyBack||backToResult||visit?.back,home=ground==='home'?'free':visit?.home;
     backToResult=null;
     visit=out=null;tally.replaceChildren();
     const launch=beginLeg;
-    beginLeg=null;warm=false;
+    beginLeg=null;academyBack=null;warm=false;
     exit(visiting,back,home,launch);
   }
   function back(){
@@ -290,7 +304,7 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
     if(ground==='home'){
       // A changed target has a new sight line. Keep the chosen point
       // within a bed when grouping or repeating a double.
-      return phone.land(phone.guided?observed:shot,false,shots.length===3?rangeReview(shots):null,reading);
+      return phone.land(phone.trial?{...shot,controls}:phone.guided?observed:shot,false,shots.length===3?rangeReview(shots):null,reading);
     }
     if(visit&&!visit.series){
       out=finishVisit(visit.q,visit.route,shots.map(s=>s.hit),visit.visitStart);
@@ -410,7 +424,19 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       <footer>${stats.hits}/${stats.n} on target · ${stats.line}/${stats.n} before spread · ${fmt(stats.mean)} average error</footer>`;
     show();
   }
+  function showSetup(){
+    const labels=setupLabels(readSetup?.());
+    const hint=panel.querySelector('[data-comparison]');
+    if(hint){
+      const setup=practiceCue()?.setup;
+      hint.hidden=!setup;
+      hint.textContent=setup?'For this set · '+setup:'';
+      label();
+    }
+    for(const item of panel.querySelectorAll('[data-fit-label]'))item.textContent=labels[item.dataset.fitLabel];
+  }
   function settings(){
+    if(ground==='home'&&phone.trial){phone.stats();return;}
     const pad=ground==='home'&&sight().pad;
     const help=pad&&find('[data-home=assist-line]:enabled:not([hidden])');
     const chase=ground==='home'&&phone.canChase?
@@ -421,15 +447,18 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
     panel.innerHTML=`<div class="lab-x"><small>${warm?'Warm-up · three darts':visit?.series?'Practice · 5 visits at T20':'Practice · unlimited visits'}</small>${button('close','Close ×')}</div>
       <h2>${ground==='home'?'Free Throw settings':warm?'Warm-up settings':'Throw Lab'}</h2>
       ${pad?'<div class="lab-buttons">'+actions+'</div>':''}
-      ${ground==='home'?phone.canCoach?'<div class="lab-buttons">'+button('coach',coachLog.length?'Watch my throw · Kev':'Meet your coach · Kev','aria-haspopup="dialog"')+'</div>':'':coachLog.length&&!visit&&!warm?button('coach','Watch my throw · Kev','aria-haspopup="dialog"'):''}
+      ${ground==='home'?phone.canCoach?'<div class="lab-buttons lab-pair">'+button('coach',coachLog.length?'Watch my throw · Kev':'Meet your coach · Kev','aria-haspopup="dialog"')+phoneButton('pick-pace','Compare paces · 12 darts','aria-haspopup="dialog"')+'</div>':'':coachLog.length&&!visit&&!warm?button('coach','Watch my throw · Kev','aria-haspopup="dialog"'):''}
       ${boardLayout?.control||''}
       ${ground==='home'?'':boardCard(ground,true,ground)}
       ${ground==='home'?'<div class="lab-buttons">'+button('practice-spread',spread?'Match spread on':'Spread off','aria-pressed="'+spread+'"')+chase+'</div>':'<p>Try another room with the same darts. Your match venue and scores stay as they are.</p>'}
       <p>${pad?'Use the D-pad to move and ← → to change a rival or standard. A / × selects. B / ○ goes back. Press Menu or Options to reopen a score.':ground==='home'?'Choose any bed on the board or use the target list. Each visit is collected automatically. Pick Games for a drill or an opponent. Tap Scores to mark your own throws.':warm?'Take one dart at each target. Aim for single 20, treble 20 and double 16. Review all three before playing again.':visit?.series?'Throw all 15 darts at treble 20. Use Move to compare views of the red. Open Trace to inspect a dart or Review to see a whole visit. After five visits, compare hits by dart position.':'Choose a bed on the board or use the target list. Throw three darts. Open Trace after a dart or Review after three. Try the suggested targets or choose your own.'}</p>
-      <p>If the flight hides your next target, choose <strong>Move</strong> before drawing. Try either side of the oche or press Q and E. The board stays put.</p>
-      ${ground==='home'&&phone.canCoach?'<div class="lab-buttons">'+button('film','Analyse my footage · Real board','aria-haspopup="dialog"')+'</div>':''}
-      <div class="lab-buttons">${button('footwork','Set your feet','aria-haspopup="dialog"')}${button('real','Find your line · Real board','aria-haspopup="dialog"')}</div>
-      <div class="lab-buttons">${button('grip','My grip','aria-haspopup="dialog"')}${button('lie','Dart angles &amp; markers','aria-haspopup="dialog"')}</div>
+      <h3>My setup · <span data-fit-label="hand"></span></h3>
+      ${ground==='home'&&phone.guided?'<p data-comparison role="status" hidden></p>':''}
+      <div class="lab-buttons lab-pair">${button('footwork','Set your feet<span data-fit-label="feet"></span>','aria-haspopup="dialog"')}${button('grip','My grip<span data-fit-label="grip"></span>','aria-haspopup="dialog"')}</div>
+      <p>Use <strong>Move</strong> or Q and E to see past a flight. Grip changes how the hand holds the dart on screen. Foot angle is a reminder. Neither gives an accuracy bonus.</p>
+      <div class="lab-buttons">${button('lie','Dart angles &amp; markers','aria-haspopup="dialog"')}</div>
+      <h3>With your real board</h3>
+      <div class="lab-buttons lab-pair">${button('real','Test my setup · 18 darts','aria-haspopup="dialog"')}${ground==='home'&&phone.canCoach?button('film','Analyse my footage','aria-haspopup="dialog"'):''}</div>
       <h3>Two ways to throw</h3>
       <div class="lab-buttons">${button('devices','Touch, keys &amp; controller','aria-haspopup="dialog"')}</div>
       <p><strong>Aim</strong> · The thin inner ring is treble. The outer ring is double. Tap a bed or select it by name. The throw is the same for both.</p>
@@ -441,6 +470,7 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       <h3>Local session log</h3>
       <p class="trace-tip">When on, keep up to 150 darts for this session. Includes relative movement, target, projected and actual hit. Leaving the lab clears it. No upload or ranking.</p>
       <div class="lab-buttons">${button('log',logging?'Stop log':'Start log','aria-pressed="'+logging+'"')}${button('export','Export ('+log.length+')',log.length?'':'disabled')}${button('clear','Clear',log.length?'':'disabled')}</div>`;
+    showSetup();
     boardLayout?.sync();
     show();
   }
@@ -475,7 +505,8 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       <div class="lab-buttons">${button('devices','Touch, keys &amp; controller','aria-haspopup="dialog"')}</div>
       ${flick()?'':'<h3>More time to practise</h3><p>Choose <b>½ speed</b> to slow both markers. Follow the dot as it approaches. Press as it enters green. Pull down, then lift as the bar crosses green. You can use either pass. Choose <b>½ speed</b> again for full speed. Only this timed warm-up changes.</p>'}
       <h3>Keep your view clear</h3>
-      <p><b>Set feet</b> saves the spot where you start each visit. <b>Move</b> changes the view for this visit. If you can see the target, stay where you are.</p>
+      <p><b>Set feet</b> remembers your foot angle and starting spot. Moving changes what you can see past a flight. Your foot angle is a reminder for your own board. <b>Move</b> lasts one visit.</p>
+      <p><b>My grip</b> fits your hand to the dart. Your throw still sets the line and height. Try <b>Test my setup</b> at your own board to compare foot angles, barrel positions or finger contact.</p>
       <p>Look for the gold ring you aimed at and the white tip where you landed. Choose any dart for a slow replay.</p>
       ${button('close','Back to the board ›','class="lab-go"')}`;
     show();
@@ -501,11 +532,18 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
     if(id==='stance'){stance(b,warm?null:()=>restart(true));return;}
     if(id==='devices'){b.focus({preventScroll:true});controls();return;}
     if(id==='angle'||id==='angles'||id==='lie'){
-      angles({trigger:b,shots:id==='lie'?[]:shots,index:id==='angle'?index:undefined});return;
+      const guide=angles({trigger:b,shots:id==='lie'?[]:shots,index:id==='angle'?index:undefined});
+      if(id==='lie')guide?.addEventListener('close',showSetup,{once:true});
+      return;
     }
-    if(id==='footwork'){stance(b);return;}
+    if(id==='footwork'){
+      const guide=stance(b);
+      guide?.addEventListener('close',showSetup,{once:true});
+      return;
+    }
     if(id==='grip'){
       setGrip(b,()=>{
+        showSetup();
         const hand=panel.querySelector('[data-lab=hand]');
         if(hand)hand.textContent=change('read')?'Left hand':'Right hand';
       });
@@ -581,6 +619,7 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       phone.watch();
     },
     chase(){if(ground==='home'&&!root.hidden)phone.challenge();},
+    comparePaces(){if(ground==='home'&&!root.hidden)phone.comparePaces();},
     get chaseTarget(){return ground==='home'?phone.chaseTarget:null;},
     browse(id){if(ground==='home'&&!root.hidden)phone.browse(id)},get inspecting(){return panel.open||coach.active||!!byId('throw-film')?.open;},get completed(){return !!summary;},get ground(){return ground;},
     pause(){
@@ -589,10 +628,10 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       find(pending?'[data-home=scores]':'[data-lab=settings]').click();
     },
     cancel(){cancelled=true;label();},fly(){if(ground==='home')phone.released();landed=false;label();},
-    get slow(){return warm&&slow&&!flick();},get warm(){return warm;},get series(){return !!visit?.series;},get active(){return !root.hidden;},get spread(){return spread;},get limit(){return ground==='home'?phone.limit:visit?.q[1]||3;},
+    get slow(){return warm&&slow&&!flick();},get warm(){return warm;},get series(){return !!visit?.series;},get active(){return !root.hidden;},get pace(){return pace;},get spread(){return spread&&!phone.trial;},get limit(){return ground==='home'?phone.limit:visit?.q[1]||3;},
     get pins(){return visit?.pins||[];},
-    get coachAim(){return ground==='home'?phone.guided?.mark:null;},
-    get startingSide(){return ground==='home'?phone.guided?.side:visit?.startingSide;},
+    get coachAim(){return ground==='home'?phone.trial?.aim||phone.guided?.mark:null;},
+    get startingSide(){return ground==='home'?phone.spot??phone.guided?.side:visit?.startingSide;},
     // A resumed home visit keeps the dart number even without saved impact pixels.
     get priorCount(){return ground==='home'&&phone.limit?3-phone.limit:visit?.previous?.length||0;},
     get aiming(){return landed&&(ground==='home'?phone.ready:!out?.done&&shots.length<3);}};

@@ -130,6 +130,9 @@
 #real-oche-backdrop .roc-slate-btns button{background:#001d1669}
 #real-oche-backdrop .roc-slate-btns button:disabled{opacity:.48}
 #real-oche-backdrop .roc-live .roc-entry-val,#real-oche-backdrop .roc-live .roc-submit-btn{padding:8px 12px}
+#real-oche-backdrop .roc-live [data-refused] .roc-entry-val{border-color:#ffb58c;background:#3d211e}
+#real-oche-backdrop .roc-live [data-refused] .roc-entry-lbl{color:#ffd1af;font-size:12px;letter-spacing:0;line-height:1.1}
+#real-oche-backdrop .roc-live .roc-submit-btn:disabled{color:#d3dfdc;background:#293934;border-color:#52665f;cursor:default}
 #real-oche-backdrop .roc-numpad button{background:linear-gradient(155deg,#245948,#10342a);color:#fffde9;font-size:19px;font-weight:700}
 #real-oche-backdrop .roc-presets{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
 #real-oche-backdrop .roc-presets button{min-width:0;padding:3px;height:37px;font-size:14px}
@@ -791,7 +794,7 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 /* Real-board lookup and short, unrecorded visits share the scoring desk. */
 /* Keep the keypad in place while a leading 1 becomes 17 or 170. */
 .roc-lookup{--roc-height:157px}
-.roc-lookup :is(.roc-advice-card,.roc-reading){min-height:var(--roc-height)}
+.roc-lookup :is(.roc-advice-card,.roc-reading){min-height:var(--roc-height);flex-shrink:0}
 .roc-reading{display:grid;align-content:center;gap:8px;padding:9px 12px;border:1px solid #dda24866;border-radius:7px;background:#071c17;font-size:13px;line-height:1.35}
 #real-oche-backdrop .roc-lookup-score-bar{padding:8px 10px;gap:6px;flex-wrap:nowrap}
 #real-oche-backdrop .roc-lookup-pad .roc-quick-chips{display:grid;grid-template-columns:repeat(5,1fr)}
@@ -817,8 +820,11 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
  #real-oche-backdrop .roc-lookup-pad .seg-btn{padding-inline:5px}
  #real-oche-backdrop .roc-run-head strong{font-size:19px}
 }
-@media(max-width:360px){
+@media(max-width:360px), (max-width:665px) and (orientation:landscape){
+ #real-oche-backdrop .roc-lookup .roc-controls-bar{flex-wrap:wrap}
+ #real-oche-backdrop .roc-lookup .roc-controls-bar :is(.seg-group,.seg-btn){flex:auto}
  #real-oche-backdrop .roc-lookup .roc-controls-bar button{padding-inline:3px;font-size:12px}
+ #real-oche-backdrop .roc-lookup-pad .roc-chip{min-width:36px}
 }
 @media(max-height:740px) and (orientation:portrait), (max-height:410px) and (orientation:landscape){
  .roc-lookup{--roc-height:153px}

@@ -1,7 +1,11 @@
-import {boardCard,cycleBoard} from './venues.mjs?v=180';
-import {houseFor} from '../game/houses.mjs?v=180';
-import {maximumFileBytes} from '../game/locker.mjs?v=180';
-import {delivery} from '../game/delivery.mjs?v=180';
+import {boardCard,cycleBoard} from './venues.mjs?v=183';
+import {houseFor} from '../game/houses.mjs?v=183';
+import {maximumFileBytes} from '../game/locker.mjs?v=183';
+import {delivery} from '../game/delivery.mjs?v=183';
+import {readHold,stanceName} from '../game/hold.mjs?v=183';
+import {entryOptions,entryChoice} from '../game/entry.mjs?v=183';
+import {positionName} from '../game/footwork.mjs?v=183';
+import {boothModes} from '../game/commentary.mjs?v=183';
 
 const copy={
   local:'Saved here. To move your player, choose Export save here, then Import save in the new app or browser.',
@@ -25,7 +29,7 @@ const attr = v=>typeof v==='boolean'?String(v):v;
 const dates=n=>new Date(n).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const settings = {
   hand:['leftHanded','Throwing hand',[[false,'Right'],[true,'Left']]],
-  grip:['grip','Grip camera',[['off','Dart only'],['one','Light'],['two','Warm'],['three','Tan'],['four','Brown'],['five','Deep']]],
+  grip:['grip','Hand view',[['off','Dart only'],['one','Light'],['two','Warm'],['three','Tan'],['four','Brown'],['five','Deep']]],
   mode:['aimMode','Throw controls',[['oche','Oche'],['2beat','2-beat'],['3beat','3-beat'],['scatter','Instant']]],
   release:['flick','Oche release',[[false,'Timed lift'],[true,'Flick']]],
   line:['delivery','Flight',[['float','Float'],['classic','Classic'],['drive','Drive']]],
@@ -33,8 +37,8 @@ const settings = {
   pace:['difficulty','Your timing',[['adaptive','Adaptive'],['relaxed','Relaxed'],['league','League'],['pro','Pro']]],
   camera:['stillCamera','Camera',[[false,'Broadcast'],[true,'Still']]],
   guide:['sight','Aim indicator',[[true,'On board'],[false,'Pad only']]],
-  calls:['commentary','Live commentary',[['stadium','Tour & club'],['all','All matches'],['captions','Captions'],['off','Off']]],
-  bar:['quietBar','Match banter',[[false,'On'],[true,'Off']]],
+  calls:['commentary','Booth captions',Object.entries(boothModes)],
+  bar:['quietBar','Pub banter',[[false,'On'],[true,'Off']]],
   room:['venueMood','Venue',[['auto','Auto'],['boozer','Pub'],['sunday','Sunday'],['league','County'],['ally_pally','Arena']]]
 };
 
@@ -92,12 +96,32 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
     finally{clearTimeout(timer);channel?.port1.close();fetching=false;paintPack();}
   }
   const action=(name,text,s='')=>`<button data-safe="${name}" class="${s}">${text}</button>`;
+  const edit=(id,label)=>action(id,`<span>${label}</span><strong></strong><i aria-hidden="true">›</i>`,'locker-setup');
+  function syncSetup(){
+    const d=mastery.data,g=readHold(d.hold);
+    const summary={
+      stance:stanceName(d.stance)+' · '+positionName(d.ocheSide),
+      angles:entryOptions[entryChoice(d.entryStyle)],
+      hold:g.fingers+' fingers · '+g.position
+    };
+    for(const [name,value] of Object.entries(summary)){
+      const row=el.querySelector('[data-safe="'+name+'"] strong');
+      if(row)row.textContent=value;
+    }
+    const badge=el.querySelector('[data-gear-state]');
+    if(badge){
+      const status=mastery.journal.status;
+      badge.textContent=status==='local'?'Saved on this device':flag[status]||'Check your save';
+      badge.classList.toggle('warning',status!=='local');
+    }
+  }
   function sync(){
     const state=mastery.journal.status;
     trigger.classList.toggle('warning',state!=='local');
     badge.hidden=state==='local';
     badge.textContent=flag[state]||'';
     if(el.open && page==='save' && !upload)render();
+    else if(el.open)syncSetup();
   }
   function syncCalls(){
     if(!el.open||page!=='room')return;
@@ -129,15 +153,19 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
     };
     let content;
     if(page==='throw')content=`
+      <section class="locker-fit">
+        <div class="gear-state"><h3>My setup</h3><span role="status" data-gear-state></span></div>
+        ${edit('stance','Set your feet')}
+        ${edit('angles','Dart angles')}
+        ${edit('hold','My grip')}
+      </section>
       ${field('hand')}${field('mode')}
       <p>${phrase[d.aimMode]||phrase.oche}</p>
       ${d.aimMode==='oche'?field('release')+field('line')+'<p>'+delivery(d.delivery).help+'</p>':''}
-      ${action('hold','My grip &nbsp; ›')}
+      ${d.aimMode!=='oche'?'<p>Your stance and hand view apply to Oche throws.</p>':''}
       ${action('devices','Touch, keys &amp; controller &nbsp; ›')}
-      ${d.aimMode==='oche'?action('stance','Set your feet &nbsp; ›'):''}
-      ${action('angles','Dart angles &amp; markers &nbsp; ›')}
       ${field('favourite')}${field('pace')}
-      <p>This sets your aim and the Academy timer. Adaptive adjusts as you play. Choose Rival form before a match to set your opponent’s skill.</p>
+      <p>Adjusts aiming and the Academy timer. Set opponent skill separately with Rival form.</p>
       ${action('form','My stats &nbsp; ›')}`;
     if(page==='room')content=`
       ${field('room')}
@@ -145,9 +173,9 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
         '<p>Auto follows your Academy level or fixture. Preview the boards below without changing your matches.</p>'+boardCard(preview,true):
         boardCard(houseFor(d.venueMood,false),false)}
       ${field('camera')}${field('guide')}${field('grip')}
-      ${action('hold','My grip &nbsp; ›')}
-      <p>With Oche controls your hands appear when there’s room below the board. Still keeps the view steady and shortens walk-ons.</p>
+      <p>Oche shows your hand when there’s room below the board. Still shortens walk-ons.</p>
       ${field('bar')}${field('calls')}
+      <p>Des and Monty call matches in writing. Text only hides the live camera on Tour and Club Nights.</p>
       ${action('box','Visit the commentary box &nbsp; ›')}
       <aside class="locker-board"><b>At a real board?</b><p>Keep score and practise the subtraction on your own throws.</p>
       ${action('board','Use my board &nbsp; ›')}</aside>`;
@@ -175,6 +203,7 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       <article>${content}</article>`;
     if(page==='save'&&!upload)addBetaDetails?.(el.querySelector('.locker-board'));
     paintPack();
+    syncSetup();
   }
   function open(next='throw'){
     upload=null;page=next;serial++;
@@ -232,6 +261,14 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       mastery.data[key]=value;
       change(key,value);
       mastery.save();
+      // Keep controls under the pointer and keep controller focus. Only
+      // these choices change which explanatory rows the tab needs.
+      if(!['mode','release','line','room'].includes(option)){
+        for(const b of el.querySelectorAll('[data-option="'+option+'"]'))
+          b.setAttribute('aria-pressed',String(b===target));
+        syncSetup();
+        return;
+      }
       render();
       el.querySelector('article').scrollTop=top;
       el.querySelector(`[data-option="${option}"][data-index="${index}"]`)?.focus({preventScroll:true});
@@ -244,9 +281,9 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       commentary(el)?.addEventListener('change',syncCalls);
       return;
     }
-    if(safe==='angles'){angles(target,()=>{el.close();tryBoard();});return;}
+    if(safe==='angles'){angles(target,()=>{el.close();tryBoard();})?.addEventListener('close',syncSetup,{once:true});return;}
     if(safe==='devices'){controls();return;}
-    if(safe==='stance'){setFeet(target);return;}
+    if(safe==='stance'){setFeet(target)?.addEventListener('close',syncSetup,{once:true});return;}
     if(safe==='hold'){
       const top=el.querySelector('article').scrollTop;
       setGrip(target,()=>{

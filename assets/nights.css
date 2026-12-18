@@ -213,3 +213,9 @@ body.in-lobby #pub-call,body:has(#drawer-backdrop.open) #pub-call{display:none}
  #club-screen[data-page=events] .ev-debut .cl-caption{font-size:10px}
  #club-screen[data-page=events] .ev-stage p{line-height:1.2;max-width:100%}
 }
+#club-screen .ev-tabs [data-club=pubChallenge]{border-color:#eeca847d;color:#fdd385}
+#club-screen .ev-tabs [data-club=pubChallenge] b{font-size:1.18em;padding-left:.25em}
+@media(max-width:780px){
+  #club-screen .ev-tabs button{flex:1;min-width:0;min-height:44px;white-space:normal;line-height:1.05}
+  #club-screen .ev-tabs [data-club=pubChallenge]{flex:1.22}
+}

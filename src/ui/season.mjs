@@ -1,10 +1,10 @@
-import {headshot} from './portraits.mjs?v=180';
-import {partnerDouble} from './bulletin.mjs?v=180';
-import {createCalendar,formLabels,matchDay} from './campaign.mjs?v=180';
-import {queueScores,calendar,divisions,nextYear,position,rankings,promotion,groupTable,pairsFor,shortRule,tourState,choosePartner} from '../game/season.mjs?v=180';
-import {rivalCount} from '../game/exhibition.mjs?v=180';
-import {rivalById} from '../game/circuit.mjs?v=180';
-import {FORM} from '../bots.mjs?v=180';
+import {headshot} from './portraits.mjs?v=183';
+import {partnerDouble} from './bulletin.mjs?v=183';
+import {createCalendar,formLabels,matchDay} from './campaign.mjs?v=183';
+import {queueScores,calendar,divisions,nextYear,position,rankings,promotion,groupTable,pairsFor,shortRule,tourState,choosePartner} from '../game/season.mjs?v=183';
+import {rivalCount} from '../game/exhibition.mjs?v=183';
+import {rivalById} from '../game/circuit.mjs?v=183';
+import {FORM} from '../bots.mjs?v=183';
 const name=id=>id==='you'?'You':rivalById(id)?.name||'To be decided';
 const short=id=>id==='you'?'You':rivalById(id)?.short||'–';
 const money=n=>'£'+n.toLocaleString('en-GB');
@@ -20,11 +20,11 @@ function tourRules(m){
 function overview(t,s){
   const next=promotion(s,t.division), rank=position(s),champ=s.months.at(-1);
   const change=next===t.division?'Stay on the '+divisions[next]:next>t.division?'Promoted to the '+divisions[next]:'Return to the '+divisions[next];
-  return `<section class="wt-hero"><span class="wt-tag">Year ${t.year} complete &nbsp; / &nbsp; Ranked #${rank}</span>
+  return `<section class="wt-hero"><span class="wt-tag">Pub Challenge · Year ${t.year} complete &nbsp; / &nbsp; Ranked #${rank}</span>
     <h1>${champ.win?'World<br><i>champion</i>':'That’s<br><i>a wrap</i>'}</h1>
     <p>${name(champ.champion)} ${champ.win?'lift':'lifts'} the world trophy. ${change}.</p>
     <p class="wt-hint">${s.stats.you.points} points · ${money(s.stats.you.cash)} prize money · ${s.months.filter(m=>m.win).length} event wins</p>
-    <div class="wt-action">${pick(t.form)}${go('again','Start year '+(t.year+1))}</div><small>Keep your honours and start a new draw.</small></section>`;
+    <div class="wt-action">${pick(t.playForm||t.form)}${go('again','Start year '+(t.year+1))}</div><small>Keep your honours and start a new draw.</small></section>`;
 }
 function months(s,i){
   const m=calendar[i],past=s.months[i],active=i===s.months.length;
@@ -46,8 +46,8 @@ function standings(t,s){
 }
 function history(t,s){
   const rows=t.history.map(h=>`<tr><td>${h.year}</td><td>${name(h.champion)}</td><td>${h.wins}</td><td>${h.rank}</td><td>${h.points}</td><td>${money(h.cash)}</td></tr>`).join('');
-  return `<section class="wt-table"><article><span class="wt-tag">World Tour</span><h2>Honours</h2><p>Your most recent 20 completed seasons. Each new year gets a fresh field and a fresh draw.</p>
-    <strong>Year ${t.year} · ${s.months.filter(m=>m.win).length} event wins</strong><p>${s.months.filter(m=>m.win).map(m=>calendar[m.index].title).join(' · ')||'Win an event to put your name on the honours board.'}</p>${button('choose','Switch tours')}</article>
+  return `<section class="wt-table"><article><span class="wt-tag">Pub Challenge</span><h2>Honours</h2><p>Your most recent 20 completed seasons. Each new year gets a fresh field and a fresh draw.</p>
+    <strong>Year ${t.year} · ${s.months.filter(m=>m.win).length} event wins</strong><p>${s.months.filter(m=>m.win).map(m=>calendar[m.index].title).join(' · ')||'Win an event to put your name on the honours board.'}</p></article>
     ${rows?`<table><thead><tr><th>Yr</th><th>Champion</th><th>Events won</th><th>Rank</th><th>Pts</th><th>Purse</th></tr></thead><tbody>${rows}</tbody></table>`:`<div class="wt-empty">${button('calendar','See this season')}</div>`}</section>`;
 }
 function partnerPage(s){
@@ -89,12 +89,15 @@ export function createTour({mastery,audio,launch,players,practice,drill,tryVisit
   const full=createCalendar({screen,mastery,audio,launch,players,practice,drill,tryVisit,refresh,leave,saved,resume,clearSave,
     shortTour(){open(back);}
   });
+  const slot=v=>[mastery.data.tour,mastery.data.secondTour].find(t=>t?.v===v);
   function refresh(){
-    const target=document.getElementById('tour-save'),t=mastery.data.tour;
-    const state=tourState(t);
-    const month=state?.active?.event;
-    target.textContent=t?'Year '+t.year+' · '+(month?.date||month?.month||'Complete'):'Full or short tour';
-    onChange?.(state?.next);
+    for(const [id,v,empty] of [['tour-save',3,'51 dates · 5 divisions'],['pub-challenge-save',2,'12 monthly events']]){
+      const target=document.getElementById(id),t=slot(v);
+      if(!target)continue;
+      const month=tourState(t)?.active?.event;
+      target.textContent=t?'Year '+t.year+' · '+(month?.date||month?.month||'Complete'):empty;
+    }
+    onChange?.(tourState(mastery.data.tour)?.next);
   }
   function render(){
     const t=mastery.data.tour,s=tourState(t);
@@ -106,8 +109,8 @@ export function createTour({mastery,audio,launch,players,practice,drill,tryVisit
     screen.dataset.scene=front?'poster':s.next?.mood||'league';
     screen.innerHTML=`<header>${button('back',page==='home'&&!back?'‹ &nbsp; Home':'‹ &nbsp; Back')}
     ${t?`<nav aria-label="Career">${Object.entries({home:s.next?'Next up':'Year end',calendar:'Calendar',table:'Standings',archive:'Honours',players:'Players'}).map(([id,label])=>button(id,label,'',page===id)).join('')}</nav>
-    <div class="wt-position"><b>${s.months.length?'#'+position(s):'–'}</b><div>Year ${t.year} · ${t.form}<small>${s.stats.you.points} pts · ${money(s.stats.you.cash)}</small></div></div>`:button('players','Meet the '+rivalCount+' players ›')}</header>
-    ${page==='partner'?partnerPage(s):page==='calendar'?months(s,selected):page==='table'?standings(t,s):page==='archive'?history(t,s):page==='draw'?drawPage(s,selected):s.next?matchDay(s,!!pending):overview(t,s)}
+    <div class="wt-position"><b>${s.months.length?'#'+position(s):'–'}</b><div>Year ${t.year} · <span data-tour-form>${t.playForm||t.form}</span><small>${s.stats.you.points} pts · ${money(s.stats.you.cash)}</small></div></div>`:button('players','Meet the '+rivalCount+' players ›')}</header>
+    ${page==='partner'?partnerPage(s):page==='calendar'?months(s,selected):page==='table'?standings(t,s):page==='archive'?history(t,s):page==='draw'?drawPage(s,selected):s.next?matchDay(s,pending):overview(t,s)}
     ${page==='home'&&!front?`<footer aria-label="Season calendar">${streak(s)}</footer>`:''}`;
     const current=focus&&screen.querySelector('[data-world="'+focus+'"]');
     (current||screen.querySelector('.wt-go')||screen.querySelector('button'))?.focus({preventScroll:true});
@@ -119,6 +122,20 @@ export function createTour({mastery,audio,launch,players,practice,drill,tryVisit
     if(mastery.data.tour?.v!==2)return full.begin(page,!!back);
     render();screen.scrollTop=0;
   }
+  // A menu entry chooses its own edition. Returning from the oche keeps
+  // the active slot instead. Both editions have separate interval cards.
+  function enter(v,onBack,tab){
+    const data=mastery.data;
+    if(data.tour?.v===v)return open(onBack,tab);
+    if(data.secondTour?.v===v){
+      [data.tour,data.secondTour]=[data.secondTour,data.tour];
+      mastery.save();refresh();
+      return open(onBack,tab);
+    }
+    back=onBack;
+    if(!screen.open)screen.showModal();
+    full.begin('choose',!!back,v);
+  }
   function leave(){
     screen.close();
     const fn=back;back=null;fn?.();
@@ -129,11 +146,10 @@ export function createTour({mastery,audio,launch,players,practice,drill,tryVisit
     if(!action)return;
     if(action==='commentary')return commentary(screen);
     if(screen.dataset.scene==='world')return full.handle(action);
-    if(action==='choose')return full.begin('choose',!!back,true);
     const t=mastery.data.tour;
     const s=tourState(t);
     if(action==='players'||action==='opponent'){
-      players(s?.next?.rival||'rory',t?.form);
+      players(s?.next?.rival||'rory',t?.playForm||t?.form);
       return;
     }
     if(action==='back'){
@@ -165,5 +181,5 @@ export function createTour({mastery,audio,launch,players,practice,drill,tryVisit
     if(!action.includes('-'))screen.scrollTop=0;
   });
   refresh();
-  return {open,refresh,get visible(){return screen.open;}};
+  return {open,openWorld:(...args)=>enter(3,...args),openPub:(...args)=>enter(2,...args),refresh,get visible(){return screen.open;}};
 }

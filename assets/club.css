@@ -74,7 +74,7 @@
 .cl-poster span{position:absolute;left:50%;top:0;transform:translateX(-50%) skewX(-9deg);color:transparent;-webkit-text-stroke:1px #ffefc46b;font-size:min(14vw,20vh);text-shadow:none;margin:0}
 .cl-slash{position:absolute;inset:5% 24% 0;transform:skewX(-18deg);background:linear-gradient(0deg,#790f1bd9,#c43534a8);border-inline:3px solid #f2b565}
 .cl-slash:before{content:'';position:absolute;inset:0 -11%;border-inline:8px solid #bd3834bd}
-#club-screen[data-page=walk]{display:grid;place-items:center;grid-template-rows:1fr}
+#club-screen[data-page=walk]{place-items:center;grid-template-rows:1fr}
 .cl-walk{width:min(1020px,100%);flex-direction:column;text-align:center;gap:2.5vh}
 .cl-walk .cl-caption{font-size:clamp(13px,1.45vw,23px);text-shadow:1px 2px 5px #000}
 .cl-face{width:100%;gap:1vw}
@@ -652,3 +652,29 @@ dialog.mc-report{
   #club-screen .cl-stop small{font-size:9px;letter-spacing:.015em}
   #club-screen .cl-stop strong{font-size:14px}
 }
+
+/* First lessons keep the optional throwing practice and test together. */
+#club-screen .cl-begin{gap:5px;max-width:100%}
+#club-screen .cl-begin .cl-guide{padding-inline:6px;min-height:42px}
+#club-screen .cl-begin [data-club=test]{background:#43351e;border:1px solid #b09052;border-radius:4px}
+@media(max-width:440px){
+  #club-screen .cl-detail.has-mini .cl-begin .cl-guide{white-space:normal;flex-shrink:1;text-wrap:balance;padding-inline:4px}
+}
+.cl-check{width:min(500px,94vw);max-height:96dvh;box-sizing:border-box;background:linear-gradient(125deg,#11392f,#081916);color:#fff7df;border:1px solid #917747;padding:clamp(14px,4vw,28px);border-radius:10px;font:600 16px/1.38 var(--club-text);margin:auto}
+.cl-check::backdrop{background:#010d0cce}
+.cl-check header,.cl-check div{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.cl-check header{font-size:14px;color:#ffdb8d}
+.cl-check h2{font:400 clamp(26px,6vw,36px)/1.16 Anton,Impact,sans-serif;outline:none;margin:18px 0 9px}
+.cl-check p{margin:0 0 18px;color:#d5eae1}
+.cl-check button{touch-action:manipulation;min-height:46px;padding:6px 10px;flex:1;cursor:pointer;background:#183f34;color:#fff8dc;border:1px solid #91bca5;border-radius:4px;font:700 19px/1.1 var(--club-face)}
+.cl-check button:focus-visible{outline:3px solid #8ff1ca;outline-offset:2px}
+.cl-check div button{font-size:30px;min-height:58px}
+.cl-check header button{flex:none;background:none;border:none;color:#aff1d6;font-size:16px}
+.cl-check>button{width:100%;display:block;margin-top:8px}
+.cl-check [data-placement=start]{background:var(--club-metal);color:#172020}
+@media(max-height:420px){
+ .cl-check{padding-block:5px 10px}
+ .cl-check h2{font-size:24px;margin:4px 0}
+ .cl-check p{font-size:14px;margin-bottom:6px}
+}
+body:is(.in-lobby,.in-orders)>dialog#academy-placement[open]{visibility:visible!important;pointer-events:auto!important}

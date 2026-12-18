@@ -1,18 +1,18 @@
-import { sanitiseProgress } from './finish-progress.mjs?v=180';
-import { entryChoice } from './entry.mjs?v=180';
-import { readTour,tourCalls } from './season.mjs?v=180';
-import { cabinet } from './trophies.mjs?v=180';
-import { readSayings } from './lingo.mjs?v=180';
-import { readLedger } from './circuit.mjs?v=180';
-import { physicalStats } from './physical.mjs?v=180';
-import { readHold } from './hold.mjs?v=180';
-import { readChecks } from './transfer.mjs?v=180';
-import { readPracticeBook } from './practice-book.mjs?v=180';
-import { notebook } from './academy.mjs?v=180';
-import { FORM } from '../bots.mjs?v=180';
-import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=180';
-import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=180';
-import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=180';
+import { sanitiseProgress } from './finish-progress.mjs?v=183';
+import { entryChoice } from './entry.mjs?v=183';
+import { readTour,tourCalls } from './season.mjs?v=183';
+import { cabinet } from './trophies.mjs?v=183';
+import { readSayings } from './lingo.mjs?v=183';
+import { readLedger } from './circuit.mjs?v=183';
+import { physicalStats } from './physical.mjs?v=183';
+import { readHold,readStance } from './hold.mjs?v=183';
+import { readChecks } from './transfer.mjs?v=183';
+import { readPracticeBook } from './practice-book.mjs?v=183';
+import { notebook } from './academy.mjs?v=183';
+import { FORM } from '../bots.mjs?v=183';
+import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=183';
+import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=183';
+import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=183';
 
 const _masteryHooks = { onReset: null };
 export function bindMasteryHooks(hooks = {}) {
@@ -107,8 +107,8 @@ export class MasteryEngine {
       xp: 0, difficulty: 'adaptive', welcomed: false, promotedStages: {}, migratedL10: true,
       levelPips: {}, levelStars: {}, level6Stamps: {}, stageStamps: {}, seenL2TrebleSlate: false, seenL1HalvingIntro: false, seenIntros: {}, seenLessons: {}, seenMenuTour: false, adaptive: {},
       adaptiveAim: { ...DEFAULT_ADAPTIVE_AIM }, aimMode: 'oche', migratedOcheAim: true,
-      autoCall: true, dartSet: 'pub_brass', matchFinishThrow: false, venueMood: 'auto',
-      leftHanded: false, grip:'two', hold:readHold(), ocheSide:0,
+      autoCall: true, hintMode:'auto', dartSet: 'pub_brass', matchFinishThrow: false, venueMood: 'auto',
+      leftHanded: false, grip:'two', hold:readHold(), ocheSide:0, stance:readStance(),
       metKev: false, metBev: false, bevFinishingIntroDone: false,
       careerMode: 'progressive', placementDone: false, placedStage: null, placedLevels: {}, unlockedMaxIdx: 0,
       routingMode: 'shortcuts', proSkillTier: 'county',
@@ -146,6 +146,7 @@ export class MasteryEngine {
           ledger:readLedger(parsed.ledger), tour:readTour(parsed.tour), secondTour:readTour(parsed.secondTour), cabinet:cabinet(parsed.cabinet,parsed), sayings:readSayings(parsed.sayings), readExtras:parsed.readExtras===true, quietBar:parsed.quietBar===true,
           rivalForm:Object.hasOwn(FORM,parsed.rivalForm)?parsed.rivalForm:'league',
           sight:parsed.sight!==false,
+          hintMode:['auto','always','blind'].includes(parsed.hintMode)?parsed.hintMode:'auto',
           stillCamera:parsed.stillCamera===true,
           exhibition: parsed.exhibition && typeof parsed.exhibition==='object' ? parsed.exhibition : {},
           flick: parsed.flick === true,
@@ -161,6 +162,7 @@ export class MasteryEngine {
           proSkillTier: ['pub', 'county', 'pro'].includes(parsed.proSkillTier) ? parsed.proSkillTier : 'county',
           leftHanded: !!parsed.leftHanded, hold:readHold(parsed.hold),
           ocheSide: parsed.ocheSide===1||parsed.ocheSide===-1?parsed.ocheSide:0,
+          stance: readStance(parsed.stance),
           grip:['off','one','two','three','four','five'].includes(parsed.grip)?parsed.grip:'two',
           seen3BeatClinic: !!parsed.seen3BeatClinic,
           seenOcheClinic: !!parsed.seenOcheClinic,
@@ -283,7 +285,8 @@ export class MasteryEngine {
       levelPips: {}, levelStars: {}, level6Stamps: {}, stageStamps: {}, seenL2TrebleSlate: false, seenL1HalvingIntro: false, seenIntros: {}, seenLessons: {}, seenMenuTour: false, adaptive: {},
       adaptiveAim: { ...DEFAULT_ADAPTIVE_AIM }, aimMode: this.data.aimMode || '2beat',
       leftHanded: !!this.data.leftHanded, grip:this.data.grip||'two', hold:readHold(this.data.hold), ocheSide:this.data.ocheSide||0,
-      autoCall: this.data.autoCall !== false, dartSet: 'pub_brass', matchFinishThrow: false,
+      stance:readStance(this.data.stance),
+      autoCall: this.data.autoCall !== false, hintMode:this.data.hintMode||'auto', dartSet: 'pub_brass', matchFinishThrow: false,
       metKev: false, metBev: false, bevFinishingIntroDone: false,
       careerMode: 'progressive', placementDone: false, placedStage: null, placedLevels: {}, unlockedMaxIdx: 0, migratedProgressiveV1: true,
       seen3BeatClinic: false, seenDesirableDiffTip: false,
@@ -422,7 +425,8 @@ export class MasteryEngine {
     const spec = EXTRA_CHALLENGES.find(c => c.id === challengeId);
     if (!spec) return false;
     if (this.isFreeRoam()) return true;
-    return this.getStars(spec.unlockStage) >= (spec.unlockStars || 1);
+    return this.getStars(spec.unlockStage) >= (spec.unlockStars || 1) ||
+      ((spec.unlockStars || 1) === 1 && this.isStagePlaced(spec.unlockStage));
   }
   getChallengeBest(challengeId) {
     const r = this.ensureRecords();
@@ -649,8 +653,8 @@ export class MasteryEngine {
           this.data.unlockedMaxIdx = Math.max(this.data.unlockedMaxIdx || 0, nextIdx);
         }
       }
-      // If they upgraded a previously Placed level via real Trial (>= 2★), clear the Placed tag
-      if (stars >= 2 && this.data.placedLevels && this.data.placedLevels[lvlId]) {
+      // A real trial replaces a placement marker, even on a one-star pass.
+      if (this.data.placedLevels && this.data.placedLevels[lvlId]) {
         delete this.data.placedLevels[lvlId];
       }
     }
@@ -709,7 +713,7 @@ export class MasteryEngine {
     if (CAREER_CHALKER_SHIFTS[stageId]) return this.isChalkerShiftUnlocked(stageId);
     if (stageId === 'LEVEL_9') {
       // Tiered Pub Circuit: Match Night Tier 1 (301 vs Big Dave) unlocks right after clearing Level 4 or Chalker Shift I!
-      return this.getStars('LEVEL_4') >= 1 || this.getStars('CHALKER_301') >= 1 || (this.data.unlockedMaxIdx || 0) >= 9;
+      return this.getStars('LEVEL_4') >= 1 || this.isStagePlaced('LEVEL_4') || this.getStars('CHALKER_301') >= 1 || (this.data.unlockedMaxIdx || 0) >= 9;
     }
     if (stageId === 'LEVEL_5') {
       // Progressive Career: Chalker Shift I (301) is the Chapter 2 capstone right before Level 5 (legacy saves with L5 activity stay unlocked!)
@@ -760,13 +764,15 @@ export class MasteryEngine {
     if (this.isFreeRoam()) return true;
     const spec = MATCH_CIRCUIT_UNLOCKS.games[gameMode];
     if (!spec) return true;
-    return this.getStars(spec.unlockStage) >= (spec.unlockStars || 1);
+    return this.getStars(spec.unlockStage) >= (spec.unlockStars || 1) ||
+      ((spec.unlockStars || 1) === 1 && this.isStagePlaced(spec.unlockStage));
   }
   isRivalUnlocked(rivalId = 'big_dave') {
     if (this.isFreeRoam()) return true;
     const spec = MATCH_CIRCUIT_UNLOCKS.rivals[rivalId];
     if (!spec) return true;
-    return this.getStars(spec.unlockStage) >= (spec.unlockStars || 1);
+    return this.getStars(spec.unlockStage) >= (spec.unlockStars || 1) ||
+      ((spec.unlockStars || 1) === 1 && this.isStagePlaced(spec.unlockStage));
   }
   getHighestUnlockedMatchSetup() {
     const games = ['501', '301di', '301'];
@@ -781,22 +787,18 @@ export class MasteryEngine {
     this.data.welcomed = true;
     this.data.seenMenuTour = true;
     this.data.placedLevels = this.data.placedLevels || {};
-    this.data.levelStars = this.data.levelStars || {};
-    this.data.levelPips = this.data.levelPips || {};
-    for (const id of passedStages) {
-      if ((this.data.levelStars[id] || 0) < 1) {
-        this.data.levelStars[id] = 1;
-        this.data.placedLevels[id] = true;
-      }
-      this.data.levelPips[id] = Math.max(this.data.levelPips[id] || 0, PRACTICE_PIPS_NEEDED);
-    }
     const idx = LEVEL_FLOW_ORDER.indexOf(placedStage);
+    // A placement opens lessons, never marks a trial or a stamp complete.
+    // Leave stars and pips from older saves exactly as they were.
+    for(const id of passedStages){
+      if(LEVEL_FLOW_ORDER.slice(0,idx).includes(id)&&!this.getStars(id))this.data.placedLevels[id]=true;
+    }
     if (idx >= 0) {
       this.data.unlockedMaxIdx = Math.max(this.data.unlockedMaxIdx || 0, idx);
       if (idx >= 3) this.data.metKev = true;
       if (idx >= 5) this.data.metBev = true;
     }
-    this.data.lastStage = placedStage;
+    if(LEVEL_FLOW_ORDER.indexOf(this.data.lastStage)<=idx)this.data.lastStage = placedStage;
     this.save();
     return { placedStage, passedStages: [...passedStages], unlockedMaxIdx: this.data.unlockedMaxIdx };
   }

@@ -1,15 +1,16 @@
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
 // One board, two darts. The chart is a memory aid, not a restricted
 // checkout table. Practice, spaced recall and actual tests stay separate.
-import {showCourse} from './finish-class.mjs?v=180';
-import {castPortraitUrl} from './trev-portrait.mjs?v=180';
+import {showCourse} from './finish-class.mjs?v=183';
+import {castPortraitUrl} from './trev-portrait.mjs?v=183';
 import { GOLDEN_44,G44_BY_SCORE,GOLDEN_44_FAMILIES,gradeGolden44Exam,
-  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=180';
-import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=180';
+  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=183';
+import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=183';
 import { chapters,doubleFor,legalPairs,pictureThis,routeNudge,spill,newRound,settleRound,currentCard,
-  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=180';
+  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=183';
 
-import {lastDartDeck,markLastDart,returnsDue,playLeave} from '../game/last-dart.mjs?v=180';
-import {openPlayMiss,lessonPins} from './play-miss.mjs?v=180';
+import {lastDartDeck,markLastDart,returnsDue,playLeave} from '../game/last-dart.mjs?v=183';
+import {openPlayMiss,lessonPins} from './play-miss.mjs?v=183';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,attr='')=>`<button type="button" data-rb="${action}" ${attr}>${label}</button>`;
@@ -278,6 +279,7 @@ function coach(row,round){
 function play(session,context,book,selection,back,extra){
   const {listen,replace,body,signal}=session;
   const round=newRound(book,selection);
+  const score=scoreEditor();
   let first='',second='',tag='T',helped=false,reveal=false,leave='',feedback=null,summary=false,digits='';
   function paint(focus=''){
     const card=feedback||currentCard(round);
@@ -306,7 +308,7 @@ function play(session,context,book,selection,back,extra){
           </div>
           ${eq?`<div class="rb-equation">${eq}</div>`:!bonus?`<div class="rb-slots" aria-live="polite">${slates([first,second],cue.pair)}</div>`:''}
           ${show}
-          ${feedback?'':`<p id="rb-cue" class="${helped?'rb-help':''}" tabindex="-1" aria-live="polite">${cue.text}</p>${ask}`}
+          ${feedback?'':`<p id="rb-cue" class="${helped?'rb-help':''}" tabindex="-1" aria-live="polite">${score.warning||cue.text}</p>${ask}`}
         </div>
         <div class="rb-pad">
           ${feedback?`<div class="rb-result" role="status">
@@ -369,7 +371,7 @@ function play(session,context,book,selection,back,extra){
     if(feedback){
       if(id!=='next')return;
       if(round.done)return finish();
-      first=second=leave='';tag='T';helped=reveal=false;feedback=null;paint();return;
+      score.clear();first=second=leave='';tag='T';helped=reveal=false;feedback=null;paint();return;
     }
     if(id==='hint'){helped=true;paint('[data-rb="show"]');return;}
     if(id==='show'){
@@ -379,9 +381,9 @@ function play(session,context,book,selection,back,extra){
       reveal=true;paint('#rb-cue');return;
     }
     if(currentCard(round).kind==='leave'){
-      if(id==='call'&&leave)return answer();
-      if(id==='erase')leave=leave.slice(0,-1);
-      else if(/^\d$/.test(id)&&leave.length<3)leave=leave==='0'?id:leave+id;
+      const from=currentCard(round).score;
+      if(id==='call'&&score.ready(leave,from,1))return answer();
+      if(id==='erase'||/^\d$/.test(id))leave=score.edit(leave,id==='erase'?'⌫':id,from,1);
       paint();return;
     }
     if(id==='undo'){first='';tag='T';reveal=false;paint();}

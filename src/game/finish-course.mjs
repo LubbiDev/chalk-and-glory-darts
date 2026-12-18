@@ -1,8 +1,8 @@
 // Keep the memory map independent of the match referee and of star grades.
-import {bedValue} from '../engine.mjs?v=180';
-import {lessons,lessonPair,rimPairs,adjacentPairs} from './rim-lessons.mjs?v=180';
-import {doubleFor,legalPairs} from './route-book.mjs?v=180';
-import {buildFrom,tryOpening} from './treble-bridges.mjs?v=180';
+import {bedValue,getRealOcheAdvice} from '../engine.mjs?v=183';
+import {lessons,lessonPair,rimPairs,adjacentPairs} from './rim-lessons.mjs?v=183';
+import {doubleFor,legalPairs} from './route-book.mjs?v=183';
+import {buildFrom,tryOpening} from './treble-bridges.mjs?v=183';
 
 export const chart=lessons.flatMap(l=>l.scores).sort((a,b)=>a-b);
 export const openers=['T20','T19','T18'];
@@ -136,19 +136,41 @@ export function checkPair(n,pair){
   if(!lessonPair(n)||!Array.isArray(pair)||pair.length!==2||!Object.hasOwn(pair,0)||!Object.hasOwn(pair,1))return false;
   return legalPairs(n).some(([a,b])=>a===pair[0]&&b===pair[1]);
 }
-export function diagnose(n,pair){
+// The first bed of the pair leaves ONE dart even when a treble preceded it.
+// A bust resets the whole visit. A lost finish can still set up next time.
+// This is feedback only. Declaring no finish never creates a scoring bed.
+export function finishDecision(n,first,opener=null){
+  if(!lessonPair(n)||typeof first!=='string'||!/^(?:25|BULL|[SDT](?:[1-9]|1\d|20))$/.test(first)||
+    opener!==null&&!openers.includes(opener))return null;
+  const left=n-bedValue(first);
+  if(left<2)return {kind:'bust',left,reset:startOf(n,opener)};
+  const out=doubleFor(left);
+  if(out)return {kind:'live',left,out};
+  // Prefer the ordinary set-up, but don't miss a direct double (95) or
+  // bull (101, 104, 107) just to score 60. Some leaves, e.g. 99, have neither.
+  let [setup]=getRealOcheAdvice(left,1).route;
+  if(!doubleFor(left-bedValue(setup))&&lessonPair(left))
+    setup=(legalPairs(left).find(([,b])=>b!=='BULL')||lessonPair(left))[0];
+  const next=left-bedValue(setup),target=doubleFor(next);
+  const withTwo=target?(lessonPair(left)||[setup,target]):null;
+  return {kind:'closed',left,setup,next,target,withTwo};
+}
+export function diagnose(n,pair,opener=null){
   if(checkPair(n,pair))return 'Game shot.';
   if(!lessonPair(n)||!Array.isArray(pair)||pair.length!==2||
     !Object.hasOwn(pair,0)||!Object.hasOwn(pair,1)||
     !pair.every(c=>typeof c==='string'&&/^(?:MISS|25|BULL|[SDT](?:[1-9]|1\d|20))$/.test(c)))return 'Call two beds. Finish on a double or red bull.';
   const [a,b]=pair,one=bedValue(a),two=bedValue(b);
-  if(one===n)return 'Bust. You took all '+n+' on the first dart without a double.';
-  if(one>=n-1)return 'Bust. '+a+' '+(one>n?'scores too many.':'leaves one.');
+  const reset=' Back to '+startOf(n,opener)+'.';
+  if(one===n)return 'Bust. You took all '+n+' without a double.'+reset;
+  if(one>=n-1)return 'Bust. '+a+' '+(one>n?'scores too many.':'leaves one.')+reset;
   const left=n-one,finish=doubleFor(left);
-  if(!finish)return a+' leaves '+left+'. You can’t take that out in one dart.';
-  if(two===left)return b+' takes the last '+left+' without a double. That’s a bust. Try '+(finish==='BULL'?'the red bull':finish)+'.';
-  const fault=two>left?' Bust.':two===left-1?' One left is a bust.':'';
-  return a+' leaves '+left+'. '+b+' scores '+two+'.'+fault+' You needed '+(finish==='BULL'?'the red bull':finish)+'.';
+  const lead=a+' leaves '+left+'. '+(finish?'':'No finish in one dart. ')+b;
+  const need=finish?' You needed '+(finish==='BULL'?'the red bull':finish)+'.':'';
+  if(two>left)return lead+' scores '+two+'. Bust.'+reset+need;
+  if(two===left)return lead+' takes it without a double. Bust.'+reset+need;
+  if(two===left-1)return lead+' leaves one. Bust.'+reset+need;
+  return lead+' leaves '+(left-two)+' for next visit.'+need;
 }
 // Avoid leaking a double before the player has chosen both beds. The
 // arithmetic in the three-dart game must be correct for a clean recall.

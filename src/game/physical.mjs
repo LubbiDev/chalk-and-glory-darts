@@ -1,5 +1,5 @@
-import { judgeVisit } from './trophies.mjs?v=180';
-import { isPossible3DartVisit, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart } from '../engine.mjs?v=180';
+import { judgeVisit } from './trophies.mjs?v=183';
+import { isPossible3DartVisit, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart } from '../engine.mjs?v=183';
 
 const integer=(n,cap=1e9)=>Number.isSafeInteger(n)&&n>0&&n<=cap?n:0;
 export function physicalStats(saved){

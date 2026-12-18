@@ -1,3 +1,4 @@
+import { stances } from './hold.mjs?v=183';
 // Kev reviews completed human Lab throws, oldest first. Pure and session-only.
 // Neither the review nor the retest returns traces, positions, clock stamps
 // or raw controls. Labels in shot.note and coach.tip are never evidence.
@@ -26,6 +27,7 @@ function settings(s){
   return {target:s.aim,input:s.input,hand:typeof s.hand==='string'?s.hand:null,
     delivery:typeof s.delivery==='string'?s.delivery:null,
     halfSpeed:!!s.halfSpeed,noSpread:flag(s.noSpread),hold,
+    stance:stances.includes(c?.stance)?c.stance:null,
     spot:[-1,0,1].includes(s.spot)?s.spot:null,cell:markCell(s),
     direct:pointer?flag(c?.direct):false,touch:pointer?flag(c?.touch):false};
 }

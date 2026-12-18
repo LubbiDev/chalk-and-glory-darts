@@ -1,10 +1,11 @@
-import { createCoverLens } from './cover-view.mjs?v=180';
-import { createVisitLens } from './visit-lens.mjs?v=180';
-import { openPlayMiss } from './play-miss.mjs?v=180';
-import { bedValue } from '../engine.mjs?v=180';
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
+import { createCoverLens } from './cover-view.mjs?v=183';
+import { createVisitLens } from './visit-lens.mjs?v=183';
+import { openPlayMiss } from './play-miss.mjs?v=183';
+import { bedValue } from '../engine.mjs?v=183';
 import { tableNumbers, callsPerRound, beginTable, currentCall, recordCall, tableReport,
   coverTargets, chooseCover, showPair, pairTotal, leaveCall,
-  answerFor, calculation, correction, method, ladder, threeTrebles } from '../game/treble-table.mjs?v=180';
+  answerFor, calculation, correction, method, ladder, threeTrebles } from '../game/treble-table.mjs?v=183';
 
 const button=(key,text,extra='')=>`<button type="button" data-tt="${key}" ${extra}>${text}</button>`;
 const visit=q=>q.beds.reduce((sum,b)=>sum+bedValue(b),0);
@@ -104,6 +105,7 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
   const get=s=>root.querySelector(s),key=name=>get('[data-tt="'+name+'"]');
   const game=get('.tt-game'),picker=get('.tt-picker'),panel=get('.tt-panel'),title=get('#tt-prompt');
   const detail=get('#tt-detail'),lens=cover?createCoverLens({reduced}):createVisitLens({...studio,reduced});
+  const score=scoreEditor();
   let variant=0,round,q,solved=false,entry='',first,helped=false,wrong=false,result=null,modeCold=false;
   function draw(q,reveal=false){
     const masked=rim(q)&&!reveal;
@@ -146,7 +148,7 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
   function next(leave=false){
     q=leave?leaveCall():currentCall(round);
     if(!q)return summary();
-    first=undefined;entry='';solved=wrong=helped=false;
+    score.clear();first=undefined;entry='';solved=wrong=helped=false;
     if(q.kind==='choose')return chooseLine();
     root.dataset.state='call';
     const [task,desc]=leave?['You were on '+q.prior,'What’s left after these three darts?']:prompt(q);
@@ -171,11 +173,15 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
     if(!cover)key('pick').textContent='Pick a bed';
     next();
   }
-  function edit(text){
-    entry=text;
+  const bounds=()=>rim(q)?[null,3,20]:[q.prior??null,q.beds.length];
+  function edit(keypress){
+    if(keypress===''){score.clear();entry='';}
+    else entry=score.edit(entry,keypress,...bounds());
     wrong=false;
     get('#tt-input').textContent=entry||'—';
-    key('call').disabled=!entry;
+    key('call').disabled=!entry||!!score.warning;
+    track();
+    if(score.warning||q.kind==='leave')get('#tt-turn').textContent=score.warning||'Finish the leg';
     get('.tt-readout').classList.remove('tt-error');
   }
   function assist(text){
@@ -230,6 +236,7 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
   }
   function call(){
     if(!entry||solved)return;
+    if(!score.ready(entry,...bounds())){get('#tt-turn').textContent=score.warning;return;}
     const guess=Number(entry);
     if(guess===answerFor(q)){first??=guess;finishCall(false);return;}
     if(first!==undefined){finishCall(true);return;}
@@ -320,8 +327,8 @@ export function openTrebleTable({trigger=document.activeElement,target=18,cold=f
       if(helped||first!==undefined)return finishCall(true);
       helped=true;assist(method(q));return;
     }
-    if(id==='erase')return edit(entry.slice(0,-1));
-    if(/^\d$/.test(id)&&entry.length<3)edit(entry==='0'?id:entry+id);
+    if(id==='erase')return edit('⌫');
+    if(/^\d$/.test(id))edit(id);
   }
   root.addEventListener('click',e=>{
     e.stopPropagation();

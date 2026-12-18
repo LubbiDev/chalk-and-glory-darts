@@ -1,70 +1,71 @@
-import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint,festivalHint,startFestival,addHit,nextSide,visitPoints} from './game/festival.mjs?v=180';
-import {fourthRing,summerTask,cricketCall} from './ui/festival.mjs?v=180';
-import { openHold } from './ui/hold.mjs?v=180';
-import { openFilmRoom } from './ui/film-room.mjs?v=180';
-import { openHomeSpot } from './ui/home-spot.mjs?v=180';
-import {createPadControls} from './ui/gamepad.mjs?v=180';
-import {createInputDesk} from './ui/input-desk.mjs?v=180';
-import {padTarget,selectPadTarget} from './game/pad-input.mjs?v=180';
-import {phoneHint,phonePair} from './ui/view-tip.mjs?v=180';
-import { openStance } from './ui/stance.mjs?v=180';
-import { openGear } from './ui/gear.mjs?v=180';
-import { createLounge, friendly } from './ui/roster.mjs?v=180';
-import { friendlyRules } from './ui/events.mjs?v=180';
-import { createTour } from './ui/season.mjs?v=180';
-import { partnerDouble, tourResult } from './ui/bulletin.mjs?v=180';
-import { matchRoutine } from './game/match-routine.mjs?v=180';
-import { noteForm,workedLeg } from './game/form-book.mjs?v=180';
-import { legNumbers,pubRow,matchNumbers } from './game/scorecard.mjs?v=180';
-import { recordTourLeg,tourBot,tourState,eventFor,nextMember,tourCalls } from './game/season.mjs?v=180';
-import {openLie} from './ui/lie.mjs?v=180';
-import {entrySample} from './game/entry.mjs?v=180';
-import {SIDE_SLOPE,approachCamera,projectedLane,readLie,lineOfSight,positionName,soundCover,coverAvailable} from './game/footwork.mjs?v=180';
-import {footing} from './ui/footing.mjs?v=180';
-import {createVisitDesk,visitSubtraction} from './ui/visit.mjs?v=180';
+import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint,festivalHint,startFestival,addHit,nextSide,visitPoints} from './game/festival.mjs?v=183';
+import {fourthRing,summerTask,cricketCall} from './ui/festival.mjs?v=183';
+import { openHold } from './ui/hold.mjs?v=183';
+import { openFilmRoom } from './ui/film-room.mjs?v=183';
+import { openHomeSpot } from './ui/home-spot.mjs?v=183';
+import {createPadControls} from './ui/gamepad.mjs?v=183';
+import {createInputDesk} from './ui/input-desk.mjs?v=183';
+import {padTarget,selectPadTarget} from './game/pad-input.mjs?v=183';
+import {phoneHint,phonePair} from './ui/view-tip.mjs?v=183';
+import { openStance } from './ui/stance.mjs?v=183';
+import { openGear } from './ui/gear.mjs?v=183';
+import { createLounge, friendly } from './ui/roster.mjs?v=183';
+import { friendlyRules } from './ui/events.mjs?v=183';
+import { createTour } from './ui/season.mjs?v=183';
+import { partnerDouble, tourResult } from './ui/bulletin.mjs?v=183';
+import { matchRoutine } from './game/match-routine.mjs?v=183';
+import { noteForm,workedLeg } from './game/form-book.mjs?v=183';
+import { legNumbers,pubRow,matchNumbers } from './game/scorecard.mjs?v=183';
+import { recordTourLeg,tourBot,tourOrder,tourState,eventFor,nextMember,tourCalls } from './game/season.mjs?v=183';
+import {openLie} from './ui/lie.mjs?v=183';
+import {entrySample} from './game/entry.mjs?v=183';
+import {SIDE_SLOPE,approachCamera,projectedLane,readLie,lineOfSight,positionName,soundCover,coverAvailable} from './game/footwork.mjs?v=183';
+import {footing} from './ui/footing.mjs?v=183';
+import {callIssue,entryIssue} from './game/score-entry.mjs?v=183';
+import {createVisitDesk,visitSubtraction} from './ui/visit.mjs?v=183';
 import {carryLine,rememberLine,routineNote,publicThrowScore,keepsCheckout,permittedOpener,
-  openingLesson,openingSumCue,openingReceipt} from './game/routine.mjs?v=180';
-import { houseFor } from './game/houses.mjs?v=180';
-import { createCabinet } from './ui/trophies.mjs?v=180';
-import { createBanter } from './ui/banter.mjs?v=180';
-import { refreshSpeakers } from './ui/speaker.mjs?v=180';
-import { createMatchroom, drawOrderSlates } from './ui/matchroom.mjs?v=180';
-import { openingPhase, cueClock, timedPeriod, pressMotion, lineLesson, rememberGaugeFrame, lastGaugeFrame, releaseFrame, drawSpan, padGeometry, releaseCorrection, delivery, groupForDelivery, sweepAt, inReleaseWindow, throwReport, drawCrossing, returnStroke, strokeReport, inputTime, heldLine, keyTrim, aimWaveAt } from './game/delivery.mjs?v=180';
-import { onTour, scoringVisit, scoreAssist, scoreNote, renderScoreCall, createEntryGuide, finishChoice, acceptsEntry, scorePrompt, callInstructions } from './ui/scorer.mjs?v=180';
-import { createCommentary } from './ui/commentary.mjs?v=180';
-import { compareFinish } from './game/film.mjs?v=180';
-import { matchAdvice,perfectLeg,markRivalOpening,rivalNine,checkoutStake } from './game/commentary.mjs?v=180';
-import { clinicAdvice, executionReport, recordFlight, retainedDart, wireReview } from './game/review.mjs?v=180';
-import { tempoSample } from './game/tempo.mjs?v=180';
-import { rangeThrow, samplePath, practiceFeedback } from './game/range.mjs?v=180';
-import { addPhysicalLeg } from './game/physical.mjs?v=180';
-import { createChecks } from './ui/transfer.mjs?v=180';
-import { visitSlates } from './ui/group.mjs?v=180';
-import { rooms as practiceRooms } from './ui/venues.mjs?v=180';
-import { createRange } from './ui/range.mjs?v=180';
-import { createReview } from './ui/review.mjs?v=180';
-import { createStage, tempo } from './ui/stage.mjs?v=180';
-import { createSight, createThrowRail, shotReadout, throwCue, throwGuide, releaseLabel } from './ui/sight.mjs?v=180';
-import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket,createBoardLayout,placeSplit} from './ui/cabinet.mjs?v=180';
-import {resultLens,trebleLens,frameTrebles} from './render/result-lens.mjs?v=180';
-import { createLandingLens } from './render/landing-lens.mjs?v=180';
-import { createOptic, createTouchLens } from './ui/optic.mjs?v=180';
-import { fixture, champions, rememberLeg, rivalById, callback } from './game/circuit.mjs?v=180';
-import { rivalCount, performer, dressVisit, signCard, scalps, resultPose, titleOnThisBoard } from './game/exhibition.mjs?v=180';
-import {budget,pixels} from './render/quality.mjs?v=180';
-import {createInterval} from './ui/interval.mjs?v=180';
-import {scorecards,roomFor,trophyRoom,replyStream,replyModel,newSeed} from './game/interval.mjs?v=180';
-import {openForm} from './ui/form-book.mjs?v=180';
-import {createLocker} from './ui/locker.mjs?v=180';
-import { createCollection, collectionLink } from './ui/collection.mjs?v=180';
-import { createPause, confirmAction, canSkip, controls, throwTip } from './ui/pause.mjs?v=180';
-import { portraitAttrs } from './ui/portraits.mjs?v=180';
-import { createClub, updateBroadcast, presentResult, finishLine, recallCard, answerRecall, illustrateBoardRules, stations, throwPrompt, routeReview, dartLabel } from './ui/club.mjs?v=180';
+  openingLesson,openingSumCue,openingReceipt} from './game/routine.mjs?v=183';
+import { houseFor } from './game/houses.mjs?v=183';
+import { createCabinet } from './ui/trophies.mjs?v=183';
+import { createBanter } from './ui/banter.mjs?v=183';
+import { refreshSpeakers } from './ui/speaker.mjs?v=183';
+import { createMatchroom, drawOrderSlates } from './ui/matchroom.mjs?v=183';
+import { openingPhase, cueClock, timedPeriod, pressMotion, lineLesson, rememberGaugeFrame, lastGaugeFrame, releaseFrame, drawSpan, padGeometry, releaseCorrection, delivery, groupForDelivery, sweepAt, inReleaseWindow, throwReport, drawCrossing, returnStroke, strokeReport, inputTime, heldLine, keyTrim, aimWaveAt } from './game/delivery.mjs?v=183';
+import { onTour, scoringVisit, scoreAssist, scoreNote, renderScoreCall, createEntryGuide, finishChoice, acceptsEntry, scorePrompt, callInstructions } from './ui/scorer.mjs?v=183';
+import { createCommentary } from './ui/commentary.mjs?v=183';
+import { compareFinish } from './game/film.mjs?v=183';
+import { matchAdvice,perfectLeg,markRivalOpening,rivalNine,checkoutStake,boothModes } from './game/commentary.mjs?v=183';
+import { clinicAdvice, executionReport, recordFlight, retainedDart, wireReview } from './game/review.mjs?v=183';
+import { tempoSample } from './game/tempo.mjs?v=183';
+import { rangeThrow, samplePath, practiceFeedback } from './game/range.mjs?v=183';
+import { addPhysicalLeg } from './game/physical.mjs?v=183';
+import { createChecks } from './ui/transfer.mjs?v=183';
+import { visitSlates } from './ui/group.mjs?v=183';
+import { rooms as practiceRooms } from './ui/venues.mjs?v=183';
+import { createRange } from './ui/range.mjs?v=183';
+import { createReview } from './ui/review.mjs?v=183';
+import { createStage, tempo } from './ui/stage.mjs?v=183';
+import { createSight, createThrowRail, shotReadout, throwCue, throwGuide, releaseLabel } from './ui/sight.mjs?v=183';
+import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket,createBoardLayout,placeSplit} from './ui/cabinet.mjs?v=183';
+import {resultLens,trebleLens,frameTrebles} from './render/result-lens.mjs?v=183';
+import { createLandingLens } from './render/landing-lens.mjs?v=183';
+import { createOptic, createTouchLens } from './ui/optic.mjs?v=183';
+import { fixture, champions, rememberLeg, rivalById, callback } from './game/circuit.mjs?v=183';
+import { rivalCount, performer, dressVisit, signCard, scalps, resultPose, titleOnThisBoard } from './game/exhibition.mjs?v=183';
+import {budget,pixels} from './render/quality.mjs?v=183';
+import {createInterval} from './ui/interval.mjs?v=183';
+import {scorecards,roomFor,trophyRoom,replyStream,replyModel,newSeed} from './game/interval.mjs?v=183';
+import {openForm} from './ui/form-book.mjs?v=183';
+import {createLocker} from './ui/locker.mjs?v=183';
+import { createCollection, collectionLink } from './ui/collection.mjs?v=183';
+import { createPause, confirmAction, canSkip, controls, throwTip } from './ui/pause.mjs?v=183';
+import { portraitAttrs } from './ui/portraits.mjs?v=183';
+import { createClub, updateBroadcast, presentResult, finishLine, recallCard, answerRecall, illustrateBoardRules, stations, throwPrompt, routeReview, dartLabel } from './ui/club.mjs?v=183';
 let matchroom, club, trophies, tour, players, lab, controller, inputDesk;
 const boardLayout=createBoardLayout(playerKey('throw_screen'),onResize);
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion = {get matches(){return motionPreference.matches || !!mastery.data.stillCamera;}};
-import * as THREE from '../vendor/three/three.module.min.mjs?v=180';
+import * as THREE from '../vendor/three/three.module.min.mjs?v=183';
 import {
   createSeededRng, SECTORS, SECTOR_INDEX,
   R_INNER_BULL, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT, R_NUM_RING, R_BOARD_EDGE,
@@ -105,67 +106,67 @@ import {
   PLACEMENT_RUNG_ORDER, MATCH_CIRCUIT_UNLOCKS, getStageUnlockReward,
   createAdaptivePlacementState, stepAdaptivePlacement, finalizeAdaptivePlacement,
   TREV_3BEAT_CLINIC_STEPS, grade3BeatClinicThrow,
-} from './engine.mjs?v=180';
-import { academyScout, scoutSamples } from './game/scouts.mjs?v=180';
-import { noteCall, noteLeg, legPractice } from './game/academy.mjs?v=180';
-import {rivalLaunch} from './game/actions.mjs?v=180';
-import {visitPace} from './game/visit-pace.mjs?v=180';
-import { rivalNotes } from './game/rivalry.mjs?v=180';
-import { pressureResult, nextPressureOptions } from './game/pressure.mjs?v=180';
-import { freshReply, walkUpLine, switchLine } from './game/exhibition.mjs?v=180';
-import { playerCamera } from './render/players.mjs?v=180';
-import { firstGrip } from './render/grip.mjs?v=180';
-import { boardTip, boardResult, locationAnswer, boardTrial, trialPicker } from './game/lessons.mjs?v=180';
-import { rehearseThrow } from './ui/rehearsal.mjs?v=180';
-import { examples, mountExample } from './ui/academy-entry.mjs?v=180';
-import { createLessonGuide, guideFor, matchLesson } from './ui/lesson-guide.mjs?v=180';
-import { createAcademy } from './ui/academy.mjs?v=180';
-import { BOT_PROFILES, BOT_IDS, rivalForm, simulateBot501Visit, simulateBotMatchVisit, updateBotFlow } from './bots.mjs?v=180';
+} from './engine.mjs?v=183';
+import { academyScout, scoutSamples } from './game/scouts.mjs?v=183';
+import { noteCall, noteLeg, legPractice } from './game/academy.mjs?v=183';
+import {rivalLaunch} from './game/actions.mjs?v=183';
+import {visitPace} from './game/visit-pace.mjs?v=183';
+import { rivalNotes } from './game/rivalry.mjs?v=183';
+import { pressureResult, nextPressureOptions } from './game/pressure.mjs?v=183';
+import { freshReply, walkUpLine, switchLine } from './game/exhibition.mjs?v=183';
+import { playerCamera } from './render/players.mjs?v=183';
+import { firstGrip } from './render/grip.mjs?v=183';
+import { boardTip, boardResult, locationAnswer, boardTrial, trialPicker } from './game/lessons.mjs?v=183';
+import { rehearseThrow } from './ui/rehearsal.mjs?v=183';
+import { examples, mountExample } from './ui/academy-entry.mjs?v=183';
+import { createLessonGuide, guideFor, matchLesson } from './ui/lesson-guide.mjs?v=183';
+import { createAcademy } from './ui/academy.mjs?v=183';
+import { BOT_PROFILES, BOT_IDS, rivalForm, simulateBot501Visit, simulateBotMatchVisit, updateBotFlow } from './bots.mjs?v=183';
 import {
   STAGES, LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, STORAGE_KEY, playerKey, PRACTICE_PIPS_NEEDED, LEVEL_TRIAL_TARGETS,
   DIFFICULTY_PROFILES, DIFFICULTY_ORDER, DART_SETS, PUB_RANKS, STAGE_FLOW_ORDER, STAGE_BRIEFS, STAGE_BRIEFING_CARDS,
   EXTRA_CHALLENGES, getDartSetSpec as _getDartSetSpec,
-} from './game/config.mjs?v=180';
-import { MasteryEngine, mastery, bindMasteryHooks, getPubPaceGrade } from './game/mastery.mjs?v=180';
-import { PubAudio, audio, JUKEBOX_TRACKS, GOLDEN_44_RE, formatRichPubText } from './audio/mix.mjs?v=180';
-import { trevClips } from './audio/voices.mjs?v=180';
-import { TREV_IMG_URI } from './ui/trev-portrait.mjs?v=180';
-import { TREV_DECKS, FAMILY_CAST, TREV_PINT_LINE, TREV_SUB_TRICK_LINE, CoachTrev, trev, bindCastDeps } from './ui/cast.mjs?v=180';
-import { openRealOcheCompanion, closeRealOcheCompanion, isRealOcheOpen, scorerSuggestion } from './ui/real-oche.mjs?v=180';
-import { openDailyScorecard, closeDailyScorecard, isDailyScorecardOpen } from './ui/daily.mjs?v=180';
-import { markerMethod, recordMarkerCall, openChalkerSetupModal, openChalkerReportModal, closeChalkerModal, isChalkerModalOpen } from './ui/chalker.mjs?v=180';
-import { createChalkPadController } from './ui/chalkpad.mjs?v=180';
-import { openTrebleTable } from './ui/treble-table.mjs?v=180';
-import { groupedTreble, trebleStep, trialTrebles, correction as trebleCorrection } from './game/treble-table.mjs?v=180';
-import { openWireCall } from './ui/wire-call.mjs?v=180';
-import { openPlayMiss } from './ui/play-miss.mjs?v=180';
-import { openChalkDuel } from './ui/chalk-duel.mjs?v=180';
-import { explainRoute } from './game/route-book.mjs?v=180';
-import { markRound, nextTreble, trebleResult } from './game/practice-book.mjs?v=180';
-import { openGolden44WallChart, openGolden44ExamReport, closeGolden44Modal, isGolden44ModalOpen, getGolden44Summary } from './ui/golden44.mjs?v=180';
-import { openFillSlateModal, openCoasterFlashModal, openStageStampsHubModal, closePubModeModal, isPubModeModalOpen, handlePubModeKeydown } from './ui/pub-modes.mjs?v=180';
+} from './game/config.mjs?v=183';
+import { MasteryEngine, mastery, bindMasteryHooks, getPubPaceGrade } from './game/mastery.mjs?v=183';
+import { PubAudio, audio, JUKEBOX_TRACKS, GOLDEN_44_RE, formatRichPubText } from './audio/mix.mjs?v=183';
+import { trevClips } from './audio/voices.mjs?v=183';
+import { TREV_IMG_URI } from './ui/trev-portrait.mjs?v=183';
+import { TREV_DECKS, FAMILY_CAST, TREV_PINT_LINE, TREV_SUB_TRICK_LINE, CoachTrev, trev, bindCastDeps } from './ui/cast.mjs?v=183';
+import { openRealOcheCompanion, closeRealOcheCompanion, isRealOcheOpen, scorerSuggestion } from './ui/real-oche.mjs?v=183';
+import { openDailyScorecard, closeDailyScorecard, isDailyScorecardOpen } from './ui/daily.mjs?v=183';
+import { markerMethod, recordMarkerCall, openChalkerSetupModal, openChalkerReportModal, closeChalkerModal, isChalkerModalOpen } from './ui/chalker.mjs?v=183';
+import { createChalkPadController } from './ui/chalkpad.mjs?v=183';
+import { openTrebleTable } from './ui/treble-table.mjs?v=183';
+import { groupedTreble, trebleStep, trialTrebles, correction as trebleCorrection } from './game/treble-table.mjs?v=183';
+import { openWireCall } from './ui/wire-call.mjs?v=183';
+import { openPlayMiss } from './ui/play-miss.mjs?v=183';
+import { openChalkDuel } from './ui/chalk-duel.mjs?v=183';
+import { explainRoute } from './game/route-book.mjs?v=183';
+import { markRound, nextTreble, trebleResult } from './game/practice-book.mjs?v=183';
+import { openGolden44WallChart, openGolden44ExamReport, closeGolden44Modal, isGolden44ModalOpen, getGolden44Summary } from './ui/golden44.mjs?v=183';
+import { openFillSlateModal, openCoasterFlashModal, openStageStampsHubModal, closePubModeModal, isPubModeModalOpen, handlePubModeKeydown } from './ui/pub-modes.mjs?v=183';
 import {
   getSafe2DContext, verifyCanvasNonBlank, recoverAllProceduralTextures,
   makeSisalBoardTextures, makeWoodTexture, makeWoodPBRMaps, makeBrickTexture, makeBrickPBRMaps,
   makeBrushedBrassRoughnessMap, makeSlateBumpMap, makePubGlassTexture,
   getFlightPatternTexture, makeSpongeTexture, makeChalkStickTexture, makeChalkTrayDustTexture,
   CHALK_FONT, SLATE_SERIF, SLATE_MONO, drawSlateBackdrop, drawChalkText, wrapText,
-} from './render/textures.mjs?v=180';
-import { mergeStaticGeometries, makeTransformMatrix, spider } from './render/geometry.mjs?v=180';
-import { VENUE_MOODS, VENUE_MOOD_ORDER, createPubLightingRig } from './render/lighting.mjs?v=180';
-import { tourWall, tourColours } from './render/pavilion.mjs?v=180';
-import {homeRing} from './render/home-ring.mjs?v=180';
-import {homeWall} from './render/home-wall.mjs?v=180';
-import {boardKit,kitFor} from './render/board-kit.mjs?v=180';
-import {numberRing} from './render/number-ring.mjs?v=180';
-import { createBoardWear } from './render/textures.mjs?v=180';
-import { createImpacts } from './render/impact.mjs?v=180';
-import { createDartRig } from './render/dart-rig.mjs?v=180';
+} from './render/textures.mjs?v=183';
+import { mergeStaticGeometries, makeTransformMatrix, spider } from './render/geometry.mjs?v=183';
+import { VENUE_MOODS, VENUE_MOOD_ORDER, createPubLightingRig } from './render/lighting.mjs?v=183';
+import { tourWall, tourColours } from './render/pavilion.mjs?v=183';
+import {homeRing} from './render/home-ring.mjs?v=183';
+import {homeWall} from './render/home-wall.mjs?v=183';
+import {boardKit,kitFor} from './render/board-kit.mjs?v=183';
+import {numberRing} from './render/number-ring.mjs?v=183';
+import { createBoardWear } from './render/textures.mjs?v=183';
+import { createImpacts } from './render/impact.mjs?v=183';
+import { createDartRig } from './render/dart-rig.mjs?v=183';
 
 // A stale entry page can arrive during a static-host rollout. Stop before
 // state or controls exist. Only an uncontrolled first load may retry.
 const entryScript=document.querySelector('script[src*="src/main.mjs?"]');
-const releaseTag='./src/main.mjs?v=180'.split('?')[1];
+const releaseTag='./src/main.mjs?v=183'.split('?')[1];
 if(entryScript&&!entryScript.src.endsWith('?'+releaseTag)){
   const retry=new URL(location.href);
   if(/^https?:$/.test(retry.protocol)&&!navigator.serviceWorker?.controller&&!retry.searchParams.has('club-refresh')){
@@ -1381,7 +1382,7 @@ function loadVenueTexture(url,paint,failed){
 }
 // Keep the procedural oak until the veneer arrives, and on texture
 // decode failure. The colour and relief share a UV frame on the doors.
-loadVenueTexture('./assets/matchroom/walnut.webp?v=180', veneer=>{
+loadVenueTexture('./assets/matchroom/walnut.webp?v=183', veneer=>{
   veneer.colorSpace=THREE.SRGBColorSpace;
   veneer.anisotropy=safeMaxAniso;
   veneer.wrapS=veneer.wrapT=THREE.MirroredRepeatWrapping;
@@ -2189,10 +2190,10 @@ scene.add(mergedGlassMesh);
 // Preserve the central framing while filling the wider replay angles.
 let pubPlate;
 const venuePlates=new Map([
-  ['sunday',{url:'./assets/matchroom/sunday.webp?v=180',repeat:[1.68*4,2.32*2]}],
-  ['league',{url:'./assets/matchroom/league.webp?v=180',repeat:[1.68*4,2.32*2]}],
+  ['sunday',{url:'./assets/matchroom/sunday.webp?v=183',repeat:[1.68*4,2.32*2]}],
+  ['league',{url:'./assets/matchroom/league.webp?v=183',repeat:[1.68*4,2.32*2]}],
   ['showtime',{url:'./assets/matchroom/showtime.webp',repeat:[1.4*4,1.66*2]}],
-  ['arena',{url:'./assets/matchroom/arena.webp?v=180',repeat:[1.54*4,1.72*2]}]
+  ['arena',{url:'./assets/matchroom/arena.webp?v=183',repeat:[1.54*4,1.72*2]}]
 ]);
 function updateVenuePlate(){
   const mood=document.body.dataset.venueMood;
@@ -2219,7 +2220,7 @@ function setExhibition(id) {
   state.showId = performer(id)?.id || null;
   document.body.toggleAttribute('data-showtime',Boolean(state.showId));
 }
-loadVenueTexture('./assets/matchroom/snug.webp?v=180', texture => {
+loadVenueTexture('./assets/matchroom/snug.webp?v=183', texture => {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = safeMaxAniso;
   texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
@@ -3106,6 +3107,7 @@ function resetMatch501(keepSeries = false) {
     event,festival:event?.special?startFestival(event.special,event.first):null,awayDarts:0,form,
     classicScatter:keepSeries&&prev.classicScatter||undefined,
     offeredClinic:keepSeries&&prev.offeredClinic||null,
+    tourOrder:event?.kind==='tour'?tourOrder(tourState(mastery.data.tour)):undefined,
     tourCalls:event?.kind==='tour'&&!event.special ? tourCalls(keepSeries&&prev.tourCalls||mastery.data.tourCalls) : null,
     startScore: from,
     doubleIn: gm.doubleIn,
@@ -3391,6 +3393,7 @@ bindMasteryHooks({
       state.matchFinishThrow = !!mastery.data.matchFinishThrow;
       cancelScoreCall();
       state.autoCall = mastery.data.autoCall !== false;
+      state.hintMode = mastery.data.hintMode||'auto';
       state.dartSet = mastery.data.dartSet || 'pub_brass';
       state.aimMode = mastery.data.aimMode || 'oche';
       state.useAimGauge = state.aimMode !== 'scatter';
@@ -3666,7 +3669,7 @@ function renderFlowBarUI(delta = 0, bankedBevEarned = false) {
     elAimFsFill.className = 'flow-bar-fill ' + tierKey;
     elAimFsLbl.textContent = `FLOW ${mf.meter}%`;
     if (aimGauge.active && (aimGauge.mode === '501' || state.inTrial) && state.bevMatchVisitActive) {
-      elAimFsMod.textContent = '🍸 BEV STEADY · -24% SPD · +30% AIM';
+      elAimFsMod.textContent = (trev.onDuty?'🍸 BEV ':'')+'STEADY · -24% SPD · +30% AIM';
     } else if (mf.tier === 'in_flow') {
       elAimFsMod.textContent = '⚡ ZONE · -24% SPD · +28% AIM';
     } else if (mf.tier === 'sharp') {
@@ -3712,8 +3715,8 @@ function applyFlowEvent(event, { silent = false, publish = fn=>fn() } = {}) {
       state.zoneFlash = 1.0;
       spawnBurst(0, 0.28, 'gold');
       triggerHaptic([18, 30, 30]);
-      if (!focus) spawnCallout(`🍸 BEV BANKED! (${res.bevTokens}/${MAX_BEV_BANK})`, { x: 0, y: 0.56, style: 'gold', award:'bank' });
-      if (!silent && !state.theaterOpen && !state.kevDemoActive && !state.tutorialActive &&
+      if (trev.onDuty&&!focus) spawnCallout(`🍸 BEV BANKED! (${res.bevTokens}/${MAX_BEV_BANK})`, { x: 0, y: 0.56, style: 'gold', award:'bank' });
+      if (trev.onDuty && !silent && !state.theaterOpen && !state.kevDemoActive && !state.tutorialActive &&
           !audio.voiceSrc && !trev.bar?.active) {
         if (focus) {
           if (!state.trialBevUsed) trev.say("You've earned a trial save. Bev will cover your second slip once during a Pub Trial.", {
@@ -3807,7 +3810,7 @@ function syncAimTacUI() {
   }
   if (elAimNervePill) {
     if (isMatch501 && state.bevMatchVisitActive) {
-      elAimNervePill.textContent = `Bev’s steady hand · ${BEV_STEADY_HAND_BUFF.bpm} bpm`;
+      elAimNervePill.textContent = `${trev.onDuty?'Bev’s steady hand':'Steady'} · ${BEV_STEADY_HAND_BUFF.bpm} bpm`;
       elAimNervePill.className = 'aim-nerve-pill visible calmed';
     } else if (hasNerves) {
       const n=aimGauge.nerves, p=aimGauge.nerveParams;
@@ -3831,7 +3834,7 @@ function syncAimTacUI() {
     }
   }
   if (elAimBevBtn) {
-    if (isMatch501 && bankedBevs > 0 && !state.bevMatchVisitActive) {
+    if (trev.onDuty && isMatch501 && bankedBevs > 0 && !state.bevMatchVisitActive) {
       const urgent = hasNerves || (state.missedDoubleStreak || 0) >= 3;
       elAimBevBtn.className = 'aim-bev-btn visible' + (urgent ? ' pulse-urgent' : '');
       elAimBevBtn.textContent = `Call Bev ×${bankedBevs}${kbHint('V')}`;
@@ -3869,7 +3872,7 @@ function takeDeepBreath() {
 if (elAimBreathBtn) elAimBreathBtn.addEventListener('click', (e) => { e.stopPropagation(); elAimBreathBtn.blur(); takeDeepBreath(); });
 
 function callBevInMatch() {
-  const canCallBev = aimGauge.active && (aimGauge.mode === '501' || state.inTrial);
+  const canCallBev = trev.onDuty && aimGauge.active && (aimGauge.mode === '501' || state.inTrial);
   if (!canCallBev || state.bevMatchVisitActive) return false;
   const tokens = (state.flowBank && state.flowBank.bevTokens) || 0;
   if (tokens <= 0) return false;
@@ -4343,11 +4346,14 @@ const flickButton = document.getElementById('flick-mode');
 const drawCue = document.getElementById('draw-cue');
 const drawCard = document.getElementById('draw-card');
 const drawInfo = document.querySelector('.aim-actions');
+// A trial changes only the timed delivery for this dart. Never write
+// temporary settings to the shared profile, even during a save or reload.
+const liveDelivery=()=>lab?.pace?.style||mastery.data.delivery;
 function usesStroke(){
-  return !!(aimGauge.oche.viaStick || mastery.data.flick&&!controller?.active) && !state.tutorialActive && !aimGauge.oche.viaSpace;
+  return !lab?.pace&&!!(aimGauge.oche.viaStick || mastery.data.flick&&!controller?.active) && !state.tutorialActive && !aimGauge.oche.viaSpace;
 }
 flickButton.onclick=()=>{
-  if(!aimGauge.active || !aimGauge.isOche || aimGauge.oche.state!=='armed')return;
+  if(lab?.pace||!aimGauge.active || !aimGauge.isOche || aimGauge.oche.state!=='armed')return;
   mastery.data.flick=!mastery.data.flick;
   mastery.save();
   syncDelivery();
@@ -4365,24 +4371,32 @@ function deliveryHelp(id){
   return usesStroke()?strokeFlight[id]:delivery(id).help;
 }
 function syncDelivery() {
+  const pace=lab?.pace;
+  const tray=flickButton.parentElement;
+  if(pace)tray.dataset.pace='Pace '+pace.label+' · Timed · Spread off';
+  else delete tray.dataset.pace;
   flickButton.hidden=!!state.tutorialActive;
+  flickButton.disabled=!!pace;
   elAimOchePad.setAttribute('aria-label',controller?.active
-    ? 'At centre hold A or cross. Release on either pass. For a stick throw, pull the right stick down and push straight up.'
+    ? pace?'Hold A or cross on green. Release in the middle band.':'At centre hold A or cross. Release on either pass. For a stick throw, pull the right stick down and push straight up.'
     : usesStroke()
     ? 'Flick. Draw down, flick up and lift where you started. Hold Space for a timed throw.'
     : 'Timed throw. At the green centre, drag down past PAUSE or hold Space. Release in the middle band on either pass.');
-  flickButton.setAttribute('aria-pressed',String(!!mastery.data.flick));
+  flickButton.setAttribute('aria-pressed',String(!pace&&!!mastery.data.flick));
   for (const button of flightButtons) {
-    button.setAttribute('aria-pressed',String(button.dataset.flight === mastery.data.delivery));
+    button.disabled=!!pace;
+    button.setAttribute('aria-pressed',String(!pace&&button.dataset.flight === mastery.data.delivery));
     button.title=deliveryHelp(button.dataset.flight);
   }
 }
 for (const button of flightButtons) {
   button.addEventListener('click',()=>{
     if(!aimGauge.active||!aimGauge.isOche||aimGauge.oche.state!=='armed') return;
+    if(lab?.pace)return;
     mastery.data.delivery=button.dataset.flight;
     mastery.save();
     syncDelivery();
+    if(lab?.active&&lab.coachAim)lab.refresh();
     setFeedback(deliveryHelp(mastery.data.delivery),'ok');
     button.blur();
     updateAimGauge(0);
@@ -4563,7 +4577,7 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
   if(releaseHeld)hideAimPanel();
   clearOcheAutoRelock();
   // First-encounter onboarding: walk brand-new players through Trev's 4-Throw Aiming Clinic (adapts to Oche Throw OR 3-Beat!)
-  const needsClinic = offerThrowingLesson() && !(mode==='501'&&state.match501?.offeredClinic===state.aimMode);
+  const needsClinic = trev.onDuty && offerThrowingLesson() && !(mode==='501'&&state.match501?.offeredClinic===state.aimMode);
   if (
     needsClinic &&
     state.aimMode !== 'scatter' &&
@@ -4700,7 +4714,7 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
   const boardSwitch = (dartNum > 1 && state.lastThrownBed)
     ? evaluateBoardSwitchFriction(state.lastThrownBed, bed)
     : { level: 'same', settleSec: 0, swayBoost: 0, label: null };
-  const followLine=routine&&carryLine(lineMemory,ch,bed.code,bedLie,now,mastery.data.delivery);
+  const followLine=routine&&carryLine(lineMemory,ch,bed.code,bedLie,now,liveDelivery());
   const seed=previousLine?.swaySeed ?? openingPhase(lineRoll(),lineRoll());
   if(routine&&!followLine)lineMemory=null;
   aimGauge.oche = {
@@ -4746,10 +4760,10 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
     audio.playHeartbeat();
     if (audio && audio.setTensionHush) audio.setTensionHush(true);
     const strugglingDoubles = (state.missedDoubleStreak || 0) >= 3;
-    if (!state.ghostMode && onMatchDart && strugglingDoubles && !mastery.data.bevFinishingIntroDone) {
+    if (trev.onDuty && !state.ghostMode && onMatchDart && strugglingDoubles && !mastery.data.bevFinishingIntroDone) {
       state.lastNerveVoiceAt = now;
       if(!audio.voiceSrc&&!trev.bar?.active&&!trev.browserSpeaking)trev.triggerBevFinishingHandover();
-    } else if (!state.ghostMode && !spentBreath && !on180Dart && !commentary.live(state.match501) && (noPeek||bed.ring==='D') && now - (state.lastNerveVoiceAt || 0) > 14000) {
+    } else if (trev.onDuty && !state.ghostMode && !spentBreath && !on180Dart && !commentary.live(state.match501) && (noPeek||bed.ring==='D') && now - (state.lastNerveVoiceAt || 0) > 14000) {
       state.lastNerveVoiceAt = now;
       if (onMatchDart && strugglingDoubles) {
         trev.unlockCast('bev');
@@ -4789,7 +4803,7 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
         'Three darts · We keep score.':'Three darts · You call the total.';
     }
     elAimFlowPill.textContent = bevActive
-      ? '🍸 BEV STEADY'
+      ? (trev.onDuty?'🍸 BEV STEADY':'STEADY')
       : state.difficulty === 'adaptive'
         ? getAdaptiveAimLabel(adaptSkill).replace('AUTO', 'PACE')
         : matchGameMeta().label;
@@ -4827,11 +4841,11 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
   updateHoverBed(null);
   updateAimGauge(0);
   if (bevActive) {
-    setFeedback(`Bev’s steady hand · A wider green zone on ${bed.code} for this visit.`, 'ok');
+    setFeedback(`${trev.onDuty?'Bev’s steady hand':'Steady'} · A wider green zone on ${bed.code} for this visit.`, 'ok');
   } else if (nerves.active) {
     const pressure = on180Dart ? 'One more for 180' : dartLabel;
     const choice = composed ? 'Steady at 74 bpm' : spentBreath ? 'Breath used' : 'Deep breath'+kbHint('S');
-    const bevHint = bankedBevs>0 && !composed ? ` · Call Bev${kbHint('V')}` : '';
+    const bevHint = trev.onDuty && bankedBevs>0 && !composed ? ` · Call Bev${kbHint('V')}` : '';
     setFeedback(noPeek?`${pressure} · ${choice}${bevHint}`:`${pressure} · ${bed.code} · ${choice}${bevHint}`, 'cue');
   } else if (wireBias && (!wireBias.isDoubleMarker || markerScore === bed.value)) {
     setFeedback(wireBias.cue, 'cue');
@@ -5049,7 +5063,7 @@ function updateAimGauge(dt, now = performance.now(), trace = null, lift = false)
 
   if (aimGauge.isOche) {
     const oche = aimGauge.oche;
-    const style = delivery(mastery.data.delivery);
+    const style = delivery(liveDelivery());
     const ocheCfg = oche.ocheCfg || ocheConfigForDifficulty(cfg);
     // Follow the player's pace until contact. Keep that beat through lift.
     const ryPrev = oche.pressBeat || evaluateOcheRhythm(state.visitRhythm.lastThrowAt,now,state.visitRhythm.lastIntervalMs);
@@ -5207,7 +5221,7 @@ function updateAimGauge(dt, now = performance.now(), trace = null, lift = false)
     } else sightCanvas.hidden=true;
     if(!state.challenge?.noPeekFdi&&!replay.open){
       const prior=state.lastOcheDiag,card=prior?.visit===state.challenge?.darts&&state.challenge?.darts?.length?prior?.readout:null;
-      drawOptic(now,aimGauge.aimXY,aimGauge.aimedBed.code,drop,disp.rMax,activeZone,activeDarts,mastery.data.delivery,deliveryHelp(mastery.data.delivery),focussed||!!split,split?null:card);
+      drawOptic(now,aimGauge.aimXY,aimGauge.aimedBed.code,drop,disp.rMax,activeZone,activeDarts,lab?.pace?'Pace '+lab.pace.label:mastery.data.delivery,lab?.pace?'Timed':deliveryHelp(mastery.data.delivery),focussed||!!split,split?null:card);
     }
     if (optic.hidden !== !!state.challenge?.noPeekFdi) optic.hidden=!!state.challenge?.noPeekFdi;
     // Sync Oche Grip Pad + Vertical Release Rail
@@ -5420,7 +5434,7 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
     audio.playBeatLock(drop.zone, 3);
   }
   if (isOche) {
-    const style=delivery(mastery.data.delivery);
+    const style=delivery(liveDelivery());
     const {x,y,z}=ocheHandDartGroup.position;
     const {hSweet,vSweet}=getEffectiveCorridorBounds(cfg,f);
     // A hidden foreground hand, reduced motion, or a change of screen
@@ -5457,6 +5471,7 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
         direct:!!o.directDraw,shifted:!!aimedXY?.shifted,blocked:mode==='lab'&&lieSnap?.lie==='blocked',
         touch:!!o.touch,interrupted:o.resetAt>o.pullStartedAt,
         hold:mastery.data.hold?{fingers:mastery.data.hold.fingers,position:mastery.data.hold.position}:null,
+        stance:mastery.data.stance,
         lineMs:since(o.pressAt),lockMs:since(o.lockTime),releaseMs:since(ocheDiagCtx.releasedAt),
         fixLine:line.bed.code,fixHeight:height.bed.code,
         linePoint:{x:line.x,y:line.y},heightPoint:{x:height.x,y:height.y}};
@@ -5468,7 +5483,7 @@ function finalizeSkillThrowDrop({ effU, effV, focusRes, rhythmBonus = null, isOc
     // even when the initial tap landed just inside a wire.
     const mark=computeMultiAxisDrop(aimedBed,aimedXY,f,0,0,cfg,allowMiss);
     const shot=rangeThrow({aimedBed,aimedXY,mark,drop,projected:forecast,
-      style:mastery.data.delivery,hand:state.leftHanded?'left':'right',
+      style:liveDelivery(),hand:state.leftHanded?'left':'right',
       input,path:o.path||[],execution,noSpread:!lab.spread});
     if(lab.slow&&!o.stroke)shot.halfSpeed=true;
     // Only carry the observation to this landing. Never add clock
@@ -5625,7 +5640,7 @@ function commitOcheRelease(now = performance.now()) {
     resetOchePullState('Same dart · Draw reset.', { consumedReset: true });
     return;
   }
-  lineMemory=rememberLine(state.challenge,aimGauge,now,mastery.data.delivery);
+  lineMemory=rememberLine(state.challenge,aimGauge,now,liveDelivery());
   // Use the gate the player pressed, even if the hold crosses a boundary.
   // Measure the next interval between real draw starts. Automatic re-aim,
   // the delivery animation and cancelled attempts never start this clock.
@@ -5634,7 +5649,7 @@ function commitOcheRelease(now = performance.now()) {
   const last = state.visitRhythm.lastThrowAt;
   const pausePull = Math.max(oche.pullNorm, OCHE_DRAW_PAUSE_THRESHOLD);
   const pauseArcT = oche.arcT;
-  const pauseRes = groupForDelivery(evaluateOchePause(pausePull, pauseArcT, rRes),delivery(mastery.data.delivery));
+  const pauseRes = groupForDelivery(evaluateOchePause(pausePull, pauseArcT, rRes),delivery(liveDelivery()));
   state.visitRhythm = {
     lastThrowAt: started,
     lastIntervalMs: last && started>last ? Math.round(started-last) : 0,
@@ -7266,6 +7281,12 @@ function stopTrevTutorial(targetStage = null, { skipReload = false } = {}) {
 
 /* ---------- Coach Trev's Interactive Aiming Clinic (adapts seamlessly to Oche Throw OR 3-Beat: 20 -> 19 -> 18 -> Bull!) ---------- */
 function open3BeatIntroTheater(pendingThrow = null) {
+  // A Tour warm-up keeps its walk-on ticket. A live visit and any
+  // pending warm-up survive opening the throw instructions.
+  if(!trev.onDuty){
+    if(pendingThrow?.beginLeg)return start3BeatClinic({pendingThrow});
+    return openDrawer('howto');
+  }
   state.clinicPendingThrow = pendingThrow || null;
   const useOche = state.aimMode === 'oche';
   state.clinicUseOche = useOche;
@@ -7440,7 +7461,7 @@ function render3BeatClinicStep(idx) {
 
   const isOcheClinic = Boolean(state.clinicUseOche);
   const flick=isOcheClinic&&mastery.data.flick;
-  elPromptSub.textContent = `COACH TREV · ${isOcheClinic ? 'OCHE CLINIC' : '3-BEAT CLINIC'} (${idx + 1}/4)`;
+  elPromptSub.textContent = `${trev.onDuty?'COACH TREV':'WARM-UP'} · ${isOcheClinic ? 'OCHE CLINIC' : '3-BEAT CLINIC'} (${idx + 1}/4)`;
   elScoreBig.textContent = step.big;
   if (elTimerFill) {
     elTimerFill.style.transform = 'scaleX(1)';
@@ -7456,6 +7477,11 @@ function render3BeatClinicStep(idx) {
   if (typeof renderHandDarts === 'function') renderHandDarts();
   updateHudStats();
 
+  if(!trev.onDuty){
+    setFeedback(throwTip(state.aimMode,isTouchInputMode(),mastery.data.flick),'cue',
+      {sticky:true,actionLabel:`Aim ${step.code} →`,onAction:()=>anchorClinicStepGauge(step)});
+    return;
+  }
   // Both controls use the same targets. Read only the highlighted
   // words. The full throw instructions stay on the card for reference.
   trev.quickRead(step.ocheClipId, {
@@ -7648,6 +7674,11 @@ function stop3BeatClinic({ markSeen = true, restore = true, feedback = null } = 
 
 function openStageBriefing(stageId) {
   if(blockStudyTool())return;
+  if(stageId==='LEVEL_9'&&!trev.onDuty){
+    cancelAimGauge();
+    guide.show(guideFor(state),lessonContext());
+    return;
+  }
   if (TREV_THEATER_LESSONS[stageId]) {
     openTrevTheater(stageId, { isReview: true });
     return;
@@ -8278,6 +8309,7 @@ function dismissWelcome() {
 const stageCam=createStage(audio,reducedMotion,playerCamera);
 const eyeMove=approachCamera();
 function canTakeStep(){
+  if(lab?.pace)return false;
   const ch=state.challenge;
   return !!(aimGauge.active&&aimGauge.isOche&&aimGauge.oche.state==='armed'&&
     ['301','501','sector_combo','lab'].includes(aimGauge.mode)&&ch?.phase==='throw'&&
@@ -8321,8 +8353,8 @@ function refreshSight(side){
   updateAimGauge(0);
 }
 const steps=footing(state,aimGauge,canTakeStep,changeFooting,activeDarts,boardTex,R_BOARD_EDGE,()=>mastery.data.ocheSide);
-function testAtBoard(trigger){
-  openHomeSpot({trigger,leftHanded:state.leftHanded});
+function testAtBoard(trigger,startTest='choose'){
+  openHomeSpot({trigger,leftHanded:state.leftHanded,player:mastery.data,startTest});
 }
 document.getElementById('roc-feet').addEventListener('click',e=>testAtBoard(e.currentTarget));
 document.getElementById('roc-film').addEventListener('click',e=>openFilmRoom({trigger:e.currentTarget,suggestion:scorerSuggestion()}));
@@ -8344,17 +8376,19 @@ function setGrip(trigger,afterSave){
     },afterSave
   });
 }
+function saveThrowSetup(choice){
+  // Apply an explicit change of spot before moving the default. An angle
+  // change alone must preserve a temporary Move for the current visit.
+  if(lab.active&&choice.ocheSide!=null&&canTakeStep())steps.set(choice.ocheSide);
+  Object.assign(mastery.data,choice);
+  const stored=mastery.save();
+  if(lab.active)lab.refresh();
+  return stored;
+}
 function setFeet(trigger,onPractice=null){
   return openStance({
-    trigger,board:boardTex.image,homeSide:steps.home(),leftHanded:state.leftHanded,onPractice,
-    onSave(side){
-      // Move the real camera before changing the default. A choice in
-      // the in-match Move panel is still temporary.
-      if(lab.active&&canTakeStep())steps.set(side);
-      mastery.data.ocheSide=side;
-      mastery.save();
-      if(lab.active)lab.refresh();
-    }
+    trigger,board:boardTex.image,homeSide:steps.home(),homePose:mastery.data.stance,leftHanded:state.leftHanded,onPractice,
+    onSave:(ocheSide,stance)=>saveThrowSetup({ocheSide,stance})
   });
 }
 const visitDesk=createVisitDesk(state,code=>{
@@ -8372,7 +8406,8 @@ function registerPhysicalLeg(result){
   mastery.save();
   return mastery.data.physical;
 }
-const openBoardCompanion=onClose=>openRealOcheCompanion({
+const openBoardCompanion=(onClose,lookup=null)=>openRealOcheCompanion({
+  tab:lookup?'lookup':'live',lookup,
   favDouble:state.favDouble,record:registerPhysicalLeg,stats:mastery.data.physical,onClose,
   onFavDoubleChange(value){mastery.data.favDouble=state.favDouble=value;mastery.save();}
 });
@@ -8397,7 +8432,7 @@ const commentary=createCommentary({mastery,audio,coach:trev,reducedMotion,tryVis
   openRange('palace',false,visit);
 }});
 function angleStudio(opts){
-  return openLie({mastery,studio:{renderer,scene,boardFace,mergedWireMesh,numbers,
+  return openLie({mastery,onSave:saveThrowSetup,studio:{renderer,scene,boardFace,mergedWireMesh,numbers,
     board:boardTex.image,buildDartMesh},...opts});
 }
 function tryAngles(){
@@ -8436,6 +8471,7 @@ function recordSingles(m){
   if(noteForm(mastery.data.notebook,m))recordedLegs.add(m);
 }
 function offerMatchPractice(m){
+  if(!trev.onDuty)return;
   const note=elLevelUp.querySelector('.leg-insight');
   if(!note||!recordedLegs.has(m))return;
   const pick=matchRoutine(mastery.data.notebook);
@@ -8661,8 +8697,12 @@ function buildTrialQueue(levelId) {
   return [];
 }
 
+function setBooking(booking){
+  state.booking=booking;
+  trev.syncDuty();
+}
 function clearArcadeSubmodes() {
-  state.booking=null;setFourthRing(false);
+  setBooking(null);setFourthRing(false);
   if (state.showId) setExhibition(null);
   syncLandMiniSlate();
   if (state.chalkerMatch) trev.dismissBubble();
@@ -8719,7 +8759,7 @@ function openLockedStageModal(stageId) {
     }
   }
   acts.push({ label: '⚡ Take 60s Skill Check', ghost: true, onClick: () => selectStage('CALIBRATION', true, false) });
-  acts.push({ label: 'Free Roam (Settings)', ghost: true, onClick: () => { state.drawerSubTab = 'settings'; openDrawer('stages'); } });
+  acts.push({ label: 'Free Roam (Settings)', ghost: true, onClick: () => { optionGroup='score'; state.drawerSubTab = 'settings'; openDrawer('stages'); } });
   const unlockBody = CAREER_CHALKER_SHIFTS[prereqId]
     ? `Complete ${prereqLabel} (1 snappy 301 leg · add, subtract & spot Busts!) to earn your Chalker Stars and unlock ${targetLabel} — or test out cold!`
     : `Pass ${prereqLabel}'s Pub Trial (1★) to unlock ${targetLabel} — or hit "Test Out Now" to prove you're ready cold and jump straight ahead!`;
@@ -8744,7 +8784,7 @@ function openLockedMatchModal(kind, id) {
     acts.push({ label: `Train ${reqLabel} →`, onClick: () => selectStage(reqId, true, false) });
     acts.push({ label: `⚡ Test Out (${reqLabel})`, onClick: () => startLevelTrial(reqId) });
   }
-  acts.push({ label: 'Free Roam (Settings)', ghost: true, onClick: () => { state.drawerSubTab = 'settings'; openDrawer('stages'); } });
+  acts.push({ label: 'Free Roam (Settings)', ghost: true, onClick: () => { optionGroup='score'; state.drawerSubTab = 'settings'; openDrawer('stages'); } });
   showLevelUpBanner(
     `🔒 ${itemName} Locked`,
     `${spec.label} (1★) to unlock ${itemName} on the East End Pub Circuit!`,
@@ -9003,6 +9043,7 @@ function syncVenueMood() {
       updateVenuePlate();
     }
     if (audio && audio.setVenueMood && mood) {
+      audio.setTourBoard?.(!matchroom?.open&&!lab?.active&&state.booking?.kind==='tour'&&state.booking.edition===3);
       audio.setHomePractice?.(home);
       audio.setVenueMood(home?'boozer':mood.id);
     }
@@ -9122,7 +9163,7 @@ function showStageCue(stageId) {
   setFeedback(matchGameMeta().fullLabel+' against '+currentRival().name+' · '+opening+'Call your visit, subtract it and finish on a double or bull.', 'cue');
 }
 
-function selectStage(stageId, startAsPlayer = true, forceBriefing = false, { keepArcade = false, forceUnlock = false, introduced = false, showId = null, booking = null, resume = null, offeredClinic = null } = {}) {
+function selectStage(stageId, startAsPlayer = true, forceBriefing = false, { keepArcade = false, forceUnlock = false, introduced = false, showId = null, booking = null, resume = null, offeredClinic = null, checkpoint = false } = {}) {
   trev.bar?.stop();
   if (startAsPlayer && !keepArcade && !forceUnlock && stageId !== 'CALIBRATION' && !mastery.isStageUnlocked(stageId)) {
     openLockedStageModal(stageId);
@@ -9153,7 +9194,7 @@ function selectStage(stageId, startAsPlayer = true, forceBriefing = false, { kee
   } else {
     state.weakSpotMode = false;
   }
-  state.booking=stageId==='LEVEL_9'?booking:null;
+  setBooking(stageId==='LEVEL_9'?booking:null);
   setFourthRing(state.booking?.special==='quad');
   setExhibition(stageId==='LEVEL_9'?showId:null);
   state.stage = stageId;
@@ -9171,7 +9212,7 @@ function selectStage(stageId, startAsPlayer = true, forceBriefing = false, { kee
   if (stageId === 'CALIBRATION') {
     state.calibQueue = [];
     state.calibIndex = 0;
-    state.placement = createAdaptivePlacementState();
+    state.placement = createAdaptivePlacementState(checkpoint);
     state.calibStats = { ok: 0, total: 0, weakStages: new Set() };
   }
   if (stageId === 'LEVEL_4') resetLeg301(301);
@@ -9948,7 +9989,7 @@ function cancelScoreCall() {
 function queueScoreCall(delay, calledFinish = false) {
   cancelScoreCall();
   const ch = state.challenge, phase = ch?.phase, text = state.numInput;
-  const ready = () => !state.busy && elNumpad.classList.contains('visible') &&
+  const ready = () => !state.numIssue && !state.busy && elNumpad.classList.contains('visible') &&
     state.challenge === ch && ch?.phase === phase && state.numInput === text &&
     (calledFinish ? !state.ghostMode && finishChoice(state) : acceptsEntry(state,getExpectedNumericAnswer(ch)));
   if (!text || !ready()) return;
@@ -10017,19 +10058,41 @@ function flashNumpadDelta(entered, expected) {
 function scoreColumns(){
   return state.challenge?.kind==='match501'&&state.match501?.startScore>=1000?4:3;
 }
+function checkedCall(text,complete=false){
+  if(state.tutorialActive)return entryIssue(text,null,1,complete);
+  if(state.kevDemoActive){
+    const step=getActiveKevNumStep();
+    return step?.scoreDarts?entryIssue(text,step.scoreFrom??null,step.scoreDarts,complete):'';
+  }
+  const ch=state.challenge;
+  if(ch?.phase==='festival_count'){
+    const count=ch.darts?.length||3;
+    if(state.match501?.festival?.kind==='quad')return Number(text)>80*count?'Maximum '+80*count:'';
+    return entryIssue(text,null,count,complete);
+  }
+  return callIssue(ch,text,complete);
+}
+function editCall(text){
+  cancelScoreCall();
+  state.numIssue=checkedCall(text);
+  if(!state.numIssue&&text.length>scoreColumns())state.numIssue='Too many digits';
+  if(!state.numIssue)state.numInput=text;
+  renderNumpadDisplay();
+  return !state.numIssue;
+}
 function appendNumpadDigit(digit) {
   if (!elNumpad.classList.contains('visible') || state.busy) return;
   if (state.numDeltaTimer) { clearTimeout(state.numDeltaTimer); state.numDeltaTimer = null; state.numDeltaText = ''; }
-  if (state.numInput.length >= scoreColumns()) return;
+
   // If switching from slate handwriting to physical keyboard typing, clear stale canvas strokes
   // so Backspace trims state.numInput cleanly instead of restoring an older canvas cluster!
   if (chalkPad && chalkPad.hasStrokes()) chalkPad.clear({ silent: true });
-  state.numInput += String(digit);
-  renderNumpadDisplay();
-  queueScoreCall(135);
+  const next=state.numInput==='0'?String(digit):state.numInput+digit;
+  if(editCall(next))queueScoreCall(135);
 }
 
 function backspaceNumpad() {
+  state.numIssue='';
   cancelScoreCall();
   if (state.numDeltaTimer) { clearTimeout(state.numDeltaTimer); state.numDeltaTimer = null; state.numDeltaText = ''; }
   elNumDisp.classList.remove('delta', 'snap-ok');
@@ -10044,6 +10107,7 @@ function backspaceNumpad() {
 }
 
 function showNumpad(show) {
+  state.numIssue='';
   clearNumpadTimers();
   // A reaction opened during the call must not cover the next throw.
   if (!show && document.body.matches('.numpad-open.m-coach-peek') && state.challenge?.kind === 'match501'
@@ -10064,6 +10128,12 @@ function renderNumpadDisplay() {
   if (elNumEq) elNumEq.textContent = eq;
   const guidedEntry = showEntryGuide(state,scoreColumns(),eq);
   elNumDisp.classList.remove('delta', 'snap-ok', 'placeholder');
+  if(state.numIssue){
+    elNumDisp.classList.add('delta');
+    if(elNumEq)elNumEq.textContent='';
+    if(elNumVal)elNumVal.textContent=(state.numInput?state.numInput+' · ':'')+state.numIssue;
+    return;
+  }
   if (state.numDeltaText) {
     elNumDisp.classList.add('delta');
     if (elNumVal) elNumVal.textContent = state.numDeltaText;
@@ -12314,9 +12384,7 @@ function finishCalibration() {
   const recTitle = recSt ? recSt.short : rec;
   const cleanCount = pl.history.filter(h => h.correct).length;
   const shotTotal = pl.history.length || 1;
-  const creditTxt = passedStages.length > 0
-    ? `Levels 0–${passedStages.length - 1} unlocked with 1★ Placed (replay anytime for 2–3★!)`
-    : 'Starting right at Level 0 — zero pressure, let\'s learn the board!';
+  const creditTxt = 'Earlier lessons stay open. Play their trials to earn stars.';
   const extras = [];
   if (mastery.isMatchGameUnlocked('501')) extras.push('501 Match Night');
   else if (mastery.isMatchGameUnlocked('301di')) extras.push('301 Double In vs Steady Eddie');
@@ -12336,7 +12404,7 @@ function finishCalibration() {
     sub: recTitle,
     lines: [
       { text: `${cleanCount}/${shotTotal} clean adaptive shots`, kind: 'ok' },
-      passedStages.length > 0 ? { text: `✓ ${passedStages.length} earlier level${passedStages.length > 1 ? 's' : ''} credited (1★ Placed)`, kind: 'ok' } : 'Brand-new oche — learn rings & clock!',
+      'Play earlier lessons for stars',
       extras.length ? `Unlocked: ${extras.join(' · ')}` : 'Fill 8 pips → Pub Trial to level up!',
     ],
     footer: 'Slow or missed beds queued for review!',
@@ -12358,7 +12426,7 @@ function finishCalibration() {
 
   trev.say(
     passedStages.length > 0
-      ? `Tidy arrows, mate! You've placed straight into ${recTitle} with 1-Star Placed credit on Levels 0 to ${passedStages.length - 1}!`
+      ? `Tidy arrows, mate! You can start at ${recTitle} and come back to earlier lessons whenever you like!`
       : `Welcome to the oche, mate! We'll start fresh at Level 0 — five minutes with me and you'll know this board inside out!`,
     { mood: 'toast', holdMs: 4200, forceOpen: true, speak: false }
   );
@@ -12370,7 +12438,7 @@ function finishCalibration() {
     `${cleanCount}/${shotTotal} adaptive shots clean. ${creditTxt}${unlockSummary}`,
     acts,
     { award:{heading:recTitle,strap:'Skill Check complete',
-      stats:[['Clean',cleanCount+'/'+shotTotal],['Credited',passedStages.length],['Total',mastery.totalStars()+' ★']]}}
+      stats:[['Clean',cleanCount+'/'+shotTotal],['Earlier levels',passedStages.length],['Total',mastery.totalStars()+' ★']]}}
   );
 }
 
@@ -13572,7 +13640,7 @@ function runPairsVisit(m,partner=false,fast=false) {
   if(state.match501!==m||m.finished)return;
   const e=m.event;
   const id=nextMember(m,partner);
-  const rv=dressVisit(tourBot(id,e.form),(m.partnerForm?.[id]?.visits||0)+1);
+  const rv=dressVisit(tourBot(id,m.form,partner?undefined:m.tourOrder),(m.partnerForm?.[id]?.visits||0)+1);
   const own=partner?'playerScore':'rivalScore',opposite=partner?'rivalScore':'playerScore';
   const start=m[own];
   const stats=m.partnerForm??={};
@@ -13765,7 +13833,7 @@ function endFestivalTurn(m){
   loadChallenge(nextChallengeForStage('LEVEL_9'));
 }
 function runSummerRival(m){
-  const rv=dressVisit(tourBot(m.event.rival,m.form),m.visitNum);
+  const rv=dressVisit(tourBot(m.event.rival,m.form,m.tourOrder),m.visitNum);
   const work=structuredClone(m.festival);
   const throws=pendingReply.festival(work,rv);
   // The visitor can open. Keep the saved reply's original aiming plan,
@@ -13895,6 +13963,7 @@ function markedAdvice(m,ch){
   return choice&&(choice.grade==='bad'||choice.tradeoff&&shot.hit===shot.aim)?routeReview(choice,shot,state.favDouble):null;
 }
 function passToRival(m,ch){
+  commentary.post(m,0,ch.darts);
   const note=markedAdvice(m,ch);
   if(ch.phase==='chalk_rem')elPromptSub.textContent='Visit marked';
   const next=m.event?.partner?'Opposition':currentRival().short;
@@ -13925,7 +13994,7 @@ function runBigDaveTurn() {
   if(m.festival)return runSummerRival(m);
   if(m.event?.partner)return runPairsVisit(m);
   m.rivalVisitNum = (m.rivalVisitNum || 0) + 1;
-  const rv = ['tour','friendly'].includes(m.event?.kind)?dressVisit(tourBot(currentRival().id,m.form),m.rivalVisitNum)
+  const rv = ['tour','friendly'].includes(m.event?.kind)?dressVisit(tourBot(currentRival().id,m.form,m.tourOrder),m.rivalVisitNum)
     :rivalForm(dressVisit(currentRival(),m.rivalVisitNum),m.form);
   const timing=tempo(rv);
   const launch=rivalLaunch(rv.id,timing,rv.outfit?.details?.includes('left')?-1:1);
@@ -14029,6 +14098,9 @@ function runBigDaveTurn() {
         if (state.challenge!==televised) return;
         if(!idx)trev.clearRoutingNotice();
         trev.bar?.landed(idx===televised.rivalCount-1);
+        // Only settled impacts may establish that a double was actually tried.
+        if(idx===0)televised.settledAims=[];
+        if(televised.settledAims)televised.settledAims[idx]=t.aimed?.code??null;
         televised.onOche[idx]=t.landed.code;
         if(t.ignoredNotIn)televised.ignoredAtOche++;
         if(t.doubledIn)m.rivalIsIn=true;
@@ -14149,6 +14221,7 @@ function runBigDaveTurn() {
     m.rivalScore = visit.endScore;
     if(!m.rivalRows?.length)m.rivalRows=[{scored:null,rem:startScore}];
     m.rivalRows.push({ scored: visit.busted ? 'BUST' : daveScored, rem: m.rivalScore });
+    commentary.post(m,1,televised.onOche,televised.settledAims);
     m.lastDaveNote = finalNote;
     updateHudStats();
     if(!televised.skipping && !ochePrep && !daveWon){
@@ -14177,7 +14250,7 @@ function runBigDaveTurn() {
     audio.playChalk();
     if(daveWon&&!televised.skipping)setFeedback(rv.short+' checks out on '+landedCodes.at(-1)+'!','ok');
     if(!stageCam.booth?.spot&&!televised.skipping)spawnCallout(
-      daveWon ? `${rv.short} CHECKS OUT!` : visit.busted ? `${rv.short} BUSTS!` : daveScored === 180 ? `${rv.short}: 180!!` : daveScored === 26 ? `${rv.short}: 26 BREAKFAST!` : `${rv.short}: ${daveScored}!`,
+      daveWon ? `${rv.short} CHECKS OUT!` : visit.busted ? `${rv.short} BUSTS!` : daveScored === 180 ? `${rv.short}: 180!!` : trev.onDuty && daveScored === 26 ? `${rv.short}: 26 BREAKFAST!` : `${rv.short}: ${daveScored}!`,
       { x: 0, y: 0.4, style: daveWon || visit.busted || daveScored === 26 ? 'warn' : daveScored >= 100 ? 'gold' : 'ok', center: daveScored === 180 }
     );
     draw501Slate({
@@ -14258,7 +14331,8 @@ function finishTourLeg(m,rv,playerWon,takeaway) {
     darts:m.dartsThrown+(m.partnerDarts||0),awayDarts:m.awayDarts};
   const result=recordTourLeg(t,booking,playerWon,stats);
   const data=tourState(t),done=result?.completed,next=data?.next;
-  let scoreline,quote,headline=playerWon?'Leg won':'Leg lost',news=result?'':'The draw changed before this leg finished. Check World Tour for the current fixture.';
+  const circuitName=booking.edition===3?'World Tour':'Pub Challenge';
+  let scoreline,quote,headline=playerWon?'Leg won':'Leg lost',news=result?'':'The draw changed before this leg finished. Check '+circuitName+' for the current fixture.';
   if(result){
     // The last leg can advance the round, empty live[] and change
     // the opponent. Close the card using the fixture we just played.
@@ -14280,7 +14354,7 @@ function finishTourLeg(m,rv,playerWon,takeaway) {
     const label=result.newRound?'Next match':change?'Next game':'Next leg';
     acts.push({label,onClick:()=>launchEvent(next,!result.newRound&&!change)});
   }
-  acts.push({label:done&&next?'Next · '+(eventFor(next).date||eventFor(next).month):!next?'Year in review':'World Tour',ghost:!!acts.length,
+  acts.push({label:done&&next?'Next · '+(eventFor(next).date||eventFor(next).month):!next?'Year in review':circuitName,ghost:!!acts.length,
     onClick:()=>tour.open(()=>elLevelUp.classList.add('show'))});
   acts.push({label:'Standings',ghost:true,onClick:()=>tour.open(()=>elLevelUp.classList.add('show'),'table')});
   acts.push({label:'Home',ghost:true,onClick:()=>location.reload()});
@@ -14352,9 +14426,9 @@ function finish501Leg(playerWon) {
   const pintDemoId = slip && slip.demoId && KEV_BOARD_DEMOS[slip.demoId]
     ? slip.demoId
     : pickPintReportDemoId(m.playerScore > 0 ? m.playerScore : 68, '');
-  const pintDemoMeta = KEV_BOARD_DEMOS[pintDemoId];
+  const pintDemoMeta = trev.onDuty && KEV_BOARD_DEMOS[pintDemoId];
   const altNote = m.lastAltTradeoff || null;
-  const pintTakeaway = slip
+  const pintTakeaway = !trev.onDuty ? `Average ${avg3} · Doubles ${dblTxt} · Chalk ${chalkPct}` : slip
     ? `Kev's Pint Note (${slip.score}): ${slip.msg}`
     : altNote
       ? `Kev's Pint Note (${altNote.score} alt): ${altNote.kevLine}`
@@ -15019,7 +15093,7 @@ function completeChallenge(correct, customMsg = null, customCueLines = null) {
         showLevelUpBanner(`Guided practice · +${gained} XP`,
           `Answer before a hint to ${goal}. Auto-Fade gives you time to try first. You can still ask for a cue.`,
           [
-            { label: 'Try Auto-Fade', onClick: () => { state.hintMode = 'auto'; next(); } },
+            { label: 'Try Auto-Fade', onClick: () => { state.hintMode = mastery.data.hintMode = 'auto'; mastery.save(); next(); } },
             { label: 'Keep Guided', ghost: true, onClick: next },
           ]);
         trophies.dockLesson(elLevelUp);
@@ -15405,6 +15479,7 @@ function checkWrongBedNeighbour(aimedBed, landedBed) {
 // sentence. Let the crowd react now. Only use the space between
 // darts for a whole line if the player actually takes a breather.
 function betweenDarts(ch,speak,delay=1640){
+  if(!trev.onDuty)return;
   if(state.ghostMode||ch.phase!=='throw'||ch.darts.length>=3||ch.bust||ch.noPeekFdi)return;
   const visit=ch.darts, n=visit.length, leg=state.match501;
   setTimeout(()=>{
@@ -15426,6 +15501,7 @@ function celebrate3DartVisit(visitTotal, darts) {
   // All visuals and scoring stay on impact. Only hold the next voice.
   const visit=state.challenge;
   const react=call=>{
+    if(!trev.onDuty)return;
     if(!trev.bar?.deferWhileSpeaking(()=>{
       if(state.challenge===visit&&!state.ghostMode&&!document.hidden)call();
     }))call();
@@ -15442,11 +15518,11 @@ function celebrate3DartVisit(visitTotal, darts) {
   } else if (isShanghaiVisit(cleanDarts)) {
     audio.playCrowdRoar(1.2);
     spawnBurst(0, 0.7, 'gold');
-    spawnCallout('Shanghai',{visit:visitTotal});
+    spawnCallout(trev.onDuty?'Shanghai':'Visit',{visit:visitTotal});
     react(()=>trev.onShanghai());
   } else if (visitTotal === 111) {
     audio.playCrowdRoar(0.95);
-    spawnCallout('Nelson',{visit:visitTotal});
+    spawnCallout(trev.onDuty?'Nelson':'Visit',{visit:visitTotal});
     react(()=>trev.onNelson111(`visit:${visitTotal}`));
   } else if (visitTotal >= 140) {
     audio.playCrowdRoar(1.2);
@@ -15459,7 +15535,7 @@ function celebrate3DartVisit(visitTotal, darts) {
     if (!onAir&&!specialLeave&&isNewPB) react(()=>trev.sayDeck('tonbig', { mood: 'toast', holdMs: 2600, speak: true }));
   } else if (visitTotal === 26) {
     audio.playPubGroan();
-    spawnCallout('Breakfast',{visit:visitTotal});
+    spawnCallout(trev.onDuty?'Breakfast':'Visit',{visit:visitTotal});
     trev.onBedAndBreakfast26({ isRival: false });
   } else if (trev.onVisit(visitTotal,cleanDarts)) {
     if (visitTotal < 10) audio.playPubGroan();
@@ -15765,6 +15841,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
     m.visitNum++;
     saveReply();
     show(()=>{
+      commentary.post(m,0,ch.darts);
       elPromptTask.textContent='Bust · '+rv.short+' to throw.';
       elScoreBig.textContent=String(ch.startScore);
       setFeedback(`${landed.code} on ${remBefore} · Bust. Back to ${ch.startScore}.`, 'warn');
@@ -15773,7 +15850,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
       if(onAir&&state.missedDoubleStreak<3&&commentary.bust(m))return;
       // The score and crowd are already live. A bust story can wait
       // for another visit if it would cut off a player's coaching cue.
-      if(audio.voiceSrc||trev.bar?.active||trev.browserSpeaking)return;
+      if(!trev.onDuty||audio.voiceSrc||trev.bar?.active||trev.browserSpeaking)return;
       if (wasMatchDoubleAttempt && state.missedDoubleStreak >= 3) {
         if (!mastery.data.bevFinishingIntroDone) {
           trev.triggerBevFinishingHandover();
@@ -15826,6 +15903,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
           impacts.finish(dartPt.x,dartPt.y);
           document.body.classList.add('hold-finish');
         }
+        commentary.post(m,0,ch.darts);
         finish501Leg(true);
         return;
       }
@@ -15901,7 +15979,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
       if(!document.body.classList.contains('throw-lane')&&!document.body.classList.contains('match-desk')&&
         !(document.body.classList.contains('phone-landscape')&&handoverImpact()))
         spawnCallout(landed.code==='MISS'?'Outside '+aimedBed.code:landed.sector===aimedBed.sector&&landed.ring==='S'?'Just inside · '+landed.code:'Missed '+aimedBed.code+' · '+landed.code, { x: dartPt.x, y: dartPt.y + 0.24, style: 'warn' });
-      if(onAir)return;
+      if(onAir||!trev.onDuty)return;
       // The full wire story lasts over four seconds. A quick recovery
       // can win the leg before its second sentence. Use a whole, short
       // reaction to the bed we actually hit, after the crowd's intake.
@@ -15994,7 +16072,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
         spawnCallout('One away',{visit:'pair'});
         betweenDarts(ch,()=>trev.sayDeck('two_t20',{mood:'toast',holdMs:1600,speak:true}),480);
       } else if (newRem === 2 && remBefore > 2) {
-        spawnCallout('MADHOUSE (D1)!', { x: 0, y: 0.36, style: 'warn' });
+        spawnCallout(trev.onDuty?'MADHOUSE (D1)!':'D1 left', { x: 0, y: 0.36, style: 'warn' });
         trev.sayDeck('madhouse', { mood: 'wince', holdMs: 2600, speak: true });
       } else if (pulled) {
         reactToPulledDart(aimedBed,landed,zone==='red');
@@ -16097,6 +16175,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
       saveReply();
       responses.push(()=>audio.playChalk());
       show(()=>{
+        commentary.post(m,0,ch.darts);
         draw501Slate({
           footer: `MISSED DOUBLE IN (${ch.darts.join(' + ')})`,
           footer2: `Still ${ch.startScore} · ${rv.short}'s throw`,
@@ -17265,6 +17344,14 @@ function handleBoardClick(bed, rawXY) {
 
 function submitNumericAnswer(rawStr, opts = {}) {
   const ch=state.challenge;
+  // Refusing the last digit must never submit the retained prefix.
+  const issue=state.numIssue||checkedCall(rawStr,true);
+  if(issue&&!state.ghostMode){
+    cancelScoreCall();
+    state.numIssue=issue;
+    renderNumpadDisplay();
+    return;
+  }
   try { return markNumber(rawStr,opts); }
   finally {
     // An accepted visit may move straight from adding to subtracting
@@ -17713,6 +17800,7 @@ function markNumber(rawStr, opts) {
         updateBroadcast(state,rv);
         if(!m.rivalRows?.length)m.rivalRows=[{scored:null,rem:ch.rivalStartScore}];
         m.rivalRows.push({ scored: ch.rivalExpected, rem: ch.rivalEndScore });
+        commentary.post(m,1,ch.onOche,ch.settledAims);
         m.lastDaveNote = ch.rivalNote;
         saveStart();
         showNumpad(false);
@@ -18443,7 +18531,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.target.closest?.('#kev-demo-pills select'))return;
   if(visitDesk.keydown(e)||steps.keydown(e))return;
-  if (document.body.dataset.scorer && e.key.toLowerCase()==='c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+  if (trev.onDuty && document.body.dataset.scorer && e.key.toLowerCase()==='c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
     e.preventDefault();
     if (!e.repeat) document.getElementById('desk-coaches').click();
     return;
@@ -18700,8 +18788,11 @@ if (elChalkPadCanvas) {
     },
     onChange: (text, meta) => {
       if (!elNumpad.classList.contains('visible') || state.busy) return;
-      state.numInput = String(text || '').slice(0, scoreColumns());
-      renderNumpadDisplay();
+      if(!editCall(String(text||''))){
+        // Remove the rejected ink and chips as well. No prefix is called.
+        chalkPad.clear({silent:true});
+        return;
+      }
       if (meta?.finishCircled) cancelScoreCall();
       else queueScoreCall(meta?.fromChipFix ? 320 : 720);
     },
@@ -18714,6 +18805,7 @@ if (elNpChalkPadBtn) {
     const isChalker = Boolean(state.challenge && state.challenge.kind === 'chalker');
     if (isChalker) state.chalkPadMode = !state.chalkPadMode;
     else state.chalkPadDrillMode = !state.chalkPadDrillMode;
+    state.numIssue='';
     const nowPad = isChalker ? state.chalkPadMode : state.chalkPadDrillMode;
     clearNumpadTimers();
     refreshCallCopy();
@@ -19236,11 +19328,12 @@ elSoundPill.addEventListener('click', () => {
   }
   if (on) {
     audio.playBell('ok');
+    if(!trev.onDuty)return;
     if (trev.voiceMode === 'cockney') {
       trevClips.preload(['welcome_pips', 'first_pip', 'praise_01', 'praise_02', 'miss_01', 'pint_classic', 'sub_trick_intro']);
     }
     if (!trev.voiceOn) {
-      setFeedback('Pub sound ON — spoken voices are currently OFF (tap 🔇 Voices Off or Menu → Settings to enable)', 'cue');
+      setFeedback('Game sound on. To hear the pub voices, go to Menu → Options → Sound.', 'cue');
     } else {
       trev.say("Wahey, sound's up! Hear the regulars chatting and the jukebox in the corner? Proper East End boozer now.", {
         mood: 'toast', holdMs: 2800, speak: true, allowInGhost: true, clipId: 'sound_on',
@@ -19283,7 +19376,7 @@ function syncMobileDrawerNav() {
       match: 'MATCH NIGHT',
       arcade: 'CHALLENGES & DRILLS',
       ledger: 'MASTERY LEDGER',
-      settings: 'SETTINGS & AUDIO',
+      settings: 'OPTIONS',
       howto: 'HOW TO PLAY',
     };
     elDrawerMTitle.textContent = titles[activeKey] || 'PUB HUB';
@@ -19332,7 +19425,7 @@ function closeDrawer(skipFallback = false) {
   const wasOpen = elDrawerBg.classList.contains('open');
   elDrawerBg.classList.remove('open');
   if(wasOpen)pause.close();
-  if (wasOpen && !skipFallback && !state.tutorialActive && !state.kevDemoActive && !state.challenge && !state.spectator.active) {
+  if (wasOpen && !skipFallback && !state.tutorialActive && !state.clinicActive && !state.kevDemoActive && !state.challenge && !state.spectator.active) {
     selectStage(state.stage || 'LEVEL_0', true, false);
     return;
   }
@@ -20028,6 +20121,36 @@ function addBetaDetails(after){
   after.after(row);
 }
 
+// Settings have a persistent location for this play session. Switching
+// groups only shows another section, so it cannot rebind a match action.
+const optionGroups=[['throw','Throw'],['score','Scoring'],['room','Room'],['sound','Sound'],['app','App']];
+let optionGroup='throw';
+function showOptions(group){
+  optionGroup=group;
+  for(const page of elDrawerBody.querySelectorAll('[data-settings-page]'))
+    page.hidden=page.dataset.settingsPage!==group;
+  for(const tab of elDrawerBody.querySelectorAll('[data-settings-group]'))
+    tab.setAttribute('aria-pressed',String(tab.dataset.settingsGroup===group));
+}
+function wireOptions(){
+  showOptions(optionGroup);
+  for(const tab of elDrawerBody.querySelectorAll('[data-settings-group]')){
+    tab.onclick=()=>{
+      showOptions(tab.dataset.settingsGroup);
+      elDrawerBody.scrollTop=0;
+      tab.focus({preventScroll:true});
+    };
+  }
+  for(const row of elDrawerBody.querySelectorAll('[data-settings-page] .setting-row')){
+    const group=row.querySelector('.seg-group');
+    if(!group||row.hasAttribute('data-pwa'))continue;
+    group.setAttribute('role','group');
+    const title=row.querySelector(':scope > span,:scope > div:first-child > strong,:scope > div:first-child > span,:scope > div:first-child > div:first-child');
+    if(title)group.setAttribute('aria-label',title.textContent.trim());
+    for(const b of group.querySelectorAll('.seg-btn:not([data-arcade])'))
+      b.setAttribute('aria-pressed',String(b.classList.contains('active')));
+  }
+}
 function renderDrawer() {
   syncMobileDrawerNav();
   const drill=onTour(state)&&!state.match501.finished ? state.match501.tourCalls : null;
@@ -20044,15 +20167,15 @@ function renderDrawer() {
     elDrawerBody.innerHTML='<div class="drawer-note">Finish or exit the test to open the study tools.</div>';
     return;
   }
+  const focusedSetting=document.activeElement?.closest('#drawer-body [data-settings-page] button');
+  const restoreKey=focusedSetting?.getAttributeNames().find(name=>name.startsWith('data-'));
   const prevDrawerScroll = elDrawerBody ? elDrawerBody.scrollTop : 0;
   const curDrawerView = `${drawerTab}:${state.drawerSubTab || ''}`;
   const keepDrawerScroll = Boolean(elDrawerBody && state._lastDrawerView === curDrawerView);
   state._lastDrawerView = curDrawerView;
   if (drawerTab === 'stages') {
-    const prof = currentProfile();
     const sub = state.drawerSubTab || 'career';
     const totalStars = mastery.totalStars();
-    const adaptMult = effectiveTimerMult(state.stage);
     const weakCount = countWeakSpotItems();
     const gm = matchGameMeta();
     const rivalsBeaten = RIVAL_LADDER.filter(id => mastery.hasBeatenRival(id)).length;
@@ -20334,7 +20457,7 @@ function renderDrawer() {
             <div class="sc-title">⚡ 60s Adaptive Skill Check</div>
             <span class="sc-tag">6–10 Adaptive Shots</span>
           </div>
-          <div class="sc-desc">Smart staircase check across Levels 0–8 — climbs when you're sharp, stops early if you're new, and awards 1★ Placed credit below your edge!</div>
+          <div class="sc-desc">Find a starting level. Earlier lessons stay open. Play their trials to earn stars.</div>
         </button>
       `;
     } else if (sub === 'match') {
@@ -20466,63 +20589,146 @@ function renderDrawer() {
       `;
       subBody+=collectionLink(mastery.data);
     } else {
-      // Dedicated Settings Tab — Player-Facing Only (zero AI/TTS plumbing exposed!)
       subBody = `
-        <div class="setting-row" style="flex-wrap:wrap">
-          <div><strong>Camera</strong>
-            <div style="font-size:13px;color:var(--chalk-dim)">The board stays steady when you throw. Still also skips close-ups and walk-ons.</div>
+        <nav class="settings-switch" aria-label="Settings groups">
+          ${optionGroups.map(([key,label])=>`<button type="button" data-settings-group="${key}" id="options-tab-${key}" aria-controls="options-${key}">${label}</button>`).join('')}
+        </nav>
+        <section data-settings-page="throw" id="options-throw" aria-labelledby="options-tab-throw" hidden>
+        <div class="setting-row">
+          <div>
+            <div><span>Throw controls</span></div>
+            <div class="choice-note">${
+              state.aimMode === 'oche'
+                ? mastery.data.flick?'Flick on. Draw down and flick up to where you started. Space uses timing.'
+                : 'Pull to pause and lift on green.'
+                : state.aimMode === '2beat'
+                  ? 'Stop Line, then Height, on green.'
+                  : state.aimMode === '3beat'
+                    ? 'Stop Focus, Line and Height on green.'
+                    : 'Choose a bed to throw immediately.'
+            }</div>
           </div>
           <div class="seg-group">
-            <button class="seg-btn ${!mastery.data.stillCamera?'active':''}" data-camera="live">Broadcast</button>
-            <button class="seg-btn ${mastery.data.stillCamera?'active':''}" data-camera="still">Still</button>
+            <button class="seg-btn ${state.aimMode === 'oche' ? 'active' : ''}" data-aimmode="oche">Oche</button>
+            <button class="seg-btn ${state.aimMode === '2beat' ? 'active' : ''}" data-aimmode="2beat">2-Beat</button>
+            <button class="seg-btn ${state.aimMode === '3beat' ? 'active' : ''}" data-aimmode="3beat">3-Beat</button>
+            <button class="seg-btn ${state.aimMode === 'scatter' ? 'active' : ''}" data-aimmode="scatter">Instant</button>
+            <button class="seg-btn" data-arcade="clinic3beat" type="button">${trev.onDuty?'Clinic':'How to throw'}</button>
           </div>
         </div>
-        ${boardLayout.control}
-        <div class="setting-row" style="flex-wrap:wrap">
+        <div class="setting-row">
+          <div>
+            <div><span>Throwing hand</span></div>
+            <div class="choice-note">Mirrors the hand and release guide.</div>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${!state.leftHanded ? 'active' : ''}" data-handed="right">Right</button>
+            <button class="seg-btn ${state.leftHanded ? 'active' : ''}" data-handed="left">Left</button>
+          </div>
+        </div>
+        <div class="setting-row">
           <div>
             <div><strong>Board timing guide</strong></div>
-            <div style="font-size:13px;color:var(--chalk-dim)">${mastery.data.flick?'Keep your eyes on the bed. Flick up and lift at your starting height.':'Keep your eyes on the bed. Lock the line in green, then lift on green.'}</div>
+            <div class="choice-note">${mastery.data.flick?'Keep your eyes on the bed. Flick up and lift at your starting height.':'Keep your eyes on the bed. Lock the line in green, then lift on green.'}</div>
           </div>
           <div class="seg-group">
             <button class="seg-btn ${mastery.data.sight?'active':''}" data-sight="on">On board</button>
             <button class="seg-btn ${!mastery.data.sight?'active':''}" data-sight="off">Pad only</button>
           </div>
         </div>
-        <div class="setting-row" style="flex-wrap:wrap">
+        <div class="setting-row">
           <div>
-            <div><strong>Academy Progression</strong></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">${
-              mastery.isFreeRoam()
-                ? 'Free Roam ON — all 10 levels, formats & rivals open for sandbox coaching'
-                : 'Progressive Ladder — pass each Pub Trial (or Jump Ahead / Skill Check) to unlock the next tier!'
+            <div><strong>Your timing</strong></div>
+            <div class="choice-note">${state.difficulty==='adaptive'?'Adjusts aim timing and the lesson clock as you play.':'Sets your timing and lesson clock. Change rival skill on match day.'}</div>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${state.difficulty === 'adaptive' ? 'active' : ''}" data-diff="adaptive">Adaptive</button>
+            <button class="seg-btn ${state.difficulty === 'relaxed' ? 'active' : ''}" data-diff="relaxed">Relaxed</button>
+            <button class="seg-btn ${state.difficulty === 'league' ? 'active' : ''}" data-diff="league">League</button>
+            <button class="seg-btn ${state.difficulty === 'pro' ? 'active' : ''}" data-diff="pro">Pro</button>
+          </div>
+        </div>
+        </section>
+        <section data-settings-page="score" id="options-score" aria-labelledby="options-tab-score" hidden>
+        <div class="setting-row">
+          <span>Submit answers</span>
+          <div class="seg-group">
+            <button class="seg-btn ${state.autoCall ? 'active' : ''}" data-autocall="1">Automatic</button>
+            <button class="seg-btn ${!state.autoCall ? 'active' : ''}" data-autocall="0">Manual</button>
+          </div>
+        </div>
+        <div class="setting-row" ${drill&&state.match501.event.partner?'hidden style="display:none"':''}>
+          <span>${drill?'Mark '+currentRival().short+'’s visits':'Mark rivals &amp; plan finishes (outside Tour and friendlies)'}</span>
+          <div class="seg-group">
+            <button class="seg-btn ${mark ? 'active' : ''}" data-markrival="1">On</button>
+            <button class="seg-btn ${!mark ? 'active' : ''}" data-markrival="0">Off</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>${drill?'Pause to count after a miss (once per visit, 41–170)':'Check missed trebles and bulls (41–170, outside Tour)'}</span>
+          <div class="seg-group">
+            <button class="seg-btn ${slip ? 'active' : ''}" data-slipchk="1">On</button>
+            <button class="seg-btn ${!slip ? 'active' : ''}" data-slipchk="0">Off</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div><span>Preferred finish</span></div>
+            <div class="choice-note">${
+              state.weakSideMode ? `Weak-Side Challenge ON (drilling off-${state.favDouble} doubles!)` : `${favMeta.label} — ${favMeta.rule}`
             }</div>
           </div>
           <div class="seg-group">
-            <button class="seg-btn ${!mastery.isFreeRoam() ? 'active' : ''}" data-careermode="progressive">🔒 Progressive</button>
-            <button class="seg-btn ${mastery.isFreeRoam() ? 'active' : ''}" data-careermode="free_roam">🔓 Free Roam</button>
+            <button class="seg-btn ${state.favDouble === 'D20' ? 'active' : ''}" data-favd="D20">D20</button>
+            <button class="seg-btn ${state.favDouble === 'D16' ? 'active' : ''}" data-favd="D16">D16</button>
+            <button class="seg-btn ${state.favDouble === 'D18' ? 'active' : ''}" data-favd="D18">D18</button>
+            <button class="seg-btn ${state.weakSideMode ? 'active' : ''}" data-weakside="1">Weak-Side</button>
           </div>
         </div>
-        <div class="setting-row" style="flex-wrap:wrap">
+        <div class="setting-row">
           <div>
-            <div><strong>Routing Coach (Match Night)</strong></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">${
+            <div><strong>Academy access</strong></div>
+            <div class="choice-note">${
+              mastery.isFreeRoam()
+                ? 'Choose any lesson, format or rival.'
+                : 'Pass trials to open the next level, or use Quick test in the Academy.'
+            }</div>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${!mastery.isFreeRoam() ? 'active' : ''}" data-careermode="progressive">Progressive</button>
+            <button class="seg-btn ${mastery.isFreeRoam() ? 'active' : ''}" data-careermode="free_roam">Free Roam</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Lesson hints</span>
+          <div class="seg-group">
+            <button class="seg-btn ${state.hintMode === 'auto' ? 'active' : ''}" data-hint="auto">Auto-Fade</button>
+            <button class="seg-btn ${state.hintMode === 'always' ? 'active' : ''}" data-hint="always">Guided</button>
+            <button class="seg-btn ${state.hintMode === 'blind' ? 'active' : ''}" data-hint="blind">Match Blind</button>
+          </div>
+        </div>
+        <p class="hint-advice">Guided shows the hint straight away. Answer unaided on your first try for pips or stamps.</p>
+        <div class="setting-row">
+          <div>
+            <div><strong>Checkout advice</strong></div>
+            <div class="choice-note">${
               !mastery.isProAnalyticsUnlocked()
-                ? 'Mental Shortcuts active (96.5% EV efficiency) — earn 1★ on Level 8, 15★ total, or Free Roam to unlock Stat-Optimal Pro EV!'
+                ? 'Unlock estimated odds with a star on Level 8, 15 stars overall or Free Roam.'
                 : mastery.getRoutingMode() === 'pro_ev'
                   ? 'Compare your routes with model estimates during matches and replays.'
                   : 'Use six quick rules to plan a finish at the board.'
             }</div>
           </div>
-          <div class="seg-group" style="flex-wrap:wrap">
-            <button class="seg-btn ${mastery.getRoutingMode() === 'shortcuts' ? 'active' : ''}" data-routingmode="shortcuts">⚡ Shortcuts</button>
-            <button class="seg-btn ${mastery.getRoutingMode() === 'pro_ev' ? 'active' : ''}" data-routingmode="pro_ev">${mastery.isProAnalyticsUnlocked() ? '📊 Pro EV' : '🔒 Pro EV'}</button>
+          <div class="seg-group">
+            <button class="seg-btn ${mastery.getRoutingMode() === 'shortcuts' ? 'active' : ''}" data-routingmode="shortcuts">Shortcuts</button>
+            <button class="seg-btn ${mastery.getRoutingMode() === 'pro_ev' ? 'active' : ''}" data-routingmode="pro_ev">${mastery.isProAnalyticsUnlocked()?'Odds':'Odds · locked'}</button>
           </div>
         </div>
         ${mastery.isProAnalyticsUnlocked() ? `
-        <div class="setting-row" style="flex-wrap:wrap">
+        <div class="setting-row">
           <div>
-            <div><span>Pro EV skill level</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">Estimates use a typical spread for each level. Your own odds will vary.</div>
+            <div><span>Skill used for estimates</span></div>
+            <div class="choice-note">Changes route estimates only. Set rival difficulty on match day.</div>
           </div>
           <div class="seg-group">
             <button class="seg-btn ${mastery.getProSkillTier() === 'pub' ? 'active' : ''}" data-protier="pub">Pub</button>
@@ -20530,121 +20736,45 @@ function renderDrawer() {
             <button class="seg-btn ${mastery.getProSkillTier() === 'pro' ? 'active' : ''}" data-protier="pro">Pro</button>
           </div>
         </div>` : ''}
-        <div class="setting-row" style="flex-wrap:wrap">
+        <div class="setting-row">
           <div>
-            <div><strong>Pace Clock</strong> ${state.difficulty === 'adaptive' ? `<span style="color:#a5f0be;font-size:10.5px">(${adaptMult.toFixed(2)}× live)</span>` : ''}</div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">${prof.desc}</div>
+            <div><span>Final dart in checkout drills</span></div>
+            <div class="choice-note">Levels 5–8 · Throw the dart or tap the winning bed.</div>
           </div>
-          <div class="seg-group" style="flex-wrap:wrap">
-            <button class="seg-btn ${state.difficulty === 'adaptive' ? 'active' : ''}" data-diff="adaptive">Auto (Fair)</button>
-            <button class="seg-btn ${state.difficulty === 'relaxed' ? 'active' : ''}" data-diff="relaxed">Relaxed (1★)</button>
-            <button class="seg-btn ${state.difficulty === 'league' ? 'active' : ''}" data-diff="league">League (2★)</button>
-            <button class="seg-btn ${state.difficulty === 'pro' ? 'active' : ''}" data-diff="pro">Pro (3★)</button>
+          <div class="seg-group">
+            <button class="seg-btn ${state.matchFinishThrow ? 'active' : ''}" data-mfinish="1">Throw</button>
+            <button class="seg-btn ${!state.matchFinishThrow ? 'active' : ''}" data-mfinish="0">Tap</button>
           </div>
         </div>
         <div class="setting-row">
-          <span>Practice hints</span>
-          <div class="seg-group">
-            <button class="seg-btn ${state.hintMode === 'auto' ? 'active' : ''}" data-hint="auto">Auto-Fade</button>
-            <button class="seg-btn ${state.hintMode === 'always' ? 'active' : ''}" data-hint="always">Guided</button>
-            <button class="seg-btn ${state.hintMode === 'blind' ? 'active' : ''}" data-hint="blind">Match Blind</button>
-          </div>
-        </div>
-        <p class="hint-advice">In untimed Doubles and Trebles, Auto-Fade offers a cue you can take or leave. Guided shows the cue straight away. You still earn XP. In Levels 1–8, answer first time without a cue to earn pips or build stamps.</p>
-        <div class="setting-row">
-          <span>Auto-Call</span>
-          <div class="seg-group">
-            <button class="seg-btn ${state.autoCall ? 'active' : ''}" data-autocall="1">Auto-Call ✓</button>
-            <button class="seg-btn ${!state.autoCall ? 'active' : ''}" data-autocall="0">Manual</button>
-          </div>
-        </div>
-        <div class="setting-row" style="flex-wrap:wrap">
-          <div>
-            <div><span>Throw Aim Style (301 / 501 / Challenges)</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">${
-              state.aimMode === 'oche'
-                ? mastery.data.flick?'Flick on. Draw down and flick up to where you started. Space uses timing.'
-                : `Oche Pullback & Release: pull to PAUSE, steer straight & lift on GREEN${state.difficulty === 'adaptive' ? ` (${getAdaptiveAimLabel(mastery.getAdaptiveAim().skill)})` : ''}`
-                : state.aimMode === '2beat'
-                  ? `Smooth 2-Beat: 1·Line → 2·Height${state.difficulty === 'adaptive' ? ` (${getAdaptiveAimLabel(mastery.getAdaptiveAim().skill)})` : ''}`
-                  : state.aimMode === '3beat'
-                    ? `3-Beat Focus: 1·Focus → 2·Line → 3·Height${state.difficulty === 'adaptive' ? ` (${getAdaptiveAimLabel(mastery.getAdaptiveAim().skill)})` : ''}`
-                    : 'Instant throw with pub scatter'
-            }</div>
-          </div>
-          <div class="seg-group" style="flex-wrap:wrap">
-            <button class="seg-btn ${state.aimMode === 'oche' ? 'active' : ''}" data-aimmode="oche">Oche Throw</button>
-            <button class="seg-btn ${state.aimMode === '2beat' ? 'active' : ''}" data-aimmode="2beat">2-Beat</button>
-            <button class="seg-btn ${state.aimMode === '3beat' ? 'active' : ''}" data-aimmode="3beat">3-Beat</button>
-            <button class="seg-btn ${state.aimMode === 'scatter' ? 'active' : ''}" data-aimmode="scatter">Instant</button>
-            <button class="seg-btn" data-arcade="clinic3beat" type="button">🎯 Clinic</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div><span>Throwing Hand (Oche Rail &amp; 3D Hand)</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">Mirrors the vertical HI/LO release rail, 3D foreground dart &amp; mobile Coach chip</div>
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn ${!state.leftHanded ? 'active' : ''}" data-handed="right">Right</button>
-            <button class="seg-btn ${state.leftHanded ? 'active' : ''}" data-handed="left">Left</button>
-          </div>
-        </div>
-        <div class="setting-row" style="flex-wrap:wrap">
-          <div>
-            <div><span>Favorite Double (Levels 5–9)</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">${
-              state.weakSideMode ? `Weak-Side Challenge ON (drilling off-${state.favDouble} doubles!)` : `${favMeta.label} — ${favMeta.rule}`
-            }</div>
-          </div>
-          <div class="seg-group" style="flex-wrap:wrap">
-            <button class="seg-btn ${state.favDouble === 'D20' ? 'active' : ''}" data-favd="D20">D20</button>
-            <button class="seg-btn ${state.favDouble === 'D16' ? 'active' : ''}" data-favd="D16">D16</button>
-            <button class="seg-btn ${state.favDouble === 'D18' ? 'active' : ''}" data-favd="D18">D18</button>
-            <button class="seg-btn ${state.weakSideMode ? 'active' : ''}" data-weakside="1">Weak-Side</button>
-          </div>
-        </div>
-        <div class="setting-row" style="flex-wrap:wrap">
-          <div>
-            <div><span>Throw Finish on Checkout Drills (Levels 5–8)</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">Practice throwing the final winning Double/Bull on the aim bars</div>
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn ${state.matchFinishThrow ? 'active' : ''}" data-mfinish="1">Throw Finish ✓</button>
-            <button class="seg-btn ${!state.matchFinishThrow ? 'active' : ''}" data-mfinish="0">Tap Direct</button>
-          </div>
-        </div>
-        <div class="setting-row" ${drill&&state.match501.event.partner?'hidden style="display:none"':''}>
-          <span>${drill?'World Tour · Mark '+currentRival().short+'’s visits':'Mark rivals &amp; plan finishes (outside Tour and friendlies)'}</span>
-          <div class="seg-group">
-            <button class="seg-btn ${mark ? 'active' : ''}" data-markrival="1">On</button>
-            <button class="seg-btn ${!mark ? 'active' : ''}" data-markrival="0">Off</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <span>${drill?'World Tour · Pause to count after a miss (once per visit, 41–170)':'Check missed trebles and bulls (41–170, outside Tour)'}</span>
-          <div class="seg-group">
-            <button class="seg-btn ${slip ? 'active' : ''}" data-slipchk="1">On</button>
-            <button class="seg-btn ${!slip ? 'active' : ''}" data-slipchk="0">Off</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <span>Checkout Drill Pressure</span>
+          <span>Practice pressure</span>
           <div class="seg-group">
             <button class="seg-btn ${state.rivalPressure ? 'active' : ''}" data-rival="1">Rival on D16</button>
             <button class="seg-btn ${!state.rivalPressure ? 'active' : ''}" data-rival="0">Practice</button>
           </div>
         </div>
-        <div class="setting-row" style="flex-wrap:wrap">
+        </section>
+        <section data-settings-page="room" id="options-room" aria-labelledby="options-tab-room" hidden>
+        <div class="setting-row">
+          <div><strong>Camera</strong>
+            <div class="choice-note">The board stays steady when you throw. Still also skips close-ups and walk-ons.</div>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${!mastery.data.stillCamera?'active':''}" data-camera="live">Broadcast</button>
+            <button class="seg-btn ${mastery.data.stillCamera?'active':''}" data-camera="still">Still</button>
+          </div>
+        </div>
+        ${boardLayout.control}
+        <div class="setting-row">
           <div>
-            <div><span>Pub Venue &amp; Lighting Mood</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">${
+            <div><span>Venue</span></div>
+            <div class="choice-note">${
               state.venueMood === 'auto'
-                ? `Auto-Escalating · Currently: ${(VENUE_MOODS[lightingRig.getActiveMoodId()] || VENUE_MOODS.boozer).name}`
+                ? `Auto · ${(VENUE_MOODS[lightingRig.getActiveMoodId()] || VENUE_MOODS.boozer).name}`
                 : `${(VENUE_MOODS[state.venueMood] || VENUE_MOODS.boozer).name} — ${(VENUE_MOODS[state.venueMood] || VENUE_MOODS.boozer).subtitle}`
             }</div>
           </div>
-          <div class="seg-group" style="flex-wrap:wrap">
+          <div class="seg-group">
             <button class="seg-btn ${state.venueMood === 'auto' ? 'active' : ''}" data-vmood="auto">Auto</button>
             <button class="seg-btn ${state.venueMood === 'boozer' ? 'active' : ''}" data-vmood="boozer">Boozer</button>
             <button class="seg-btn ${state.venueMood === 'sunday' ? 'active' : ''}" data-vmood="sunday">Sunday</button>
@@ -20652,16 +20782,48 @@ function renderDrawer() {
             <button class="seg-btn ${state.venueMood === 'ally_pally' ? 'active' : ''}" data-vmood="ally_pally">Ally Pally</button>
           </div>
         </div>
+        </section>
+        <section data-settings-page="sound" id="options-sound" aria-labelledby="options-tab-sound" hidden>
+        <div class="setting-row">
+          <div><span>Booth captions</span><div class="choice-note">Des and Monty call matches in writing. Text only hides the live camera on Tour and Club Nights.</div></div>
+          <div class="seg-group">
+          ${Object.entries(boothModes).map(([id,label])=>
+          `<button type="button" class="seg-btn ${mastery.data.commentary===id?'active':''}" data-live-calls="${id}">${label}</button>`).join('')}
+          </div>
+        </div>
         <div class="setting-row">
           <div>
-            <div><span>Pub Sound (SFX &amp; Boozer Ambience)</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">Dart thuds, chalk scratch, corner jukebox &amp; crowd reactions</div>
+            <div><span>Game sound</span></div>
+            <div class="choice-note">Darts, scoring and crowd reactions.</div>
           </div>
           <div class="seg-group">
-            <button class="seg-btn ${audio && audio.ctx && audio.enabled ? 'active' : ''}" data-pubsound="1">On ✓</button>
+            <button class="seg-btn ${audio && audio.ctx && audio.enabled ? 'active' : ''}" data-pubsound="1">On</button>
             <button class="seg-btn ${!(audio && audio.ctx && audio.enabled) ? 'active' : ''}" data-pubsound="0">Off</button>
           </div>
         </div>
+        ${trev.onDuty?`
+        <div class="setting-row">
+          <div>
+            <div><span>Pub voices</span></div>
+            <div class="choice-note">Trev, Bev and Kev at the club.</div>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${trev.voiceOn ? 'active' : ''}" data-pubvoice="1">On</button>
+            <button class="seg-btn ${!trev.voiceOn ? 'active' : ''}" data-pubvoice="0">Off</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div><span>Voice style</span></div>
+            <div class="choice-note">${
+              trev.voiceMode === 'cockney' ? 'Original club recordings.' : 'Device voice for Trev and Kev. Bev uses her recordings and captions.'
+            }</div>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${trev.voiceMode === 'cockney' ? 'active' : ''}" data-kvoice="cockney">Pub Cast</button>
+            <button class="seg-btn ${trev.voiceMode === 'browser' ? 'active' : ''}" data-kvoice="browser">Simple Voice</button>
+          </div>
+        </div>`:''}
         ${(() => {
           const jk = audio && audio.getJukeboxState ? audio.getJukeboxState() : {
             enabled: false, focusMode: false, ambienceLevel: 'cozy', jukeboxLevel: 'cozy',
@@ -20674,7 +20836,7 @@ function renderDrawer() {
           const jukeBadge = !isSoundOn
             ? 'Sound Off'
             : jk.focusMode
-              ? 'Focus Study'
+              ? 'Focus'
               : jk.jukeboxLevel === 'off'
                 ? 'Vol Off'
                 : !jk.jukeboxPlaying || jk.status === 'paused'
@@ -20685,20 +20847,20 @@ function renderDrawer() {
                       ? 'Between Records…'
                       : 'Spinning';
           return `
-        <div class="setting-row" style="flex-wrap:wrap">
+        <div class="setting-row">
           <div>
-            <div><span>Focus Mode</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">Focus Study silences the jukebox &amp; whispers pub chatter while keeping cast &amp; dart SFX crisp</div>
+            <div><span>Background sound</span></div>
+            <div class="choice-note">Focus softens the room so you can hear each dart.</div>
           </div>
           <div class="seg-group">
-            <button class="seg-btn ${!jk.focusMode ? 'active' : ''}" data-focusmode="0">🍺 Full Pub</button>
-            <button class="seg-btn ${jk.focusMode ? 'active' : ''}" data-focusmode="1">🎯 Focus Study</button>
+            <button class="seg-btn ${!jk.focusMode ? 'active' : ''}" data-focusmode="0">Normal</button>
+            <button class="seg-btn ${jk.focusMode ? 'active' : ''}" data-focusmode="1">Focus</button>
           </div>
         </div>
-        <div class="setting-row" style="flex-wrap:wrap">
+        <div class="setting-row">
           <div>
-            <div><span>Pub Room Ambience</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">Active room: ${activeRoom} (crossfades automatically with Venue Mood)</div>
+            <div><span>Room volume</span></div>
+            <div class="choice-note">${activeRoom}</div>
           </div>
           <div class="seg-group">
             <button class="seg-btn ${jk.ambienceLevel === 'off' ? 'active' : ''}" data-amblevel="off">Off</button>
@@ -20707,11 +20869,11 @@ function renderDrawer() {
             <button class="seg-btn ${jk.ambienceLevel === 'lively' ? 'active' : ''}" data-amblevel="lively">Lively</button>
           </div>
         </div>
-        <div class="juke-box" id="corner-jukebox-panel">
+        ${trev.onDuty?`<div class="juke-box" id="corner-jukebox-panel">
           <div class="juke-head">
             <div class="juke-now">
               <span class="juke-tube ${isJukeSpinning ? 'on' : ''}"></span>
-              <span>📻 Corner Jukebox · ${jk.track.code} ${jk.track.title}</span>
+              <span>Corner Jukebox · ${jk.track.code} ${jk.track.title}</span>
               <span class="sc-tag">${jukeBadge}</span>
             </div>
             <div class="seg-group">
@@ -20722,7 +20884,7 @@ function renderDrawer() {
             </div>
           </div>
           <div class="setting-row" style="margin:0;padding:4px 0;border:none;background:none;flex-wrap:wrap">
-            <span style="font-size:11.5px;color:var(--chalk-dim)">Corner Cabinet Level (auto-ducks for Trev, Bev &amp; Kev)</span>
+            <span style="font-size:11.5px;color:var(--chalk-dim)">Music volume</span>
             <div class="seg-group">
               <button class="seg-btn ${jk.jukeboxLevel === 'off' ? 'active' : ''}" data-jukelevel="off">Off</button>
               <button class="seg-btn ${jk.jukeboxLevel === 'whisper' ? 'active' : ''}" data-jukelevel="whisper">Whisper</button>
@@ -20741,48 +20903,11 @@ function renderDrawer() {
               </button>
             `).join('')}
           </div>
-        </div>`;
+        </div>`:''}`;
         })()}
-        <div class="setting-row">
-          <div>
-            <div><span>Spoken voices</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">Toggle cast voices independently of dartboard SFX</div>
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn ${trev.voiceOn ? 'active' : ''}" data-pubvoice="1">On ✓</button>
-            <button class="seg-btn ${!trev.voiceOn ? 'active' : ''}" data-pubvoice="0">Off</button>
-          </div>
-        </div>
-        <div class="setting-row" style="flex-wrap:wrap">
-          <div><span>Des &amp; Monty · Live commentary</span></div>
-          <div class="seg-group">
-          ${[['stadium','Tour & club'],['all','All matches'],['captions','Captions'],['off','Off']].map(([id,label])=>
-          `<button type="button" class="seg-btn ${mastery.data.commentary===id?'active':''}" data-live-calls="${id}">${label}</button>`).join('')}
-          </div>
-        </div>
-        <div class="setting-row" style="flex-wrap:wrap">
-          <div>
-            <div><span>Pub Voice Style</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">${
-              trev.voiceMode === 'cockney' ? 'Full East London cast (Trev, Bev & Kev)' : 'Device voice for Trev and Kev. Bev uses her recordings and captions.'
-            }</div>
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn ${trev.voiceMode === 'cockney' ? 'active' : ''}" data-kvoice="cockney">Pub Cast</button>
-            <button class="seg-btn ${trev.voiceMode === 'browser' ? 'active' : ''}" data-kvoice="browser">Simple Voice</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div><span>Attract Demo (Auto-Play)</span></div>
-            <div style="font-size:11px;color:var(--chalk-dim);margin-top:2px">Off by default — no automatic throws unless enabled</div>
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn ${!state.autoGhostEnabled ? 'active' : ''}" data-autoghost="0">Off ✓</button>
-            <button class="seg-btn ${state.autoGhostEnabled ? 'active' : ''}" data-autoghost="1">On</button>
-          </div>
-        </div>
-        <div class="setting-row" style="flex-wrap:wrap" data-pwa>
+        </section>
+        <section data-settings-page="app" id="options-app" aria-labelledby="options-tab-app" hidden>
+        <div class="setting-row" data-pwa>
           <div style="flex:1 1 16rem">
             <strong>Play offline</strong>
             <div role="status" style="color:var(--chalk-dim);text-wrap:balance"></div>
@@ -20805,6 +20930,17 @@ function renderDrawer() {
             </details>
           </div>
         </div>
+        <div class="setting-row">
+          <div>
+            <div><span>Idle demo</span></div>
+            <div class="choice-note">Academy practice only. Starts after 18 seconds idle this session.</div>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${!state.autoGhostEnabled ? 'active' : ''}" data-autoghost="0">Off</button>
+            <button class="seg-btn ${state.autoGhostEnabled ? 'active' : ''}" data-autoghost="1">On</button>
+          </div>
+        </div>
+        </section>
       `;
     }
 
@@ -20812,6 +20948,7 @@ function renderDrawer() {
       ${sub === 'career' ? '<button id="cl-browse">Academy map <span>›</span></button>' : ''}
       ${subBody}
     `;
+    if(sub==='settings')wireOptions();
     document.getElementById('cl-browse')?.addEventListener('click',e=>{
       const event=state.match501?.event;
       const friendly=e.currentTarget.hasAttribute('data-friendly')||event?.kind==='friendly';
@@ -20983,7 +21120,9 @@ function renderDrawer() {
     }));
     elDrawerBody.querySelectorAll('[data-hint]').forEach(b => b.addEventListener('click', () => {
       state.guidedExplained = false;
-      state.hintMode = b.dataset.hint; renderDrawer(); loadChallenge(nextChallengeForStage(state.stage));
+      state.hintMode = mastery.data.hintMode = b.dataset.hint;
+      mastery.save();
+      renderDrawer();
     }));
     elDrawerBody.querySelectorAll('[data-handed]').forEach(b => b.addEventListener('click', () => {
       state.leftHanded = b.dataset.handed === 'left';
@@ -21242,16 +21381,11 @@ function renderDrawer() {
     if (elDrawerStump) elDrawerStump.addEventListener('click', () => { startWeakSpotWarmUp(); });
     elDrawerBody.querySelectorAll('[data-autoghost]').forEach(b => b.addEventListener('click', () => {
       state.autoGhostEnabled = b.dataset.autoghost === '1';
-      if (state.autoGhostEnabled) {
-        state.ghostMode = true;
-        closeDrawer();
-        loadChallenge(nextChallengeForStage(state.stage));
-        setFeedback('Attract Demo ON — click any bed on the board anytime to take back control.', 'cue');
-      } else {
-        state.ghostMode = false;
-        renderDrawer();
-        updateHudStats();
-      }
+      // A preference must never start throwing the current player's darts.
+      if(!state.autoGhostEnabled)state.ghostMode=false;
+      state.lastPlayerInputAt=performance.now();
+      renderDrawer();
+      updateHudStats();
     }));
     elDrawerBody.querySelectorAll('[data-careerchalk]').forEach(card => card.addEventListener('click', () => {
       startCareerChalkerShift(card.dataset.careerchalk);
@@ -21265,6 +21399,7 @@ function renderDrawer() {
     const example=guideFor(state);
     const pace=state.inTrial ? trialPace().stars : starsForDifficulty();
     elDrawerBody.innerHTML=controls(state,{
+      family:trev.onDuty,
       ...lessonContext(),example,stars:mastery.maxCareerStars(),pace:pace+(pace===1?' star':' stars')
     })+`
       ${isTouchInputMode()||isMobilePortraitViewport()||document.body.classList.contains('phone-landscape')?`
@@ -21272,15 +21407,15 @@ function renderDrawer() {
           <div>${phonePair}<p>In portrait, the controls sit below the board. Turn sideways to put them beside it. Both views use the same throw.</p></div>
           <p>Turn between darts. If you rotate during a draw, you keep your dart. If the screen stays put, check your phone’s rotation lock.</p></aside>`:''}
       <div class="pause-lessons">
-        <button id="ht-tutorial" class="seg-btn">Trev’s tutorial</button>
-        <button id="ht-clinic3beat" class="seg-btn">${state.aimMode==='oche'?'Oche throw clinic':'3-beat clinic'}</button>
+        ${trev.onDuty?'<button id="ht-tutorial" class="seg-btn">Trev’s tutorial</button>':''}
+        ${trev.onDuty?`<button id="ht-clinic3beat" class="seg-btn">${state.aimMode==='oche'?'Oche throw clinic':'3-beat clinic'}</button>`:''}
         <button id="ht-start-0a" class="seg-btn">Meet the board</button>
         <button id="ht-calib" class="seg-btn">60s skill check</button>
       </div>`;
     document.getElementById('pause-example')?.addEventListener('click',()=>guide.show(example,lessonContext()));
     document.getElementById('ht-controls').addEventListener('click',()=>inputDesk.open());
-    document.getElementById('ht-tutorial').addEventListener('click', () => { closeDrawer(); startTrevTutorial(0); });
-    document.getElementById('ht-clinic3beat').addEventListener('click', () => { closeDrawer(); open3BeatIntroTheater(null); });
+    document.getElementById('ht-tutorial')?.addEventListener('click', () => { closeDrawer(); startTrevTutorial(0); });
+    document.getElementById('ht-clinic3beat')?.addEventListener('click', () => { closeDrawer(); open3BeatIntroTheater(null); });
     document.getElementById('ht-start-0a').addEventListener('click', () => { closeDrawer(); selectStage('LEVEL_0', true); });
     document.getElementById('ht-calib').addEventListener('click', () => { closeDrawer(); selectStage('CALIBRATION', true); });
   } else {
@@ -21340,6 +21475,11 @@ function renderDrawer() {
     });
   }
   pause.content();
+  if(keepDrawerScroll&&restoreKey){
+    const value=focusedSetting.getAttribute(restoreKey);
+    const replacement=[...elDrawerBody.querySelectorAll('[data-settings-page]:not([hidden]) button')].find(b=>b.getAttribute(restoreKey)===value);
+    replacement?.focus({preventScroll:true});
+  }
   if(elDrawerBody)elDrawerBody.scrollTop=keepDrawerScroll?prevDrawerScroll:0;
 }
 
@@ -21670,19 +21810,21 @@ trophies=createCabinet({mastery,audio,
   if(target==='orders'){document.querySelector('[data-room=play]').click();return;}
   if(target==='check'){checks.openReview();return;}
   if(target==='show'||target==='match'){club.show(target,mastery.data.lastStage);return;}
-  if(target==='season'){openSeason();return;}
+  if(target==='season'){commentary.prepare();tour.openWorld();return;}
   if(target==='cup'||target==='league'){club.show('events',state.stage,{event:{kind:target}});return;}
   if(['clock','ice','needle'].includes(target)){club.show('events',state.stage,{event:{kind:'night',id:target}});return;}
   club.show('career',target,{preview:true});
 }});
 function browseRoom(mode){
-  if(['match','events','season','show'].includes(mode))commentary.prepare();
+  if(['match','events','season','pub','show'].includes(mode))commentary.prepare();
   if(mode==='board')openBoardCompanion(()=>document.querySelector('[data-room=board]')?.focus());
   else if(mode==='resume')intervals.latest();
+  else if(mode==='test')club.show('career',mastery.data.lastStage,{test:true});
   else if(mode==='stats')openForm({...analysisTools(),page:'form',trigger:document.querySelector('#foyer [data-room=stats]')});
   else if(mode==='locker')locker.open();
   else if(mode==='saves')locker.open('save');
-  else if(mode==='season')openSeason();
+  else if(mode==='season')tour.openWorld();
+  else if(mode==='pub')tour.openPub(()=>club.show('events',mastery.data.lastStage));
   else if(mode==='trophies')trophies.open();
   else if(mode==='lingo')trev.bar.open();
   else club.show(mode, mastery.data.lastStage);
@@ -21759,7 +21901,7 @@ matchroom = createMatchroom({
     mastery.save();
     const last = mastery.data.lastStage;
     const resume = LEVEL_FLOW_ORDER.includes(last) && mastery.isStageUnlocked(last) ? last : 'LEVEL_0';
-    selectStage(action === 'test' ? 'CALIBRATION' : resume, true);
+    selectStage(resume, true);
   },
 });
 syncVenueMood();
@@ -21768,6 +21910,7 @@ lab=createRange({
   boardLayout,angles:angleStudio,
   controls:()=>inputDesk.open(),
   replay,aim:aimRange,again:newRangeVisit,stance:setFeet,setGrip,testAtBoard,texture:boardTex.image,
+  readSetup:()=>mastery.data,
   launchBot(shot,rivalId,finish){
     const ch=state.challenge;
     if(!lab.active||lab.ground!=='home'||ch?.kind!=='lab'||state.busy)return;
@@ -21787,7 +21930,7 @@ lab=createRange({
   sight:()=>{
     const position=steps.side();
     const sight=aimGauge.active&&aimGauge.mode==='lab'?lineOfSight(activeDarts,aimGauge.aimXY,position):'open';
-    return {position,sight,pad:!!controller?.active};
+    return {position,sight,pad:!!controller?.active,mark:aimGauge.active?aimGauge.baseAimXY:null};
   },
   touch:()=>state.isTouch,flick:()=>!!mastery.data.flick,venue:syncVenueMood,
   slates(shots,summary){
@@ -21806,7 +21949,7 @@ lab=createRange({
     if(aimGauge.active)updateAimGauge(0);
   },
   exit(visiting,back,room,launch){
-    cancelAimGauge();clearDarts();hideTouchAimPill();clearGroup(overlayGroup);
+    cancelAimGauge();syncDelivery();clearDarts();hideTouchAimPill();clearGroup(overlayGroup);
     state.challenge=null;state.busy=false;
     state.aimMode=mastery.data.aimMode;state.useAimGauge=state.aimMode!=='scatter';
     state.lastAimBed=state.lastAimXY=state.lastThrownBed=null;
@@ -21920,9 +22063,10 @@ function replayAtBoard(visit){
   const pins=result?activeDarts.splice(0):[];
   for(const dart of pins)dartPoolGroup.remove(dart.mesh);
   matchroom.enterCareer();
-  state.booking=null;setFourthRing(false);
+  setBooking(null);setFourthRing(false);
   const back=()=>{
     Object.assign(state,prior);
+    trev.syncDuty();
     if(result){
       matchroom.enterCareer();
       for(const dart of pins)dartPoolGroup.add(dart.mesh);
@@ -22021,14 +22165,15 @@ const miniGame={
 };
 club = createClub({
   miniGame,
+  pubChallenge:back=>tour.openPub(back),
   mastery, audio, academy, guide, entrance:stageCam.entrance,players:openPlayers,startNew:intervals.startNew,
   launch(stage, setup) {
     if(setup?.back) {
       const {kind,rival,game,format,local}=setup.back;
       const tab=kind==='match'||kind==='show'?kind:roomFor(setup.back);
-      state.booking=null;setFourthRing(false);setExhibition(null);
+      setBooking(null);setFourthRing(false);setExhibition(null);
       state.matchGame='301';state.matchFormat='single';state.busy=false;
-      matchroom.home(tab);intervals.refresh();
+      matchroom.home(kind==='tour'&&setup.back.edition!==3?'events':tab);intervals.refresh();
       if(setup.back.kind==='tour')openSeason();
       else if(kind==='match'||local)club.show('match',mastery.data.lastStage,{rival,game,format,friendly:local,scoring:setup.back.scoring});
       else if(kind==='show')club.show('show',mastery.data.lastStage,{act:rival});
@@ -22043,6 +22188,8 @@ club = createClub({
     closeDrawer(true);
     mastery.data.seenMenuTour = mastery.data.welcomed = true;
     mastery.save();
+    if(setup?.learnThrow)return openRange(null,false,{warm:true,route:['S20'],academyBack:()=>club.show('career',stage,{preview:true})});
+    if(setup?.checkpoint)return selectStage('CALIBRATION',true,false,{checkpoint:true});
     if (setup?.masterclass) return startExtraChallenge('pro_ev');
     if (setup?.event) return launchEvent(setup.event);
     if (setup?.friendly) {
@@ -22095,6 +22242,7 @@ function controllerAim(action){
   handleBoardClick(target.bed,target.point);
 }
 function pushController(sample){
+  if(lab?.pace)return null;
   const o=aimGauge.oche;
   if(o.state==='armed'){
     o.viaStick=o.pad=true;
@@ -22195,20 +22343,25 @@ controller=createPadControls({
         startSpectatorMatch('big_dave','pub_shark');
       }
       else if(performer(ground))club.pressure(ground);
-      else if(ground==='free'||ground==='drills'||ground==='tempo'||ground==='coach'||ground==='film'||ground==='sample'){
+      else if(['free','drills','tempo','pace','coach','film','sample'].includes(ground)){
         matchroom.enterCareer();
         openRange('home',false);
         if(ground==='drills')lab.browse(drill);
         if(ground==='tempo')lab.chase();
+        if(ground==='pace')lab.comparePaces();
         if(ground==='coach')lab.coach();
         if(ground==='film'||ground==='sample')lab.film(ground==='sample');
       }
       else if(ground==='controls')inputDesk.open();
+      else if(ground==='lookup')openBoardCompanion(()=>document.querySelector('#foyer [data-room="board"]')?.focus(),{score:71,darts:2});
       else if(ground==='grip')setGrip(document.querySelector('#foyer [data-room="locker"]'));
       else if(ground==='lie'||ground==='markers')angleStudio({lesson:ground==='markers',
         trigger:document.querySelector('#foyer [data-room="lab"]'),practise:tryAngles});
-      else if(ground==='line')testAtBoard(document.querySelector('#foyer [data-room="board"]'));
-      else if(ground==='stance')setFeet(document.querySelector('#foyer [data-room="lab"]'),()=>beginWarmVisit());
+      else if(ground==='line'||ground==='setup')testAtBoard(document.querySelector('#foyer [data-room="board"]'),ground==='line'?'spot':'choose');
+      else if(ground==='stance'||ground==='readlie'){
+        const guide=setFeet(document.querySelector('#foyer [data-room="lab"]'),()=>beginWarmVisit());
+        if(ground==='readlie')guide.querySelector('[data-st=read]').click();
+      }
       else if(ground==='throw'||ground==='warmup')beginWarmVisit();
       else if(ground==='darts')showDarts('big_dave',document.querySelector('#foyer [data-room="show"]'));
       else if(ground==='162'||ground==='golden'||Object.hasOwn(miniRooms,ground)){
@@ -22237,7 +22390,7 @@ document.getElementById('mr-home').addEventListener('click', () => {
   const m=state.match501;
   const room=state.stage==='LEVEL_9'&&m?roomFor(m.event,state.showId):null;
   const saved=room&&cards.get(room);
-  const destination={season:'World Tour',match:'Match Night',events:'Club Nights',show:'Showtime'};
+  const destination={season:m?.event?.edition===3?'World Tour':'Club Nights → Pub Challenge',match:'Match Night',events:'Club Nights',show:'Showtime'};
   const rival=currentRival();
   const keep=saved && saved.rival===rival.id;
   const message=keep?`Your leg against ${rival.short} is saved on this device. Resume from ${destination[room]}.`:
@@ -22485,7 +22638,9 @@ function animate(now) {
   commentary.frame(state.match501,state.challenge,
     state.ghostMode||state.spectator.active||lab.active||tourVisible||club.open||matchroom.open||replay.open||academy.open||
     elDrawerBg.classList.contains('open')||pausedByOverlay&&!state.match501.finished,
-    aimGauge.active||releaseHeld||touchAim.active,activeDarts.some(d=>!d.landed));
+    // The rival queues the whole visit. A dart waiting for its release
+    // has a negative clock and must leave the booth free between throws.
+    aimGauge.active||releaseHeld||touchAim.active,activeDarts.some(d=>!d.landed&&d.t>=0));
   if (!guide.open) guide.sync(state,pausedByOverlay || state.busy || aimGauge.active || !!state.match501.finished && state.challenge?.kind==='match501');
   if (state.kevDemoActive) {
     if (elDrawerBg.classList.contains('open') || state.briefingOpen) {
@@ -22496,7 +22651,7 @@ function animate(now) {
   }
 
   // Only enter Oche Ghost attract demo when player explicitly opts in via Pub Ladder -> Attract Demo (OFF by default!)
-  if (state.autoGhostEnabled && !state.ghostMode && !state.inTrial && !aimGauge.active && !state.spectator.active && state.stage !== 'LEVEL_9' && !touchAim.active && !pausedByOverlay && now - state.lastPlayerInputAt > 18000) {
+  if (state.autoGhostEnabled && GHOST_ROTATION.includes(state.stage) && !inAssessment() && !state.booking && !state.dailyRun && !state.extraChallenge && !state.chalkerMatch && !state.ghostMode && !state.inTrial && !aimGauge.active && !state.spectator.active && state.stage !== 'LEVEL_9' && !touchAim.active && !pausedByOverlay && now - state.lastPlayerInputAt > 18000) {
     state.ghostMode = true;
     ghostRotIdx = (ghostRotIdx + 1) % GHOST_ROTATION.length;
     state.stage = GHOST_ROTATION[ghostRotIdx];

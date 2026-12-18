@@ -1,6 +1,6 @@
-import {callInstructions} from './scorer.mjs?v=180';
-import {CAST,rivalCount} from '../game/exhibition.mjs?v=180';
-import {matchView} from './club.mjs?v=180';
+import {callInstructions} from './scorer.mjs?v=183';
+import {CAST,rivalCount} from '../game/exhibition.mjs?v=183';
+import {matchView} from './club.mjs?v=183';
 
 // The same navigation set is used on both sides of the mobile breakpoint.
 // Menus never derive an answer from a live dart. Only committed scores appear.
@@ -123,9 +123,12 @@ export function createPause(){
         e.preventDefault();set[e.shiftKey?set.length-1:0]?.focus();
       }
     }
-    if(['ArrowLeft','ArrowRight'].includes(e.key)&&buttons.includes(e.target)){
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      const row=e.target.matches('[data-settings-group]')?[...list.querySelectorAll('[data-settings-group]')]:buttons;
+      const at=row.indexOf(e.target);
+      if(at<0)return;
       e.preventDefault();
-      buttons[(buttons.indexOf(e.target)+buttons.length+(e.key==='ArrowLeft'?-1:1))%buttons.length].focus();
+      row[(at+row.length+(e.key==='ArrowLeft'?-1:1))%row.length].focus();
     }
   });
   return {open,close,sync,content};
@@ -144,7 +147,7 @@ export function throwTip(mode,touch,flick){
   return pick+(touch?'On the pad, pull to Pause. Lift on green.':'Pull down to Pause or hold Space. Release on green.');
 }
 
-export function controls(state,{touch,example,stars,pace,live,shot}){
+export function controls(state,{touch,example,stars,pace,live,shot,family=true}){
   const tab=(name,line)=>`<details name="game-help"><summary>${name}</summary>${line}</details>`;
   const select=touch?'Press and slide across the board to check the bed. Lift to select it. Slide off to cancel.':
     'Move the pointer over a bed to check it. Click to select it.';
@@ -161,7 +164,7 @@ export function controls(state,{touch,example,stars,pace,live,shot}){
       ['Tab','Use the pair or subtraction helper when offered.']
     ]),
     ['S','Take a breath when your hand shakes.'],
-    ['V','Call Bev when a banked visit is available.'],
+    ...(family?[['V','Call Bev when a banked visit is available.']]:[]),
     ['H / R','Use a cue or see the rules.'],
     ['L / N','Open the ledger or skip an eligible practice question.']
   ].map(([key,action])=>`<dt>${key}</dt><dd>${action}</dd>`).join('')}</dl>`;
@@ -190,8 +193,8 @@ export function controls(state,{touch,example,stars,pace,live,shot}){
     ${tab('Academy stars and trials',`<p>Collect the stamps or fill the eight pips shown for your current level. The trial tests you without hints. Open the Academy map to see its requirements.</p>
       <p>Relaxed earns one star, League two, Pro three. Auto uses your current pace. Two chalker shifts count too, with ${stars} stars across the Academy. Your current pace is worth ${pace}.</p>
       <p>Already play darts? Take the skill check. Free Roam in Options opens the whole Academy without changing the stars you earned.</p>`)}
-    ${tab('Flow and Bev in the Bank',`<p>Clean, quick calls build Flow. As Flow rises, the green window gets more forgiving. A mistake can cost you some Flow.</p>
-      <p>Reach 100% to bank a hand from Bev. Hold up to three. When Call Bev appears on a pressure double, use one for steadier aim.</p>`)}
+    ${tab(family?'Flow and Bev in the Bank':'Flow',`<p>Clean, quick calls build Flow. As Flow rises, the green window gets more forgiving. A mistake can cost you some Flow.</p>
+      ${family?'<p>Reach 100% to bank a hand from Bev. Hold up to three. When Call Bev appears on a pressure double, use one for steadier aim.</p>':''}`)}
     ${tab('Choose a competition',`<p><b>Match Night</b> has five pub regulars. Beat them in the Academy to unlock their dart sets. Use All ${rivalCount} players to book a friendly against the whole field.</p>
       <p><b>Club Nights</b> has deciding legs, a knockout and a league. <b>Showtime</b> has the eight-player Cup and ${CAST.length} pressure legs. Watch a finish on the poster or choose a rival from <b>All ${rivalCount} players</b>. Tap the score in the film to study each landing, then play from that score. Any legal route counts.</p>
       <p>Choose <b>World Tour</b> to play a season. Each event explains its scoring before you throw. Choose <b>Last Orders</b> for quick two-dart finishes.</p>`)}

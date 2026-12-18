@@ -1,8 +1,8 @@
-import { confirmAction } from './pause.mjs?v=180';
-import { rooms,roomFor } from '../game/interval.mjs?v=180';
-import { rivalById } from '../game/circuit.mjs?v=180';
+import { confirmAction } from './pause.mjs?v=183';
+import { rooms,roomFor } from '../game/interval.mjs?v=183';
+import { rivalById } from '../game/circuit.mjs?v=183';
 
-const names={match:'Match Night',show:'Showtime',events:'Club nights',season:'World Tour'};
+const names={match:'Match Night',show:'Showtime',events:'Club nights',season:'World Tour',pub:'Pub Challenge'};
 const phase={
   miss_check:'Call what’s left after the miss.',
   chalk_visit:'Call the points scored this visit.',
@@ -45,11 +45,24 @@ export function createInterval({cards,resume,browse}) {
   }
   const last=document.getElementById('last-leg');
   let recent;
+  // Two physical competition tiles, three independent local scorecards.
+  // A paused league/cup remains the first choice on Club Nights. The
+  // Pub Challenge remains accessible through its own calendar there.
+  const edition=mode=>mode==='season'?3:mode==='pub'?2:undefined;
+  const get=mode=>edition(mode)?cards.get('season',edition(mode)):cards.get(mode);
+  const clear=mode=>edition(mode)?cards.clear('season',edition(mode)):cards.clear(mode);
+  const route=(mode,card)=>mode==='season'&&card?.match.event?.edition!==3?'pub':mode;
+  const tileCard=mode=>get(mode)||(mode==='events'?get('pub'):null);
+  function consider(mode,card){
+    if(card&&(!recent||card.saved>recent.card.saved))recent={mode,card};
+  }
   function refresh(){
     recent=null;
+    consider('pub',get('pub'));
     for(const [mode,tile] of originals){
       const {button,tag,copy,line,detail,src}=tile;
-      const current=cards.get(mode);
+      const current=tileCard(mode);
+      const slot=mode==='events'&&current?.match.event?.kind==='tour'?'pub':mode;
       button.toggleAttribute('data-in-play',!!current);
       const rv=current&&rivalById(current.rival);
       if(tag)tag.textContent=rv?'Saved · '+rv.short:copy;
@@ -65,8 +78,8 @@ export function createInterval({cards,resume,browse}) {
           if(tile.img.getAttribute('src')!==url)tile.img.src=url;
         }else{tile.img.remove();tile.img=null;}
       }
-      if(current&&(!recent||current.saved>recent.card.saved))recent={mode,card:current};
-      if(current)button.title='Resume against '+rv.name+' or browse '+names[mode];
+      consider(slot,current);
+      if(current)button.title='Resume '+names[slot]+' against '+rv.name+' or browse '+names[mode];
       else button.removeAttribute('title');
     }
     last.dispatchEvent(new Event('fixture'));
@@ -77,29 +90,40 @@ export function createInterval({cards,resume,browse}) {
     return !!a&&!!b&&a.saved===b.saved&&JSON.stringify(a)===JSON.stringify(b);
   }
   function proceed(mode,shown,action='resume'){
-    const current=cards.get(mode);
+    mode=route(mode,shown);
+    const current=get(mode);
     if(!same(current,shown)){refresh();if(current)offer(mode);return;}
-    if(action==='end'){cards.clear(mode);refresh();}
-    else resume(current);
+    if(action==='end'){clear(mode);refresh();return;}
+    // Direct Resume leg may come from the other calendar. Only change
+    // slots after confirming the full card still matches what was shown.
+    if(edition(mode)&&!cards.activateTour(edition(mode))){
+      refresh();
+      confirmAction({mode:names[mode],title:'Can’t switch saves',
+        detail:'The save changed or could not be updated. Reload the game before resuming.',
+        action:'Close',safe:'Back',accept(){}});
+      return;
+    }
+    resume(current);
   }
   function latest(){if(recent)proceed(recent.mode,recent.card);else refresh();}
   function startNew(event,show,begin){
-    const mode=roomFor(event,show);
-    const c=cards.get(mode);
+    const mode=route(roomFor(event,show),{match:{event}});
+    const c=get(mode);
     if(!c)return begin();
     const rv=rivalById(c.rival).short;
     const saved=c.format==='bo3'?`Leg ${c.match.legNum} of three. `:'';
     confirmAction({mode:names[mode],title:'Replace saved leg?',
       detail:saved+`You ${c.match.playerScore} – ${c.match.rivalScore} ${rv}. Starting a new match replaces this save. Completed results stay on your record.`,
       action:'Start new match',safe:'Keep leg',danger:true,accept(){
-        if(!same(cards.get(mode),c))return startNew(event,show,begin);
-        cards.clear(mode);refresh();begin();
+        if(!same(get(mode),c))return startNew(event,show,begin);
+        clear(mode);refresh();begin();
       }
     });
   }
   function offer(mode){
-    if(!rooms.includes(mode))return false;
-    const c=cards.get(mode);
+    if(!rooms.includes(mode)&&mode!=='pub')return false;
+    if(mode==='events'&&!get('events'))mode='pub';
+    const c=get(mode);
     if(!c)return false;
     const m=c.match,rv=rivalById(c.rival),title=m.event?.title||names[mode];
     const normal=m.event?.kind==='friendly'&&!m.event.situation&&!m.event.filmLeg;
@@ -114,7 +138,7 @@ export function createInterval({cards,resume,browse}) {
       <section class="interval-score"><div>You <b>${you}</b></div><div>${rv.short} <b>${them}</b></div></section>
       <small>${m.festival?'Points before visit':'Visit '+m.visitNum+' · Starting scores'}</small></article>
       <footer><p>${prompt(c,rv)}</p><button data-leg="resume">Resume leg &nbsp; ›</button>
-      <div><button data-leg="browse">${names[mode]} &nbsp; ›</button><button data-leg="discard">End leg</button></div></footer>`;
+      <div><button data-leg="browse">${mode==='pub'?names.events:names[mode]} &nbsp; ›</button><button data-leg="discard">End leg</button></div></footer>`;
     el.querySelector('h2').textContent=title;
     el.querySelector('article p').textContent=game+' · '+info;
     el.onclick=e=>{
@@ -129,7 +153,7 @@ export function createInterval({cards,resume,browse}) {
       if(id==='stay'){el.close();offer(mode);return;}
       el.close();
       if(id==='resume'||id==='end')proceed(mode,c,id);
-      if(id==='browse')browse(mode);
+      if(id==='browse')browse(mode==='pub'?'events':mode);
     };
     el.showModal();
     el.querySelector('[data-leg=resume]').focus({preventScroll:true});
@@ -137,5 +161,5 @@ export function createInterval({cards,resume,browse}) {
   }
   refresh();
   window.addEventListener('storage',refresh);
-  return {refresh,offer,latest,proceed,startNew,get recent(){return recent;},get:cards.get};
+  return {refresh,offer,latest,proceed,startNew,get recent(){return recent;},get:tileCard};
 }

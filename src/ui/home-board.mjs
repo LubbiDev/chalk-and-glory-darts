@@ -1,21 +1,24 @@
-import { canFinish } from '../game/academy.mjs?v=180';
-import { headshot } from './portraits.mjs?v=180';
-import { plotVisit } from './group.mjs?v=180';
-import { bedValue, getRealOcheAdvice } from '../engine.mjs?v=180';
-import { startFreeThrow, landFreeThrow, freeThrowHint, normaliseFinish, nextFinish } from '../game/free-throw.mjs?v=180';
-import { goalLabel,methodLabel } from '../game/coach-tape.mjs?v=180';
-import { addTempo } from '../game/tempo.mjs?v=180';
-import { startChase, landChase, chaseResult, chaseAim, chaseBeds } from '../game/chase.mjs?v=180';
-import { chaseSetup, chaseScores, tempoCard, illustrateChase, targetName } from './chase-phone.mjs?v=180';
-import { soloNote, livePracticeCue, spreadMiss } from '../game/range.mjs?v=180';
-import { startPairs, landPairs, pairRoutes } from '../game/black-white.mjs?v=180';
-import { startHomeMatch, landHomeMatch, markPractice } from '../game/home-mark.mjs?v=180';
-import { homeBotDart } from '../game/home-bot.mjs?v=180';
-import { readHomeGame, writeHomeGame, clearHomeGame } from '../game/home-save.mjs?v=180';
-import { shell, library, instructions, rules, gameName, phoneButton as button, opponents, bedName, marking, keyScreen } from './practice-phone.mjs?v=180';
+import {scoreEditor} from '../game/score-entry.mjs?v=183';
+import {startPaces,recordPace} from '../game/pace-trial.mjs?v=183';
+import {paceSetup,paceCard,paceReadout,plotPaces} from './pace-trial.mjs?v=183';
+import { canFinish } from '../game/academy.mjs?v=183';
+import { headshot } from './portraits.mjs?v=183';
+import { plotVisit } from './group.mjs?v=183';
+import { bedValue, getRealOcheAdvice } from '../engine.mjs?v=183';
+import { startFreeThrow, landFreeThrow, freeThrowHint, normaliseFinish, nextFinish } from '../game/free-throw.mjs?v=183';
+import { goalLabel,methodLabel } from '../game/coach-tape.mjs?v=183';
+import { addTempo } from '../game/tempo.mjs?v=183';
+import { startChase, landChase, chaseResult, chaseAim, chaseBeds } from '../game/chase.mjs?v=183';
+import { chaseSetup, chaseScores, tempoCard, illustrateChase, targetName } from './chase-phone.mjs?v=183';
+import { soloNote, livePracticeCue, spreadMiss } from '../game/range.mjs?v=183';
+import { startPairs, landPairs, pairRoutes } from '../game/black-white.mjs?v=183';
+import { startHomeMatch, landHomeMatch, markPractice } from '../game/home-mark.mjs?v=183';
+import { homeBotDart } from '../game/home-bot.mjs?v=183';
+import { readHomeGame, writeHomeGame, clearHomeGame } from '../game/home-save.mjs?v=183';
+import { shell, library, instructions, rules, gameName, phoneButton as button, opponents, bedName, marking, keyScreen } from './practice-phone.mjs?v=183';
 
-import { createDrillDesk } from './drill-desk.mjs?v=180';
-import { rivalCaption, verdict } from './drill-phone.mjs?v=180';
+import { createDrillDesk } from './drill-desk.mjs?v=183';
+import { rivalCaption, verdict } from './drill-phone.mjs?v=183';
 
 const race = id => id==='pairs';
 const duel = id => race(id)||id==='301';
@@ -61,12 +64,14 @@ function recap(mode,last){
 
 // Neither the phone nor a delayed bot owns the game's main loop. Only an
 // actual board arrival advances the session. A reply is cancelled on exit.
-export function createHomeBoard({root,panel,guard,launch,prepare,render,controls,currentAim,texture,onCoach,clearCoach,hasCoach}){
+export function createHomeBoard({root,panel,guard,launch,prepare,render,controls,currentAim,sight,texture,onCoach,clearCoach,hasCoach}){
   let mode='free',s=null,phase='off',timer=0,epoch=0,screen='',chosen='',entry='',hint='',review=null;
   let config={id:'steady_eddie',form:'starter',two:false,colour:'black',score:40,mark:false};
   let draft,prior=[],hits=[],d1Attempts=0,lastShot=null,turnLimit=3,marks=0,correct=0,errors=0,checkpoint=null;
+  const scoreInput=scoreEditor();
   let ledger='',savedOK=true;
   let rhythm=[],chase=null,chaseBed='S20',guided=null,freeTarget='';
+  let trial=null,pair=2,preference='',returnSpot=null;
   const canCoach=()=>['free','chase','coach'].includes(mode)&&!!s&&!['bot','entry','confirmed'].includes(phase);
   const seen=()=>canCoach()&&hasCoach();
   function watch(){
@@ -135,7 +140,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       s.scores[s.player]>170?'Score to leave a finish.':'No out in hand. Set up the next visit.';
     return '';
   };
-  function update({current,cancelled,flick,touch,pad,landed}){
+  function update({current,cancelled,flick,touch,pad,landed,cue}){
     if(!s)return;
     const lead=find('.lab-live span'),note=find('.lab-live b'),last=s.last;
     const ready=phase==='ready'&&landed,isTurn=phase==='pause',busy=!landed||phase==='bot'||phase==='confirmed';
@@ -156,7 +161,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     againButton.disabled=busy;
     againButton.textContent='Re-aim';
     const aim=find('[data-lab=aim]');
-    aim.value=current;aim.disabled=!ready||!!chase||!!guided;
+    aim.value=current;aim.disabled=!ready||!!chase||!!guided||!!trial;
     find('.lab-menu label').hidden=false;
     find('.lab-menu strong').textContent=label;
     find('.lab-menu small').textContent=course()?phase==='result'?'Result':
@@ -170,16 +175,29 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     set('games',false,!course()&&!duel(mode)&&checkpoint?'Resume…':'Games');
     root.classList.toggle('with-drill',!!course());
     root.classList.toggle('with-coach',!!guided);
+    root.classList.toggle('with-pace',!!trial);
+    if(trial){
+      const read=paceReadout(trial,{landed,cancelled,pad,phase});
+      if(ledger!==read.ledger){ledger=read.ledger;header.innerHTML=ledger;}
+      lead.textContent=read.title;note.textContent=read.note;
+      set('scores',false,phase==='result'?'Results':'Pace card');
+      set('assist-line',true);
+      root.dataset.phonePhase=phase;
+      root.classList.remove('with-rival','chalk-own');
+      card.hidden=true;
+      return;
+    }
     if(guided){
-      const {score,review:r,wrong}=guided;
+      const {score,review:r}=guided;
       const done=score.complete;
       find('.lab-menu small').textContent=done?'Review ready':methodLabel(r)+' · '+r.target;
       const digits='<span>'+goalLabel(r)+' <b>'+score.achieved+'/'+r.goal.need+'</b></span><span>Thrown <b>'+score.count+'/'+r.darts+'</b></span>';
       if(ledger!==digits){ledger=digits;header.innerHTML=ledger;}
       lead.textContent=done?(score.met?'Goal reached':'Practice complete')+' · '+r.target:
-        wrong?'Dart set aside · '+r.target:r.target+' · '+goalLabel(r)+' '+score.achieved+'/'+r.goal.need+' · Thrown '+score.count+'/'+r.darts;
+        cue?(cue.skipped?'Dart set aside · '+r.target:r.target+' · To count in this set'):
+        r.target+' · '+goalLabel(r)+' '+score.achieved+'/'+r.goal.need+' · Thrown '+score.count+'/'+r.darts;
       note.textContent=!landed?'In flight…':cancelled?'Dart kept. Re-aim when ready.':
-        done?'Open Review to compare.':wrong?guided.reason:
+        done?'Open Review to compare.':cue?cue.line:
         isTurn?'Collect your darts · '+score.remaining+' to go':
         r.tip;
       set('scores',false,'Review');
@@ -303,7 +321,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     panel.classList.add('practice-phone');
     panel.setAttribute('aria-label','Practice phone · '+(view==='challenge'?'Chase your three':view==='choose'?gameName(chosen):view==='games'?'Practice games':view==='rules'?'Blacks & Whites':view.startsWith('db-')?'Practice library':modeLabel(mode,s)));
     panel.innerHTML=content;
-    if(view.startsWith('db-'))panel.setAttribute('aria-label','Practice phone · '+panel.querySelector('h2').textContent);
+    if(view.startsWith('db-')||view==='pace-setup')panel.setAttribute('aria-label','Practice phone · '+panel.querySelector('h2').textContent);
     if(!panel.open)panel.showModal();
     panel.scrollTop=0;
     const focus=panel.querySelector('.hp-resume,.hp-submit,.hp-go,[data-home^=pick-]');
@@ -333,12 +351,13 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     ++epoch;
     clearTimeout(timer);
     desk.leave();
+    trial=returnSpot=null;preference='';
     s=null;phase='off';screen='';hint='';review=null;chase=guided=null;rhythm=[];freeTarget='';
     card.hidden=true;
     header.hidden=true;
     for(const b of root.querySelectorAll('[data-home]'))b.hidden=true;
     delete root.dataset.phonePhase;
-    root.classList.remove('home-board','with-rival','with-drill','with-coach','chalk-own');
+    root.classList.remove('home-board','with-rival','with-drill','with-coach','with-pace','chalk-own');
     root.setAttribute('aria-label','Throw Lab');
     if(panel.classList.contains('practice-phone'))hide();
   }
@@ -357,9 +376,10 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
   function resetTurn(){
     prior=course()?s.visit.map(hit=>({hit,aim:hit})):[];hint='';turnLimit=s.left;
     phase=opponent()?'bot':'ready';
-    const bed=guided?.review.target||chase?.target||freeTarget||s.target||lastShot?.aim||'T20';
+    const bed=trial?.target||guided?.review.target||chase?.target||freeTarget||s.target||lastShot?.aim||'T20';
     freeTarget='';
-    prepare(bed,guided?.mark||(against()||lastShot?.aim!==bed?null:lastShot?.aimedXY),!opponent());
+    prepare(bed,trial?.aim||returnSpot?.mark||guided?.mark||(against()||lastShot?.aim!==bed?null:lastShot?.aimedXY),!opponent());
+    returnSpot=null;
     render();
     if(opponent())bot();
   }
@@ -368,6 +388,8 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     hide();
     if(next!=='library')desk.leave();
     mode=next;config={...cfg};s=saved?.session||initial(mode,config);
+    trial=next==='pace'?saved.trial:null;
+    preference='';returnSpot=saved?.returnSpot||null;
     rhythm=[];chase=next==='chase'?startChase(chaseBed):null;
     clearCoach();guided=next==='coach'?saved.guide:null;
     freeTarget=next==='free'?saved?.aim:'';
@@ -407,6 +429,18 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     if(!s||!(cpu?phase==='bot':phase==='ready'))return;
     hint='';
     const before=s.target;
+    if(trial){
+      if(cpu)return;
+      const count=trial.darts.length;
+      trial=recordPace(trial,shot,shot.controls);
+      if(trial.darts.length>count)s=landFreeThrow(s,shot.hit,trial.target);
+      // Use the regular board reset for every dart, including misses.
+      // Keep the visit ordinal and give the previous impact time to read.
+      const done=trial.darts.length===12;
+      phase=done?'result':'pause';render();
+      later(done?780:trial.darts.length%3?450:900,done?stats:resetTurn);
+      return;
+    }
     if(guided){
       if(cpu)return;
       lastShot=shot;guided.add(shot);
@@ -451,7 +485,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     else s=landFreeThrow(s,shot.hit,shot.aim);
     if(s.last.ended){
       if(!cpu&&config.mark&&!race(mode)){
-        phase='entry';entry='';errors=0;render();later(590,markVisit);
+        phase='entry';entry='';scoreInput.clear();errors=0;render();later(590,markVisit);
       }else endTurn();
     }else{
       render();
@@ -463,7 +497,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
   function markVisit(){
     if(phase!=='entry')return;
     const opening=mode==='301'?s.last.from:checkout(mode)?s.last.score:null;
-    screenOf('entry',keyScreen(s.last.visit,mode==='301'?playerName(s.last.player):gameName(mode),opening,'',false));
+    screenOf('entry',keyScreen(s.last.visit,mode==='301'?playerName(s.last.player):gameName(mode),opening,scoreInput.warning,false));
     panel.querySelector('output').textContent=entry||'–';
   }
   function submit(key){
@@ -476,6 +510,9 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     }else if(key==='enter'||key==='assist'){
       if(!entry&&key!=='assist'){message.textContent='Enter the points you scored first.';return;}
       const assisted=key==='assist';
+      if(!assisted&&!scoreInput.ready(entry,null,last.visit.length)){
+        message.textContent=scoreInput.warning;return;
+      }
       const check=markPractice(mode,last,entry,assisted);
       if(check.ok){
         if(!errors&&key!=='assist')correct++;
@@ -495,8 +532,10 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       errors++;
       message.textContent=check.text+' Try again.';
       entry='';
-    }else if(key==='delete')entry=entry.slice(0,-1);
-    else if(/^\d$/.test(key)&&entry.length<3)entry=(entry==='0'?'':entry)+key;
+    }else if(key==='delete'||/^\d$/.test(key)){
+      entry=scoreInput.edit(entry,key==='delete'?'⌫':key,null,last.visit.length);
+      message.textContent=scoreInput.warning;
+    }
     output.textContent=entry||'–';
   }
   function games(){
@@ -517,6 +556,11 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       mode==='free'&&s.last&&chaseBeds.includes(aim)?aim:'S20');
     screenOf('challenge',chaseSetup(chaseBed,warning,screen==='games'?'games':''));
   }
+  function comparePaces(){
+    const target=trial?.target||currentAim();
+    const warning=s.last&&phase!=='result'?'Starting a trial replaces this practice.':'';
+    screenOf('pace-setup',paceSetup(chaseBeds.includes(target)?target:'T20',pair,warning,screen==='games'?'games':''));
+  }
   function choose(id){
     chosen=id;
     draft={...config,score:mode===id&&s.score?s.score:config.score,mark:mode===id?config.mark:id==='301'};
@@ -528,6 +572,12 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     screenOf('choose',instructions(chosen,draft,losingSave||startingOver));
   }
   function stats(){
+    if(trial){
+      if(phase==='result')clearTimeout(timer);
+      screenOf('pace-card',paceCard(trial,preference));
+      plotPaces(panel,trial,texture);
+      return;
+    }
     if(guided){if(phase==='result')clearTimeout(timer);watch();return;}
     if(course()){desk.scores(lastShot);return;}
     if(chase){
@@ -618,6 +668,26 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     }
     if(id==='coach'||!guided&&id==='assist-line'&&seen()){watch();return;}
     if(id==='reset-tempo'&&mode==='free'){rhythm=[];stats();return;}
+    if(id==='pick-pace'){comparePaces();return;}
+    if(id.startsWith('pace-pair-')&&screen==='pace-setup'){
+      pair=+id.slice(-1);
+      for(const el of panel.querySelectorAll('[data-home^=pace-pair-]'))el.setAttribute('aria-pressed',String(el===b));
+      b.focus({preventScroll:true});return;
+    }
+    if(id==='pace-start'&&screen==='pace-setup'||id==='pace-swap'&&trial&&preference){
+      const swap=id==='pace-swap',view=sight();
+      const target=swap?trial.target:panel.querySelector('[data-pace-target]').value;
+      const round=startPaces(target,swap?trial.pair:pair,swap?!trial.reverse:Math.random()<.5,trial?.side??view.position);
+      round.returnSpot=trial?.returnSpot||{aim:currentAim(),side:view.position,mark:view.mark};
+      start('pace',{...config,mark:false},{trial:round});return;
+    }
+    if(id.startsWith('pace-feel-')&&trial&&phase==='result'){
+      preference=id.slice(10);stats();return;
+    }
+    if(id==='pace-free'&&trial){
+      start('free',{...config,mark:false},{aim:trial.returnSpot.aim,returnSpot:trial.returnSpot});
+      return;
+    }
     if(id==='pick-chase'){challenge();return;}
     if(id==='free-aim'&&chase){start('free',{...config,mark:false});return;}
     if(id.startsWith('at-')&&chaseBeds.includes(id.slice(3))){
@@ -730,7 +800,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     if(key!=='enter')panel.querySelector('.hp-submit').focus({preventScroll:true});
     submit(key);
   },true);
-  return {open,stop,land,update,challenge,watch,
+  return {open,stop,land,update,challenge,watch,comparePaces,
     guide:guide=>start('coach',{...config,mark:false},{guide}),
     free:aim=>start('free',{...config,mark:false},{aim}),
     exercise(plan){
@@ -738,6 +808,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       else if(plan.score){choose('finish');draft.score=plan.score;describe();}
       else if(plan.target)start('free',{...config,mark:false},{aim:plan.target});
     },
+    stats,get trial(){return trial;},get spot(){return trial?.side??returnSpot?.side;},
     get canCoach(){return canCoach();},get guided(){return guided;},
-    get chaseTarget(){return guided?.review.target||chase?.target;},get canChase(){return canChase();},browse:desk.browse,released:desk.released,get ready(){return phase==='ready';},get limit(){return turnLimit;}};
+    get chaseTarget(){return trial?.target||guided?.review.target||chase?.target;},get canChase(){return canChase();},browse:desk.browse,released:desk.released,get ready(){return phase==='ready';},get limit(){return turnLimit;}};
 }

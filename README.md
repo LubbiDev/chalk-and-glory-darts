@@ -2,7 +2,7 @@
 
 [**Play the beta in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-If a Tour save is damaged, check **Player locker → Saves**. If the game recovers the previous copy, export it to keep a backup. If neither copy can be read, autosave pauses. Import a known good save before playing on.
+Take a backup in **Player locker → Saves** before switching to the new World Tour calendar. Keep playing that save on this version or newer. An older game may read a round differently.
 
 [![The club on opening night](play.jpg)](https://lubbidev.github.io/chalk-and-glory-darts/)
 
@@ -32,7 +32,9 @@ Open [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=fre
 
 [Browse 78 games](https://lubbidev.github.io/chalk-and-glory-darts/?practice=drills). Search for a bed or pick a goal. Star a favourite, play the suggested first visit or try [Tic-Tac-Toe Finishes](https://lubbidev.github.io/chalk-and-glory-darts/?practice=drills&game=checkout-grid). You can resume an unfinished library game in the same tab.
 
-[Chase your three](https://lubbidev.github.io/chalk-and-glory-darts/?practice=tempo). Pick one bed and try to beat your first three darts with the next three. In [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip), change your throwing hand and where your fingers meet the barrel. The visuals change and the scoring stays the same.
+[Chase your three](https://lubbidev.github.io/chalk-and-glory-darts/?practice=tempo). Pick one bed and try to beat your first three darts with the next three. In [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip), change your throwing hand and where your fingers meet the barrel. Your hand on screen follows those choices. You still set the line and height.
+
+[Compare paces](https://lubbidev.github.io/chalk-and-glory-darts/?practice=pace). Pick two deliveries and one target. Throw four three-dart visits in the order A, B, B, A. Decide which felt easier to repeat before you see the names. Compare the size of each group with how far its centre landed from the mark. Try the reverse order before choosing.
 
 Playing a dart bot? **Starter** is the gentlest of six levels. Choose a rival and **Bot level** before you start. Try **Local** when you want a closer game on the doubles.
 
@@ -49,7 +51,20 @@ Hit the pair in two darts and throw your third at that same double. A second hit
 - **Compete** in a one-night club event or a World Tour season.
 - **Challenges** includes the films and Exhibition Cup in Showtime, plus Last Orders for quick finishes.
 
+In **Darts Academy**, try **Learn to throw** in the opening lessons. Already know the basics? Choose **Quick test · skip ahead**. Four untimed calls can take you to Level 4. Get all four right to keep testing up to Level 9. You can still play earlier lessons.
+
 [Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front.
+
+## Play a season
+
+**World Tour** has 51 dates. Who qualifies depends on results. League matches are first to six legs. The World Grand Prix needs a double or bull to start and finish. The World Championship final is first to seven sets, with three legs to win a set and an extension in the decider.
+
+- Coming back to an older season? In **Match day → Use longer matches**, read what will change. **Switch lengths** keeps your results and any event already in progress.
+- Change **Rival difficulty** on **Match day**. A paused leg keeps its original level. Higher-ranked opponents are tougher at each setting.
+- **Menu → Options → Sound → Booth captions** controls Des and Monty’s written match calls. Select **Text only** to hide the live camera on Tour and Club Nights. The booth has no recorded commentary voices in this build.
+- Find Big Fish and The Queue in **Club Nights → Pub Challenge**. Pick up your older pub season there.
+
+Set your usual position at **Player locker → Throw → Set your feet**. **Dart angles** saves the way your darts sit in the board. Choose your preferred angle and save it once if you played on an earlier version. A step during a leg only changes that visit’s view.
 
 ## Use a controller
 
@@ -71,17 +86,19 @@ Pair a standard controller with your device. Open [Throw controls](https://lubbi
 
 [Warm up on the board](https://lubbidev.github.io/chalk-and-glory-darts/?practice=throw). Tap a big single. For a treble or double, hold a finger still on the board for a moment. The sight turns white. Slide it to the spot you want, then lift to set the gold aim mark. Sliding off the board cancels. Use the pad to throw. The mark shows your aim, and the tip shows where the dart actually landed.
 
-To put the game on your home screen, open the site in your browser. On an iPhone or iPad use Safari’s Share menu and choose **Add to Home Screen**. In Chrome on Android use the browser menu and look for **Add to Home screen**. Use **Settings & Audio → Play offline** to check that the game is ready before going offline.
+To put the game on your home screen, open the site in your browser. On an iPhone or iPad use Safari’s Share menu and choose **Add to Home Screen**. In Chrome on Android use the browser menu and look for **Add to Home screen**. Use **Player locker → Saves → Offline play** to check the game is ready. Choose **Keep voices offline** to download the cast.
 
-If you still see an older build, return to the club between legs. In Settings & Audio, open Play offline and choose Check for updates. When the new game is ready, reload. Keep this browser and its data so your saved progress stays on the device.
+If you still see an older build, open **Menu → Options → App → Play offline** at the board between games. Choose **Check for updates** if it appears. Return to the club and reload when the new game is ready. Keep the same browser and its data to preserve your progress.
 
 ## Have five minutes?
 
 1. [Warm up with three darts](https://lubbidev.github.io/chalk-and-glory-darts/?practice=throw). Aim at single 20, treble 20 and double 16. Press on green, pull past PAUSE and lift on either green pass. Try Flick if you prefer to draw down and return to where you started.
-2. [Set your feet](https://lubbidev.github.io/chalk-and-glory-darts/?practice=stance). Try **Next T20 lie** and see which side reveals the gold dot. Save your usual starting spot. During a visit, **Move** lets you step around a flight.
+2. [Set your feet](https://lubbidev.github.io/chalk-and-glory-darts/?practice=stance). Save your starting spot and foot angle. Try [Read the lie](https://lubbidev.github.io/chalk-and-glory-darts/?practice=readlie) and see which side reveals the gold dot. In a leg, **Move** lets you step around a flight for one visit. Your foot angle is a reminder for your real board.
 3. Start a friendly 301 in **Match Night**. Choose a rival. Can you finish on a double?
 
-Try [Call the trebles](https://lubbidev.github.io/chalk-and-glory-darts/?practice=162) to learn the sums. If you have a physical board, [Find your line](https://lubbidev.github.io/chalk-and-glory-darts/?practice=line) compares six visits from three spots. Repeat to compare without saving. The results clear on close unless you choose **Keep on device**.
+Try [Call the trebles](https://lubbidev.github.io/chalk-and-glory-darts/?practice=162) to learn the sums. On a physical board, try [Test my setup](https://lubbidev.github.io/chalk-and-glory-darts/?practice=setup). Compare your [starting spot](https://lubbidev.github.io/chalk-and-glory-darts/?practice=line), foot angle, grip position or number of fingers touching the dart. Keep the other three things steady. Aim 18 darts at the big single 20 and record the wedge and how each visit felt. Only **Keep on device** saves a completed run after you close. Repeating the test never changes your settings or match record.
+
+[Try 71 with two darts](https://lubbidev.github.io/chalk-and-glory-darts/?practice=lookup). Pick **D20**. What happens if you hit single 13? Open **If you miss** for a hint. Switch to **3 darts** and see how the same single changes the visit.
 
 ## Can you beat them to the double?
 
@@ -98,13 +115,15 @@ If you play in a league, try [Play the miss](https://lubbidev.github.io/chalk-an
 
 After one visit, what would you change on your next throw, if anything? Tell the person who shared the link. Mention anything that felt odd as you picked up dart two, plus which hand you used and which way up you held the phone.
 
-In **Player locker → Saves** or a match’s **Menu → Options**, choose **Copy test details**. Paste the line alongside your report so we know which build, screen size and throw setting you used. Include your browser and a screenshot of the board or score if useful. Leave out private details and save files.
+In **Player locker → Saves** or a match’s **Menu → Options → App**, choose **Copy test details**. Paste the line alongside your report so we know which build, screen size and throw setting you used. Include your browser and a screenshot of the board or score if useful. Leave out private details and save files.
 
 Progress lives in this browser on this device. **Player locker → Saves** lets you export a copy before switching browsers or clearing data. The game has no sign-in or automatic feedback collection.
 
+If the game recovers an earlier copy of a damaged save, export it. If neither copy can be read, autosave pauses. Import a known good copy before playing on.
+
 ## Credits
 
-These are the files served to players for beta 256. The players and events are fictional.
+These are the files served to players for beta 257. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

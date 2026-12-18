@@ -1,5 +1,5 @@
-import {CAST} from './exhibition.mjs?v=180';
-import {BOT_PROFILES} from '../bots.mjs?v=180';
+import {CAST} from './exhibition.mjs?v=183';
+import {BOT_PROFILES} from '../bots.mjs?v=183';
 
 // Original performances. The spoken line and caption always use the
 // same string. The scoreboard carries the precise beds and arithmetic.
@@ -288,16 +288,18 @@ export function exchange(theme,ordinary,story){
 export function createCallSheet(){
   const cursor=new Map(),heard=new Map();
   let leg=0,last=-100;
-  return (cue,finish=false)=>{
-    if(finish||cue?.theme)leg++;
+  // Probe a line before layout and preparation. Only a line that reaches
+  // the screen advances a variant, a result or an exchange cooldown.
+  return (cue,finish=false,commit=true)=>{
+    const at=leg+(finish||cue?.theme?1:0);
+    if(commit)leg=at;
     if(cue?.theme){
       // At least two clear results between exchanges and eleven before
       // repeating a punchline, even if the names or scores have changed.
-      if(leg-last>=3){
-        const next=cue.pairs.find(c=>leg-(heard.get(c.reply.id)??-100)>=12);
+      if(at-last>=3){
+        const next=cue.pairs.find(c=>at-(heard.get(c.reply.id)??-100)>=12);
         if(next){
-          last=leg;
-          heard.set(next.reply.id,leg);
+          if(commit){last=at;heard.set(next.reply.id,at)}
           return next;
         }
       }
@@ -306,7 +308,7 @@ export function createCallSheet(){
     const group=choices.get(cue?.id);
     if(!group)return cue;
     const index=cursor.get(cue.id)||0;
-    cursor.set(cue.id,(index+1)%group.length);
+    if(commit)cursor.set(cue.id,(index+1)%group.length);
     const id=group[index];
     return index?{...cue,id,...lines[id]}:cue;
   };

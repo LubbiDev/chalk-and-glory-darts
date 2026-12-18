@@ -12,7 +12,8 @@ export const tracks={
 };
 export const steel='Score down to zero. Finish on a double or the bull.';
 const schedules=[];
-export function programme(year=1){
+export function programme(year=1,tourFormat,proFrom=0){
+  if(tourFormat===1)return professional(year,proFrom);
   const cycle=year%2;
   if(schedules[cycle])return schedules[cycle];
   const events=[];
@@ -160,4 +161,52 @@ export function programme(year=1){
     'Two legs to win a set. First to three sets is world champion. Win the title, then enjoy a fortnight off.',
     'There’s one empty chair at the table. It’s for the cup.',{size:2,legs:2,sets:3,points:250,gate:'Win a world semi-final'});
   return schedules[cycle]=Object.freeze(events);
+}
+
+// Keep the published programme above as the replay contract for unmarked
+// calendars and film fixtures. Fresh pro draws retain these fields and cuts,
+// with distances matched to each surviving round of the smaller draws.
+const proDates=[];
+function distances(e){
+  const legs=(values,rules,format=e.format)=>({distances:Object.freeze(values),legs:values[0],rules,format});
+  const sets=(values,length,rules,format=e.format)=>({...legs(values,rules,format),sets:values[0],legs:length});
+  switch(e.kind){
+    case 'block':return legs([6,6,6],'Three league matches. First to 6 legs earns two points. Leg difference, legs won and draw order break ties.');
+    case 'night':{
+      const n=e.number,target=n===12?11:n===11?10:6;
+      return legs([target],n<=9?'First to 6 legs earns two points. Top eight after nine nights advance on points, leg difference, legs won and entry order.':
+        'First to '+target+' legs '+(n===12?'wins the Premier League.':'reaches next Thursday’s '+(n===10?'semi-final.':'final.')));
+    }
+    case 'euro':return legs([6,6,7,8],'First to 6 legs through the quarters, 7 in the semis and 8 in the final. Each match win earns one European point. Top eight go to Dortmund.');
+    case 'pairs':return e.number?legs([2,3,4],'Share 701 and alternate visits. First to 2 legs in the quarters, 3 in the semis and 4 in the final. One point per win. Top four reach Rotterdam.'):
+      legs([5,6],'First to 5 legs in the semis and 6 in the final. Share 701 with your season partner and alternate visits. You lead.');
+  }
+  switch(e.code){
+    case 'masters':return sets([4,5,6],2,'First to 4 sets in the quarters, 5 in the semis and 6 in the final. Two legs win a set. At 1–1 the next leg takes the set.');
+    case 'playin':return legs([6],'Four players, two places. Win 6 legs to reach the Premier League. Lose and your Thursdays are free until next season.');
+    case 'open':return legs([10,10,11,11],'Redraw after every round. First to 10 legs in the last 16 and quarters, 11 in the semis and final.');
+    case 'lake':return sets([4,5,6],3,'First to 4 sets in the quarters, 5 in the semis and 6 in the final. Three legs win a set. The champion qualifies for the Grand Slam.','Sets · 501');
+    case 'cricket':return legs([2,3,4],'Close 20 to 15 and bull with three marks each. Extra marks score until your rival closes. Close all seven level or ahead to win. First to 2 games, then 3 and 4.');
+    case 'salzburg':return legs([6,6,6,11,11],'Three Swiss matches to 6 legs. Top four on wins, opponents’ wins and draw order advance. First to 11 legs in the semis and final.');
+    case 'seaside':return legs([6],'The top eight on 9 July qualify directly. Win 6 legs in one match to join them at Blackpool.');
+    case 'matchplay':return legs([11,16,17,18],'First to 11 legs, then 16, 17 and 18. Win by two. If level two legs beyond the target, one last leg decides it.');
+    case 'women':return legs([4,5,6],'Seven invitations and your guest place. First to 4 legs in the quarters, 5 in the semis and 6 in the final. Win a Grand Slam place.');
+    case 'pub':return legs([2,2,3],'Outside the top seven on 18 September? Win 2 legs in the quarters and semis, then 3 in the final for Leicester. Begin and finish on a double or bull.');
+    case 'gp':return sets([3,5,6],3,'Double or bull to start and finish every leg. The opening double scores. Three legs win a set. First to 3 sets in the quarters, 5 in the semis and 6 in the final.');
+    case 'dortmund':return legs([10,11,11],'Eight European qualifiers. First to 10 legs in the quarters and 11 in the semis and final. The winner qualifies for the Grand Slam.');
+    case 'slam':return legs([5,5,5,16,16,16],'Three group matches to 5 legs. Top two advance on wins, leg difference, legs won and draw order. First to 16 legs from the quarters.');
+    case 'playoffs':return legs([6],'Third plays third from bottom in the division above. First to 6 legs earns a place in the higher division next year.','Division decider · 501');
+    case 'last':return legs([6],'Top 24 qualify directly. Win 6 legs in one match for one of eight remaining World Championship places.');
+    case 'world':return sets([4,4,5,6],3,'First to 4 sets in the last 32 and last 16, 5 in the quarters and 6 in the semis. Three legs per set. Win the deciding set by two, with sudden death at 5–5.','32 players · 501 sets');
+    case 'final':return sets([7],3,'First to 7 sets wins the world title. Three legs win a set. At 6–6 in sets win by two legs, with sudden death at 5–5.','Best of 13 sets · 501');
+    default:return {};
+  }
+}
+// proFrom counts *original* dates to replay verbatim. Never renumber a
+// result or an interval card. Only the as-yet-unplayed suffix may shrink.
+function professional(year,proFrom){
+  const key=proFrom*2+year%2;
+  return proDates[key]??=Object.freeze(programme(year)
+    .filter(e=>e.index<proFrom||e.code!=='fish'&&e.code!=='queue')
+    .map((e,index)=>e.index<proFrom?e:Object.freeze({...e,...distances(e),index,tourFormat:1,...(proFrom?{proFrom}:{})})));
 }

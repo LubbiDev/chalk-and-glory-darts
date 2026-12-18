@@ -1,7 +1,9 @@
 // Relative time only, measured from the start of this draw. Pausing between
 // two recorded samples shows the latest actual reading, never an invented
 // sweep or a hand movement inferred from a score.
-import {rateRoutine} from './throw-coach.mjs?v=180';
+import {rateRoutine} from './throw-coach.mjs?v=183';
+import {contacts,gripPositions,stances,stanceName} from './hold.mjs?v=183';
+import {positionName} from './footwork.mjs?v=183';
 const finite=Number.isFinite;
 const clamp=(x,hi)=>Math.min(hi,Math.max(0,x));
 
@@ -52,6 +54,49 @@ export function goalLabel(r){
     clean:'Both controls',hit:r.target+' hits',close:'Within '+r.goal.mm+' mm'}[r.goal.metric];
 }
 
+// A reminder for the next dart. Only the recorded throw can decide
+// eligibility. Read the live spot, which may differ from the saved one.
+function setupChange(seed,now){
+  const {hold,stance}=seed.controls||{},grip=now.controls?.hold;
+  const title=key=>key[0].toUpperCase()+key.slice(1);
+  const changed=[],original=[],fix=[];
+  if(['left','right'].includes(seed.hand)&&seed.hand!==now.hand)
+    original.push(seed.hand==='left'?'Left hand':'Right hand');
+  if(gripPositions.includes(hold?.position)&&contacts.includes(hold.fingers)){
+    if(hold.position!==grip?.position)original.push(title(hold.position)+' grip');
+    if(hold.fingers!==grip?.fingers)original.push(hold.fingers+' contacts');
+  }
+  if(original.length)fix.push('My grip · '+original.join(' · '));
+  if(stances.includes(stance)&&stance!==now.controls?.stance){
+    original.push(stanceName(stance)+' stance');
+    fix.push('Set your feet · '+stanceName(stance));
+  }
+  if(typeof seed.noSpread==='boolean'&&seed.noSpread!==now.noSpread){
+    const spread=seed.noSpread?'Spread off':'Match spread on';
+    original.push(spread);
+    fix.push(spread);
+  }
+  // Flick only changes pointer throws. Space, A and the stick still
+  // have their own inputs, regardless of the saved pointer preference.
+  const mode=typeof now.flick==='boolean'?(now.flick?'Flick':'Timed'):now.input;
+  if(['Timed','Flick'].includes(seed.input)&&['Timed','Flick'].includes(mode)&&seed.input!==mode){
+    original.push(seed.input);
+    fix.push(seed.input);
+  }
+  const setup=original.join(' · ');
+  if(setup)changed.push('Setup → '+setup);
+  if([-1,0,1].includes(seed.spot)&&seed.spot!==now.spot)
+    changed.push('Move · '+positionName(seed.spot)+' spot');
+  if(['float','classic','drive'].includes(seed.delivery)&&seed.delivery!==now.delivery)
+    changed.push('Pace · '+title(seed.delivery));
+  if(!changed.length)return null;
+  const line=changed.join(' · ');
+  if(setup)changed[0]='Setup → '+fix.join('. ');
+  // Keep the board visible on short phones after several changes.
+  return {line:line.length>60?'Review shows the settings to match.':line,setup,
+    detail:changed.join('. ')+'. End practice to try the change in Free Throw.'};
+}
+
 // Score new darts against the *original* cue, even if the best cue changes
 // afterwards. Never grade a different control style or another player's turn.
 export function guidedPractice(review,shots){
@@ -60,22 +105,28 @@ export function guidedPractice(review,shots){
   if(!marked)return null;
   const baseline=rateRoutine({...review,darts:6},eligible);
   const progress=[];
-  let score=rateRoutine(review,[]),ignored=0,wrong=false,reason='';
+  let score=rateRoutine(review,[]),ignored=0,wrong=false,reason='',aside=null;
   return {
     review,seed:marked,original:eligible,mark:marked.aimedXY,side:marked.spot,baseline,progress,
     get score(){return {...score,skipped:ignored};},
     get wrong(){return wrong;},get reason(){return reason;},
+    cue(now){
+      if(score.complete)return null;
+      const change=now?setupChange(marked,now):aside;
+      if(change)return {...change,skipped:change.detail===aside?.detail};
+      // A repaired setup is ready immediately. Keep method or redraw
+      // advice until a new throw can tell us whether that changed too.
+      return wrong&&!aside?{line:reason,detail:reason,skipped:true}:null;
+    },
     add(shot){
       if(score.complete)return;
       const next=rateRoutine(review,[...progress,shot]);
       wrong=next.count===score.count;
+      aside=null;
       if(wrong){
         ignored++;
-        reason=shot.controls?.interrupted?'Draw reset. Try a clean pull.':
-          shot.delivery!==review.delivery?'Switch back to '+review.delivery+'.':
-          !!shot.noSpread!==review.noSpread?'In Setup, turn spread '+(review.noSpread?'off.':'on.'):
-          shot.spot!==review.spot?'Move back to the '+(review.spot<0?'left.':review.spot>0?'right.':'centre.'):
-          shot.hand!==review.hand?'Return to the '+review.hand+' hand in Setup.':
+        if(!shot.controls?.interrupted)aside=setupChange(marked,shot);
+        reason=shot.controls?.interrupted?'Draw reset. Try a clean pull.':aside?aside.detail:
           methodLabel({...shot,...shot.controls})!==methodLabel(review)?'Use '+methodLabel(review)+'.':
           'Match your original setup or end practice in Review.';
         return;

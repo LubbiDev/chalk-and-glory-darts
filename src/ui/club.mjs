@@ -1,27 +1,27 @@
-import {headshot} from './portraits.mjs?v=180';
-import {publicThrowScore,visitTurn,watchVisit} from '../game/routine.mjs?v=180';
-import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=180';
-import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=180';
-import { academyScout, scoutStats } from '../game/scouts.mjs?v=180';
-import { shortName, sideName, nextPartner } from './bulletin.mjs?v=180';
-import { scoringVisit } from './scorer.mjs?v=180';
-import { cricketPanel } from './festival.mjs?v=180';
-import {phoneHint} from './view-tip.mjs?v=180';
-import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=180';
-import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=180';
-import { reviewVisit } from '../game/film.mjs?v=180';
-import { openForm } from './form-book.mjs?v=180';
-import { average,percent } from '../game/scorecard.mjs?v=180';
-import { legReport } from '../game/review.mjs?v=180';
-import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=180';
+import {headshot} from './portraits.mjs?v=183';
+import {publicThrowScore,visitTurn,watchVisit} from '../game/routine.mjs?v=183';
+import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=183';
+import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=183';
+import { academyScout, scoutStats } from '../game/scouts.mjs?v=183';
+import { shortName, sideName, nextPartner } from './bulletin.mjs?v=183';
+import { scoringVisit } from './scorer.mjs?v=183';
+import { cricketPanel } from './festival.mjs?v=183';
+import {phoneHint} from './view-tip.mjs?v=183';
+import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=183';
+import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=183';
+import { reviewVisit } from '../game/film.mjs?v=183';
+import { openForm } from './form-book.mjs?v=183';
+import { average,percent } from '../game/scorecard.mjs?v=183';
+import { legReport } from '../game/review.mjs?v=183';
+import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=183';
 // A single route through the same ladder, trial and rival selections used by
 // the pause menu. Stage locks and progress always come from the save engine.
-import { BOT_PROFILES, FORM } from '../bots.mjs?v=180';
+import { BOT_PROFILES, FORM } from '../bots.mjs?v=183';
 import {
   MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, R_BOARD_EDGE, SECTORS, SECTOR_INDEX,
   matchTask, resolveMatchDart, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart, getRealOcheAdvice, isBogeyWatchScore, getBogeyCoverInfo,
   R_INNER_BULL, getNeighborSectors, xyToSectorNumber, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT
-} from '../engine.mjs?v=180';
+} from '../engine.mjs?v=183';
 
 export const stations = [
   ['LEVEL_0','Meet the board','Find the numbers, read the rings and finish on a double.'],
@@ -120,7 +120,75 @@ function head(mode,mastery) {
 const locals=new WeakMap();
 export const homeRival=mastery=>locals.get(mastery)||BOT_PROFILES.big_dave;
 
-export function createClub({mastery,audio,academy,guide,launch,entrance,players,startNew,miniGame}) {
+// Four untimed calls cover the four opening lessons. A later correct
+// answer never hides an earlier gap.
+export function openingCalls(random=Math.random){
+  const number=()=>12+Math.floor(random()*9);
+  const d=number(), t=number(), s=number(), x=number(), visit=60+s+x;
+  const bull=random()<.5;
+  return [
+    [bull?'What does the centre bull score?':'What does the outer bull score?',bull?50:25,40,bull?25:50],
+    ['What does double '+d+' score?',d*2,d,d*3],
+    ['What does treble '+t+' score?',t*3,t*2,t*3+3],
+    ['Treble 20, single '+s+', single '+x+'. What’s the total?',visit,visit-10,visit+5]
+  ].map(([question,answer,b,c])=>{
+    const options=[b,c];
+    options.splice(Math.floor(random()*3),0,answer);
+    return {question,answer,options};
+  });
+}
+function quickCheck(mastery,finish,refresh){
+  const box=document.createElement('dialog');
+  box.id='academy-placement';box.className='cl-check';
+  box.setAttribute('aria-labelledby','cl-check-title');
+  document.body.append(box);
+  let calls=openingCalls(), answers=[], stage;
+  const button=(id,title)=>'<button type="button" data-placement="'+id+'">'+title+'</button>';
+  function paint(){
+    const n=answers.length;
+    const question=calls[n];
+    let label,title,copy,actions;
+    if(question){
+      label='Quick test · '+(n+1)+' of 4';
+      title=question.question;
+      copy='Answer four calls to skip up to Level 4. No timer. You can always play earlier lessons.';
+      actions='<div>'+question.options.map(x=>button(x,x)).join('')+'</div>';
+    }else{
+      const gap=calls.findIndex((c,i)=>answers[i]!==c.answer);
+      const correct=calls.filter((c,i)=>answers[i]===c.answer).length;
+      const at=gap<0?4:gap;
+      [stage,title]=stations[at];
+      label=correct+' of 4 correct · Suggested start';
+      title='Level '+at+' · '+title;
+      copy=(gap<0?'All four right. ':calls[gap].question+' '+calls[gap].answer+'. ')+
+        'Your progress is safe. Earn stars by playing the levels.';
+      actions=button('start','Play Level '+at+' ›')+
+        (at===4?button('continue','Keep testing · up to Level 9'):button('retry','Try again'));
+      mastery.applyPlacementResult({placedStage:stage,passedStages:stations.slice(0,at).map(s=>s[0])});
+      refresh(stage);
+    }
+    box.innerHTML='<header><b>'+label+'</b>'+button('close','Academy ×')+'</header>'+
+      '<h2 id="cl-check-title" tabindex="-1">'+title+'</h2><p>'+copy+'</p>'+actions;
+    if(!box.open)box.showModal();
+    box.querySelector('h2').focus({preventScroll:true});
+  }
+  box.onkeydown=e=>{e.stopPropagation();if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault();};
+  box.onclose=()=>box.remove();
+  box.onclick=e=>{
+    const key=e.target.closest('button')?.dataset.placement;
+    if(!key)return;
+    if(key==='close')return box.close();
+    if(key==='start'||key==='continue'){
+      box.close();finish(stage,key==='continue');return;
+    }
+    if(key==='retry'){calls=openingCalls();answers=[];}
+    else answers.push(Number(key));
+    paint();
+  };
+  paint();
+}
+
+export function createClub({mastery,audio,academy,guide,launch,entrance,players,startNew,miniGame,pubChallenge}) {
   const screen = document.getElementById('club-screen');
   let category='night', night=nights[0].id, details;
   let page, index, guest, rival, game, format, scoring, preferStars, begin, venue, free, returnTo;
@@ -185,7 +253,9 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
     const gameLabel=drills[index].label;
     const practice=gameLabel&&stationPractice(book,id,locked,now);
     const hasPro=chapter===3&&mastery.isChallengeUnlocked('pro_ev');
-    const other=hasPro?['masterclass','Pro EV drill']:['test','Skill check'];
+    const other=hasPro?['masterclass','Pro EV drill']:['test','Quick test · skip ahead'];
+    const learning=chapter===0;
+    const lesson=learning?btn('learnThrow','Learn to throw','cl-guide'):'';
     const helper=gameLabel?btn(other[0],other[1]+' ›','cl-guide cl-secondary'):'';
     const practiseFirst=gameLabel&&locked&&!matchIntro;
     const requirement=matchIntro ? btn('prerequisite','★ Stars from Level 4 ›','cl-requirement') :
@@ -200,7 +270,7 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       '<h1>'+name+'</h1>'+(practice?
         '<p class="cl-practice"><strong>'+gameLabel+' · <span id="cl-result">'+practice.result+'</span></strong> '+
         '<span id="cl-cue">'+practice.cue+'</span></p>':'<p>'+desc+'</p>')+
-      '<div class="cl-detail'+(gameLabel?' has-mini':'')+'">'+requirement+'<span class="cl-helps">'+btn('guide','How to play ›','cl-guide')+((id==='LEVEL_6'||id==='LEVEL_7')&&miniGame?btn('learn44','Learn the 44 ›','cl-guide cl-44'):'')+helper+'</span></div>'+
+      '<div class="cl-detail'+(gameLabel?' has-mini':'')+'">'+requirement+'<span class="cl-helps'+(learning?' cl-begin':'')+'">'+btn('guide',learning?'Rules':'How to play ›','cl-guide')+lesson+((id==='LEVEL_6'||id==='LEVEL_7')&&miniGame?btn('learn44','Learn the 44 ›','cl-guide cl-44'):'')+helper+'</span></div>'+
       '<div class="cl-act">'+actions+btn('practice','My practice','cl-outline')+'</div></section>'+
       '<section class="cl-ladder"><div class="cl-rail">'+groups.map((name,i)=>{
         const due=drills.slice(i*3,i*3+3).reduce((n,d)=>n+d.due,0);
@@ -309,6 +379,14 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       tile.click();
       return;
     }
+    if(id==='pubChallenge'){
+      screen.close();
+      pubChallenge(()=>{
+        render();
+        screen.querySelector('[data-club=pubChallenge]')?.focus({preventScroll:true});
+      });
+      return;
+    }
     if(id.startsWith('competition-')) category=id.slice(12);
     if(id.startsWith('night-')) night=id.slice(6);
     if (id==='newSeason' && ['cup','league'].includes(category) && !fixture(mastery.data.ledger[category])) {
@@ -375,7 +453,15 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       academy.show(focus?undefined:index<4?'visit':index<6?'leave':index<11?'finish':undefined);
       return;
     }
-    if (id==='test') { screen.close(); launch('CALIBRATION'); return; }
+    if(id==='learnThrow'){screen.close();launch(stations[index][0],{learnThrow:true});return;}
+    if(id==='test'){
+      quickCheck(mastery,(stage,more)=>{
+        screen.close();
+        if(more)launch('CALIBRATION',{checkpoint:true});
+        else launch(stage);
+      },stage=>choose(stations.findIndex(s=>s[0]===stage)));
+      return;
+    }
     if (id==='play') {
       screen.close();
       launch('LEVEL_9',{game,rival,format,scoring,friendly:!preferStars||restricted()});
@@ -482,6 +568,7 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       scoring=config?.scoring||'self';
       preferStars=!config?.friendly&&!restricted();
       render();
+      if(mode==='career'&&config?.test)act('test');
     },
     intro(config,fn) {
       page='walk';details=config;
@@ -665,10 +752,11 @@ export function seriesScore(match,format){
   // At five apiece the next leg settles Matchplay. Only completed
   // visits count towards a Quadruples tie-break while a call is open.
   const trailing=rule?.clear?Math.min(...(q.legs||[0,0])):0;
-  const clear=trailing===5?'Deciding leg':trailing>=2?'Win by two':'First to 3 · Two clear';
+  const clear=trailing===(rule?.limit||6)-1?'Deciding leg':trailing>=(rule?.legs||3)-1?'Win by two':
+    'First to '+(rule?.legs||3)+' · Two clear';
   const quad=match.festival?.history?.length>=6?'Extra visits':'Three visits';
-  const goal=rule?.clear?clear:sets?'First to '+rule.sets+' sets':
-    legs?'First to '+(rule?.legs||2)+(rule?.multi?' games':' legs'):
+  const goal=rule?.clear?clear:sets?'First to '+rule.sets+' sets'+(q.tourFormat?' · '+rule.legs+' legs':''):
+    legs?'First to '+(rule?.legs||2)+(rule?.multi||q?.special?' games':' legs'):
     match.festival?.kind==='quad'?quad:match.festival?'Close all · At least level':
     match.doubleIn?'Double in & out':'Double out';
   return {columns,goal};
