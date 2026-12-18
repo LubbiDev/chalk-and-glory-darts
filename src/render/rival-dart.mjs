@@ -1,6 +1,6 @@
 // Local units match the side camera. +X is the direction of play, x=21
 // seats the point. Keep each part in this frame for the equipment viewer.
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
 
 const roles=['point','barrel','stem','flight'];
 const {sin,cos,PI,hypot,abs}=Math;

@@ -1,9 +1,9 @@
 // A view of the same rows used by the draw. The only interaction here
 // is reading a different row or a different part of the settled ledger.
-import {comparePlace,majorDraws,nextCut,nextDefence,pointsHistory} from '../game/race.mjs?v=175';
-import {rankingOnRenewal} from '../game/campaign.mjs?v=175';
-import {rivalById} from '../game/circuit.mjs?v=175';
-import {headshot} from './portraits.mjs?v=175';
+import {comparePlace,majorDraws,nextCut,nextDefence,pointsHistory} from '../game/race.mjs?v=176';
+import {rankingOnRenewal} from '../game/campaign.mjs?v=176';
+import {rivalById} from '../game/circuit.mjs?v=176';
+import {headshot} from './portraits.mjs?v=176';
 
 const pts=n=>n+(n===1?' pt':' pts');
 const who=row=>rivalById(row.id).name;

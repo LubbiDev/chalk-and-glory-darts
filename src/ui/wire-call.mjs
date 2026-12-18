@@ -1,7 +1,7 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
-import {BOARD_MM,R_BOARD_EDGE,R_DOUBLE_IN,R_DOUBLE_OUT,R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL} from '../engine.mjs?v=175';
-import {miniStudio} from '../render/mini-studio.mjs?v=175';
-import {wireDeck,wireName,judgeWire} from '../game/wire-call.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
+import {BOARD_MM,R_BOARD_EDGE,R_DOUBLE_IN,R_DOUBLE_OUT,R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL} from '../engine.mjs?v=176';
+import {miniStudio} from '../render/mini-studio.mjs?v=176';
+import {wireDeck,wireName,judgeWire} from '../game/wire-call.mjs?v=176';
 
 // Same centre and focal length for both sides of each wire. On the
 // dividing wire the view includes the real enamel 5, 20 and 1.

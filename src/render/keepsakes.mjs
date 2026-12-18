@@ -1,7 +1,7 @@
 // Stage business. Props use the same knuckles and pivot as the live dart.
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
 
-import {clasp,bead,swivel,pinRadius,bob,links,suspension} from './suspension.mjs?v=175';
+import {clasp,bead,swivel,pinRadius,bob,links,suspension} from './suspension.mjs?v=176';
 
 const PI=Math.PI, tau=PI*2;
 const brass='#cf730e', gold='#ffc24d', light='#fff4b1', well='#542815';

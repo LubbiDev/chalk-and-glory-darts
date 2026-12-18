@@ -1,8 +1,8 @@
 // The score on the board and the result of a challenge are separate.
 // For instance a legal double can still be the wrong leave for a drill.
-import {bedValue,isCheckoutable3Dart} from '../engine.mjs?v=175';
-import {canFinish} from './academy.mjs?v=175';
-import {leg,dart} from './drill-checkout.mjs?v=175';
+import {bedValue,isCheckoutable3Dart} from '../engine.mjs?v=176';
+import {canFinish} from './academy.mjs?v=176';
+import {leg,dart} from './drill-checkout.mjs?v=176';
 
 const out='Finish on a double or red bull. Go over, leave 1 or reach zero any other way and you bust. The visit scores nothing and ends immediately.';
 const one='Each try lasts one visit of up to three darts. '+out;

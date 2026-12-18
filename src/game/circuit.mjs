@@ -1,7 +1,7 @@
 // Club competitions have their own ledger. No short start can count as
 // an exhibition scalp, a normal match, an Academy star or a fastest leg.
-import { BOT_PROFILES, FORM, rivalForm, simulateBotMatchVisit } from '../bots.mjs?v=175';
-import { BILL, CAST, performer, dressVisit } from './exhibition.mjs?v=175';
+import { BOT_PROFILES, FORM, rivalForm, simulateBotMatchVisit } from '../bots.mjs?v=176';
+import { BILL, CAST, performer, dressVisit } from './exhibition.mjs?v=176';
 
 export const nights = [
   {id:'clock', title:'Against the clock', rival:'dot', from:68, away:32, mood:'boozer',

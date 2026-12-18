@@ -1,8 +1,8 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=175';
-import {paintNumbers} from './number-ring.mjs?v=175';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=176';
+import {paintNumbers} from './number-ring.mjs?v=176';
 import {
   R_INNER_BULL, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT, R_BOARD_EDGE,
-} from '../engine.mjs?v=175';
+} from '../engine.mjs?v=176';
 
 // Mobile-safe CPU-backed 2D canvas context: avoids Android Chrome GPU Skia surface eviction
 // (which silently wipes hardware-accelerated 2D canvases to transparent black on memory trim or resume!).

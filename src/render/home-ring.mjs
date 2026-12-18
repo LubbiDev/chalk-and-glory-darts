@@ -1,4 +1,4 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
 
 // 100 mm per unit. The sisal face is z=0, the mounting wall z=-.40.
 // All relief is modelled. Two static opaque batches share the same grain map.

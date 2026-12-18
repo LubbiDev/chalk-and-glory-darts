@@ -1,8 +1,8 @@
-import {voices,replyHold,createCallSheet} from '../game/calls.mjs?v=175';
-import {atOche,finishCall,visitCall,bustCall,introduction,onAir,studioExamples,studioVisit,targets,whatIf,reviewMoments} from '../game/commentary.mjs?v=175';
-import {createCommentarySound,articulation,readTime,recordedCalls} from '../audio/broadcast.mjs?v=175';
-import {resultFrame} from './cabinet.mjs?v=175';
-import {createBooth} from '../render/booth.mjs?v=175';
+import {voices,replyHold,createCallSheet} from '../game/calls.mjs?v=176';
+import {atOche,finishCall,visitCall,bustCall,introduction,onAir,studioExamples,studioVisit,targets,whatIf,reviewMoments} from '../game/commentary.mjs?v=176';
+import {createCommentarySound,articulation,readTime,recordedCalls} from '../audio/broadcast.mjs?v=176';
+import {resultFrame} from './cabinet.mjs?v=176';
+import {createBooth} from '../render/booth.mjs?v=176';
 
 const modeNames={stadium:'Tour & club',all:'All matches',captions:'Captions',off:'Off'};
 const modeText={

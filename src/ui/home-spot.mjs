@@ -1,5 +1,5 @@
-import { playerKey } from '../game/config.mjs?v=175';
-import { R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT } from '../engine.mjs?v=175';
+import { playerKey } from '../game/config.mjs?v=176';
+import { R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT } from '../engine.mjs?v=176';
 
 // These are neighbouring wedges, never points or inferred impact positions.
 const beds=['5 side','In 20','1 side','Elsewhere'];

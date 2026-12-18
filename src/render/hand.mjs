@@ -1,10 +1,10 @@
 // The same connected mesh runs from the wrist to all five fingertips.
 // Four jointed fingers and an opposed thumb have independent axes.
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
-import {actionFor} from '../game/actions.mjs?v=175';
-import {palm} from './anatomy.mjs?v=175';
-import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=175';
-import {rays,digits,bones} from './digits.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
+import {actionFor} from '../game/actions.mjs?v=176';
+import {palm} from './anatomy.mjs?v=176';
+import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=176';
+import {rays,digits,bones} from './digits.mjs?v=176';
 const V=(...xyz)=>new T.Vector3(...xyz);
 const ease=x=>{const t=sat(x);return t*t*(3-2*t);};
 export const seat=[27.82,5.27,-6.19];

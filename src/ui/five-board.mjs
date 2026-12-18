@@ -1,5 +1,5 @@
-import {scoreFive,startFive,undoFive} from '../game/board-five.mjs?v=175';
-import {bedName,visits,readFive,keepFive,fiveAim,fiveComparison} from '../game/five-note.mjs?v=175';
+import {scoreFive,startFive,undoFive} from '../game/board-five.mjs?v=176';
+import {bedName,visits,readFive,keepFive,fiveAim,fiveComparison} from '../game/five-note.mjs?v=176';
 
 const button=(key,text,more='')=>`<button type="button" data-five="${key}" ${more}>${text}</button>`;
 const changes=['−1','+1','+3','+5'];

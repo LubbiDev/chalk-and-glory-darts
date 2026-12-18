@@ -1,14 +1,14 @@
 // Coordinates the practice clock, score phone, resumable game and last
 // result. The range still owns aiming, release, flight and the board.
-import {R_TREBLE_OUT} from '../engine.mjs?v=175';
-import {HOME_FORMS} from '../game/home-bot.mjs?v=175';
-import {begin,toss,timeout,chooseSquare} from '../game/drill-session.mjs?v=175';
-import {freshLog,addChoice,addHit} from '../game/drill-save.mjs?v=175';
-import {game,localDay,settings} from '../game/drill-library.mjs?v=175';
-import {practiceBook} from '../game/drill-book.mjs?v=175';
-import {clockText,activeClock} from '../game/drill-clock.mjs?v=175';
-import {opponents} from './practice-phone.mjs?v=175';
-import {shelves,results,startSheet,preview,portal,details,rulesSheet} from './drill-phone.mjs?v=175';
+import {R_TREBLE_OUT} from '../engine.mjs?v=176';
+import {HOME_FORMS} from '../game/home-bot.mjs?v=176';
+import {begin,toss,timeout,chooseSquare} from '../game/drill-session.mjs?v=176';
+import {freshLog,addChoice,addHit} from '../game/drill-save.mjs?v=176';
+import {game,localDay,settings} from '../game/drill-library.mjs?v=176';
+import {practiceBook} from '../game/drill-book.mjs?v=176';
+import {clockText,activeClock} from '../game/drill-clock.mjs?v=176';
+import {opponents} from './practice-phone.mjs?v=176';
+import {shelves,results,startSheet,preview,portal,details,rulesSheet} from './drill-phone.mjs?v=176';
 
 const opponentKey=c=>c.two?'local':c.id+':'+c.form;
 const opponentIds=['local',...opponents.flatMap(o=>HOME_FORMS.map(f=>o.id+':'+f))];

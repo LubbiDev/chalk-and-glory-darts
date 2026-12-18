@@ -1,11 +1,11 @@
-import {castPortraitUrl} from './trev-portrait.mjs?v=175';
-import {openFive} from './five-board.mjs?v=175';
-import {coachBoard} from './coach-board.mjs?v=175';
-import {reviewThrows,routineResult} from '../game/throw-coach.mjs?v=175';
-import {throwTape,methodLabel,goalLabel,guidedPractice} from '../game/coach-tape.mjs?v=175';
-import {coachRoutine} from '../game/coach-routines.mjs?v=175';
-import {game} from '../game/drill-library.mjs?v=175';
-import {targetName} from './chase-phone.mjs?v=175';
+import {castPortraitUrl} from './trev-portrait.mjs?v=176';
+import {openFive} from './five-board.mjs?v=176';
+import {coachBoard} from './coach-board.mjs?v=176';
+import {reviewThrows,routineResult} from '../game/throw-coach.mjs?v=176';
+import {throwTape,methodLabel,goalLabel,guidedPractice} from '../game/coach-tape.mjs?v=176';
+import {coachRoutine} from '../game/coach-routines.mjs?v=176';
+import {game} from '../game/drill-library.mjs?v=176';
+import {targetName} from './chase-phone.mjs?v=176';
 
 const btn=(id,text,attrs='')=>`<button type="button" data-kev="${id}" ${attrs}>${text}</button>`;
 const tally=(name,n,total)=>`<div><b>${n}<small> / ${total}</small></b><span>${name}</span></div>`;

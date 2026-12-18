@@ -1,9 +1,9 @@
 // Pan to the actual wedge. Never revolve the board under the camera.
 // The reverse question uses the same neutral title plate for all numbers.
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
 import { SECTORS,SECTOR_INDEX,R_BOARD_EDGE,R_TREBLE_IN,R_TREBLE_OUT,
-  R_INNER_BULL,R_OUTER_BULL,R_DOUBLE_IN,R_DOUBLE_OUT } from '../engine.mjs?v=175';
-import { miniStudio } from '../render/mini-studio.mjs?v=175';
+  R_INNER_BULL,R_OUTER_BULL,R_DOUBLE_IN,R_DOUBLE_OUT } from '../engine.mjs?v=176';
+import { miniStudio } from '../render/mini-studio.mjs?v=176';
 
 const mid=(R_TREBLE_OUT+R_TREBLE_IN)*.5,step=Math.PI/10;
 const polar=(n,r,t=0)=>{

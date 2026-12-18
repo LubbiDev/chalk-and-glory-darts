@@ -1,4 +1,4 @@
-import { bedValue } from '../engine.mjs?v=175';
+import { bedValue } from '../engine.mjs?v=176';
 
 export const validBed=code=>typeof code==='string'&&/^(?:MISS|25|BULL|[SDT](?:[1-9]|1\d|20))$/.test(code);
 const zero={left:3,turn:1,attempts:0,elapsed:0};

@@ -1,10 +1,10 @@
 // A save has the tables on opening day + a compact list of results. All
 // draws, including other boards and events you miss, are replayable.
-import {withNumbers} from './scorecard.mjs?v=175';
-import {FORM} from '../bots.mjs?v=175';
-import {leagueSizes,programme,pointsPerWin} from './programme.mjs?v=175';
-import {cast,player,leagueCast,seasonCast,random,mix,balancedOpener,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=175';
-import {makeRace,fieldFor,freezeCut,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=175';
+import {withNumbers} from './scorecard.mjs?v=176';
+import {FORM} from '../bots.mjs?v=176';
+import {leagueSizes,programme,pointsPerWin} from './programme.mjs?v=176';
+import {cast,player,leagueCast,seasonCast,random,mix,balancedOpener,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=176';
+import {makeRace,fieldFor,freezeCut,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=176';
 
 const tierOf=leagues=>leagues.findIndex(div=>div.includes(player));
 const valid=n=>Number.isSafeInteger(n)&&n>=0;

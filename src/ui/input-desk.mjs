@@ -1,5 +1,5 @@
-import {phonePair} from './view-tip.mjs?v=175';
-import {stickThrow} from '../game/pad-input.mjs?v=175';
+import {phonePair} from './view-tip.mjs?v=176';
+import {stickThrow} from '../game/pad-input.mjs?v=176';
 
 const pages={
   touch:{name:'Touch',title:'Press for line, lift for height',instructions:[

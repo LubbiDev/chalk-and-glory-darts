@@ -1,8 +1,8 @@
 // Shapes are swept along the direction of growth. The parting, tips,
 // sheen and change in colour all follow the same curved cross section.
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
-import {sat,mix} from './form.mjs?v=175';
-import {roadie,roadieFinish} from './riff-hair.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
+import {sat,mix} from './form.mjs?v=176';
+import {roadie,roadieFinish} from './riff-hair.mjs?v=176';
 const {sin,cos,PI}=Math;
 const two=2*PI, gold='#ffb838', cream='#ffe3a3', black='#170e17',ink='#131927';
 const v=(x,y,z)=>new T.Vector3(x,y,z);

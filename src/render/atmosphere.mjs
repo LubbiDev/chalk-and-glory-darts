@@ -1,8 +1,8 @@
 // Suspended dust in the pub's window light, or foil under the rig. The
 // camera passes through the cloud on its way to the player's mark.
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
 
-import { terrace } from './terrace.mjs?v=175';
+import { terrace } from './terrace.mjs?v=176';
 
 export function beam(scene){
   const crowd=terrace(scene);

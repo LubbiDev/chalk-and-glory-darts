@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
-import {shoulder,creaseField} from './drape.mjs?v=175';
-import {sat,poseNormals} from './form.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
+import {shoulder,creaseField} from './drape.mjs?v=176';
+import {sat,poseNormals} from './form.mjs?v=176';
 
 // Continue the bend in the first centimetres of the palm instead of
 // forcing the entire wrist turn into the narrow strip above a bracelet.

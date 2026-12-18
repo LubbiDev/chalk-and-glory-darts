@@ -1,15 +1,15 @@
 // One board, two darts. The chart is a memory aid, not a restricted
 // checkout table. Practice, spaced recall and actual tests stay separate.
-import {showCourse} from './finish-class.mjs?v=175';
-import {castPortraitUrl} from './trev-portrait.mjs?v=175';
+import {showCourse} from './finish-class.mjs?v=176';
+import {castPortraitUrl} from './trev-portrait.mjs?v=176';
 import { GOLDEN_44,G44_BY_SCORE,GOLDEN_44_FAMILIES,gradeGolden44Exam,
-  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=175';
-import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=175';
+  getGolden44FamilyId,bedValue,bedToXY,R_BOARD_EDGE,R_DOUBLE_OUT,SECTORS } from '../engine.mjs?v=176';
+import { readPracticeBook,practiceStatus } from '../game/practice-book.mjs?v=176';
 import { chapters,doubleFor,legalPairs,pictureThis,routeNudge,spill,newRound,settleRound,currentCard,
-  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=175';
+  bedLabel,scheduleSummary } from '../game/route-book.mjs?v=176';
 
-import {lastDartDeck,markLastDart,returnsDue,playLeave} from '../game/last-dart.mjs?v=175';
-import {openPlayMiss,lessonPins} from './play-miss.mjs?v=175';
+import {lastDartDeck,markLastDart,returnsDue,playLeave} from '../game/last-dart.mjs?v=176';
+import {openPlayMiss,lessonPins} from './play-miss.mjs?v=176';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,attr='')=>`<button type="button" data-rb="${action}" ${attr}>${label}</button>`;

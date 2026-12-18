@@ -1,15 +1,15 @@
 // Short lessons, full recall and board practice share the same referee.
 // No clock and no stars here. A clean answer opens the next layer.
-import {bedValue} from '../engine.mjs?v=175';
-import {castPortraitUrl} from './trev-portrait.mjs?v=175';
-import {lessons,lessonPair,explainPair} from '../game/rim-lessons.mjs?v=175';
-import {buildFrom,buildsFor,explainBuild} from '../game/treble-bridges.mjs?v=175';
-import {legalPairs} from '../game/route-book.mjs?v=175';
-import {rounds} from '../game/rim-rounds.mjs?v=175';
-import {finishStatus,recordRecall,sanitiseProgress} from '../game/finish-progress.mjs?v=175';
-import {savedSpot,saveSpot} from '../game/practice-book.mjs?v=175';
+import {bedValue} from '../engine.mjs?v=176';
+import {castPortraitUrl} from './trev-portrait.mjs?v=176';
+import {lessons,lessonPair,explainPair} from '../game/rim-lessons.mjs?v=176';
+import {buildFrom,buildsFor,explainBuild} from '../game/treble-bridges.mjs?v=176';
+import {legalPairs} from '../game/route-book.mjs?v=176';
+import {rounds} from '../game/rim-rounds.mjs?v=176';
+import {finishStatus,recordRecall,sanitiseProgress} from '../game/finish-progress.mjs?v=176';
+import {savedSpot,saveSpot} from '../game/practice-book.mjs?v=176';
 import {chart,openers,shape,title,topic,remembered,listFor,reviewFor,nextScore,startOf,comparePairs,
-  recallDeck,leaveDeck,returnDeck,gradeVisit,leaveTip,revisit,splitChoices,checkPair,diagnose,singleSlip} from '../game/finish-course.mjs?v=175';
+  recallDeck,leaveDeck,returnDeck,gradeVisit,leaveTip,revisit,splitChoices,checkPair,diagnose,singleSlip} from '../game/finish-course.mjs?v=176';
 
 const action=(id,label,attr='')=>`<button type="button" data-fc="${id}" ${attr}>${label}</button>`;
 const go=(id,label,attr='')=>action(id,label,'class="rb-go" '+attr);

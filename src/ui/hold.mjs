@@ -1,7 +1,7 @@
 // A visual fitting. The reference is decoded to a small, short-lived canvas.
 // No image, metadata or measurements are written into the player record.
-import {createHoldView} from '../render/hold-view.mjs?v=175';
-import {gripChoice,holdSettings,contacts,gripPositions,skinKeys} from '../game/hold.mjs?v=175';
+import {createHoldView} from '../render/hold-view.mjs?v=176';
+import {gripChoice,holdSettings,contacts,gripPositions,skinKeys} from '../game/hold.mjs?v=176';
 
 const labels=['Light','Warm','Tan','Brown','Deep'];
 const skin=['#e8b899','#c17f63','#a85b3f','#773e33','#492622'];

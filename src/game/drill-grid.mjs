@@ -1,7 +1,7 @@
 // A line must cross the middle. Losing an attempt never locks a square,
 // so taking an early risk on the centre cannot make a board unwinnable.
-import {leg,dart} from './drill-checkout.mjs?v=175';
-import {canFinish} from './academy.mjs?v=175';
+import {leg,dart} from './drill-checkout.mjs?v=176';
+import {canFinish} from './academy.mjs?v=176';
 
 const layouts={
   club:[25,48,96,56,116,64,72,32,41],

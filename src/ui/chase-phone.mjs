@@ -1,7 +1,7 @@
-import { chaseAim, chaseBeds } from '../game/chase.mjs?v=175';
-import { tempoReport, tempoCompare } from '../game/tempo.mjs?v=175';
-import { phoneButton as button, shell, bedName } from './practice-phone.mjs?v=175';
-import { R_BOARD_EDGE, bedToXY } from '../engine.mjs?v=175';
+import { chaseAim, chaseBeds } from '../game/chase.mjs?v=176';
+import { tempoReport, tempoCompare } from '../game/tempo.mjs?v=176';
+import { phoneButton as button, shell, bedName } from './practice-phone.mjs?v=176';
+import { R_BOARD_EDGE, bedToXY } from '../engine.mjs?v=176';
 
 const section=text=>'<div class="hp-section">'+text+'</div>';
 const main='class="hp-go"',wide='class="hp-wide"';

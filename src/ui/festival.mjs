@@ -1,5 +1,5 @@
-import {QUAD_IN,QUAD_OUT,numbers} from '../game/festival.mjs?v=175';
-import {R_BOARD_EDGE} from '../engine.mjs?v=175';
+import {QUAD_IN,QUAD_OUT,numbers} from '../game/festival.mjs?v=176';
+import {R_BOARD_EDGE} from '../engine.mjs?v=176';
 // Preserve the underlying sisal pixels, including the subtle wear at the
 // edges. The same canvas also feeds the player's magnifier.
 export function fourthRing(texture){

@@ -1,9 +1,9 @@
 // A lesson asks about the marked spot. Other parts of a screened bed may
 // still be playable. Keep the teaching positions in the same coordinates
 // as Move, using the player's standard dart and the eye at the oche.
-import {BOARD_MM,bedToXY,bedValue,xyToBed,isCheckoutable3Dart} from '../engine.mjs?v=175';
-import {angles} from './entry.mjs?v=175';
-import {lineOfSight,positionName} from './footwork.mjs?v=175';
+import {BOARD_MM,bedToXY,bedValue,xyToBed,isCheckoutable3Dart} from '../engine.mjs?v=176';
+import {angles} from './entry.mjs?v=176';
+import {lineOfSight,positionName} from './footwork.mjs?v=176';
 
 const spots=new Map(['T20','D20','T19','T18'].map(code=>[
   code,Object.freeze(bedToXY(code,{rng:()=>.5}))

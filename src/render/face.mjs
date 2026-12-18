@@ -1,11 +1,11 @@
 // Model-space silhouettes, eyelids and mouth contours are fitted to the
 // individual, original face studies. Skin, lashes and eyes share the rig.
-import * as T from '../../vendor/three/three.module.min.mjs?v=175';
-import { paintFor } from './paint.mjs?v=175';
-import { skull,faces } from './scans.mjs?v=175';
-import { unpack, subdivide, headRadius, falloff as g, sat, mix } from './form.mjs?v=175';
-import { neckSection,collarShade } from './jersey.mjs?v=175';
-import { sculptFor } from './persona.mjs?v=175';
+import * as T from '../../vendor/three/three.module.min.mjs?v=176';
+import { paintFor } from './paint.mjs?v=176';
+import { skull,faces } from './scans.mjs?v=176';
+import { unpack, subdivide, headRadius, falloff as g, sat, mix } from './form.mjs?v=176';
+import { neckSection,collarShade } from './jersey.mjs?v=176';
+import { sculptFor } from './persona.mjs?v=176';
 
 const half=Math.PI*.5;
 const smooth=x=>{const t=sat(x);return t*t*(3-2*t);};
