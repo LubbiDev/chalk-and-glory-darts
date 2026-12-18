@@ -1,6 +1,6 @@
 // Each exercise decides how many darts or lives are available. The same
 // double-out arithmetic and visit rollback apply to every exercise.
-import { resolveMatchDart } from '../engine.mjs?v=160';
+import { resolveMatchDart } from '../engine.mjs?v=165';
 
 export function leg(score, {doubleIn=false, required=null}={}){
   if(!Number.isSafeInteger(score)||score<2)throw new RangeError('Choose a score of 2 or more.');

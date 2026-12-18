@@ -1,7 +1,8 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=160';
-import {poseStudyDart} from '../render/geometry.mjs?v=160';
-import {visitAt} from '../game/lie.mjs?v=160';
-import { explainThrow, wireReview, retainedDart } from '../game/review.mjs?v=160';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=165';
+import {poseStudyDart} from '../render/geometry.mjs?v=165';
+import {visitAt} from '../game/lie.mjs?v=165';
+import {practiceReplayCue} from '../game/range.mjs?v=165';
+import { explainThrow, wireReview, retainedDart } from '../game/review.mjs?v=165';
 
 // An isolated, silent presentation of a completed throw. The live leg,
 // score, camera targets, dart pool and player settings stay untouched.
@@ -12,7 +13,7 @@ export function createReview({angles,analyse,slates,scene,camera,pool,buildDartM
   let log=[], i=0, u=0, running=false, last=0, mesh=null;
   const settles=find('[data-angles]');
   const lens=find('[data-wire]'),boxButton=find('[data-box]');
-  let closeup=false,wire=null,coaching='';
+  let closeup=false,wire=null,coaching=null;
   const ghost=new THREE.Group();
   const group=new THREE.Group();
   ghost.add(group);
@@ -62,7 +63,10 @@ export function createReview({angles,analyse,slates,scene,camera,pool,buildDartM
     lens.title=closeup?'Return to the flight':'Inspect the closest scoring wire';
     line.visible=!closeup;
     text('[data-view]',closeup?log[i].hit+' · '+wire.gap+' to wire':'Replay  ·  ⅛ speed');
-    text('p',closeup?wire.advice:coaching);
+    text('p',closeup?wire.advice:coaching.fact);
+    const next=closeup?'':coaching.next;
+    find('[data-replay-tip]').hidden=!next;
+    text('[data-replay-tip] span',next);
     if(closeup){
       u=1;
       run(false);
@@ -84,7 +88,7 @@ export function createReview({angles,analyse,slates,scene,camera,pool,buildDartM
     text('[data-style]',shot.delivery);
     text('[data-line]',shot.execution?.line || '–');
     text('[data-release]',shot.execution?.release || 'Untimed');
-    coaching=shot.lab?shot.note:info.advice;
+    coaching=shot.lab?practiceReplayCue(shot):{fact:info.advice,next:''};
     wire=wireReview(shot);
     lens.hidden=!wire;
     const box=find('aside');

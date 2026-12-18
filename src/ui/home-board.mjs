@@ -1,21 +1,21 @@
-import { canFinish } from '../game/academy.mjs?v=160';
-import { headshot } from './portraits.mjs?v=160';
-import { plotVisit } from './group.mjs?v=160';
-import { bedValue, getRealOcheAdvice } from '../engine.mjs?v=160';
-import { startFreeThrow, landFreeThrow, freeThrowHint, normaliseFinish, nextFinish } from '../game/free-throw.mjs?v=160';
-import { goalLabel,methodLabel } from '../game/coach-tape.mjs?v=160';
-import { addTempo } from '../game/tempo.mjs?v=160';
-import { startChase, landChase, chaseResult, chaseAim, chaseBeds } from '../game/chase.mjs?v=160';
-import { chaseSetup, chaseScores, tempoCard, illustrateChase, targetName } from './chase-phone.mjs?v=160';
-import { soloNote } from '../game/range.mjs?v=160';
-import { startPairs, landPairs, pairRoutes } from '../game/black-white.mjs?v=160';
-import { startHomeMatch, landHomeMatch, markPractice } from '../game/home-mark.mjs?v=160';
-import { homeBotDart } from '../game/home-bot.mjs?v=160';
-import { readHomeGame, writeHomeGame, clearHomeGame } from '../game/home-save.mjs?v=160';
-import { shell, library, instructions, rules, gameName, phoneButton as button, opponents, bedName, marking, keyScreen } from './practice-phone.mjs?v=160';
+import { canFinish } from '../game/academy.mjs?v=165';
+import { headshot } from './portraits.mjs?v=165';
+import { plotVisit } from './group.mjs?v=165';
+import { bedValue, getRealOcheAdvice } from '../engine.mjs?v=165';
+import { startFreeThrow, landFreeThrow, freeThrowHint, normaliseFinish, nextFinish } from '../game/free-throw.mjs?v=165';
+import { goalLabel,methodLabel } from '../game/coach-tape.mjs?v=165';
+import { addTempo } from '../game/tempo.mjs?v=165';
+import { startChase, landChase, chaseResult, chaseAim, chaseBeds } from '../game/chase.mjs?v=165';
+import { chaseSetup, chaseScores, tempoCard, illustrateChase, targetName } from './chase-phone.mjs?v=165';
+import { soloNote, livePracticeCue, spreadMiss } from '../game/range.mjs?v=165';
+import { startPairs, landPairs, pairRoutes } from '../game/black-white.mjs?v=165';
+import { startHomeMatch, landHomeMatch, markPractice } from '../game/home-mark.mjs?v=165';
+import { homeBotDart } from '../game/home-bot.mjs?v=165';
+import { readHomeGame, writeHomeGame, clearHomeGame } from '../game/home-save.mjs?v=165';
+import { shell, library, instructions, rules, gameName, phoneButton as button, opponents, bedName, marking, keyScreen } from './practice-phone.mjs?v=165';
 
-import { createDrillDesk } from './drill-desk.mjs?v=160';
-import { rivalCaption, verdict } from './drill-phone.mjs?v=160';
+import { createDrillDesk } from './drill-desk.mjs?v=165';
+import { rivalCaption, verdict } from './drill-phone.mjs?v=165';
 
 const race = id => id==='pairs';
 const duel = id => race(id)||id==='301';
@@ -199,7 +199,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
       lead.textContent=q.result?targetName(q.target)+' · '+q.total+'/6 hits':
         first?'First visit · '+hitText(q.first.hits):
         isTurn?'First visit · '+hitText(q.first.hits):'Chase '+q.second.hits+' · First '+q.first.hits;
-      const tip=lastShot?.coach&&sameControls(lastShot,pad,flick)?lastShot.coach.tip:'';
+      const tip=lastShot?.coach&&sameControls(lastShot,pad,flick)?livePracticeCue(lastShot,lastShot.coach.tip):'';
       note.textContent=!landed?'In flight…':cancelled?(pad?'Dart kept. Press A / × to re-aim.':'Dart kept. Re-aim to continue.'):
         !q.count?'Hit '+targetName(q.target).toLowerCase()+' as often as you can.':
         isTurn&&q.first.nearest!==null?'Closest miss · '+q.first.nearest.toFixed(1)+' mm':
@@ -245,7 +245,7 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
         flick?'Pull down, flick up and lift where you started.':pad?'Pull back, then push through.':touch?'Press on green. Pull ↓. Lift on green.':'Press on green, pull ↓, lift on green. Or use Space.';
       if(landed&&!cancelled&&last&&lastShot?.coach&&current===lastShot.aim&&sameControls(lastShot,pad,flick)){
         lead.textContent=bedName(lastShot.aim)+' → '+bedName(lastShot.hit)+(config.mark?'':' · '+last.total+' total');
-        note.textContent=lastShot.note;
+        note.textContent=livePracticeCue(lastShot);
       }
     }else{
       const left=s.left===1?'1 dart':s.left+' darts';
@@ -566,9 +566,10 @@ export function createHomeBoard({root,panel,guard,launch,prepare,render,controls
     text+='<p class="hp-stamp">'+visit+'</p>';
     if(lastShot&&!finished){
       const owner=duel(mode)&&config.two?playerName(last.player):'Your last throw';
-      const tip=mode==='free'?soloNote(lastShot,last.visit):lastShot.hit!==lastShot.aim?lastShot.note:'';
+      const tip=livePracticeCue(lastShot,mode==='free'?soloNote(lastShot,last.visit):lastShot.hit!==lastShot.aim?lastShot.note:'');
+      const next=spreadMiss(lastShot)&&lastShot.coach?.tip;
       text+='<p><b>'+owner+'</b> · '+bedName(lastShot.aim)+' → '+bedName(lastShot.hit)+
-        (tip?'<br>'+tip:'')+'</p>';
+        (tip?'<br>'+tip:'')+(next?'<br><b>Next throw</b> · '+next:'')+'</p>';
     }
     if(review){
       const spread=review.span==null?'Mean error':'Widest gap';

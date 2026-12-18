@@ -1,9 +1,9 @@
-import {playsFor} from '../game/exhibition.mjs?v=160';
-import {filmBox} from './call-film.mjs?v=160';
-import {finalBroadcast} from './perfect.mjs?v=160';
-import {refreshSpeakers} from './speaker.mjs?v=160';
-import {finishSheet} from './film-study.mjs?v=160';
-import {reviewPlan,reviewClock,followThrough} from '../game/film.mjs?v=160';
+import {playsFor} from '../game/exhibition.mjs?v=165';
+import {filmBox} from './call-film.mjs?v=165';
+import {finalBroadcast} from './perfect.mjs?v=165';
+import {refreshSpeakers} from './speaker.mjs?v=165';
+import {finishSheet} from './film-study.mjs?v=165';
+import {reviewPlan,reviewClock,followThrough} from '../game/film.mjs?v=165';
 
 const names=['Director','Full','Oche','Player','Board','Detail','Front','Side','Reverse'];
 const button=(key,label,content=label)=>`<button type="button" data-cut="${key}" aria-label="${label}">${content}</button>`;

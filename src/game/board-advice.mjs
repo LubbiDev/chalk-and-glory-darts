@@ -1,6 +1,6 @@
 // Only the player's own observations and completed card inform the next
 // drill. The camera and the virtual darts have no say in these judgements.
-import {closingBeds} from './closing-beds.mjs?v=160';
+import {closingBeds} from './closing-beds.mjs?v=165';
 
 const target=n=>n==='25'?'the outer bull':n==='BULL'?'red bull':n;
 const hits=row=>row.v1.length+row.v2.length;

@@ -1,5 +1,5 @@
-import { releaseCorrection } from './delivery.mjs?v=160';
-import { BOARD_MM, R_DOUBLE_OUT, bedValue } from '../engine.mjs?v=160';
+import { releaseCorrection } from './delivery.mjs?v=165';
+import { BOARD_MM, R_DOUBLE_OUT, bedValue } from '../engine.mjs?v=165';
 
 // A temporary buffer for the current pull. Never store absolute time, device
 // identifiers or page coordinates. Long holds retain the first and last point.
@@ -66,6 +66,29 @@ export function practiceFeedback(shot,controls,wire=null) {
   const fact=bounced?'Bounced out':across?'Spread moved it':wire?.other===aim&&wire.mm<=1?'Near the wire':
     blocked?'Hidden mark':flight?.contact==='flight'?'Clipped a flight':flight?.contact==='barrel'?'Touched a dart':'';
   return {coach:{axis,tip},note:fact?fact+' · '+tip:tip};
+}
+
+const bed=code=>typeof code==='string'&&/^(?:25|BULL|[SDT](?:[1-9]|1\d|20))$/.test(code);
+// The ungrouped and scored beds can differ even when the recorded
+// distance rounds to 0.0 mm. A bounce also misses, without embedding.
+export function spreadMiss(shot) {
+  return shot?.lab===true&&!shot.bot&&!shot.cpu&&!shot.fixture&&!shot.model&&!shot.cancelled&&!shot.replay&&
+    ['Timed','Space','Button','Flick','Stick'].includes(shot.input)&&
+    shot.noSpread===false&&shot.flight?.embedded===true&&bed(shot.aim)&&
+    shot.centre===shot.aim&&shot.hit!==shot.aim&&(bed(shot.hit)||shot.hit==='MISS');
+}
+
+// Preserve the recorded observation and control tip for detailed review.
+export function livePracticeCue(shot,fallback=shot?.note) {
+  if(!spreadMiss(shot))return fallback;
+  const target=shot.aim==='25'?'the outer bull':shot.aim==='BULL'?'the red bull':shot.aim;
+  return 'Spread took it out of '+target+'.';
+}
+
+// Trace and 3D replay use the same two lines. Don't infer a correction
+// from the saved sentence or attach one to a what-if projection.
+export function practiceReplayCue(shot,fallback=shot?.note) {
+  return {fact:livePracticeCue(shot,fallback),next:spreadMiss(shot)?shot.coach?.tip||'':''};
 }
 
 export function rangeThrow({aimedBed,aimedXY,mark=aimedXY,drop,projected,style,hand,input,path,execution,noSpread}) {
@@ -146,7 +169,10 @@ function drill(shots,stats) {
     const side=first+(target.endsWith('19')?20:19);
     return challenge('Switch and return',[target,side,target],'Pick a fresh spot when you switch. Come back to the first bed for dart three.');
   }
-  const missed=shots.filter(s=>s.hit!==s.aim&&s.coach);
+  const lost=caught.filter(spreadMiss);
+  if(lost.length&&stats.hits+lost.length===3)return challenge('Repeat the bed',Array(3).fill(lost[0].aim),
+    'Every miss was on target before spread. Aim at the same spot for three more.');
+  const missed=shots.filter(s=>s.hit!==s.aim&&s.coach&&!lost.includes(s));
   const coached=missed.filter(s=>s.input===shots.at(-1).input);
   if(missed.length&&!coached.length)return challenge('Keep the same controls',repeat,
     'Try three throws with the same controls to compare your release.');
@@ -155,7 +181,7 @@ function drill(shots,stats) {
     return challenge('Repeat the bed',Array(3).fill(work.aim),work.coach.tip);
   }
   if(!misses.length){
-    const work=caught.find(s=>releaseCorrection(s.execution));
+    const work=caught.find(s=>!lost.includes(s)&&releaseCorrection(s.execution));
     if(work)return challenge('Tighten the group',[work.aim,work.aim,work.aim],
       'Dart '+(shots.indexOf(work)+1)+' crossed the wire with spread. '+releaseCorrection(work.execution));
   }

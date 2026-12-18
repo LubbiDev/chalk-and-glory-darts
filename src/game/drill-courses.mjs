@@ -1,5 +1,5 @@
-import {canFinish} from './academy.mjs?v=160';
-import {leg,dart} from './drill-checkout.mjs?v=160';
+import {canFinish} from './academy.mjs?v=165';
+import {leg,dart} from './drill-checkout.mjs?v=165';
 
 const checkout = 'Finish exactly on a double or red bull. Go past zero, leave one or reach zero any other way and the visit busts.';
 const plural = (n,unit) => n+' '+unit+(n===1?'':'s');

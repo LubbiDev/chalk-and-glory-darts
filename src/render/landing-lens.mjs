@@ -1,7 +1,7 @@
 // The spare camera sees the same marked sisal, spider and live instanced
 // darts. A visit gets one new exposure per public hit. The playing camera
 // never changes and there is no second WebGL context.
-import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import * as T from '../../vendor/three/three.module.min.mjs?v=165';
 
 const v=(...a)=>new T.Vector3(...a);
 function compose(camera,darts,report){

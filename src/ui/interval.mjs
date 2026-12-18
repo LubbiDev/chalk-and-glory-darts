@@ -1,6 +1,6 @@
-import { confirmAction } from './pause.mjs?v=160';
-import { rooms,roomFor } from '../game/interval.mjs?v=160';
-import { rivalById } from '../game/circuit.mjs?v=160';
+import { confirmAction } from './pause.mjs?v=165';
+import { rooms,roomFor } from '../game/interval.mjs?v=165';
+import { rivalById } from '../game/circuit.mjs?v=165';
 
 const names={match:'Match Night',show:'Showtime',events:'Club nights',season:'World Tour'};
 const phase={

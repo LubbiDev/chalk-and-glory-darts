@@ -2,9 +2,9 @@
 // poses the whole house, including the hands that hold up the signs.
 // The room and defocus use a draw each. The big venues also have a
 // bank of concert lights in the small, depth-tested crowd target.
-import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import * as T from '../../vendor/three/three.module.min.mjs?v=165';
 
-import { backRoom, roomLens } from './backroom.mjs?v=160';
+import { backRoom, roomLens } from './backroom.mjs?v=165';
 
 const tau=2*Math.PI;
 function spectators(table=null){
@@ -1792,7 +1792,7 @@ export function terrace(scene){
     book(film?'palace':small?'':house);
     active=film||live||host.id==='leg-reaction'||host.classList.contains('walk-on');
     if(film&&!uniforms.rafters.value&&!reduced.matches){
-      uniforms.rafters.value=new T.TextureLoader().load('./assets/matchroom/arena.webp?v=160');
+      uniforms.rafters.value=new T.TextureLoader().load('./assets/matchroom/arena.webp?v=165');
     }
     // Club and pub throws keep their low back tables. At large
     // venues put the bank of seats just below the hand at address.

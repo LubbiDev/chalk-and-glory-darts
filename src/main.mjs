@@ -1,69 +1,69 @@
-import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint,festivalHint,startFestival,addHit,nextSide,visitPoints} from './game/festival.mjs?v=160';
-import {fourthRing,summerTask,cricketCall} from './ui/festival.mjs?v=160';
-import { openHold } from './ui/hold.mjs?v=160';
-import { openFilmRoom } from './ui/film-room.mjs?v=160';
-import { openHomeSpot } from './ui/home-spot.mjs?v=160';
-import {createPadControls} from './ui/gamepad.mjs?v=160';
-import {createInputDesk} from './ui/input-desk.mjs?v=160';
-import {padTarget,selectPadTarget} from './game/pad-input.mjs?v=160';
-import {phoneHint,phonePair} from './ui/view-tip.mjs?v=160';
-import { openStance } from './ui/stance.mjs?v=160';
-import { openGear } from './ui/gear.mjs?v=160';
-import { createLounge, friendly } from './ui/roster.mjs?v=160';
-import { friendlyRules } from './ui/events.mjs?v=160';
-import { createTour } from './ui/season.mjs?v=160';
-import { partnerDouble, tourResult } from './ui/bulletin.mjs?v=160';
-import { matchRoutine } from './game/match-routine.mjs?v=160';
-import { noteForm,workedLeg } from './game/form-book.mjs?v=160';
-import { legNumbers,pubRow,matchNumbers } from './game/scorecard.mjs?v=160';
-import { recordTourLeg,tourBot,tourState,eventFor,nextMember,tourCalls } from './game/season.mjs?v=160';
-import {openLie} from './ui/lie.mjs?v=160';
-import {entrySample} from './game/entry.mjs?v=160';
-import {SIDE_SLOPE,approachCamera,projectedLane,readLie,lineOfSight,positionName,soundCover,coverAvailable} from './game/footwork.mjs?v=160';
-import {footing} from './ui/footing.mjs?v=160';
-import {createVisitDesk,visitSubtraction} from './ui/visit.mjs?v=160';
-import {carryLine,rememberLine,routineNote,publicThrowScore} from './game/routine.mjs?v=160';
-import { houseFor } from './game/houses.mjs?v=160';
-import { createCabinet } from './ui/trophies.mjs?v=160';
-import { createBanter } from './ui/banter.mjs?v=160';
-import { refreshSpeakers } from './ui/speaker.mjs?v=160';
-import { createMatchroom, drawOrderSlates } from './ui/matchroom.mjs?v=160';
-import { openingPhase, cueClock, timedPeriod, pressMotion, lineLesson, rememberGaugeFrame, lastGaugeFrame, releaseFrame, drawSpan, padGeometry, releaseCorrection, delivery, groupForDelivery, sweepAt, inReleaseWindow, throwReport, drawCrossing, returnStroke, strokeReport, inputTime, heldLine, keyTrim, aimWaveAt } from './game/delivery.mjs?v=160';
-import { onTour, scoringVisit, scoreAssist, scoreNote, renderScoreCall, createEntryGuide, finishChoice, acceptsEntry, scorePrompt, callInstructions } from './ui/scorer.mjs?v=160';
-import { createCommentary } from './ui/commentary.mjs?v=160';
-import { compareFinish } from './game/film.mjs?v=160';
-import { matchAdvice,perfectLeg,markRivalOpening,rivalNine,checkoutStake } from './game/commentary.mjs?v=160';
-import { clinicAdvice, executionReport, recordFlight, retainedDart, wireReview } from './game/review.mjs?v=160';
-import { tempoSample } from './game/tempo.mjs?v=160';
-import { rangeThrow, samplePath, practiceFeedback } from './game/range.mjs?v=160';
-import { addPhysicalLeg } from './game/physical.mjs?v=160';
-import { createChecks } from './ui/transfer.mjs?v=160';
-import { visitSlates } from './ui/group.mjs?v=160';
-import { rooms as practiceRooms } from './ui/venues.mjs?v=160';
-import { createRange } from './ui/range.mjs?v=160';
-import { createReview } from './ui/review.mjs?v=160';
-import { createStage, tempo } from './ui/stage.mjs?v=160';
-import { createSight, createThrowRail, shotReadout, throwCue, throwGuide, releaseLabel } from './ui/sight.mjs?v=160';
-import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket,createBoardLayout,placeSplit} from './ui/cabinet.mjs?v=160';
-import {resultLens,trebleLens,frameTrebles} from './render/result-lens.mjs?v=160';
-import { createLandingLens } from './render/landing-lens.mjs?v=160';
-import { createOptic, createTouchLens } from './ui/optic.mjs?v=160';
-import { fixture, champions, rememberLeg, rivalById, callback } from './game/circuit.mjs?v=160';
-import { rivalCount, performer, dressVisit, signCard, scalps, resultPose, titleOnThisBoard } from './game/exhibition.mjs?v=160';
-import {budget,pixels} from './render/quality.mjs?v=160';
-import {createInterval} from './ui/interval.mjs?v=160';
-import {scorecards,roomFor,trophyRoom,replyStream,replyModel,newSeed} from './game/interval.mjs?v=160';
-import {openForm} from './ui/form-book.mjs?v=160';
-import {createLocker} from './ui/locker.mjs?v=160';
-import { createCollection, collectionLink } from './ui/collection.mjs?v=160';
-import { createPause, confirmAction, canSkip, controls, throwTip } from './ui/pause.mjs?v=160';
-import { portraitAttrs } from './ui/portraits.mjs?v=160';
-import { createClub, updateBroadcast, presentResult, finishLine, recallCard, answerRecall, illustrateBoardRules, stations, throwPrompt, routeReview } from './ui/club.mjs?v=160';
+import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint,festivalHint,startFestival,addHit,nextSide,visitPoints} from './game/festival.mjs?v=165';
+import {fourthRing,summerTask,cricketCall} from './ui/festival.mjs?v=165';
+import { openHold } from './ui/hold.mjs?v=165';
+import { openFilmRoom } from './ui/film-room.mjs?v=165';
+import { openHomeSpot } from './ui/home-spot.mjs?v=165';
+import {createPadControls} from './ui/gamepad.mjs?v=165';
+import {createInputDesk} from './ui/input-desk.mjs?v=165';
+import {padTarget,selectPadTarget} from './game/pad-input.mjs?v=165';
+import {phoneHint,phonePair} from './ui/view-tip.mjs?v=165';
+import { openStance } from './ui/stance.mjs?v=165';
+import { openGear } from './ui/gear.mjs?v=165';
+import { createLounge, friendly } from './ui/roster.mjs?v=165';
+import { friendlyRules } from './ui/events.mjs?v=165';
+import { createTour } from './ui/season.mjs?v=165';
+import { partnerDouble, tourResult } from './ui/bulletin.mjs?v=165';
+import { matchRoutine } from './game/match-routine.mjs?v=165';
+import { noteForm,workedLeg } from './game/form-book.mjs?v=165';
+import { legNumbers,pubRow,matchNumbers } from './game/scorecard.mjs?v=165';
+import { recordTourLeg,tourBot,tourState,eventFor,nextMember,tourCalls } from './game/season.mjs?v=165';
+import {openLie} from './ui/lie.mjs?v=165';
+import {entrySample} from './game/entry.mjs?v=165';
+import {SIDE_SLOPE,approachCamera,projectedLane,readLie,lineOfSight,positionName,soundCover,coverAvailable} from './game/footwork.mjs?v=165';
+import {footing} from './ui/footing.mjs?v=165';
+import {createVisitDesk,visitSubtraction} from './ui/visit.mjs?v=165';
+import {carryLine,rememberLine,routineNote,publicThrowScore} from './game/routine.mjs?v=165';
+import { houseFor } from './game/houses.mjs?v=165';
+import { createCabinet } from './ui/trophies.mjs?v=165';
+import { createBanter } from './ui/banter.mjs?v=165';
+import { refreshSpeakers } from './ui/speaker.mjs?v=165';
+import { createMatchroom, drawOrderSlates } from './ui/matchroom.mjs?v=165';
+import { openingPhase, cueClock, timedPeriod, pressMotion, lineLesson, rememberGaugeFrame, lastGaugeFrame, releaseFrame, drawSpan, padGeometry, releaseCorrection, delivery, groupForDelivery, sweepAt, inReleaseWindow, throwReport, drawCrossing, returnStroke, strokeReport, inputTime, heldLine, keyTrim, aimWaveAt } from './game/delivery.mjs?v=165';
+import { onTour, scoringVisit, scoreAssist, scoreNote, renderScoreCall, createEntryGuide, finishChoice, acceptsEntry, scorePrompt, callInstructions } from './ui/scorer.mjs?v=165';
+import { createCommentary } from './ui/commentary.mjs?v=165';
+import { compareFinish } from './game/film.mjs?v=165';
+import { matchAdvice,perfectLeg,markRivalOpening,rivalNine,checkoutStake } from './game/commentary.mjs?v=165';
+import { clinicAdvice, executionReport, recordFlight, retainedDart, wireReview } from './game/review.mjs?v=165';
+import { tempoSample } from './game/tempo.mjs?v=165';
+import { rangeThrow, samplePath, practiceFeedback } from './game/range.mjs?v=165';
+import { addPhysicalLeg } from './game/physical.mjs?v=165';
+import { createChecks } from './ui/transfer.mjs?v=165';
+import { visitSlates } from './ui/group.mjs?v=165';
+import { rooms as practiceRooms } from './ui/venues.mjs?v=165';
+import { createRange } from './ui/range.mjs?v=165';
+import { createReview } from './ui/review.mjs?v=165';
+import { createStage, tempo } from './ui/stage.mjs?v=165';
+import { createSight, createThrowRail, shotReadout, throwCue, throwGuide, releaseLabel } from './ui/sight.mjs?v=165';
+import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket,createBoardLayout,placeSplit} from './ui/cabinet.mjs?v=165';
+import {resultLens,trebleLens,frameTrebles} from './render/result-lens.mjs?v=165';
+import { createLandingLens } from './render/landing-lens.mjs?v=165';
+import { createOptic, createTouchLens } from './ui/optic.mjs?v=165';
+import { fixture, champions, rememberLeg, rivalById, callback } from './game/circuit.mjs?v=165';
+import { rivalCount, performer, dressVisit, signCard, scalps, resultPose, titleOnThisBoard } from './game/exhibition.mjs?v=165';
+import {budget,pixels} from './render/quality.mjs?v=165';
+import {createInterval} from './ui/interval.mjs?v=165';
+import {scorecards,roomFor,trophyRoom,replyStream,replyModel,newSeed} from './game/interval.mjs?v=165';
+import {openForm} from './ui/form-book.mjs?v=165';
+import {createLocker} from './ui/locker.mjs?v=165';
+import { createCollection, collectionLink } from './ui/collection.mjs?v=165';
+import { createPause, confirmAction, canSkip, controls, throwTip } from './ui/pause.mjs?v=165';
+import { portraitAttrs } from './ui/portraits.mjs?v=165';
+import { createClub, updateBroadcast, presentResult, finishLine, recallCard, answerRecall, illustrateBoardRules, stations, throwPrompt, routeReview } from './ui/club.mjs?v=165';
 let matchroom, club, trophies, tour, players, lab, controller, inputDesk;
 const boardLayout=createBoardLayout(playerKey('throw_screen'),onResize);
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion = {get matches(){return motionPreference.matches || !!mastery.data.stillCamera;}};
-import * as THREE from '../vendor/three/three.module.min.mjs?v=160';
+import * as THREE from '../vendor/three/three.module.min.mjs?v=165';
 import {
   createSeededRng, SECTORS, SECTOR_INDEX,
   R_INNER_BULL, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT, R_NUM_RING, R_BOARD_EDGE,
@@ -104,67 +104,67 @@ import {
   PLACEMENT_RUNG_ORDER, MATCH_CIRCUIT_UNLOCKS, getStageUnlockReward,
   createAdaptivePlacementState, stepAdaptivePlacement, finalizeAdaptivePlacement,
   TREV_3BEAT_CLINIC_STEPS, grade3BeatClinicThrow,
-} from './engine.mjs?v=160';
-import { academyScout, scoutSamples } from './game/scouts.mjs?v=160';
-import { noteCall, noteLeg, legPractice } from './game/academy.mjs?v=160';
-import {rivalLaunch} from './game/actions.mjs?v=160';
-import {visitPace} from './game/visit-pace.mjs?v=160';
-import { rivalNotes } from './game/rivalry.mjs?v=160';
-import { pressureResult, nextPressureOptions } from './game/pressure.mjs?v=160';
-import { freshReply, walkUpLine, switchLine } from './game/exhibition.mjs?v=160';
-import { playerCamera } from './render/players.mjs?v=160';
-import { firstGrip } from './render/grip.mjs?v=160';
-import { boardTip, boardResult, locationAnswer, boardTrial, trialPicker } from './game/lessons.mjs?v=160';
-import { rehearseThrow } from './ui/rehearsal.mjs?v=160';
-import { examples, mountExample } from './ui/academy-entry.mjs?v=160';
-import { createLessonGuide, guideFor, matchLesson } from './ui/lesson-guide.mjs?v=160';
-import { createAcademy } from './ui/academy.mjs?v=160';
-import { BOT_PROFILES, BOT_IDS, rivalForm, simulateBot501Visit, simulateBotMatchVisit, updateBotFlow } from './bots.mjs?v=160';
+} from './engine.mjs?v=165';
+import { academyScout, scoutSamples } from './game/scouts.mjs?v=165';
+import { noteCall, noteLeg, legPractice } from './game/academy.mjs?v=165';
+import {rivalLaunch} from './game/actions.mjs?v=165';
+import {visitPace} from './game/visit-pace.mjs?v=165';
+import { rivalNotes } from './game/rivalry.mjs?v=165';
+import { pressureResult, nextPressureOptions } from './game/pressure.mjs?v=165';
+import { freshReply, walkUpLine, switchLine } from './game/exhibition.mjs?v=165';
+import { playerCamera } from './render/players.mjs?v=165';
+import { firstGrip } from './render/grip.mjs?v=165';
+import { boardTip, boardResult, locationAnswer, boardTrial, trialPicker } from './game/lessons.mjs?v=165';
+import { rehearseThrow } from './ui/rehearsal.mjs?v=165';
+import { examples, mountExample } from './ui/academy-entry.mjs?v=165';
+import { createLessonGuide, guideFor, matchLesson } from './ui/lesson-guide.mjs?v=165';
+import { createAcademy } from './ui/academy.mjs?v=165';
+import { BOT_PROFILES, BOT_IDS, rivalForm, simulateBot501Visit, simulateBotMatchVisit, updateBotFlow } from './bots.mjs?v=165';
 import {
   STAGES, LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, STORAGE_KEY, playerKey, PRACTICE_PIPS_NEEDED, LEVEL_TRIAL_TARGETS,
   DIFFICULTY_PROFILES, DIFFICULTY_ORDER, DART_SETS, PUB_RANKS, STAGE_FLOW_ORDER, STAGE_BRIEFS, STAGE_BRIEFING_CARDS,
   EXTRA_CHALLENGES, getDartSetSpec as _getDartSetSpec,
-} from './game/config.mjs?v=160';
-import { MasteryEngine, mastery, bindMasteryHooks, getPubPaceGrade } from './game/mastery.mjs?v=160';
-import { PubAudio, audio, JUKEBOX_TRACKS, GOLDEN_44_RE, formatRichPubText } from './audio/mix.mjs?v=160';
-import { trevClips } from './audio/voices.mjs?v=160';
-import { TREV_IMG_URI } from './ui/trev-portrait.mjs?v=160';
-import { TREV_DECKS, FAMILY_CAST, TREV_PINT_LINE, TREV_SUB_TRICK_LINE, CoachTrev, trev, bindCastDeps } from './ui/cast.mjs?v=160';
-import { openRealOcheCompanion, closeRealOcheCompanion, isRealOcheOpen, scorerSuggestion } from './ui/real-oche.mjs?v=160';
-import { openDailyScorecard, closeDailyScorecard, isDailyScorecardOpen } from './ui/daily.mjs?v=160';
-import { markerMethod, recordMarkerCall, openChalkerSetupModal, openChalkerReportModal, closeChalkerModal, isChalkerModalOpen } from './ui/chalker.mjs?v=160';
-import { createChalkPadController } from './ui/chalkpad.mjs?v=160';
-import { openTrebleTable } from './ui/treble-table.mjs?v=160';
-import { groupedTreble, trebleStep, trialTrebles, correction as trebleCorrection } from './game/treble-table.mjs?v=160';
-import { openWireCall } from './ui/wire-call.mjs?v=160';
-import { openPlayMiss } from './ui/play-miss.mjs?v=160';
-import { openChalkDuel } from './ui/chalk-duel.mjs?v=160';
-import { explainRoute } from './game/route-book.mjs?v=160';
-import { markRound, nextTreble, trebleResult } from './game/practice-book.mjs?v=160';
-import { openGolden44WallChart, openGolden44ExamReport, closeGolden44Modal, isGolden44ModalOpen, getGolden44Summary } from './ui/golden44.mjs?v=160';
-import { openFillSlateModal, openCoasterFlashModal, openStageStampsHubModal, closePubModeModal, isPubModeModalOpen, handlePubModeKeydown } from './ui/pub-modes.mjs?v=160';
+} from './game/config.mjs?v=165';
+import { MasteryEngine, mastery, bindMasteryHooks, getPubPaceGrade } from './game/mastery.mjs?v=165';
+import { PubAudio, audio, JUKEBOX_TRACKS, GOLDEN_44_RE, formatRichPubText } from './audio/mix.mjs?v=165';
+import { trevClips } from './audio/voices.mjs?v=165';
+import { TREV_IMG_URI } from './ui/trev-portrait.mjs?v=165';
+import { TREV_DECKS, FAMILY_CAST, TREV_PINT_LINE, TREV_SUB_TRICK_LINE, CoachTrev, trev, bindCastDeps } from './ui/cast.mjs?v=165';
+import { openRealOcheCompanion, closeRealOcheCompanion, isRealOcheOpen, scorerSuggestion } from './ui/real-oche.mjs?v=165';
+import { openDailyScorecard, closeDailyScorecard, isDailyScorecardOpen } from './ui/daily.mjs?v=165';
+import { markerMethod, recordMarkerCall, openChalkerSetupModal, openChalkerReportModal, closeChalkerModal, isChalkerModalOpen } from './ui/chalker.mjs?v=165';
+import { createChalkPadController } from './ui/chalkpad.mjs?v=165';
+import { openTrebleTable } from './ui/treble-table.mjs?v=165';
+import { groupedTreble, trebleStep, trialTrebles, correction as trebleCorrection } from './game/treble-table.mjs?v=165';
+import { openWireCall } from './ui/wire-call.mjs?v=165';
+import { openPlayMiss } from './ui/play-miss.mjs?v=165';
+import { openChalkDuel } from './ui/chalk-duel.mjs?v=165';
+import { explainRoute } from './game/route-book.mjs?v=165';
+import { markRound, nextTreble, trebleResult } from './game/practice-book.mjs?v=165';
+import { openGolden44WallChart, openGolden44ExamReport, closeGolden44Modal, isGolden44ModalOpen, getGolden44Summary } from './ui/golden44.mjs?v=165';
+import { openFillSlateModal, openCoasterFlashModal, openStageStampsHubModal, closePubModeModal, isPubModeModalOpen, handlePubModeKeydown } from './ui/pub-modes.mjs?v=165';
 import {
   getSafe2DContext, verifyCanvasNonBlank, recoverAllProceduralTextures,
   makeSisalBoardTextures, makeWoodTexture, makeWoodPBRMaps, makeBrickTexture, makeBrickPBRMaps,
   makeBrushedBrassRoughnessMap, makeSlateBumpMap, makePubGlassTexture,
   getFlightPatternTexture, makeSpongeTexture, makeChalkStickTexture, makeChalkTrayDustTexture,
   CHALK_FONT, SLATE_SERIF, SLATE_MONO, drawSlateBackdrop, drawChalkText, wrapText,
-} from './render/textures.mjs?v=160';
-import { mergeStaticGeometries, makeTransformMatrix, spider } from './render/geometry.mjs?v=160';
-import { VENUE_MOODS, VENUE_MOOD_ORDER, createPubLightingRig } from './render/lighting.mjs?v=160';
-import { tourWall, tourColours } from './render/pavilion.mjs?v=160';
-import {homeRing} from './render/home-ring.mjs?v=160';
-import {homeWall} from './render/home-wall.mjs?v=160';
-import {boardKit,kitFor} from './render/board-kit.mjs?v=160';
-import {numberRing} from './render/number-ring.mjs?v=160';
-import { createBoardWear } from './render/textures.mjs?v=160';
-import { createImpacts } from './render/impact.mjs?v=160';
-import { createDartRig } from './render/dart-rig.mjs?v=160';
+} from './render/textures.mjs?v=165';
+import { mergeStaticGeometries, makeTransformMatrix, spider } from './render/geometry.mjs?v=165';
+import { VENUE_MOODS, VENUE_MOOD_ORDER, createPubLightingRig } from './render/lighting.mjs?v=165';
+import { tourWall, tourColours } from './render/pavilion.mjs?v=165';
+import {homeRing} from './render/home-ring.mjs?v=165';
+import {homeWall} from './render/home-wall.mjs?v=165';
+import {boardKit,kitFor} from './render/board-kit.mjs?v=165';
+import {numberRing} from './render/number-ring.mjs?v=165';
+import { createBoardWear } from './render/textures.mjs?v=165';
+import { createImpacts } from './render/impact.mjs?v=165';
+import { createDartRig } from './render/dart-rig.mjs?v=165';
 
 // A stale entry page can arrive during a static-host rollout. Stop before
 // state or controls exist. Only an uncontrolled first load may retry.
 const entryScript=document.querySelector('script[src*="src/main.mjs?"]');
-const releaseTag='./src/main.mjs?v=160'.split('?')[1];
+const releaseTag='./src/main.mjs?v=165'.split('?')[1];
 if(entryScript&&!entryScript.src.endsWith('?'+releaseTag)){
   const retry=new URL(location.href);
   if(/^https?:$/.test(retry.protocol)&&!navigator.serviceWorker?.controller&&!retry.searchParams.has('club-refresh')){
@@ -1380,7 +1380,7 @@ function loadVenueTexture(url,paint,failed){
 }
 // Keep the procedural oak until the veneer arrives, and on texture
 // decode failure. The colour and relief share a UV frame on the doors.
-loadVenueTexture('./assets/matchroom/walnut.webp?v=160', veneer=>{
+loadVenueTexture('./assets/matchroom/walnut.webp?v=165', veneer=>{
   veneer.colorSpace=THREE.SRGBColorSpace;
   veneer.anisotropy=safeMaxAniso;
   veneer.wrapS=veneer.wrapT=THREE.MirroredRepeatWrapping;
@@ -2188,10 +2188,10 @@ scene.add(mergedGlassMesh);
 // Preserve the central framing while filling the wider replay angles.
 let pubPlate;
 const venuePlates=new Map([
-  ['sunday',{url:'./assets/matchroom/sunday.webp?v=160',repeat:[1.68*4,2.32*2]}],
-  ['league',{url:'./assets/matchroom/league.webp?v=160',repeat:[1.68*4,2.32*2]}],
+  ['sunday',{url:'./assets/matchroom/sunday.webp?v=165',repeat:[1.68*4,2.32*2]}],
+  ['league',{url:'./assets/matchroom/league.webp?v=165',repeat:[1.68*4,2.32*2]}],
   ['showtime',{url:'./assets/matchroom/showtime.webp',repeat:[1.4*4,1.66*2]}],
-  ['arena',{url:'./assets/matchroom/arena.webp?v=160',repeat:[1.54*4,1.72*2]}]
+  ['arena',{url:'./assets/matchroom/arena.webp?v=165',repeat:[1.54*4,1.72*2]}]
 ]);
 function updateVenuePlate(){
   const mood=document.body.dataset.venueMood;
@@ -2218,7 +2218,7 @@ function setExhibition(id) {
   state.showId = performer(id)?.id || null;
   document.body.toggleAttribute('data-showtime',Boolean(state.showId));
 }
-loadVenueTexture('./assets/matchroom/snug.webp?v=160', texture => {
+loadVenueTexture('./assets/matchroom/snug.webp?v=165', texture => {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = safeMaxAniso;
   texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
@@ -4744,14 +4744,17 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
     }
   }
 
-  elAimTarget.dataset.short=bed.code;
+  // In a landscape practice lane the phone may show a coaching cue
+  // instead of a visit count. Keep the ordinal next to the actual bed.
+  const practiceDart=mode==='lab'
+    ? lab.priorCount ? `${lab.priorCount+dartNum}/3` : `${dartNum}/${lab.limit}`
+    : '';
+  elAimTarget.dataset.short=practiceDart ? `${bed.code} · ${practiceDart}` : bed.code;
   elAimTarget.textContent = mode === 'finish'
     ? `FINISH · ${bed.code} (${state.dartsLeft > 1 ? `DART 2/3` : `FINAL DART`})`
     : mode === 'clinic'
       ? `${isOche ? 'OCHE CLINIC' : '3-BEAT CLINIC'} · TARGET ${bed.code}`
-      : mode==='lab'&&lab.priorCount
-        ? `${bed.code} · DART ${lab.priorCount+dartNum}/3`
-        : `${bed.code} · DART ${dartNum}/${mode==='lab'?lab.limit:3}`;
+      : `${bed.code} · DART ${practiceDart || dartNum+'/3'}`;
   if (mode==='lab') {
     elAimFlowPill.textContent=lab.ground==='home'?'Free Throw':'Throw Lab';
     elAimFlowPill.className='aim-flow-pill visible practice';
@@ -4930,7 +4933,7 @@ function hideAimPanel(){
   document.body.classList.remove('aim-open','match-sight');
 }
 
-// Reuse the portrait solver's measured pad for the foreground arms.
+// Reuse the portrait solver's measured pad for the throwing wrist.
 // Drop the old bounds when the panel closes or the viewport changes.
 let gripPadBounds=null;
 function measureGripPad(){
@@ -22250,10 +22253,10 @@ function animate(now) {
   if (matchroom.open && !matchroom.playing) {
     coachStill=null;
     // This branch does not paint the board, so there is no final grip
-    // tick to collect the spare hand or release the duplicate tray.
+    // tick to lower the grip or release the duplicate tray.
     if(gripView.visible||document.body.classList.contains('grip-camera')){
       gripView.clear();
-      document.body.classList.remove('grip-camera','spare-hand');
+      document.body.classList.remove('grip-camera');
     }
     if(stageHouse||boardStock&&boardStock!=='pub')dressBoard();
     if(!commentary.showing)commentary.frame(null);
@@ -22867,7 +22870,6 @@ function animate(now) {
     if(ocheHandDartGroup.visible&&ocheHandDartMesh&&mastery.data.grip!=='off'&&!gripView.visible)
       ocheHandDartMesh.visible=false;
     document.body.classList.toggle('grip-camera',gripView.visible);
-    document.body.classList.toggle('spare-hand',!!gripView.sparesVisible);
     tickGhost(dt);
   }
 
@@ -22933,6 +22935,7 @@ if('requestIdleCallback' in window)window.requestIdleCallback(()=>{
   try{
     renderer.setRenderTarget(probe);
     renderer.compile(scene,camera);
+    impacts.prepare(renderer,camera);
     renderer.setRenderTarget(null);
     renderer.compile(postScene,postCam);
   }catch{

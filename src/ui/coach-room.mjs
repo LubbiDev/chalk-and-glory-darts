@@ -1,10 +1,11 @@
-import {castPortraitUrl} from './trev-portrait.mjs?v=160';
-import {coachBoard} from './coach-board.mjs?v=160';
-import {reviewThrows,routineResult} from '../game/throw-coach.mjs?v=160';
-import {throwTape,methodLabel,goalLabel,guidedPractice} from '../game/coach-tape.mjs?v=160';
-import {coachRoutine} from '../game/coach-routines.mjs?v=160';
-import {game} from '../game/drill-library.mjs?v=160';
-import {targetName} from './chase-phone.mjs?v=160';
+import {castPortraitUrl} from './trev-portrait.mjs?v=165';
+import {openFive} from './five-board.mjs?v=165';
+import {coachBoard} from './coach-board.mjs?v=165';
+import {reviewThrows,routineResult} from '../game/throw-coach.mjs?v=165';
+import {throwTape,methodLabel,goalLabel,guidedPractice} from '../game/coach-tape.mjs?v=165';
+import {coachRoutine} from '../game/coach-routines.mjs?v=165';
+import {game} from '../game/drill-library.mjs?v=165';
+import {targetName} from './chase-phone.mjs?v=165';
 
 const btn=(id,text,attrs='')=>`<button type="button" data-kev="${id}" ${attrs}>${text}</button>`;
 const tally=(name,n,total)=>`<div><b>${n}<small> / ${total}</small></b><span>${name}</span></div>`;
@@ -140,7 +141,7 @@ export function createCoachRoom({texture,replay,practice,exercise,free,film,matc
     report=reviewThrows(rows);
     const title=report?'Watch my throw':'Meet your coach';
     const intro=`<header><div><small>${home?'Free Throw':'Throw Lab'} &nbsp; / &nbsp; Coach</small>
-      <h1>${title}</h1></div>${btn('film','My board','aria-haspopup="dialog" title="Review footage or practise at your own board"') }${btn('close','Back ×','aria-label="Back to the board"')}</header>`;
+      <h1>${title}</h1></div>${btn('film','My throw','aria-haspopup="dialog" title="Review footage or practise at your own board"') }${btn('close','Back ×','aria-label="Back to the board"')}</header>`;
     if(!report||!(tape=throwTape(shot))){
       root.innerHTML=intro+`<div class="kc-intro">
         ${portrait('proud')}<section>
@@ -148,7 +149,8 @@ export function createCoachRoom({texture,replay,practice,exercise,free,film,matc
         <h2>Five to Ten · ${targetName(link.target)}</h2>
         <p>${link.reason}</p>
         <p>${link.plan.task} ${link.plan.measure}</p>
-        ${btn('match','Play Five to Ten · '+(link.target==='BULL'?'Bull':link.target),main)}
+        <div class="kc-row kc-match">${btn('match','In game · '+(link.target==='BULL'?'Bull':link.target),main)}
+          ${btn('physical','At my board','aria-haspopup="dialog"')}</div>
         <small>Or pick a target for a three-dart review</small>`:`<small>Kev’s notebook</small>
         <h2>Give me three at the same bed.</h2>
         <p>Choose a target. Throw three darts, then tap Coach for a routine. You can replay each dart along the way.</p>
@@ -219,6 +221,7 @@ export function createCoachRoom({texture,replay,practice,exercise,free,film,matc
       const bed=b.dataset.target||report?.target||'S20';
       close();free(bed);return;
     }
+    if(k==='physical'&&session.link){pause();openFive(session.link.target,b);return;}
     if(k==='match'&&session.link){const {plan}=session.link;close();exercise(plan);return;}
     if(k==='drill'){
       const plan=drillFor(report.target);

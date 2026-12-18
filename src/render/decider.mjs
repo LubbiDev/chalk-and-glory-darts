@@ -1,12 +1,12 @@
 // The same three throws can be watched in real time or at fifth speed.
 // This scene only consumes the visit clock. It never rolls, aims or scores.
-import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import * as T from '../../vendor/three/three.module.min.mjs?v=165';
 import { R_BOARD_EDGE,R_NUM_RING,R_OUTER_BULL,R_INNER_BULL,
-  R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT } from '../engine.mjs?v=160';
-import { makeSisalBoardTextures } from './textures.mjs?v=160';
-import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=160';
-import { followThrough } from '../game/film.mjs?v=160';
-import { pavilion,workshop } from './pavilion.mjs?v=160';
+  R_TREBLE_IN,R_TREBLE_OUT,R_DOUBLE_IN,R_DOUBLE_OUT } from '../engine.mjs?v=165';
+import { makeSisalBoardTextures } from './textures.mjs?v=165';
+import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=165';
+import { followThrough } from '../game/film.mjs?v=165';
+import { pavilion,workshop } from './pavilion.mjs?v=165';
 
 const v=(x,y,z)=>new T.Vector3(x,y,z),pi=Math.PI;
 

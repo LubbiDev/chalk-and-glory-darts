@@ -1,9 +1,9 @@
 // The five league tables decide movement between divisions. European
 // wins and pairs wins each book a different final. Only world points
 // confer a seed. Money has no influence on any of those four decisions.
-import {secondField} from './field.mjs?v=160';
-import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=160';
-import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=160';
+import {secondField} from './field.mjs?v=165';
+import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=165';
+import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=165';
 
 export const women=['pub_shark','sal','ice','dot','mo','nell','marge','ida','vera','nora','pearl','rhea','ada','pat','ivy','flo','tess','joy','zap'];
 export const slamRoutes=['masters','open','lake','n12','cricket','salzburg','matchplay','women','gp','dortmund','clash'];

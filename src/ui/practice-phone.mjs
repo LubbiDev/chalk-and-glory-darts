@@ -1,10 +1,10 @@
 // The phone is also the marker. The in-play strip has the same two scores,
 // colour and target as the large screen opened with the Scores button.
-import { BOT_PROFILES } from '../bots.mjs?v=160';
-import { HOME_FORMS } from '../game/home-bot.mjs?v=160';
-import { CAST } from '../game/exhibition.mjs?v=160';
-import { pairRoutes } from '../game/black-white.mjs?v=160';
-import { bedValue } from '../engine.mjs?v=160';
+import { BOT_PROFILES } from '../bots.mjs?v=165';
+import { HOME_FORMS } from '../game/home-bot.mjs?v=165';
+import { CAST } from '../game/exhibition.mjs?v=165';
+import { pairRoutes } from '../game/black-white.mjs?v=165';
+import { bedValue } from '../engine.mjs?v=165';
 
 const games={
   free:['Free Throw','Pick a bed and throw as long as you like.'],

@@ -1,7 +1,7 @@
 // Solo events. Each new leg starts with a fresh visit.
-import {bedValue} from '../engine.mjs?v=160';
-import {leg, dart} from './drill-checkout.mjs?v=160';
-import {canFinish} from './academy.mjs?v=160';
+import {bedValue} from '../engine.mjs?v=165';
+import {leg, dart} from './drill-checkout.mjs?v=165';
+import {canFinish} from './academy.mjs?v=165';
 
 const finishRule = 'Finish exactly on a double or red bull. Going past zero, leaving one or reaching zero any other way busts the visit.';
 const doubleRule = 'Open on any double or red bull. It scores. Earlier darts count as throws but score nothing.';

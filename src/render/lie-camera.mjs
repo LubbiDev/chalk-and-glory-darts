@@ -1,9 +1,9 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=160';
-import {R_BOARD_EDGE} from '../engine.mjs?v=160';
-import {projectedLane,bodyProfile} from '../game/footwork.mjs?v=160';
-import {vaneProfile} from '../game/grouping.mjs?v=160';
-import {miniStudio} from './mini-studio.mjs?v=160';
-import {drawLie} from '../ui/optic.mjs?v=160';
+import * as T from '../../vendor/three/three.module.min.mjs?v=165';
+import {R_BOARD_EDGE} from '../engine.mjs?v=165';
+import {projectedLane,bodyProfile} from '../game/footwork.mjs?v=165';
+import {vaneProfile} from '../game/grouping.mjs?v=165';
+import {miniStudio} from './mini-studio.mjs?v=165';
+import {drawLie} from '../ui/optic.mjs?v=165';
 
 // Keep the eye at the steel oche. Cropping the centre after a wide-angle
 // photograph is different from putting a magnifier against the board.

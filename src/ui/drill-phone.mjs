@@ -1,9 +1,9 @@
 // The score phone is a view of the shared practice session. No score,
 // target or landing is calculated from the contents of a button.
-import {shell,phoneButton as button,bedName,opponentsPanel} from './practice-phone.mjs?v=160';
-import {games,groups,findGames,rulesFor,groupName,groupOf,settings} from '../game/drill-library.mjs?v=160';
-import {metric} from '../game/drill-metrics.mjs?v=160';
-import {clockText} from '../game/drill-clock.mjs?v=160';
+import {shell,phoneButton as button,bedName,opponentsPanel} from './practice-phone.mjs?v=165';
+import {games,groups,findGames,rulesFor,groupName,groupOf,settings} from '../game/drill-library.mjs?v=165';
+import {metric} from '../game/drill-metrics.mjs?v=165';
+import {clockText} from '../game/drill-clock.mjs?v=165';
 
 const text=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const heading=label=>'<div class="hp-section">'+text(label)+'</div>';

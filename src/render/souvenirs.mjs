@@ -1,6 +1,6 @@
 // Small, rigid silhouettes from the players' portraits. Geometry is built
 // only for the current performer and batched once for each moving hand.
-import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import * as T from '../../vendor/three/three.module.min.mjs?v=165';
 const {PI,sin,cos}=Math;
 const tau=PI*2,half=PI/2;
 const ink='#161826',ivory='#fff1d3',paper='#fffadf',steel='#b0c6db';

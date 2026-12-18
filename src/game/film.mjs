@@ -1,13 +1,13 @@
 // The live visit and the fifth-speed deciding dart share the same clock,
 // sights, handovers and scoring. An example landing never enters a match.
-import {visitPace} from './visit-pace.mjs?v=160';
-import {rivalEntry} from './entry.mjs?v=160';
-import {fitGroup} from './grouping.mjs?v=160';
-import {firstDart,turnBeat,rivalLaunch} from './actions.mjs?v=160';
-import {gapForShot} from './tactics.mjs?v=160';
-import {performer,dressVisit} from './exhibition.mjs?v=160';
-import {BOT_PROFILES,chooseBotAimBed} from '../bots.mjs?v=160';
-import {layoutVisitDartCoords,parseBedCode,resolveMatchDart,getRealOcheAdvice} from '../engine.mjs?v=160';
+import {visitPace} from './visit-pace.mjs?v=165';
+import {rivalEntry} from './entry.mjs?v=165';
+import {fitGroup} from './grouping.mjs?v=165';
+import {firstDart,turnBeat,rivalLaunch} from './actions.mjs?v=165';
+import {gapForShot} from './tactics.mjs?v=165';
+import {performer,dressVisit} from './exhibition.mjs?v=165';
+import {BOT_PROFILES,chooseBotAimBed} from '../bots.mjs?v=165';
+import {layoutVisitDartCoords,parseBedCode,resolveMatchDart,getRealOcheAdvice} from '../engine.mjs?v=165';
 
 // Seconds after Stan's last 19 in the decider. The reverse shot
 // shows Mick walking in with 141. The score already belongs to him.

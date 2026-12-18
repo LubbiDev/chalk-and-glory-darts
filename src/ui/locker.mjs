@@ -1,7 +1,7 @@
-import {boardCard,cycleBoard} from './venues.mjs?v=160';
-import {houseFor} from '../game/houses.mjs?v=160';
-import {maximumFileBytes} from '../game/locker.mjs?v=160';
-import {delivery} from '../game/delivery.mjs?v=160';
+import {boardCard,cycleBoard} from './venues.mjs?v=165';
+import {houseFor} from '../game/houses.mjs?v=165';
+import {maximumFileBytes} from '../game/locker.mjs?v=165';
+import {delivery} from '../game/delivery.mjs?v=165';
 
 const copy={
   local:'Saved here. To move your player, choose Export save here, then Import save in the new app or browser.',

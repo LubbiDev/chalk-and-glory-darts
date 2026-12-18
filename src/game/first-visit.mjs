@@ -1,7 +1,8 @@
 // Three shots in Throw Lab. No XP, checkout rules, saved scores or motor
 // diagnosis. A miss describes the recorded press, lift and actual tip.
-import { bedValue } from '../engine.mjs?v=160';
-import { positionName } from './footwork.mjs?v=160';
+import { bedValue } from '../engine.mjs?v=165';
+import { positionName } from './footwork.mjs?v=165';
+import { livePracticeCue, spreadMiss } from './range.mjs?v=165';
 
 export const warmTargets=Object.freeze(['S20','T20','D16']);
 const onTime=release=>['Spot on','On time','Level'].includes(release);
@@ -17,7 +18,8 @@ export function lessonDart(shot){
   let tip;
   // Keep both observations, but coach the change that would have put
   // this dart in its bed. The first off-line marker can be incidental.
-  if(hit!==aim&&shot.coach)tip=centre===aim&&shot.note?shot.note:shot.coach.tip;
+  if(spreadMiss(shot))tip=livePracticeCue(shot);
+  else if(hit!==aim&&shot.coach)tip=centre===aim&&shot.note?shot.note:shot.coach.tip;
   else if(lift==='Held')tip='Release before the second green pass ends.';
   else if(!e.stroke&&!pressed&&shot.press==='trim')tip=shot.input==='Timed'?
     'You pressed on line. Pull straight down.':'You pressed on line. Keep the trim still.';
@@ -50,8 +52,8 @@ export function firstVisitReview(shots){
   const clean=rows.filter(r=>r.clean).length,hits=rows.filter(r=>r.matched).length;
   const total=rows.reduce((n,r)=>n+r.points,0);
   // Lead with a repeated error. Don't recommend opposing corrections.
-  const coached=rows.filter((r,i)=>!r.matched&&shots[i].coach);
-  const incorrect=coached.length?coached:rows.filter(r=>!r.clean);
+  const coached=rows.filter((r,i)=>!r.matched&&shots[i].coach&&!spreadMiss(shots[i]));
+  const incorrect=coached.length?coached:rows.filter((r,i)=>!r.clean&&!spreadMiss(shots[i]));
   const repeated=incorrect.find(a=>incorrect.some(b=>a!==b&&a.tip===b.tip));
   const focus=repeated||incorrect.find(r=>!r.matched)||incorrect[0]||rows.find(r=>!r.matched);
   const advice=focus?(coached.length?focus.aim+' · ':'')+focus.tip:shots.some(s=>s.input==='Flick')?
@@ -72,12 +74,14 @@ export function warmCue({shots,aim,sight,position=0,landed=true,flick=false,touc
   const last=shots.at(-1);
   if(pad){
     if(sight==='blocked'||sight==='tight')return {tag,text:'Use LB or RB to see past the flight.'};
+    if(last&&spreadMiss(last))return {tag,text:livePracticeCue(last)};
     if(['Stick','Button'].includes(last?.input)&&!lessonDart(last).clean)return {tag,text:lessonDart(last).tip};
     return {tag,text:i===2&&aim==='D16'?'Double 16 finishes 32.':
       'A / × for timing. Right stick for a full stroke.'};
   }
   if(sight==='blocked')return {tag,text:'Flight in the way. Try Move for a clearer view.'};
   if(sight==='tight')return {tag,text:'Tight gap. Use Move to compare views.'};
+  if(last&&spreadMiss(last))return {tag,text:livePracticeCue(last)};
   if(!i)return {tag,text:flick?'Pull to TURN. Flick up. Lift at the start.':
     touch?'Press on green. Pull past PAUSE. Lift on green.':'Press on green. Pull past PAUSE. Or hold Space on green. Lift on green.'};
   if(last.coach&&(flick?last.input==='Flick':last.input==='Timed'||!touch&&last.input==='Space')){

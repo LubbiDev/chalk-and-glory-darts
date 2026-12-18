@@ -1,6 +1,7 @@
-import {bedValue, isPossible3DartCheckout, SECTORS} from '../engine.mjs?v=160';
-import {leg, dart} from './drill-checkout.mjs?v=160';
-import {canFinish} from './academy.mjs?v=160';
+import {bedValue, isPossible3DartCheckout, SECTORS} from '../engine.mjs?v=165';
+import {leg, dart} from './drill-checkout.mjs?v=165';
+import {fivePoints} from './board-five.mjs?v=165';
+import {canFinish} from './academy.mjs?v=165';
 
 const numbers=Array.from({length:20},(_,i)=>'D'+(i+1));
 const round=[...numbers,'BULL'];
@@ -356,7 +357,6 @@ const opposite={
   }
 };
 
-const rewards=[-1,1,3,5];
 function hitsFor(visit,variant){
   return variant==='any'?visit.filter(code=>round.includes(code)).length:count(visit,variant);
 }
@@ -372,7 +372,7 @@ const ten={
   land({points},hit,ctx){
     if(ctx.left>1)return {data:{points}};
     const hits=hitsFor([...ctx.visit,hit],ctx.variant);
-    const next=Math.min(10,points+rewards[hits]);
+    const next=fivePoints(points,hits);
     return {data:{points:next},won:next===10,notice:`${plural(hits,'hit')} · ${plural(next,'point')} now`};
   },
   view({points},ctx){

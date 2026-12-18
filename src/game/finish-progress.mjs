@@ -1,7 +1,7 @@
 // Independent lesson recall only. Neither stamps nor games seed this record.
-import {lessons} from './rim-lessons.mjs?v=160';
-import {builds as examples} from './treble-bridges.mjs?v=160';
-import {legalPairs} from './route-book.mjs?v=160';
+import {lessons} from './rim-lessons.mjs?v=165';
+import {builds as examples} from './treble-bridges.mjs?v=165';
+import {legalPairs} from './route-book.mjs?v=165';
 
 // For a given leave and first bed, at most one double or bull finishes.
 // Store that first bed from a clean answer and validate it again on load.

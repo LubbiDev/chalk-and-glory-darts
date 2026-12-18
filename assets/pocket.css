@@ -196,6 +196,20 @@ body.phone-landscape:not([data-level=LEVEL_9],.in-clinic,.in-lab) .hud-bottom #f
   max-height:calc((100dvh + var(--lane-footer) - var(--lane-diameter) - var(--cut-top)) / 2 - var(--cut-bottom) - 3px);
 }
 
+/* The next dart now rises on the throwing side. Reserve that corner
+   for the wrist, including the cue during a change of target. Keep
+   the edge on the throwing side .22 radii from centre and the opposite
+   edge .96 radii from centre. Mirror both for a left-hander. */
+body.phone-landscape.pocket-match.grip-camera:not([data-booth]) .hud-bottom{width:auto}
+body.grip-camera:is(.match-desk,.phone-landscape.pocket-match):not([data-booth]) .hud-layer .hud-bottom #feedback-strip{
+  --hand-gap:calc(.37*var(--lane-diameter));
+  flex:none;min-width:0;width:calc(.59*var(--lane-diameter));
+  margin-inline:0 var(--hand-gap);
+}
+body.grip-camera.left-handed:is(.match-desk,.phone-landscape.pocket-match):not([data-booth]) .hud-layer .hud-bottom #feedback-strip{
+  margin-inline:var(--hand-gap) 0;
+}
+
 body.phone-landscape:not([data-booth]) .audio-pills{
   position:fixed;left:var(--score-x);bottom:var(--trim);max-width:var(--lane-side)
 }

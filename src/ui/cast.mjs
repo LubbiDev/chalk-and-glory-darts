@@ -1,12 +1,12 @@
-import { markerMethod } from './chalker.mjs?v=160';
-import { onTour, scoringVisit } from './scorer.mjs?v=160';
-import { visitSaying } from '../game/lingo.mjs?v=160';
-import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=160';
-import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=160';
-import { mastery } from '../game/mastery.mjs?v=160';
-import { audio, formatRichPubText } from '../audio/mix.mjs?v=160';
-import { trevClips, clipEdits, bevRecording } from '../audio/voices.mjs?v=160';
-import { TREV_IMG_URI, castPortraitUrl } from './trev-portrait.mjs?v=160';
+import { markerMethod } from './chalker.mjs?v=165';
+import { onTour, scoringVisit } from './scorer.mjs?v=165';
+import { visitSaying } from '../game/lingo.mjs?v=165';
+import { bedValue, buildCroupierSnap, getFdiRule, getKevDemoForContext, GOLDEN_44_VISUAL_LINKS, KEV_BOARD_DEMOS, RED_OUTLAW_SCORES } from '../engine.mjs?v=165';
+import { DIFFICULTY_PROFILES, playerKey } from '../game/config.mjs?v=165';
+import { mastery } from '../game/mastery.mjs?v=165';
+import { audio, formatRichPubText } from '../audio/mix.mjs?v=165';
+import { trevClips, clipEdits, bevRecording } from '../audio/voices.mjs?v=165';
+import { TREV_IMG_URI, castPortraitUrl } from './trev-portrait.mjs?v=165';
 
 const _castDeps = {
   getState: () => ({}),

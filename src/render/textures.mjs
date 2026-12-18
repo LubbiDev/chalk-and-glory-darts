@@ -1,8 +1,8 @@
-import * as THREE from '../../vendor/three/three.module.min.mjs?v=160';
-import {paintNumbers} from './number-ring.mjs?v=160';
+import * as THREE from '../../vendor/three/three.module.min.mjs?v=165';
+import {paintNumbers} from './number-ring.mjs?v=165';
 import {
   R_INNER_BULL, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT, R_BOARD_EDGE,
-} from '../engine.mjs?v=160';
+} from '../engine.mjs?v=165';
 
 // Mobile-safe CPU-backed 2D canvas context: avoids Android Chrome GPU Skia surface eviction
 // (which silently wipes hardware-accelerated 2D canvases to transparent black on memory trim or resume!).
@@ -784,7 +784,32 @@ export const CHALK_FONT = '"Caveat", "Bradley Hand", Georgia, cursive';
 export const SLATE_SERIF = '"Fraunces", Georgia, serif';
 export const SLATE_MONO = '"JetBrains Mono", ui-monospace, monospace';
 
+// Both doors and replay share one blank plate at the current texture size.
+// Snapshot the opaque paint before any labels, scores or handwriting. The
+// CPU copy survives a lost WebGL context without retaining a second canvas.
+let cleanSlate = null;
 export function drawSlateBackdrop(ctx) {
+  const {width,height} = ctx.canvas;
+  if (cleanSlate?.width === width && cleanSlate.height === height) {
+    try {
+      ctx.putImageData(cleanSlate, 0, 0);
+      return;
+    } catch {
+      // A device under memory pressure can discard the backing storage.
+      cleanSlate = null;
+    }
+  }
+  paintSlate(ctx);
+  if (ctx.isContextLost?.()) return;
+  try {
+    const plate = ctx.getImageData(0, 0, width, height);
+    if (plate.data[3] === 255 && plate.data[0] > 0) cleanSlate = plate;
+  } catch {
+    // The painted version still works when the pixel readback is unavailable.
+  }
+}
+
+function paintSlate(ctx) {
   // Deep weathered Welsh pub slate with subtle bottle-charcoal warmth
   const bg = ctx.createLinearGradient(0, 0, 0, 768);
   bg.addColorStop(0, '#151c1d');
@@ -821,7 +846,8 @@ export function drawSlateBackdrop(ctx) {
     g.addColorStop(0, 'rgba(238, 230, 210, 0.032)');
     g.addColorStop(1, 'rgba(238, 230, 210, 0)');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 512, 768);
+    // The rest of the rectangle is transparent. Allow for edge filtering.
+    ctx.fillRect(cx - 107, cy - 107, 214, 214);
   }
 }
 

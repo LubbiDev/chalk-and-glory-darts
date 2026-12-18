@@ -1,8 +1,8 @@
-import {createExample} from './film-example.mjs?v=160';
-import {createThrowFilm,formatFilmTime} from './throw-film.mjs?v=160';
-import {createFilmMarks} from './film-marks.mjs?v=160';
-import {createBoardCard} from './board-card.mjs?v=160';
-import {castPortraitUrl} from './trev-portrait.mjs?v=160';
+import {createExample} from './film-example.mjs?v=165';
+import {createThrowFilm,formatFilmTime} from './throw-film.mjs?v=165';
+import {createFilmMarks} from './film-marks.mjs?v=165';
+import {createBoardCard} from './board-card.mjs?v=165';
+import {castPortraitUrl} from './trev-portrait.mjs?v=165';
 
 const button=(id,label,extra='')=>`<button type="button" data-film="${id}" ${extra}>${label}</button>`;
 const primary='class="tf-primary"';
@@ -86,7 +86,7 @@ function shape(){
       </section>
       <section class="tf-card" hidden></section>
     </div>
-    <footer>Private to this device · Closing clears your clips, marks and scores.</footer>`;
+    <footer>Private to this device · Closing clears clips, marks and unsaved scores.</footer>`;
 }
 
 export function openFilmRoom({trigger,related,sample=false,suggestion=null}={}){
@@ -261,7 +261,7 @@ export function openFilmRoom({trigger,related,sample=false,suggestion=null}={}){
     view=next;film.pause();refresh(film.state,'view');root.scrollTop=0;
     if(next==='practice'&&root.classList.contains('tf-loaded'))visit();
   }
-  card=createBoardCard({root:find('.tf-card'),suggestion,source,focusCard:visit,showTiming:timing,stamp:seeFrame,
+  card=createBoardCard({root:find('.tf-card'),suggestion,source,focusCard:visit,pause:()=>film.pause(),showTiming:timing,stamp:seeFrame,
     back:()=>{
       if(!keys.some(k=>present(film.state[k])))field('a').click();
       else{film.pause();seeFrame();}

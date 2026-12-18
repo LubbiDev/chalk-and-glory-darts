@@ -1,8 +1,8 @@
 // One optional Free Throw drill from the same recorded singles legs as My stats.
 // Only the winning bed explicitly aimed for counts. Each validated leg has at
 // most one row per bed, so a long run of misses in one leg cannot qualify.
-import {readForm,doubleBed} from './form-book.mjs?v=160';
-import {coachRoutine} from './coach-routines.mjs?v=160';
+import {readForm,doubleBed} from './form-book.mjs?v=165';
+import {coachRoutine} from './coach-routines.mjs?v=165';
 
 export function matchRoutine(book){
   const legs=readForm(book?.finish?.form).slice(-6);

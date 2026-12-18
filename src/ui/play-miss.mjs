@@ -1,12 +1,12 @@
-import {castPortraitUrl} from './trev-portrait.mjs?v=160';
+import {castPortraitUrl} from './trev-portrait.mjs?v=165';
 import {bedValue,SECTORS,SECTOR_INDEX,R_BOARD_EDGE,R_DOUBLE_IN,R_DOUBLE_OUT,
-  R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL,xyToBed,xyToSectorNumber} from '../engine.mjs?v=160';
-import {beginMiss,missCases,missPin,missForks,throwMiss,flipMiss,missResult,missLine,missTip} from '../game/play-miss.mjs?v=160';
+  R_TREBLE_IN,R_TREBLE_OUT,R_INNER_BULL,R_OUTER_BULL,xyToBed,xyToSectorNumber} from '../engine.mjs?v=165';
+import {beginMiss,missCases,missPin,missForks,throwMiss,flipMiss,missResult,missLine,missTip} from '../game/play-miss.mjs?v=165';
 
-import {studyArrows,studyBoard} from '../render/mini-studio.mjs?v=160';
-import {selectPadTarget,padTarget} from '../game/pad-input.mjs?v=160';
-import {bindPadBoard} from './pad-nav.mjs?v=160';
-import {lastCall,lastClue,callWords,callLabel} from '../game/last-dart.mjs?v=160';
+import {studyArrows,studyBoard} from '../render/mini-studio.mjs?v=165';
+import {selectPadTarget,padTarget} from '../game/pad-input.mjs?v=165';
+import {bindPadBoard} from './pad-nav.mjs?v=165';
+import {lastCall,lastClue,callWords,callLabel} from '../game/last-dart.mjs?v=165';
 
 const step=Math.PI/10,edge=2.06,ringNames={S:'Single',T:'Treble',D:'Double','25':'Outer bull',BULL:'Bull',MISS:'Outside'};
 const name=code=>ringNames[code]||ringNames[code[0]]+' '+code.slice(1);

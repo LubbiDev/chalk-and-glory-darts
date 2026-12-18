@@ -8,7 +8,15 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 
 [See the controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls). On a phone, turn sideways to put the controls beside the board. Turn upright to put them below. In Oche mode you can also try a standard controller. Use the left stick to aim and the D-pad to change rings. Pull the right stick back and push it through, or hold the bottom button on green and release on green.
 
+## Try one visit
+
+[Open Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free) and aim three darts at treble 20. Try it again with the phone turned sideways. Watch how the next dart comes up. Left-handed? Set your throwing hand in [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip).
+
+Pick a miss. Open **Coach → Slow motion → 3D Replay**, or **3D Replay** on a wide screen. Check **Wire Cam** to see how close you came. If the throw was on line and spread took the dart out, you may have done very little wrong.
+
 ## Practise with Kev
+
+On a real board, try [My board](https://lubbidev.github.io/chalk-and-glory-darts/?practice=film) → **Just practise** → **Doubles**. Pick a double or red bull. Play **Five to Ten** and enter your hits after each visit. You can undo the last visit, even at the end. Keeping a target or result on this device is optional.
 
 [Watch a sample visit](https://lubbidev.github.io/chalk-and-glory-darts/?practice=sample). Line up two throws, compare the draw and release, then check the rhythm of all three.
 
@@ -86,7 +94,7 @@ If you play in a league, try [Play the miss](https://lubbidev.github.io/chalk-an
 
 ## Send back your verdict
 
-Reply to the person who shared the link. Which bit would you play again? Could you tell why a throw missed? If Bev or Trev sounded odd, which words did you hear? If something broke, tell us which mode you were in, what you tried and what happened.
+After one visit, what would you change on your next throw, if anything? Tell the person who shared the link. Mention anything that felt odd as you picked up dart two, plus which hand you used and which way up you held the phone.
 
 In **Player locker → Saves** or a match’s **Menu → Options**, choose **Copy test details**. Paste the line alongside your report so we know which build, screen size and throw setting you used. Include your browser and a screenshot of the board or score if useful. Leave out private details and save files.
 
@@ -94,7 +102,7 @@ Progress lives in this browser on this device. **Player locker → Saves** lets 
 
 ## Credits
 
-These are the files served to players for beta 248. The players and events are fictional.
+These are the files served to players for beta 253. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

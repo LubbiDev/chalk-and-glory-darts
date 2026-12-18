@@ -1,4 +1,4 @@
-import {openers,permittedOpener,planTargets,readPlan,rehearse,visitHeader,visitTurn} from '../game/routine.mjs?v=160';
+import {openers,permittedOpener,planTargets,readPlan,rehearse,visitHeader,visitTurn} from '../game/routine.mjs?v=165';
 
 const name=bed=>bed==='BULL'?'Bull':bed==='MISS'?'Outside':bed;
 

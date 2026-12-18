@@ -1,8 +1,8 @@
 // Keep the memory map independent of the match referee and of star grades.
-import {bedValue} from '../engine.mjs?v=160';
-import {lessons,lessonPair,rimPairs,adjacentPairs} from './rim-lessons.mjs?v=160';
-import {doubleFor,legalPairs} from './route-book.mjs?v=160';
-import {buildFrom,tryOpening} from './treble-bridges.mjs?v=160';
+import {bedValue} from '../engine.mjs?v=165';
+import {lessons,lessonPair,rimPairs,adjacentPairs} from './rim-lessons.mjs?v=165';
+import {doubleFor,legalPairs} from './route-book.mjs?v=165';
+import {buildFrom,tryOpening} from './treble-bridges.mjs?v=165';
 
 export const chart=lessons.flatMap(l=>l.scores).sort((a,b)=>a-b);
 export const openers=['T20','T19','T18'];

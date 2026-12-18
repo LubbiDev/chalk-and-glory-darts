@@ -1,15 +1,15 @@
-import {openFilmRoom} from './film-room.mjs?v=160';
-import {createCoachRoom} from './coach-room.mjs?v=160';
-import { createHomeBoard } from './home-board.mjs?v=160';
-import { phoneButton } from './practice-phone.mjs?v=160';
-import {warmTargets,warmCue,lessonDart} from '../game/first-visit.mjs?v=160';
-import {firstVisitCard} from './first-visit.mjs?v=160';
-import {boardCard,cycleBoard,rooms} from './venues.mjs?v=160';
-import { finishVisit } from '../game/academy.mjs?v=160';
-import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=160';
-import { showTwentyResult } from './twenty.mjs?v=160';
-import { plotVisit } from './group.mjs?v=160';
-import { rangeReview, rangeStats, rangeExport, withoutSpread } from '../game/range.mjs?v=160';
+import {openFilmRoom} from './film-room.mjs?v=165';
+import {createCoachRoom} from './coach-room.mjs?v=165';
+import { createHomeBoard } from './home-board.mjs?v=165';
+import { phoneButton } from './practice-phone.mjs?v=165';
+import {warmTargets,warmCue,lessonDart} from '../game/first-visit.mjs?v=165';
+import {firstVisitCard} from './first-visit.mjs?v=165';
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=165';
+import { finishVisit } from '../game/academy.mjs?v=165';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=165';
+import { showTwentyResult } from './twenty.mjs?v=165';
+import { plotVisit } from './group.mjs?v=165';
+import { rangeReview, rangeStats, rangeExport, withoutSpread, livePracticeCue, practiceReplayCue } from '../game/range.mjs?v=165';
 
 const byId=id=>document.getElementById(id);
 const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;
@@ -176,7 +176,7 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       find('.lab-live b').textContent='Dart '+(shots.length+1)+' of 3. Aim for '+current+'.'+(last?' Last hit '+last.hit+'.':'');
     }else if(last && landed){
       find('.lab-live span').textContent=`${shots.length}/3  ·  Aim ${last.aim}  /  Line ${last.centre}  /  Hit ${last.hit}`;
-      find('.lab-live b').textContent=last.note;
+      find('.lab-live b').textContent=livePracticeCue(last);
     }else{
       find('.lab-live span').textContent=`Dart ${Math.min(3,shots.length+1)} / 3  ·  ${current}  ·  ${spread?'Match spread':'No spread'}`;
       find('.lab-live b').textContent=!landed?'In flight…':flick()
@@ -397,12 +397,13 @@ export function createRange({boardLayout,aim,exit,again,replay,guard,change,slat
       <polyline points="${line(4)}" fill="none" stroke="#ffd075" stroke-width="2.6" stroke-dasharray="6 3"/>
       </svg><div class="trace-key"><b>━ Line</b><b>┅ Height</b><span>${time} ms</span></div>`:'<p>Choose the Oche pad for a full release trace.</p>';
     const statsRow=[['Target',shot.aim],['No spread',shot.centre],['Landed',shot.hit],['Off aim',fmt(shot.deviation)]];
+    const {fact,next}=practiceReplayCue(shot,warm&&shot.press?lessonDart(shot).tip:shot.note);
     panel.innerHTML=`<div class="lab-x"><small>${name} / ${shot.delivery} · ${shot.hand} hand</small>${button('angle','Angles','aria-haspopup="dialog"')}${button('close','Close ×')}</div>
       <h2>Release trace</h2>
       ${tabs('shot-'+index)}
       <dl>${statsRow.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <div class="trace-chart">${guide}</div>
-      <p><strong>${warm&&shot.press?lessonDart(shot).tip:shot.note}</strong> ${shot.noSpread?'Spread was off.':'Grouping moved the point '+fmt(shot.spread)+'.'}</p>
+      <p><strong>${fact}</strong> ${shot.noSpread?'Spread was off.':'Grouping moved the point '+fmt(shot.spread)+'.'}${next?'<br><strong>Next throw</strong> · '+next:''}</p>
       <p class="trace-tip">The centre stripe is neutral. Above it means right or high. Below means left or low.</p>
       <div class="lab-buttons">${button('watch','Replay hit','class="lab-go"')}${!shot.noSpread?button('model','Play without spread'):''}</div>
       ${coachLog.length&&!visit&&!warm?button('coach','Watch my throw · Kev','aria-haspopup="dialog"'):''}

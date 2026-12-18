@@ -1,14 +1,14 @@
 // Local, short-lived scorecards. Portable files contain the permanent
 // player record only. Never load a leg from another draw into this one.
-import { rivalById, fixture, decider } from './circuit.mjs?v=160';
-import { tourState,tourCalls } from './season.mjs?v=160';
-import { rivalNotes } from './rivalry.mjs?v=160';
-import { reviewVisit } from './film.mjs?v=160';
-import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=160';
-import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=160';
-import { playerKey } from './config.mjs?v=160';
-import { checksum } from './locker.mjs?v=160';
-import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=160';
+import { rivalById, fixture, decider } from './circuit.mjs?v=165';
+import { tourState,tourCalls } from './season.mjs?v=165';
+import { rivalNotes } from './rivalry.mjs?v=165';
+import { reviewVisit } from './film.mjs?v=165';
+import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=165';
+import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=165';
+import { playerKey } from './config.mjs?v=165';
+import { checksum } from './locker.mjs?v=165';
+import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=165';
 
 export const rooms=['season','events','match','show'];
 export const intervalKey=room=>playerKey('chalk_glory_table_v1.'+room);

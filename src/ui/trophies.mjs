@@ -1,4 +1,4 @@
-import {medals,tiers,places,byId,shelves,award} from '../game/trophies.mjs?v=160';
+import {medals,tiers,places,byId,shelves,award} from '../game/trophies.mjs?v=165';
 const medal=id=>{
   const index=byId[id].art, col=index%4,row=(index%16)>>2;
   const x=index<16?[12.6,37.4,62.1,86.75]:[13.35,37.36,61.45,85.8];

@@ -190,6 +190,9 @@ body:has(#replay[open]) :is(.toast-stack,#tv-quip,#guest-portrait,.hud-layer,#ha
 #replay small{display:block;color:#b1e2c8;letter-spacing:.08em;font-weight:800;text-transform:uppercase;font-size:11px}
 #replay h2{margin:5px 0;color:#ffdb94;text-transform:uppercase;font:400 clamp(20px,2.2vw,32px)/1.2 Anton,sans-serif}
 #replay p{margin:0;font-size:14px;line-height:1.35}
+#replay [data-replay-tip]{margin-top:2px;color:#e3fff4}
+#replay [data-replay-tip] strong{color:#97e7c9}
+#replay [data-replay-tip][hidden]{display:none}
 .rp-facts{text-align:center;gap:0}
 .rp-facts>div,#replay aside{border-left:1px solid #fff2;padding:4px 15px}
 #replay b{display:block;margin-top:4px;font:700 23px/1.1 var(--club-face);white-space:nowrap;text-transform:uppercase}

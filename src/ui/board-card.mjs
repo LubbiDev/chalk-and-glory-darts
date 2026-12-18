@@ -1,13 +1,15 @@
 // The player chooses the observation. These cards never read a camera,
 // classify a body movement or use a game result to grade a real throw.
-import {challengeResult} from '../game/board-handoff.mjs?v=160';
-import {boardFocus,boardRoutine} from '../game/board-routines.mjs?v=160';
-import {cueFor,suggestPractice} from '../game/board-advice.mjs?v=160';
-import {boardTracker,logBoard,nextRound} from '../game/board-tracker.mjs?v=160';
-import {isCheckoutable3Dart} from '../engine.mjs?v=160';
-import {game} from '../game/drill-library.mjs?v=160';
-import {targetName} from './chase-phone.mjs?v=160';
-import {formatFilmTime} from './throw-film.mjs?v=160';
+import {openFive} from './five-board.mjs?v=165';
+import {readFive,bedName} from '../game/five-note.mjs?v=165';
+import {challengeResult} from '../game/board-handoff.mjs?v=165';
+import {boardFocus,boardRoutine} from '../game/board-routines.mjs?v=165';
+import {cueFor,suggestPractice} from '../game/board-advice.mjs?v=165';
+import {boardTracker,logBoard,nextRound} from '../game/board-tracker.mjs?v=165';
+import {isCheckoutable3Dart} from '../engine.mjs?v=165';
+import {game} from '../game/drill-library.mjs?v=165';
+import {targetName} from './chase-phone.mjs?v=165';
+import {formatFilmTime} from './throw-film.mjs?v=165';
 
 const button=(key,label,extra='')=>`<button type="button" data-card="${key}" ${extra}>${label}</button>`;
 const doubles=Array.from({length:20},(_,i)=>'D'+(20-i)).concat('BULL');
@@ -41,7 +43,7 @@ function field(f,value,index){
     }).join('')}</div></div>`;
 }
 
-export function createBoardCard({root,source,stamp,related,back,focusCard,showTiming,suggestion}){
+export function createBoardCard({root,source,stamp,related,back,focusCard,showTiming,suggestion,pause}){
   const find=q=>one(root,q);
   const cards=new Map(),chosen=new Map(),history=new Map(),drafts=new Map();
   let focus='',state=null,index=0,plan=null,confirm=false,fromScorer=false;
@@ -133,13 +135,19 @@ export function createBoardCard({root,source,stamp,related,back,focusCard,showTi
     const times=values.marks||[];
     return {label,times,target:targetName(chosen.get(focus)),hits:values.hits};
   }
+  function savedDrill(){
+    const saved=readFive();
+    if(!saved)return '';
+    return button('saved','Five to Ten · '+bedName(saved.target)+(saved.visits?' · Play again':' · Saved target'),'aria-haspopup="dialog"');
+  }
   function draw(restore){
     showTiming?.(timing());
     if(!focus){
       root.innerHTML=`${offer()}<small>${suggestion?'Or choose a routine':'Choose one thing'}</small><h2>What do you want to work on?</h2>
         <p>Compare with your own good throw. If the same difference keeps showing up, try the matching drill. Unsure? Start with <b>Nothing stands out</b>.</p>
         <div class="tf-topics">${boardFocus.map(([k,name])=>button('focus',name,'data-focus="'+k+'"')).join('')}</div>
-        <p class="tf-soft">Your answers stay in this room. Closing it clears the cards and clips.</p>`;
+        ${savedDrill()}
+        <p class="tf-soft">In Doubles, you can keep one Five to Ten target or result for next time.</p>`;
       return;
     }
     if(short())root.innerHTML=challenge();
@@ -152,6 +160,7 @@ export function createBoardCard({root,source,stamp,related,back,focusCard,showTi
           <blockquote>${cue}</blockquote>
           <p>${plan.measure}${index===0?' '+plan.retest:''}</p></article>
         ${details()}
+        ${focus==='doubles'?button('five','Play Five to Ten on my board · '+bedName(chosen.get(focus)),'aria-haspopup="dialog"'):''}
         ${related&&plan.practice&&!suggestPractice(state,chosen.get(focus))?.game?`<details><summary>In Free Throw · ${relatedTitle}</summary>
           <p>${plan.practice.task} ${plan.practice.measure}</p>
           <p class="tf-soft">This starts a separate game in Free Throw and clears the film and cards.</p>
@@ -244,6 +253,15 @@ export function createBoardCard({root,source,stamp,related,back,focusCard,showTi
     const el=e.target.closest('[data-card]');
     if(!el||el.disabled)return;
     const {card,field:k,value,focus:id,set}=el.dataset;
+    if(card==='saved'||card==='five'){
+      const target=card==='saved'?readFive()?.target:chosen.get('doubles');
+      if(!target){draw();return;}
+      pause?.();
+      openFive(target,el,()=>{
+        if(card==='saved'&&root.isConnected)draw(readFive()?'[data-card=saved]':'[data-focus=doubles]');
+      });
+      return;
+    }
     if(card==='suggest'&&suggestion){
       fromScorer=true;
       if(suggestion.focus==='checkouts')chosen.set('checkouts',suggestion.score);

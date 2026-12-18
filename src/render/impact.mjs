@@ -1,7 +1,7 @@
 // A visit can land in a single frame on fast-forward. Draw all airborne
 // flecks and the latest scoring ring in one batch, with no allocations per
 // impact. Their local trajectories are evaluated at the actual frame time.
-import * as T from '../../vendor/three/three.module.min.mjs?v=160';
+import * as T from '../../vendor/three/three.module.min.mjs?v=165';
 
 const colours=[0xe4cea4,0xffbc54,0xffce70].map(n=>new T.Color(n));
 const count=224;
@@ -131,5 +131,13 @@ export function createImpacts(scene,reducedMotion){
     if(dirty){source.needsUpdate=speed.needsUpdate=tint.needsUpdate=true;dirty=false;}
     material.uniforms.clock.value=now;
   }
-  return {burst,ring,finish,frame};
+  // Only use the already bound, offscreen warm-up target. One inactive
+  // instance links the shader without spawning particles or advancing time.
+  function prepare(renderer,camera){
+    if(reducedMotion.matches||cards.visible||!renderer.getRenderTarget())return;
+    cards.visible=true;
+    try{renderer.render(cards,camera);}
+    finally{cards.visible=false;}
+  }
+  return {burst,ring,finish,frame,prepare};
 }

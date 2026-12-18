@@ -206,7 +206,8 @@ body.match-desk.grip-camera .hud-layer .hud-bottom #feedback-strip{
   width:calc(.59*var(--lane-diameter));padding:2px 1.3em;transform:none;
   font-size:clamp(13px,min(1.24vw,2.06vh),21px);
 }
-body.grip-camera.spare-hand #hand-darts{visibility:hidden!important}
+/* The scoreboard already counts the remaining darts while aiming. */
+body.grip-camera #hand-darts{visibility:hidden!important}
 
 /* A plan can sit beside the board while the other player is throwing. */
 #controls-row #visit-plan[hidden],#controls-row #move-line[hidden],#move-card[hidden],#visit-card[hidden],#visit-card [hidden]{display:none!important}

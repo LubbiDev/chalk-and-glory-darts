@@ -1,6 +1,6 @@
 // A teaching order only. The scoring chart and the referee are unchanged.
-import {G44_BY_SCORE,bedValue,getRealOcheAdvice} from '../engine.mjs?v=160';
-import {doubleFor,legalPairs,singleOf} from './route-book.mjs?v=160';
+import {G44_BY_SCORE,bedValue,getRealOcheAdvice} from '../engine.mjs?v=165';
+import {doubleFor,legalPairs,singleOf} from './route-book.mjs?v=165';
 
 function lesson(id,title,group,scores,example,intro,why){
   return Object.freeze({id,title,group,scores:Object.freeze(scores),example,intro,why});
