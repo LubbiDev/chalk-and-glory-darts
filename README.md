@@ -2,6 +2,8 @@
 
 [**Play the beta in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
+If a Tour save is damaged, check **Player locker → Saves**. If the game recovers the previous copy, export it to keep a backup. If neither copy can be read, autosave pauses. Import a known good save before playing on.
+
 [![The club on opening night](play.jpg)](https://lubbidev.github.io/chalk-and-glory-darts/)
 
 Use a recent browser with WebGL 2. If a chat app has trouble displaying the board, open the link in your main browser. Turn sound on or off with the speaker at the top of the club.
@@ -102,7 +104,7 @@ Progress lives in this browser on this device. **Player locker → Saves** lets 
 
 ## Credits
 
-These are the files served to players for beta 255. The players and events are fictional.
+These are the files served to players for beta 256. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

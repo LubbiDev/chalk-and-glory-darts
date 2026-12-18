@@ -1,36 +1,36 @@
 // A joint is one draw, including jewellery, tailoring and hair. Each
 // performer has a single skeleton for the entrance and the live side view.
 // +X is down the throwing lane, +Y up, +Z the throwing shoulder.
-import * as T from '../../vendor/three/three.module.min.mjs?v=176';
+import * as T from '../../vendor/three/three.module.min.mjs?v=180';
 
-import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=176';
-import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=176';
-import { throwCycle } from '../game/throw-cycle.mjs?v=176';
-import { bedToXY } from '../engine.mjs?v=176';
-import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=176';
-import { reviewClock, REVERSE_TO_MICK } from '../game/film.mjs?v=176';
-import { houseLights } from '../game/houses.mjs?v=176';
-import { actionFor,rivalLaunch } from '../game/actions.mjs?v=176';
-import { respect,turnToMick } from './respect.mjs?v=176';
-import { reaction } from './reactions.mjs?v=176';
-import { exchangeEnds,changeLens } from './changeover.mjs?v=176';
-import { introduction,entranceGrip } from './entrances.mjs?v=176';
-import { walkOn } from './walk-on.mjs?v=176';
-import { stageKit } from './props.mjs?v=176';
-import { matchDart,visitDart } from './kit.mjs?v=176';
-import { runway } from './runway.mjs?v=176';
-import { decider,filmAngle } from './decider.mjs?v=176';
-import { reflectedBaize } from './baize.mjs?v=176';
-import { beam } from './atmosphere.mjs?v=176';
-import { modelFace } from './face.mjs?v=176';
-import { posture } from './posture.mjs?v=176';
-import { fitFor } from './fit.mjs?v=176';
-import { tailored,printShirt } from './jersey.mjs?v=176';
-import { armSurface } from './limbs.mjs?v=176';
-import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=176';
-import { attachKeepsake, palmAt } from './keepsakes.mjs?v=176';
-import { shirtFinish,tailoringFinish } from './textiles.mjs?v=176';
-import { groom,hairFinish } from './groom.mjs?v=176';
+import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=180';
+import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=180';
+import { throwCycle } from '../game/throw-cycle.mjs?v=180';
+import { bedToXY } from '../engine.mjs?v=180';
+import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=180';
+import { reviewClock, REVERSE_TO_MICK } from '../game/film.mjs?v=180';
+import { houseLights } from '../game/houses.mjs?v=180';
+import { actionFor,rivalLaunch } from '../game/actions.mjs?v=180';
+import { respect,turnToMick } from './respect.mjs?v=180';
+import { reaction } from './reactions.mjs?v=180';
+import { exchangeEnds,changeLens } from './changeover.mjs?v=180';
+import { introduction,entranceGrip } from './entrances.mjs?v=180';
+import { walkOn } from './walk-on.mjs?v=180';
+import { stageKit } from './props.mjs?v=180';
+import { matchDart,visitDart } from './kit.mjs?v=180';
+import { runway } from './runway.mjs?v=180';
+import { decider,filmAngle } from './decider.mjs?v=180';
+import { reflectedBaize } from './baize.mjs?v=180';
+import { beam } from './atmosphere.mjs?v=180';
+import { modelFace } from './face.mjs?v=180';
+import { posture } from './posture.mjs?v=180';
+import { fitFor } from './fit.mjs?v=180';
+import { tailored,printShirt } from './jersey.mjs?v=180';
+import { armSurface } from './limbs.mjs?v=180';
+import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=180';
+import { attachKeepsake, palmAt } from './keepsakes.mjs?v=180';
+import { shirtFinish,tailoringFinish } from './textiles.mjs?v=180';
+import { groom,hairFinish } from './groom.mjs?v=180';
 
 const pi=Math.PI,rad=pi/180,gold='#ffb733',cream='#fff1d3',black='#160f20',ink='#131927';
 const clamp=x=>Math.min(1,Math.max(0,x));

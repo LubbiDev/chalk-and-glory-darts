@@ -1,5 +1,5 @@
-import {startFive} from './board-five.mjs?v=176';
-import {playerKey} from './config.mjs?v=176';
+import {startFive} from './board-five.mjs?v=180';
+import {playerKey} from './config.mjs?v=180';
 
 // Only the last explicitly kept physical-board drill goes on this device.
 // No shot order, video, timestamps, match data, target history or profile XP.

@@ -1,14 +1,14 @@
 // Local, short-lived scorecards. Portable files contain the permanent
 // player record only. Never load a leg from another draw into this one.
-import { rivalById, fixture, decider } from './circuit.mjs?v=176';
-import { tourState,tourCalls } from './season.mjs?v=176';
-import { rivalNotes } from './rivalry.mjs?v=176';
-import { reviewVisit } from './film.mjs?v=176';
-import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=176';
-import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=176';
-import { playerKey } from './config.mjs?v=176';
-import { checksum } from './locker.mjs?v=176';
-import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=176';
+import { rivalById, fixture, decider } from './circuit.mjs?v=180';
+import { tourState,tourCalls } from './season.mjs?v=180';
+import { rivalNotes } from './rivalry.mjs?v=180';
+import { reviewVisit } from './film.mjs?v=180';
+import { festivalTurn, restoreCricketMarks } from './festival.mjs?v=180';
+import { FORM,simulateBotMatchVisit } from '../bots.mjs?v=180';
+import { playerKey } from './config.mjs?v=180';
+import { checksum } from './locker.mjs?v=180';
+import { parseBedCode, resolveMatchDart, pinToBed, BOARD_MM } from '../engine.mjs?v=180';
 
 export const rooms=['season','events','match','show'];
 export const intervalKey=room=>playerKey('chalk_glory_table_v1.'+room);
@@ -231,7 +231,7 @@ export function encodeCard(state,rival,turn='you',seed=0,now=Date.now(),replyVer
 export function scorecards(mastery){
   const key=room=>intervalKey(room==='season'&&mastery.data.tour?.v===3?'season.full':room);
   function clear(room){
-    if(mastery.journal.status==='conflict')return;
+    if(!mastery.journal.current())return;
     try {localStorage.removeItem(key(room));}catch{/* storage disabled */}
   }
   function retrieve(room){
@@ -247,7 +247,10 @@ export function scorecards(mastery){
     try{localStorage.setItem(key(room),raw);return true;}
     catch{return false;}
   }
-  return {get:retrieve,put,clear,reset(){[...rooms.filter(r=>r!=='season'),'season.full','season'].forEach(room=>{
-    if(mastery.journal.status!=='conflict')try{localStorage.removeItem(intervalKey(room));}catch{/* storage disabled */}
-  });}};
+  return {get:retrieve,put,clear,reset(){
+    if(!mastery.journal.current())return;
+    for(const room of [...rooms.filter(r=>r!=='season'),'season.full','season']){
+      try{localStorage.removeItem(intervalKey(room));}catch{/* storage disabled */}
+    }
+  }};
 }

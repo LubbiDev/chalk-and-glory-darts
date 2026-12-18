@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=176';
-import { tailoring } from './trousers.mjs?v=176';
-import { walkOn } from './walk-on.mjs?v=176';
+import * as T from '../../vendor/three/three.module.min.mjs?v=180';
+import { tailoring } from './trousers.mjs?v=180';
+import { walkOn } from './walk-on.mjs?v=180';
 const {cos,sin,PI}=Math;
 const sat=x=>Math.max(0,Math.min(1,x));
 const ease=t=>{t=sat(t);return t*t*(3-2*t);};

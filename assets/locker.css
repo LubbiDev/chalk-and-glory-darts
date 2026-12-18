@@ -6,7 +6,8 @@
 #recovery-dialog::backdrop{background:#020909b9;backdrop-filter:blur(8px)}
 #recovery-dialog header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(100deg,#06120e,transparent),url(matchroom/snug.webp) center 39%/cover;padding:22px var(--pad)}
 #recovery-dialog small{font:700 14px/1 var(--club-face);color:#ffdb91;text-transform:uppercase;letter-spacing:.15em}
-#recovery-dialog h2{font:400 clamp(30px,6vh,48px)/1.18 Anton,Impact,sans-serif;letter-spacing:.025em;text-transform:uppercase;font-style:italic;margin:3px 0 0}
+#recovery-dialog h2{font:400 clamp(26px,min(10vw,6vh),48px)/1.18 Anton,Impact,sans-serif;letter-spacing:.025em;text-transform:uppercase;font-style:italic;margin:3px 0 0}
+#recovery-dialog header{gap:12px}
 #recovery-dialog button{min-height:44px;min-width:0;border:1px solid #ebd4a849;background:#051413a6;border-radius:4px;padding:4px 8px;color:#f8efd8;cursor:pointer;font:700 17px var(--club-face);letter-spacing:.04em;text-transform:uppercase;touch-action:manipulation}
 #recovery-dialog button:focus-visible{outline:2px solid #90ffdc;outline-offset:2px}
 #recovery-dialog [data-safe=close]{border-radius:50%;width:44px;flex:none;font:400 28px/1 var(--club-text);background:#031412a8}

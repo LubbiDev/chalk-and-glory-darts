@@ -1,18 +1,18 @@
-import { sanitiseProgress } from './finish-progress.mjs?v=176';
-import { entryChoice } from './entry.mjs?v=176';
-import { readTour,tourCalls } from './season.mjs?v=176';
-import { cabinet } from './trophies.mjs?v=176';
-import { readSayings } from './lingo.mjs?v=176';
-import { readLedger } from './circuit.mjs?v=176';
-import { physicalStats } from './physical.mjs?v=176';
-import { readHold } from './hold.mjs?v=176';
-import { readChecks } from './transfer.mjs?v=176';
-import { readPracticeBook } from './practice-book.mjs?v=176';
-import { notebook } from './academy.mjs?v=176';
-import { FORM } from '../bots.mjs?v=176';
-import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=176';
-import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=176';
-import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=176';
+import { sanitiseProgress } from './finish-progress.mjs?v=180';
+import { entryChoice } from './entry.mjs?v=180';
+import { readTour,tourCalls } from './season.mjs?v=180';
+import { cabinet } from './trophies.mjs?v=180';
+import { readSayings } from './lingo.mjs?v=180';
+import { readLedger } from './circuit.mjs?v=180';
+import { physicalStats } from './physical.mjs?v=180';
+import { readHold } from './hold.mjs?v=180';
+import { readChecks } from './transfer.mjs?v=180';
+import { readPracticeBook } from './practice-book.mjs?v=180';
+import { notebook } from './academy.mjs?v=180';
+import { FORM } from '../bots.mjs?v=180';
+import { DEFAULT_ADAPTIVE_STAGE, updateAdaptiveStage, DEFAULT_ADAPTIVE_AIM, updateAdaptiveAim, updateDailyStreak, MATCH_CIRCUIT_UNLOCKS, advanceLeitnerBox, FDI_SCORES, GOLDEN_44_STAMPS, G44_STAMP_BY_ID, getLevel6StampProgress, STAGE_STAMPS, ALL_STAMP_BY_ID, getStageStampProgress } from '../engine.mjs?v=180';
+import { createJournal, decodeProfile, encodeProfile } from './locker.mjs?v=180';
+import { LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, PRACTICE_PIPS_NEEDED, PUB_RANKS, DIFFICULTY_PROFILES, EXTRA_CHALLENGES, STAGES } from './config.mjs?v=180';
 
 const _masteryHooks = { onReset: null };
 export function bindMasteryHooks(hooks = {}) {
@@ -67,9 +67,33 @@ function createDefaultRivalStat() {
   };
 }
 
+// The replay readers can salvage an intact prefix for analysis. A player
+// save must keep every result and every supplied year in both editions.
+// Older saves may lack history, optional leg stats or newer draw flags.
+function intactTour(raw,t){
+  if(raw==null)return true;
+  if(!t||!Array.isArray(raw.log)||raw.log.length!==t.log.length)return false;
+  if(raw.history===undefined)return true;
+  return Array.isArray(raw.history)&&raw.history.length===t.history.length&&
+    t.history.every((row,i)=>row.year>0&&row.year<(i?t.history[i-1].year:t.year));
+}
+
+// A settings change should never have to simulate a whole season again.
+function guardTourWrites(){
+  let verified;
+  return data=>{
+    const slots=[data.tour,data.secondTour];
+    const stamp=JSON.stringify(slots);
+    if(stamp===verified)return true;
+    if(!slots.every(t=>t==null||intactTour(t,readTour(t))))return false;
+    verified=stamp;
+    return true;
+  };
+}
+
 export class MasteryEngine {
   constructor() {
-    this.journal = createJournal();
+    this.journal = createJournal(guardTourWrites());
     this.data = this.load();
     this.turn = 0;
     this.recentRt = [];
@@ -180,6 +204,7 @@ export class MasteryEngine {
             history: { ...((parsed.daily && parsed.daily.history) || {}) },
           },
         };
+        if(!intactTour(parsed.tour,merged.tour)||!intactTour(parsed.secondTour,merged.secondTour))return null;
         // A perfect exam proves one unaided answer for each of the 44.
         // Older per-item times can be for a follow-up sum or third dart.
         // Keep those records, but only time verified two-dart checkouts here.
@@ -236,7 +261,7 @@ export class MasteryEngine {
   preview(raw) {
     const {saved,player} = decodeProfile(raw);
     const clean = this.migrate(player);
-    if (!clean || ['tour','secondTour'].some(k=>player[k]&&(!clean[k]||clean[k].log.length!==player[k].log.length))) {
+    if (!clean) {
       throw new Error('Part of the World Tour record is unreadable. Try a different save.');
     }
     return {saved, player:clean};

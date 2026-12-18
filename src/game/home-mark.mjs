@@ -1,5 +1,5 @@
 // Home board. A throw owns its bed, the marker owns only a typed total.
-import { bedValue, resolveMatchDart } from '../engine.mjs?v=176';
+import { bedValue, resolveMatchDart } from '../engine.mjs?v=180';
 
 const bed = code => typeof code === 'string' && /^(?:MISS|25|BULL|[SDT](?:[1-9]|1[0-9]|20))$/.test(code);
 const score = n => Number.isInteger(n) && n >= 2 && n <= 301;

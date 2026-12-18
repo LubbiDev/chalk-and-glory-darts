@@ -1,21 +1,21 @@
-import { canFinish } from '../game/academy.mjs?v=176';
-import { headshot } from './portraits.mjs?v=176';
-import { plotVisit } from './group.mjs?v=176';
-import { bedValue, getRealOcheAdvice } from '../engine.mjs?v=176';
-import { startFreeThrow, landFreeThrow, freeThrowHint, normaliseFinish, nextFinish } from '../game/free-throw.mjs?v=176';
-import { goalLabel,methodLabel } from '../game/coach-tape.mjs?v=176';
-import { addTempo } from '../game/tempo.mjs?v=176';
-import { startChase, landChase, chaseResult, chaseAim, chaseBeds } from '../game/chase.mjs?v=176';
-import { chaseSetup, chaseScores, tempoCard, illustrateChase, targetName } from './chase-phone.mjs?v=176';
-import { soloNote, livePracticeCue, spreadMiss } from '../game/range.mjs?v=176';
-import { startPairs, landPairs, pairRoutes } from '../game/black-white.mjs?v=176';
-import { startHomeMatch, landHomeMatch, markPractice } from '../game/home-mark.mjs?v=176';
-import { homeBotDart } from '../game/home-bot.mjs?v=176';
-import { readHomeGame, writeHomeGame, clearHomeGame } from '../game/home-save.mjs?v=176';
-import { shell, library, instructions, rules, gameName, phoneButton as button, opponents, bedName, marking, keyScreen } from './practice-phone.mjs?v=176';
+import { canFinish } from '../game/academy.mjs?v=180';
+import { headshot } from './portraits.mjs?v=180';
+import { plotVisit } from './group.mjs?v=180';
+import { bedValue, getRealOcheAdvice } from '../engine.mjs?v=180';
+import { startFreeThrow, landFreeThrow, freeThrowHint, normaliseFinish, nextFinish } from '../game/free-throw.mjs?v=180';
+import { goalLabel,methodLabel } from '../game/coach-tape.mjs?v=180';
+import { addTempo } from '../game/tempo.mjs?v=180';
+import { startChase, landChase, chaseResult, chaseAim, chaseBeds } from '../game/chase.mjs?v=180';
+import { chaseSetup, chaseScores, tempoCard, illustrateChase, targetName } from './chase-phone.mjs?v=180';
+import { soloNote, livePracticeCue, spreadMiss } from '../game/range.mjs?v=180';
+import { startPairs, landPairs, pairRoutes } from '../game/black-white.mjs?v=180';
+import { startHomeMatch, landHomeMatch, markPractice } from '../game/home-mark.mjs?v=180';
+import { homeBotDart } from '../game/home-bot.mjs?v=180';
+import { readHomeGame, writeHomeGame, clearHomeGame } from '../game/home-save.mjs?v=180';
+import { shell, library, instructions, rules, gameName, phoneButton as button, opponents, bedName, marking, keyScreen } from './practice-phone.mjs?v=180';
 
-import { createDrillDesk } from './drill-desk.mjs?v=176';
-import { rivalCaption, verdict } from './drill-phone.mjs?v=176';
+import { createDrillDesk } from './drill-desk.mjs?v=180';
+import { rivalCaption, verdict } from './drill-phone.mjs?v=180';
 
 const race = id => id==='pairs';
 const duel = id => race(id)||id==='301';

@@ -1,6 +1,6 @@
 // Only the starting choices and actions cross the save boundary. Rebuild
 // the clock, score, current dart and next thrower with the normal rules.
-import { begin, toss, chooseSquare } from './drill-session.mjs?v=176';
+import { begin, toss, chooseSquare } from './drill-session.mjs?v=180';
 
 // A compact integer per action. The last two digits identify 63 beds,
 // 20 inner singles, or 9 grid squares. Higher digits store active ms.

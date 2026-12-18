@@ -1,6 +1,6 @@
-import {DART_SETS,getDartSetSpec} from '../game/config.mjs?v=176';
-import {BOT_PROFILES} from '../bots.mjs?v=176';
-import {displayDart} from '../render/showcase.mjs?v=176';
+import {DART_SETS,getDartSetSpec} from '../game/config.mjs?v=180';
+import {BOT_PROFILES} from '../bots.mjs?v=180';
+import {displayDart} from '../render/showcase.mjs?v=180';
 
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 const text=(spec,owned,on)=>on?'Equipped':owned?'Unlocked':spec.unlockLabel||spec.starsNeeded+' stars';

@@ -1,6 +1,6 @@
-import { bedValue, resolve501Dart, parseBedCode, getRealOcheAdvice, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart } from '../engine.mjs?v=176';
+import { bedValue, resolve501Dart, parseBedCode, getRealOcheAdvice, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart } from '../engine.mjs?v=180';
 
-import { readForm } from './form-book.mjs?v=176';
+import { readForm } from './form-book.mjs?v=180';
 
 const day=86400000;
 export const skills=['visit','leave','finish'];

@@ -1,10 +1,10 @@
 // Hand props are built once when a rival steps up. Each painted object
 // stays rigid in the palm and is taken off stage before the throw.
-import * as T from '../../vendor/three/three.module.min.mjs?v=176';
-import { arrange,hangBelow } from './mounts.mjs?v=176';
-import { cabinet,propsByRival } from './souvenirs.mjs?v=176';
-import { steel as dartSize } from './hand.mjs?v=176';
-import { matchDart } from './kit.mjs?v=176';
+import * as T from '../../vendor/three/three.module.min.mjs?v=180';
+import { arrange,hangBelow } from './mounts.mjs?v=180';
+import { cabinet,propsByRival } from './souvenirs.mjs?v=180';
+import { steel as dartSize } from './hand.mjs?v=180';
+import { matchDart } from './kit.mjs?v=180';
 const {sin,cos,PI}=Math;
 const tau=PI*2,half=PI/2;
 const cream='#fff1cf',black='#17131c',steel='#a9adbd',white='#fffcec',gold='#ffc24d',brass='#9e5b19';

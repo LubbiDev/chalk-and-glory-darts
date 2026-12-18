@@ -1,4 +1,4 @@
-import { buildCroupierSnap } from '../engine.mjs?v=176';
+import { buildCroupierSnap } from '../engine.mjs?v=180';
 
 // In the second shift the marker has to distinguish a checkout from a
 // bogey. Keep the entire range through 179 manual, including near misses.

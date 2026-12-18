@@ -1,8 +1,8 @@
 // Only landed beds count. The session owns the current three darts.
 // These drills keep totals, the current objective and any unfinished leg.
-import {bedValue, isCheckoutable1Dart, parseBedCode} from '../engine.mjs?v=176';
-import {canFinish} from './academy.mjs?v=176';
-import {leg, dart} from './drill-checkout.mjs?v=176';
+import {bedValue, isCheckoutable1Dart, parseBedCode} from '../engine.mjs?v=180';
+import {canFinish} from './academy.mjs?v=180';
+import {leg, dart} from './drill-checkout.mjs?v=180';
 
 const sector=hit=>parseBedCode(hit).sector;
 const twenty=hit=>sector(hit)===20;

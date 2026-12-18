@@ -1,7 +1,7 @@
 // Wardrobe measurements are taken in model space. Each horizontal section
 // has separate front, back and side extents. The chest, waist and seat are
 // independent, even for two players of the same shoulder width.
-import {buildContour} from './body-block.mjs?v=176';
+import {buildContour} from './body-block.mjs?v=180';
 const slim=new Set(['pip','mo','gauge','eli','frank','stan','lex','nervy_nigel']);
 const athletic=new Set(['rory','rhea','tess','ice','joy','kit','flash','brock','ezra','vito']);
 const stocky=new Set(['sid','gus','chip','big_dave','remy','raf','nell','sal','pearl','dot','marge','treble_hunter','alf']);

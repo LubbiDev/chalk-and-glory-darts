@@ -1,10 +1,10 @@
 // Compact score lines shared by the result screen and the yearbook.
-import {eventFor,groupTable,fixtureGame} from '../game/season.mjs?v=176';
-import {divisionTable,pools,finalPlaces} from '../game/draws.mjs?v=176';
-import {weeklyTable,movement,raceList,slamRoutes} from '../game/race.mjs?v=176';
-import {divisionNames} from '../game/programme.mjs?v=176';
-import {rivalById} from '../game/circuit.mjs?v=176';
-import {dressVisit} from '../game/exhibition.mjs?v=176';
+import {eventFor,groupTable,fixtureGame} from '../game/season.mjs?v=180';
+import {divisionTable,pools,finalPlaces} from '../game/draws.mjs?v=180';
+import {weeklyTable,movement,raceList,slamRoutes} from '../game/race.mjs?v=180';
+import {divisionNames} from '../game/programme.mjs?v=180';
+import {rivalById} from '../game/circuit.mjs?v=180';
+import {dressVisit} from '../game/exhibition.mjs?v=180';
 export const shortName=id=>id==='you'?'You':rivalById(id)?.short||'To play';
 export const prizeText=n=>'£'+n.toLocaleString('en-GB');
 

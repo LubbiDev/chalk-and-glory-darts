@@ -1,6 +1,6 @@
 // Transparent overlay only. Marks live here until the clip is cleared.
 // The player owns both clocks and the video elements.
-import {contentBox,normalPoint,viewPoint,angleAt,comparePoints} from '../game/film-geometry.mjs?v=176';
+import {contentBox,normalPoint,viewPoint,angleAt,comparePoints} from '../game/film-geometry.mjs?v=180';
 
 const mint='#65ffd0',gold='#ffda74',ink='#05271f',keys=['a','b'];
 const singlePoint=tool=>tool==='head'||tool==='point';

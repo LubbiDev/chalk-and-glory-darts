@@ -46,7 +46,7 @@ export function createCommentarySound(audio,wantsAudio){
     // decoded PCM to avoid keeping a season's voices resident on mobile.
     if(cache.size>=10)cache.delete(cache.keys().next().value);
     const task=(async()=>{
-      const r=await fetch('./assets/commentary/'+id+'.mp3?v=176');
+      const r=await fetch('./assets/commentary/'+id+'.mp3?v=180');
       if(!r.ok)throw Error('No recording');
       const clip=await ctx.decodeAudioData(await r.arrayBuffer());
       return {clip,mouth:envelope(clip)};

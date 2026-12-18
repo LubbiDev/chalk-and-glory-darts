@@ -1,10 +1,10 @@
-import {headshot} from './portraits.mjs?v=176';
-import {partnerDouble} from './bulletin.mjs?v=176';
-import {createCalendar,formLabels,matchDay} from './campaign.mjs?v=176';
-import {queueScores,calendar,divisions,nextYear,position,rankings,promotion,groupTable,pairsFor,shortRule,tourState,choosePartner} from '../game/season.mjs?v=176';
-import {rivalCount} from '../game/exhibition.mjs?v=176';
-import {rivalById} from '../game/circuit.mjs?v=176';
-import {FORM} from '../bots.mjs?v=176';
+import {headshot} from './portraits.mjs?v=180';
+import {partnerDouble} from './bulletin.mjs?v=180';
+import {createCalendar,formLabels,matchDay} from './campaign.mjs?v=180';
+import {queueScores,calendar,divisions,nextYear,position,rankings,promotion,groupTable,pairsFor,shortRule,tourState,choosePartner} from '../game/season.mjs?v=180';
+import {rivalCount} from '../game/exhibition.mjs?v=180';
+import {rivalById} from '../game/circuit.mjs?v=180';
+import {FORM} from '../bots.mjs?v=180';
 const name=id=>id==='you'?'You':rivalById(id)?.name||'To be decided';
 const short=id=>id==='you'?'You':rivalById(id)?.short||'–';
 const money=n=>'£'+n.toLocaleString('en-GB');

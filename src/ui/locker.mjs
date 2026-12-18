@@ -1,17 +1,18 @@
-import {boardCard,cycleBoard} from './venues.mjs?v=176';
-import {houseFor} from '../game/houses.mjs?v=176';
-import {maximumFileBytes} from '../game/locker.mjs?v=176';
-import {delivery} from '../game/delivery.mjs?v=176';
+import {boardCard,cycleBoard} from './venues.mjs?v=180';
+import {houseFor} from '../game/houses.mjs?v=180';
+import {maximumFileBytes} from '../game/locker.mjs?v=180';
+import {delivery} from '../game/delivery.mjs?v=180';
 
 const copy={
   local:'Saved here. To move your player, choose Export save here, then Import save in the new app or browser.',
   recovered:'Your last save was damaged. We recovered the previous copy. Export it now to keep it safe.',
   unavailable:'This browser couldn’t save your progress. Export a copy before you leave.',
   conflict:'A different save is on this device. Export this session, then reload before playing on.',
-  damaged:'We couldn’t read either local copy. Import a save to recover your progress.'
+  incomplete:'This Tour record is incomplete. Your last save is safe. Reload before playing on.',
+  damaged:'We couldn’t read either save. Autosave is paused. Import a good copy to recover your player. Export only saves this session.'
 };
 const flag={
-  recovered:'Recovered previous save',unavailable:'Unable to save',conflict:'Different save found',damaged:'Unreadable save'
+  recovered:'Recovered previous save',unavailable:'Unable to save',conflict:'Different save found',damaged:'Autosave paused',incomplete:'Check Tour save'
 };
 const stats=d=>[
   [d.xp.toLocaleString('en-GB'),'XP'],
@@ -151,8 +152,12 @@ export function createLocker({mastery, change, board, afterRestore, darts, comme
       <aside class="locker-board"><b>At a real board?</b><p>Keep score and practise the subtraction on your own throws.</p>
       ${action('board','Use my board &nbsp; ›')}</aside>`;
     if(page==='save'){
+      const paused=mastery.journal.status==='damaged';
+      const actions=paused
+        ? action('pick','Import save','primary')+action('export','Export this session &nbsp; ↓')
+        : action('export','Export save &nbsp; ↓','primary')+action('pick','Import save');
       content=`<div class="locker-numbers">${stats(d)}</div><p>${copy[mastery.journal.status]}</p>
-      ${action('export','Export save &nbsp; ↓','primary')}${action('pick','Import save')}${statusLine}
+      ${actions}${statusLine}
       <input type="file" accept="application/json,.json" hidden>
       ${mastery.journal.undo()?action('undo','Previous restore point'):''}
       <p>Includes Academy, match records, trophies, Tour results and controls. The file excludes unfinished legs.</p>

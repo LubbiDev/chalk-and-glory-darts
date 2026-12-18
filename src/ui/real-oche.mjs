@@ -1,7 +1,7 @@
-import { boardHandoff } from '../game/board-handoff.mjs?v=176';
-import { finishVisit, canFinish } from '../game/academy.mjs?v=176';
-import { physicalResults } from '../game/physical.mjs?v=176';
-import { modelPlan } from '../game/route-guide.mjs?v=176';
+import { boardHandoff } from '../game/board-handoff.mjs?v=180';
+import { finishVisit, canFinish } from '../game/academy.mjs?v=180';
+import { physicalResults } from '../game/physical.mjs?v=180';
+import { modelPlan } from '../game/route-guide.mjs?v=180';
 /* ============================================================================
    OCHE LIGHT — "At the Real Board" Live Oche Companion (src/ui/real-oche.mjs)
    Physical dartboard scorer, live per-dart route & miss-rule coach,
@@ -18,11 +18,11 @@ import {
   parseBedCode,
   resolveMatchDart,
   getRealOcheAdvice,
-} from '../engine.mjs?v=176';
+} from '../engine.mjs?v=180';
 import {
   SHORTCUT_EFFICIENCY_PCT,
   getProEvComparison,
-} from '../pro-routes.mjs?v=176';
+} from '../pro-routes.mjs?v=180';
 
 const QUICK_VISITS = [26, 41, 45, 60, 81, 85, 100, 140];
 const QUICK_LOOKUPS = [170, 129, 107, 99, 84, 74, 68, 50, 49, 32];

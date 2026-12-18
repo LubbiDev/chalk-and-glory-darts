@@ -1,8 +1,8 @@
 // Short double-out games share the same scoring plane and visit rollback.
 // A bust spends the rest of the visit, even if the first dart went over.
-import {canLeaveFinish} from '../engine.mjs?v=176';
-import {canFinish} from './academy.mjs?v=176';
-import {leg,dart} from './drill-checkout.mjs?v=176';
+import {canLeaveFinish} from '../engine.mjs?v=180';
+import {canFinish} from './academy.mjs?v=180';
+import {leg,dart} from './drill-checkout.mjs?v=180';
 
 const bustRule='Go over, leave 1 or hit zero any other way and you bust, losing the visit and its spare darts.';
 const many=(n,what)=>n+' '+what+(n===1?'':'s');

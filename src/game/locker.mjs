@@ -1,7 +1,7 @@
 // Keep the original key and raw JSON readable by older copies of the pub.
 // A rolling copy protects normal play. A separate restore point survives
 // subsequent saves after a deliberate import or reset.
-import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=176';
+import { STORAGE_KEY, DIFFICULTY_ORDER, DART_SETS } from './config.mjs?v=180';
 
 export const backupKey = STORAGE_KEY + '.previous';
 export const undoKey = STORAGE_KEY + '.before-restore';
@@ -107,8 +107,8 @@ export function decodeProfile(raw) {
 
 // Never overwrite another tab's more recent progress. The owner of a stale
 // tab can still export its in-memory record.
-export function createJournal() {
-  let head, verified;
+export function createJournal(allowWrite=()=>true) {
+  let head, verified, damaged=false;
   let status='local';
   function notify(next) {
     if(status===next)return;
@@ -117,23 +117,26 @@ export function createJournal() {
       window.dispatchEvent(new Event('player-storage'));
   }
   function load(migrate) {
+    verified=undefined;damaged=false;
     try {
       head=localStorage.getItem(STORAGE_KEY);
       for(const index of [0,1]) {
         const str=index?localStorage.getItem(backupKey):head;
-        if(!str)continue;
+        if(str===null)continue;
+        // Even an empty string or a lone damaged backup is existing data.
+        damaged=true;
         try {
           const parsed=JSON.parse(str);
-          if(!map(parsed)||(!Object.keys(parsed).length && index>0))continue;
+          if(!map(parsed)||!Object.keys(parsed).length)continue;
           const data=migrate(parsed);
           if(data) {
-            verified=str;
+            verified=str;damaged=false;
             if(index)notify('recovered');
             return data;
           }
         } catch { /* roll back to the previous complete save */ }
       }
-      if(head)notify('damaged');
+      if(damaged)notify('damaged');
     } catch { head=undefined;notify('unavailable'); }
     return null;
   }
@@ -147,7 +150,8 @@ export function createJournal() {
       if(head===undefined ? current!==null||localStorage.getItem(backupKey)!==null : head!==current){
         notify('conflict');return false;
       }
-      if(head&&!verified&&!prepare){notify('damaged');return false;}
+      if(damaged&&!prepare){notify('damaged');return false;}
+      if(!allowWrite(player)){notify('incomplete');return false;}
       if(prepare){
         const previous=localStorage.getItem(undoKey);
         const undo=encodeProfile(prepare);
@@ -167,7 +171,7 @@ export function createJournal() {
           try { localStorage.setItem(backupKey,verified); } catch { /* primary takes precedence */ }
         }
       }
-      head=verified=raw;
+      head=verified=raw;damaged=false;
       if(status!=='recovered'||prepare)notify('local');
       return true;
     } catch {
@@ -180,6 +184,7 @@ export function createJournal() {
     }
   }
   function current(){
+    if(damaged||status==='incomplete')return false;
     try {
       if(localStorage.getItem(STORAGE_KEY)===head)return true;
       notify('conflict');

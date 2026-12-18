@@ -1,4 +1,4 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=176';
+import * as T from '../../vendor/three/three.module.min.mjs?v=180';
 
 // Render the match mesh with its own product lighting through the idle
 // walk-on context. No third WebGL context or animation loop while closed.

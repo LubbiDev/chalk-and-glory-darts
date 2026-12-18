@@ -1,8 +1,8 @@
 // Tournament primitives. Results on other boards use a seeded model fitted
 // to the scouting reports. Every human fixture still runs dart by dart.
-import { firstField, secondField } from './field.mjs?v=176';
-import { scoutStats } from './scouts.mjs?v=176';
-import { gateScores } from './programme.mjs?v=176';
+import { firstField, secondField } from './field.mjs?v=180';
+import { scoutStats } from './scouts.mjs?v=180';
+import { gateScores } from './programme.mjs?v=180';
 
 export const player='you';
 // Keep the original deck order even when a new scouting report is

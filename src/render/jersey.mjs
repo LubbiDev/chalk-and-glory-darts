@@ -1,6 +1,6 @@
 // Screen-printed match shirts in cloth coordinates. The fabric bends at the
 // placket, belt, pockets and seams and the entire print follows those folds.
-import * as T from '../../vendor/three/three.module.min.mjs?v=176';
+import * as T from '../../vendor/three/three.module.min.mjs?v=180';
 const {PI,sin,cos}=Math;
 const indigo='#11234b',oat='#e7cfa2';
 const ink='#141723',gold='#fcc756',cream='#fff0d9';

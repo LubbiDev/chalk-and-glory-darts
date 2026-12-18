@@ -1,7 +1,7 @@
-import { R_BOARD_EDGE, R_TREBLE_IN, R_TREBLE_OUT } from '../engine.mjs?v=176';
-import { lineOfSight, positionName, SIDE_SLOPE } from '../game/footwork.mjs?v=176';
-import { drawLie } from './optic.mjs?v=176';
-import { TREV_IMG_URI } from './trev-portrait.mjs?v=176';
+import { R_BOARD_EDGE, R_TREBLE_IN, R_TREBLE_OUT } from '../engine.mjs?v=180';
+import { lineOfSight, positionName, SIDE_SLOPE } from '../game/footwork.mjs?v=180';
+import { drawLie } from './optic.mjs?v=180';
+import { TREV_IMG_URI } from './trev-portrait.mjs?v=180';
 
 // The low single from sim/routine-check. Move the eye, never the point
 // or the dart. Both the verdict and the picture use the live Move model.

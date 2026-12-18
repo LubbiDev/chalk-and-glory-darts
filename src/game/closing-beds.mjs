@@ -1,5 +1,5 @@
-import {bedValue,isCheckoutable3Dart} from '../engine.mjs?v=176';
-import {chaseBeds} from './chase.mjs?v=176';
+import {bedValue,isCheckoutable3Dart} from '../engine.mjs?v=180';
+import {chaseBeds} from './chase.mjs?v=180';
 
 // Zero allows either setup dart to be skipped. Each setup score is
 // nonnegative, so every prefix still leaves at least the closing double.
