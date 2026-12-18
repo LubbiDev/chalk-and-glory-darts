@@ -581,6 +581,10 @@
   }
   .trev-theater.open { opacity: 1; pointer-events: auto; }
   .trev-theater.leaving { opacity: 0; pointer-events: none; }
+  /* Don't start a different drill through the fading lesson. Its final
+     callback will still run before the slate is handed back. */
+  body:has(.trev-theater.leaving) .hud-layer {pointer-events:none!important}
+  body:has(.trev-theater.leaving) .hud-layer * {pointer-events:none!important}
   /* Opacity alone leaves hidden Replay and Close buttons in Tab order.
      Keep the panels measurable, and leave native dialogs to the browser. */
   :is(#trev-theater, div.real-oche-backdrop):not(.open) { visibility: hidden; }

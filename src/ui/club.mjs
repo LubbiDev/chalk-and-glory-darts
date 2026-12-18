@@ -1,27 +1,27 @@
-import {headshot} from './portraits.mjs?v=165';
-import {publicThrowScore,visitTurn} from '../game/routine.mjs?v=165';
-import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=165';
-import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=165';
-import { academyScout, scoutStats } from '../game/scouts.mjs?v=165';
-import { shortName, sideName, nextPartner } from './bulletin.mjs?v=165';
-import { scoringVisit } from './scorer.mjs?v=165';
-import { cricketPanel } from './festival.mjs?v=165';
-import {phoneHint} from './view-tip.mjs?v=165';
-import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=165';
-import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=165';
-import { reviewVisit } from '../game/film.mjs?v=165';
-import { openForm } from './form-book.mjs?v=165';
-import { average,percent } from '../game/scorecard.mjs?v=165';
-import { legReport } from '../game/review.mjs?v=165';
-import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=165';
+import {headshot} from './portraits.mjs?v=175';
+import {publicThrowScore,visitTurn,watchVisit} from '../game/routine.mjs?v=175';
+import { practiceQueue, nextTreble } from '../game/practice-book.mjs?v=175';
+import { DIFFICULTY_PROFILES } from '../game/config.mjs?v=175';
+import { academyScout, scoutStats } from '../game/scouts.mjs?v=175';
+import { shortName, sideName, nextPartner } from './bulletin.mjs?v=175';
+import { scoringVisit } from './scorer.mjs?v=175';
+import { cricketPanel } from './festival.mjs?v=175';
+import {phoneHint} from './view-tip.mjs?v=175';
+import { eventPage, eventWalk, scoreOptions } from './events.mjs?v=175';
+import { nights, newSeason, fixture, decider, suggestForm, callback } from '../game/circuit.mjs?v=175';
+import { reviewVisit } from '../game/film.mjs?v=175';
+import { openForm } from './form-book.mjs?v=175';
+import { average,percent } from '../game/scorecard.mjs?v=175';
+import { legReport } from '../game/review.mjs?v=175';
+import { BILL, rivalCount, performer, nextAct, cupRecord, scalps } from '../game/exhibition.mjs?v=175';
 // A single route through the same ladder, trial and rival selections used by
 // the pause menu. Stage locks and progress always come from the save engine.
-import { BOT_PROFILES, FORM } from '../bots.mjs?v=165';
+import { BOT_PROFILES, FORM } from '../bots.mjs?v=175';
 import {
   MATCH_CIRCUIT_UNLOCKS, STAGE_STAMPS, bedValue, BOARD_MM, R_BOARD_EDGE, SECTORS, SECTOR_INDEX,
   matchTask, resolveMatchDart, isCheckoutable1Dart, isCheckoutable2Dart, isCheckoutable3Dart, getRealOcheAdvice, isBogeyWatchScore, getBogeyCoverInfo,
   R_INNER_BULL, getNeighborSectors, xyToSectorNumber, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT
-} from '../engine.mjs?v=165';
+} from '../engine.mjs?v=175';
 
 export const stations = [
   ['LEVEL_0','Meet the board','Find the numbers, read the rings and finish on a double.'],
@@ -89,6 +89,14 @@ const groups = ['Board basics','On the chalk','Finishing','League nights'];
 const games = {'301':'301','301di':'301 Double In','501':'501'};
 const btn = (id, text, cls='', active=null) => '<button type="button" data-club="'+id+'" class="'+cls+'"'+(active===null?'':' aria-pressed="'+active+'"')+'>'+text+'</button>';
 const level = id => id.startsWith('LEVEL_') ? 'Level '+id.slice(-1) : id === 'CHALKER_301' ? 'Chalker I' : 'Chalker II';
+// A practice game is always playable. Only the part that earns stars
+// has a prerequisite. Under 60 has a second step after the 301 trial.
+export function starRequirement(id,task){
+  if(!task.locked)return '';
+  if(id==='LEVEL_5'&&task.prereqStageId==='LEVEL_4')return 'Stars after Level 4 and Chalker I';
+  const action=task.prereqStageId.startsWith('CHALKER')?'Finish ':'Pass ';
+  return action+level(task.prereqStageId)+' to unlock stars';
+}
 const shield = '<svg viewBox="0 0 56 50" fill="currentColor" aria-hidden="true"><path d="M28 3 50 10V23Q48 37 28 47Q8 37 6 23V10Z" stroke="currentColor" fill="none" stroke-width="1.5"/><use href="#club-dart"/><use href="#club-dart" transform="translate(56) scale(-1 1)"/></svg>';
 const lock = '<svg class="cl-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Locked"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>';
 const seriesLabel = fmt => fmt === 'bo3' ? 'Best of 3' : 'Single leg';
@@ -180,6 +188,9 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
     const other=hasPro?['masterclass','Pro EV drill']:['test','Skill check'];
     const helper=gameLabel?btn(other[0],other[1]+' ›','cl-guide cl-secondary'):'';
     const practiseFirst=gameLabel&&locked&&!matchIntro;
+    const requirement=matchIntro ? btn('prerequisite','★ Stars from Level 4 ›','cl-requirement') :
+      practiseFirst ? '<span class="cl-star-rule">★ '+starRequirement(id,task)+'</span>' :
+      locked ? lock+' '+task.reason : mark(stars)+' <span>'+progress+'</span>';
     const warm=gameLabel?'<button type="button" data-club="mini" class="cl-mini '+(practiseFirst?'cl-go':'cl-outline')+'"'+
       (practice?' aria-describedby="cl-result cl-cue"':'')+'>'+gameLabel+(practiseFirst?' <b>›</b>':'')+'</button>':btn(...other,'cl-outline');
     const label = matchIntro ? 'Play friendly' : locked ? 'View '+level(task.prereqStageId) : id==='LEVEL_9' ? 'Choose rival' :
@@ -189,7 +200,7 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       '<h1>'+name+'</h1>'+(practice?
         '<p class="cl-practice"><strong>'+gameLabel+' · <span id="cl-result">'+practice.result+'</span></strong> '+
         '<span id="cl-cue">'+practice.cue+'</span></p>':'<p>'+desc+'</p>')+
-      '<div class="cl-detail'+(gameLabel?' has-mini':'')+'">'+(matchIntro ? btn('prerequisite','★ Stars from Level 4 ›','cl-requirement'):locked ? lock+' '+task.reason:mark(stars)+' <span>'+progress+'</span>')+'<span class="cl-helps">'+btn('guide','How to play ›','cl-guide')+((id==='LEVEL_6'||id==='LEVEL_7')&&miniGame?btn('learn44','Learn the 44 ›','cl-guide cl-44'):'')+helper+'</span></div>'+
+      '<div class="cl-detail'+(gameLabel?' has-mini':'')+'">'+requirement+'<span class="cl-helps">'+btn('guide','How to play ›','cl-guide')+((id==='LEVEL_6'||id==='LEVEL_7')&&miniGame?btn('learn44','Learn the 44 ›','cl-guide cl-44'):'')+helper+'</span></div>'+
       '<div class="cl-act">'+actions+btn('practice','My practice','cl-outline')+'</div></section>'+
       '<section class="cl-ladder"><div class="cl-rail">'+groups.map((name,i)=>{
         const due=drills.slice(i*3,i*3+3).reduce((n,d)=>n+d.due,0);
@@ -198,7 +209,9 @@ export function createClub({mastery,audio,academy,guide,launch,entrance,players,
       }).join('')+'</div>'+
       '<div class="cl-pass">'+stations.slice(chapter*3,chapter*3+3).map(([sid,n],i)=>{
         const at=chapter*3+i,{label,due}=drills[at];
-        const status=mastery.isStageUnlocked(sid)?mark(mastery.getStars(sid)):sid==='LEVEL_9'?'<span class="cl-open">Friendly</span>':lock;
+        const status=mastery.isStageUnlocked(sid)?mark(mastery.getStars(sid)):
+          sid==='LEVEL_9'?'<span class="cl-open">Friendly</span>':
+          label?'<span class="cl-stars cl-pending" role="img" aria-label="Stars locked">'+lock+' Stars</span>':lock;
         const lesson=btn('station'+at,'<small>'+level(sid)+'</small><strong>'+n+'</strong>'+status,'',index===at);
         if(!label)return lesson;
         const action=due?'Review':'Practice';
@@ -697,7 +710,63 @@ export function settledVisit(state){
 const scorePanel = globalThis.document?.getElementById('tv-score');
 const report = globalThis.document?.getElementById('tv-results');
 let lastFrame = '';
+export function dartLabel(code,ignored){
+  // The same label is interpolated in text and in a double-quoted attribute.
+  code=String(code).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  return ignored?'<s role="img" aria-label="'+code+', before double in, zero points" title="Before double in · 0">'+code+'</s>':code;
+}
+function dartTray(shots,ignored=0){
+  return [0,1,2].map(i=>'<i class="'+(shots?.[i]?'hit':'')+'">'+
+    (shots?.[i]?dartLabel(shots[i],i<ignored):'–')+'</i>').join('');
+}
+
+// Leave a completed visit on the side that threw it until the other
+// player steps up. The match under review can be a different format.
+function spectatorBoard(sp){
+  const a=BOT_PROFILES[sp.botA],b=BOT_PROFILES[sp.botB];
+  const away=sp.seat===1;
+  const left=away?sp.scores[0]:sp.live,right=away?sp.live:sp.scores[1];
+  const caption=sp.result||'501 · Visit '+sp.visitNum;
+  const frame=['watch',sp.botA,sp.botB,sp.seat,left,right,caption,sp.shots.join(),sp.study,sp.paused].join('|');
+  if(lastFrame===frame)return;
+  if(!lastFrame.startsWith('watch|')){
+    document.body.dataset.cast='match';
+    document.body.dataset.tvThrow='rival';
+    document.getElementById('tv-quip').replaceChildren();
+    for(const tag of ['threat','out','sum','pending','handover','marked','four'])scorePanel.removeAttribute('data-'+tag);
+    scorePanel.dataset.columns='0';
+  }
+  lastFrame=frame;
+  scorePanel.dataset.side=away?'away':'home';
+  const name=(player,turn)=>`<span>${player.short}<small>${turn?'At the oche':'To go'}</small></span>`;
+  scorePanel.innerHTML=
+    `<div class="tv-home">${name(a,!away)}<b>${left}</b></div>`+
+    `<div class="tv-centre"><small>${caption}</small><div>${dartTray(sp.shots)}</div></div>`+
+    `<div class="tv-away"><b>${right}</b>${name(b,away)}</div>`;
+  const desk=document.getElementById('watch-desk'),player=away?b:a;
+  const face=desk.querySelector('.watch-face');
+  if(face.dataset.player!==player.id){
+    face.dataset.player=player.id;
+    face.innerHTML=headshot(player);
+  }
+  const {math,lead,route}=watchVisit(sp,player.favDouble);
+  desk.dataset.side=scorePanel.dataset.side;
+  desk.querySelector('b').textContent=player.name;
+  desk.querySelector('span').textContent=sp.paused?'Held':sp.study?'Stepping':'Live';
+  desk.querySelector('strong').textContent=math;
+  desk.querySelector('.watch-route').innerHTML=lead+route.map(code=>' <i>'+code+'</i>').join('');
+  const study=desk.querySelector('[data-watch=study]'),next=desk.querySelector('[data-watch=next]');
+  const play=desk.querySelector('[data-watch=play]');
+  study.textContent=sp.study?'Go live':'Dart by dart';
+  study.setAttribute('aria-pressed',String(sp.study));
+  next.hidden=!sp.study;
+  next.setAttribute('aria-disabled',String(!sp.paused));
+  next.textContent=sp.result?'Next visit':'Next dart';
+  play.hidden=sp.study;
+  play.title='Set up a 501 friendly';
+}
 export function updateBroadcast(state, rival) {
+  if(state.spectator.active)return spectatorBoard(state.spectator);
   const ch = state.challenge;
   // Festival shots are recorded at launch. Keep the old marks and score
   // on the TV panel until the dart actually reaches the board.
@@ -729,11 +798,16 @@ export function updateBroadcast(state, rival) {
   else if (ch.phase==='throw' && !ch.noPeekFdi) document.body.dataset.tvThrow='player';
   const live=duel?atTheBoard(state):null;
   const visit=live?.visit??(duel?settledVisit(state):null);
-  const tray = [0,1,2].map(i=>'<i class="'+(shots?.[i]?'hit':'')+'">'+(shots?.[i]||'–')+'</i>').join('');
+  // A marker already sees only the counted beds. During the throw,
+  // strike earlier zeroes on contact, even if the same bed scores later.
+  const ignored=!duel||!m.doubleIn||ch.phase==='mark_rival'?0:
+    turn?ch.ignoredAtOche:ch.dartEntries?.filter(d=>d.ignoredNotIn).length;
+  const tray = dartTray(shots,ignored);
   const {columns,goal}=duel?seriesScore(m,state.matchFormat):{columns:[],goal:'Countdown'};
   const who=(pair&&ch.teamMate?ch.actor:duel?'You':'From');
   const name=duel?(ch.actor&&!ch.teamMate?ch.actor:rival.short):'Darts';
-  const tag=summer?'Points':pair?squad?'Away':'Other pair':duel&&rival.signature&&turn?rival.tier:duel?m.doubleIn&&!m.rivalIsIn?'Double in':Math.round(m.rivalFlow)+'% flow':'in hand';
+  const tag=summer?'Points':pair?squad?'Away':'Other pair':duel&&m.doubleIn&&!m.rivalIsIn?'Double in':
+    duel&&rival.signature&&turn?rival.tier:duel?Math.round(m.rivalFlow)+'% flow':'in hand';
   // On a maths visit a number still waiting to be chalked is the start,
   // not the live total. Only label it pending while the player is throwing.
   const unmarked=ch.phase==='throw' && !turn && !ch.noPeekFdi && !ch.bust && !!shots?.length &&

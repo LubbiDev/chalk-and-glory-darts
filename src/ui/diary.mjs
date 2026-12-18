@@ -1,12 +1,12 @@
-import {headshot} from './portraits.mjs?v=165';
+import {headshot} from './portraits.mjs?v=175';
 // The diary is a view of the existing ledger. No extra save, random draws
 // or projected results. A place decided on the boards stays decided.
-import {canFinish} from '../game/academy.mjs?v=165';
-import {acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=165';
-import {contenders,pointsList,weeklyTable} from '../game/race.mjs?v=165';
-import {finalPlaces} from '../game/draws.mjs?v=165';
-import {rivalById} from '../game/circuit.mjs?v=165';
-import {entryStatus,qualification,shortName} from './bulletin.mjs?v=165';
+import {canFinish} from '../game/academy.mjs?v=175';
+import {acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=175';
+import {contenders,pointsList,weeklyTable,nextCut} from '../game/race.mjs?v=175';
+import {finalPlaces} from '../game/draws.mjs?v=175';
+import {rivalById} from '../game/circuit.mjs?v=175';
+import {entryStatus,qualification,shortName} from './bulletin.mjs?v=175';
 
 const player=id=>id==='you'?'You':rivalById(id).name;
 const small=id=>shortName(id).slice(0,1)+shortName(id).slice(1).toLowerCase();
@@ -190,15 +190,6 @@ function elsewhere(s,last){
     return {e:cup.event,head:cup.event.title,text:small(cup.champion)+side+' took the title',id:cup.champion};
   }
   return null;
-}
-// Once play starts at a qualifier the seeds are already locked. Both
-// the standings and the diary now look at the next live ranking cut.
-const cuts=[['seaside',8,'Blackpool'],['pub',7,'Leicester'],['last',24,'Alexandra Palace']];
-export function nextCut(s){
-  const gate=cuts.find(([code])=>!s.book[code]&&s.active?.event.code!==code);
-  if(!gate)return null;
-  const [code,cut,venue]=gate;
-  return {cut,venue,date:s.dates.find(e=>e.code===code).date};
 }
 function ranking(s){
   const rows=pointsList(s),rank=rows.findIndex(r=>r.id==='you')+1;

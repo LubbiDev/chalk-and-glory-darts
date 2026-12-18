@@ -1,8 +1,8 @@
 // Keep the memory map independent of the match referee and of star grades.
-import {bedValue} from '../engine.mjs?v=165';
-import {lessons,lessonPair,rimPairs,adjacentPairs} from './rim-lessons.mjs?v=165';
-import {doubleFor,legalPairs} from './route-book.mjs?v=165';
-import {buildFrom,tryOpening} from './treble-bridges.mjs?v=165';
+import {bedValue} from '../engine.mjs?v=175';
+import {lessons,lessonPair,rimPairs,adjacentPairs} from './rim-lessons.mjs?v=175';
+import {doubleFor,legalPairs} from './route-book.mjs?v=175';
+import {buildFrom,tryOpening} from './treble-bridges.mjs?v=175';
 
 export const chart=lessons.flatMap(l=>l.scores).sort((a,b)=>a-b);
 export const openers=['T20','T19','T18'];
@@ -31,16 +31,17 @@ export function comparePairs(n){
     if(pair)unique.set(pair[0],pair);
   return [...unique.values()];
 }
+function shuffled(list,random){
+  const deck=[...list];
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  return deck;
+}
 export function recallDeck(status,opener,mode,n,random=Math.random){
   const review=reviewFor(status,opener);
   const fresh=score=>!remembered(status,score,opener)||review.includes(score);
-  const mix=list=>{
-    const deck=[...list];
-    for(let i=deck.length-1;i>0;i--){
-      const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
-    }
-    return deck;
-  };
+  const mix=list=>shuffled(list,random);
   if(mode==='review')return review.slice(0,5);
   if(mode==='all')return mix(chart);
   if(mode==='mixed'){
@@ -52,6 +53,84 @@ export function recallDeck(status,opener,mode,n,random=Math.random){
   }
   const cards=topic(n)?.scores||[];
   return mode==='gaps'?mix(cards.filter(fresh)):mix(cards);
+}
+
+// Spot the leave. T20 is the worked example. Leave room between the two
+// independent tries and ask for one finish from each rim rule in between.
+// A cold run skips the example and changes both the order and the openers.
+export function leaveDeck(score,cold=false,random=Math.random,retry=null){
+  if(!topic(score))return [];
+  const order=cold?shuffled(openers,random):['T19','T20','T18'];
+  // Revisit the actual miss plus the same leave from a different treble.
+  if(cold&&retry===order[2])[order[0],order[2]]=[order[2],order[0]];
+  const [a,b,c]=order;
+  const turns=cold?[a,b,c,b,a]:[a,b,c,a,c];
+  const positions=cold?(random()<.5?[0,3]:[1,4]):[0,4];
+  const groups=shuffled(cold?['easy','25','30','35','hard','bull'].filter(g=>g!==shape(score)):['25','30','35'],random);
+  return turns.map((opener,i)=>{
+    if(positions.includes(i))return buildFrom(score,opener);
+    const group=groups.pop(),pool=chart.filter(n=>n!==score&&shape(n)===group);
+    return buildFrom(pool[Math.floor(random()*pool.length)],opener);
+  });
+}
+
+// On the return day the first call is the only cold check. Rotate
+// T20 → T19 → T18 → T20. Save the original opener for the end of the five.
+export function returnDeck(visit,random=Math.random){
+  if(visit?.ready!==true||!buildFrom(visit.leave,visit.opener))return [];
+  const {leave,opener}=visit,index=openers.indexOf(opener);
+  const next=openers[(index+1)%3],other=openers[(index+2)%3];
+  const mix=leaveDeck(leave,true,random).filter(c=>c.leave!==leave);
+  return [buildFrom(leave,next),buildFrom(mix[0].leave,other),buildFrom(mix[1].leave,opener),
+    buildFrom(mix[2].leave,next),buildFrom(leave,opener)];
+}
+
+// Someone who asked for a hint and then made an error on a different
+// visit should see the error first. Recap data lives only in this round.
+export function revisit(results,random=Math.random){
+  const weak=results.find(r=>!r.rightLeave)||results.find(r=>!r.rightPair)||results.find(r=>!r.clean);
+  const shot=weak||results.at(-1);
+  const {leave,opener}=shot.card;
+  const unseen=chart.filter(n=>!results.some(r=>r.card.leave===n));
+  const next=weak?leave:unseen[Math.floor(random()*unseen.length)];
+  const tips={
+    T20:'Take off 60. The last digit stays the same.',
+    T19:'Take off 60, then add 3 back.',
+    T18:'Take off 50, then take off 4.'
+  };
+  const [first,last]=shot.pair;
+  const tip=!weak?'Five clean visits. Try a new finish.':
+    !shot.rightLeave?opener+' scores '+bedValue(opener)+'. '+tips[opener]:
+    !shot.rightPair?'On '+leave+', '+first+' leaves '+bedValue(last)+' for '+(last==='BULL'?'bull':last)+'.':
+    'Call '+leave+' again without the hint.';
+  return {shot,next,tip,retry:weak?opener:null};
+}
+
+// Grade the subtraction separately. Asking for a route later cannot take
+// away a good subtraction. A corrected total can never earn a clean visit.
+export function gradeVisit(card,answer){
+  const build=buildFrom(card?.leave,card?.opener);
+  if(!build||build.start!==card.start||!answer||typeof answer!=='object')return null;
+  const {leave,pair,choices=false,help=false}=answer;
+  if(typeof choices!=='boolean'||typeof help!=='boolean')return null;
+  const rightLeave=leave===build.leave;
+  const rightPair=checkPair(build.leave,pair);
+  const unaidedLeave=rightLeave&&!choices;
+  const clean=unaidedLeave&&rightPair&&!help;
+  return {rightLeave,rightPair,unaidedLeave,clean};
+}
+
+// A rim rule describes a particular pair, not every route from that score.
+// Show it for the player's own choice, or clearly as an alternative.
+export function leaveTip(n,pair){
+  if(!checkPair(n,pair))return '';
+  const rules=rimPairs(n);
+  const used=rules.find(r=>r.pair[0]===pair[0]);
+  const rule=used||rules.find(r=>String(r.sum)===shape(n));
+  if(!rule)return '';
+  const {sum,pair:[a,b]}=rule;
+  if(!used)return 'Another way is the rule of '+sum+'. Try '+a+' → '+b+'.';
+  return 'Rule of '+sum+'. '+a.slice(1)+' + '+b.slice(1)+' on the rim. '+n+' − '+(2*sum)+' = '+a.slice(1)+' for '+a+'.';
 }
 export function checkPair(n,pair){
   if(!lessonPair(n)||!Array.isArray(pair)||pair.length!==2||!Object.hasOwn(pair,0)||!Object.hasOwn(pair,1))return false;

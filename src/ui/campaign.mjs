@@ -1,16 +1,17 @@
-import {headshot} from './portraits.mjs?v=165';
-import {routeStrip,diary,nextCut,playedMatches,tourFinishes} from './diary.mjs?v=165';
-import {tourDrill,exampleOut} from '../game/academy.mjs?v=165';
-import {programme,acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=165';
-import {cast,divisionTable,pools,roundLabel,knockoutName,seriesState} from '../game/draws.mjs?v=165';
-import {raceList,weeklyTable,pointsList,byPurse,movement,invites,slamRoutes} from '../game/race.mjs?v=165';
-import {canSelect,newCampaign,selectSide,withdraw} from '../game/campaign.mjs?v=165';
-import {position,tourState,nextYear,fixtureGame,groupTable,pairsFor,queueScores,newTour,calendar as shortDates,acts as shortActs} from '../game/season.mjs?v=165';
-import {rivalNotes} from '../game/rivalry.mjs?v=165';
-import {rivalById} from '../game/circuit.mjs?v=165';
-import {DIFFICULTY_PROFILES} from '../game/config.mjs?v=165';
-import {scoutStats} from '../game/scouts.mjs?v=165';
-import {partnerDouble,dateResult,entryStatus,qualification,consequences,tableBrief,poolPrize,matchScore,prizeText as money,shortName as short} from './bulletin.mjs?v=165';
+import {headshot} from './portraits.mjs?v=175';
+import {routeStrip,diary,playedMatches,tourFinishes} from './diary.mjs?v=175';
+import {worldPanel,worldAction} from './world-ranking.mjs?v=175';
+import {tourDrill,exampleOut} from '../game/academy.mjs?v=175';
+import {programme,acts,divisionNames,pointsPerWin} from '../game/programme.mjs?v=175';
+import {cast,divisionTable,pools,roundLabel,knockoutName,seriesState} from '../game/draws.mjs?v=175';
+import {raceList,weeklyTable,pointsList,byPurse,movement,invites,slamRoutes,nextCut,titleColumn} from '../game/race.mjs?v=175';
+import {canSelect,newCampaign,selectSide,withdraw} from '../game/campaign.mjs?v=175';
+import {position,tourState,nextYear,fixtureGame,groupTable,pairsFor,queueScores,newTour,calendar as shortDates,acts as shortActs} from '../game/season.mjs?v=175';
+import {rivalNotes} from '../game/rivalry.mjs?v=175';
+import {rivalById} from '../game/circuit.mjs?v=175';
+import {DIFFICULTY_PROFILES} from '../game/config.mjs?v=175';
+import {scoutStats} from '../game/scouts.mjs?v=175';
+import {partnerDouble,dateResult,entryStatus,qualification,consequences,tableBrief,poolPrize,matchScore,prizeText as money,shortName as short} from './bulletin.mjs?v=175';
 
 const btn=(action,label,cls='',pressed,disabled=false)=>`<button type="button" class="${cls}" data-world="${action}"${pressed!=null?' aria-pressed="'+pressed+'"':''}${disabled?' disabled':''}>${label}</button>`;
 const go=(id,label,disabled)=>btn(id,label+' <b>›</b>','wt-go',null,disabled);
@@ -344,47 +345,47 @@ function calendar(s,all,i,checkout,visit){
     </div>`,'cg-detail')}</div></div>`;
 }
 const tabs={league:'League',world:'World',weekly:'Premier League',euro:'Europe',pairs:'Pairs',cash:'Prize money'};
-function standings(s,tab,tier){
+function standings(t,s,tab,tier){
   const isLeague=tab==='league',league=isLeague||tab==='weekly',world=tab==='world',cash=tab==='cash';
   const data=isLeague?divisionTable(s,tier):league?weeklyTable(s):world?pointsList(s):cash?byPurse(s):raceList(s,tab);
   const selector=isLeague?`<label><span>Division</span><select aria-label="Division" id="cg-tier">${options(tier,divisionNames)}</select></label>`:'';
   const where=data.findIndex(r=>r.id==='you');
   const heading=isLeague?divisionNames[tier]:{world:'World rankings',weekly:'Premier League',pairs:'World Pairs',euro:'European Tour',cash:'Prize money'}[tab];
   const gate=world&&nextCut(s);
+  const panel=world&&worldPanel(t,s,data);
   const cut=isLeague?-1:tab==='weekly'||tab==='euro'?8:tab==='pairs'?4:gate?gate.cut:-1;
   const rows=data.map((r,j)=>{
     const nameLine=tab==='pairs'?s.pairs[r.id].map(short).join(' + '):name(r.id);
     const change=s.league.length===18&&s.book.playoffs&&isLeague?movement(s,r.id)-tier:0;
-    const cells=league?[r.played,r.won,(r.diff>0?'+':'')+r.diff,r.points]:world?[r.titles,r.earned,r.points]:
+    const cells=league?[r.played,r.won,(r.diff>0?'+':'')+r.diff,r.points]:world?[r[titleColumn(s)],r.earned,r.points]:
       cash?[r.titles,money(r.cash)]:[r[tab]];
     const zone=isLeague?tier!==4&&j<2?'up':tier!==0&&j>=data.length-2?'down':
       tier!==4&&j===2||tier!==0&&j===data.length-3?'edge':'':j<cut?'up':'';
-    return `<tr class="${r.id==='you'?'mine ':''}${zone}"><td>${j+1}</td><td><span>${art(r.id)}${nameLine}${change>0?' ↑':change<0?' ↓':''}</span></td>
+    const face=world&&r.id==='you'?'<i class="wr-pin" aria-hidden="true"></i>':art(r.id);
+    return `<tr class="${r.id==='you'?'mine ':''}${zone}"><td>${j+1}</td><td><span>${face}${nameLine}${change>0?' ↑':change<0?' ↓':''}</span></td>
       ${cells.map(k=>'<td>'+k+'</td>').join('')}</tr>`;
   }).join('');
-  const labels=league?['P','W','+/−','Pts']:world?['Titles','Yr pts','Total']:cash?['Titles','Prize money']:['Wins'];
+  const labels=league?['P','W','+/−','Pts']:world?[s.rankingRule===1?'Ranked titles':'Titles','Yr pts','Total']:cash?['Titles','Prize money']:['Wins'];
   const rules={
     league:'Two points a win. Ties go to leg difference, legs won, then draw order.'+(tier<2?' After match 14 the top and bottom four split.':''),
-    world:'Singles results set the seeds. Points halve after a year and expire after two. Ties go to this year’s points, titles, then seed.',
     pairs:'One point a win across four Friday opens. The best four pairs go to Rotterdam. Ties go to the opening seed.',
     euro:'Six stops. A point for each win. Top eight through to Dortmund. Ties go to the opening seed.',
     weekly:'Each win earns two points. Leg difference, then legs won, then entry order split ties. Bottom two go out after night nine.',
     cash:'Prize money across all events, including each player’s team share. Payouts have no effect on seeds or promotion.'
   };
   const summary={league:(tier<4?'Top two go up. ':'Top six earn Premier League invites. ')+(tier>0?'Bottom two drop down. ':'')+
-    'Gold marks the play-offs.',world:gate?
-      'Top '+gate.cut+' on '+gate.date+' go straight to '+gate.venue+'. Green marks the cut.':
-      'World Championship entries are closed. The rankings keep moving.',
+    'Gold marks the play-offs.',
     pairs:'A separate table. No singles points.',euro:'Green marks the places in the European finals.',
     weekly:'The final eight play off for the title.',cash:'League win bonuses pay each weekend. Position bonuses arrive in November.'};
   const place=where<0?'':`<b class="cg-place">You &nbsp; #${where+1}</b>`;
   return `<section class="cg-book">
     <nav aria-label="Competition">${Object.entries(tabs).map(([id,label])=>btn('rank-'+id,label,'',tab===id)).join('')}</nav>
-    <div class="cg-analysis"><section>${tag('Year '+s.year+' &nbsp; / &nbsp; Standings')}
+    <div class="cg-analysis${world?' wr-analysis':''}">${world?panel.intro:`<section>${tag('Year '+s.year+' &nbsp; / &nbsp; Standings')}
       <h2>${heading}</h2>
       ${selector}${place}<p>${rules[tab]}</p><small>${summary[tab]}</small>
-    </section>
-    <div class="cg-grid-scroll" tabindex="0" role="region" aria-label="${heading}">
+    </section>`}
+    ${world?panel.book:''}
+    <div class="cg-grid-scroll" ${world?'id="wr-table"':''} tabindex="0" role="region" aria-label="${heading}">
       ${rows?`<table><thead><tr><th>#</th><th>${tab==='pairs'?'Pair':'Player'}</th>${labels.map(k=>'<th>'+k+'</th>').join('')}</tr></thead>
         <tbody>${rows}</tbody></table>`:'<p>First night in Belfast on 18 February. Eight invited players join two play-in winners.</p>'}
     </div></div>
@@ -499,7 +500,7 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
     if(page==='choose')body=choice(t,other,form,edition,mastery.data.difficulty);
     else if(page==='diary')body=diary(t,s,drill&&!paused?tourDrill(s):null);
     else if(page==='calendar')body=calendar(s,dates,i,checkout,visits(t,s)[0]);
-    else if(page==='table')body=standings(s,tab,tier);
+    else if(page==='table')body=standings(t,s,tab,tier);
     else if(page==='archive')body=honours(t,s);
     else if(page==='partner')body=teamPage(s,t,chosen);
     else if(page==='rest')body=rest(s,paused);
@@ -507,6 +508,7 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
     else if(s.next)body=matchDay(s,paused,checkout)+routeStrip(t,s);
     else body=wrapUp(t,s,checkout,visits(t,s),form);
     screen.innerHTML=top(t,s,page,!root||hasBack)+body;
+    if(page==='table'&&tab==='world')worldAction(screen,'locate-mine');
     if(!keepScroll)screen.scrollTop=0;
     else if(page==='choose')screen.querySelector('.cg-opening').style.animation='none';
     // A seeded player can be on the sixteenth board. Open the draw on
@@ -540,6 +542,7 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
     else begin('home',hasBack);
   }
   function handle(action){
+    if(page==='table'&&tab==='world'&&worldAction(screen,action))return;
     const t=mastery.data.tour,s=t?.v===3&&!previewDates?tourState(t):null;
     const all=previewDates||s?.dates;
     let focus;
@@ -637,10 +640,18 @@ export function createCalendar({screen,mastery,audio,launch,players,practice,dri
     const hold=action==='empty'||/^(month|remove|select|rank|edition|act)-/.test(action);
     paint(hold?action:focus,hold);
   }
+  // A summary at the foot of the rankings can open entirely below the
+  // visible book on small screens. Native details toggles do not bubble.
+  screen.addEventListener('toggle',ev=>{
+    const entry=ev.target;
+    if(entry.open&&entry.matches('#wr-book .wr-draw')){
+      entry.scrollIntoView({block:entry.offsetHeight>entry.closest('#wr-book').clientHeight?'start':'nearest'});
+    }
+  },true);
   // Escape is one step back through the diary. Browsers can force a
   // native dialog close after repeated cancel events on the same modal.
   screen.addEventListener('keydown',ev=>{
-    if(screen.dataset.scene!=='world'||(!viaDiary&&!fromDate&&page!=='diary'))return;
+    if(screen.dataset.scene!=='world'||(!viaDiary&&!fromDate&&page!=='diary'&&!screen.querySelector('#wr-book:not([hidden])')))return;
     if(ev.key!=='Escape'||ev.target.matches('select'))return;
     ev.preventDefault();
     if(!ev.repeat)handle('back');

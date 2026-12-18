@@ -106,7 +106,7 @@ export function programme(year=1){
     'Four people to a side. One leg of 1001 per tie. Throw first for your side, then share the score with three teammates in order.',
     'You’re playing for the whole pub. Even that bloke who never gets a round in.',{game:'1001',kind:'club'});
   add('seaside',709,'Blackpool','Winter Gardens Play-In','qualifier','Last eight places · 501',
-    'Play one best-of-three match. The eight winners join the top eight in Blackpool. Seeds get this weekend off.',
+    'The top eight on 9 July qualify directly. Win one best-of-three match for a place alongside them in Blackpool.',
     'Kev’s got the tickets. You’ve got to get us through the door.',{kind:'playin',size:16,legs:2,mood:'sunday',gate:'Eight seeds sit out'});
   add('matchplay',717,'Winter Gardens · Blackpool','World Matchplay','major','Two clear · 501',
     'First to three legs, but win by two. At 5–5 the next leg decides it. No sets. No easy way home.',
@@ -127,7 +127,7 @@ export function programme(year=1){
   block(4,903,'Cardiff');
   pairs(3,910,'Dublin');
   add('pub',918,'The Copper Arms','Pub Grand Prix','qualifier','Double in · 301',
-    'One leg each round. Open on a double or bull before anything counts. That dart scores. Finish the same way. Win all three rounds to reach Leicester.',
+    'The top seven on 18 September go straight to Leicester. Win three one-leg matches to join them. Open and finish on a double or bull. The opening double scores.',
     'The first one’s got to be a double. Bev’s got that in writing.',{game:'301di',mood:'boozer',gate:'Outside the top seven'});
   add('gp',1003,'Leicester','World Grand Prix','major','Double in · Sets',
     '501. Hit a double or the bull to start scoring and again to finish. Two legs to a set. Win two sets to go through.',
@@ -151,10 +151,10 @@ export function programme(year=1){
     'Third plays third from bottom in the division above. Win two legs of 501 to start next year in the higher division. The loser plays in the lower division.',
     'This time next year we could be in the big room.',{kind:'playoffs',legs:2,gate:'Third up against third from bottom'});
   add('last',1204,'Barnsley','Last Chance Qualifier','qualifier','Eight places · 501',
-    'The top 24 are already through. Win two legs in one match to reach the World Championship.',
+    'The top 24 on 4 December qualify directly. Win two legs in one match to reach the World Championship.',
     'Miss this train and we’re watching it on the telly.',{kind:'playin',size:16,legs:2,gate:'Outside the top 24'});
   add('world',1215,'Alexandra Palace · London','World Championship','major','32 players · Pure sets',
-    'The top 24 and eight qualifiers. Two legs to a set. Win two sets each round. Survive four matches to return for the January final.',
+    'The top 24 on 4 December join eight qualifiers. Two legs to a set. Win two sets each round. Survive four matches to return for the January final.',
     'They’ve put lights on the hill. You can see them from our kitchen.',{kind:'world',size:32,legs:2,sets:2,points:250,gate:'Top 24 + eight qualifiers'});
   add('final',103,'Alexandra Palace · London','World Championship Final','major','Best of five sets',
     'Two legs to win a set. First to three sets is world champion. Win the title, then enjoy a fortnight off.',

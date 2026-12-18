@@ -1,6 +1,6 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
-import {shoulder,creaseField} from './drape.mjs?v=165';
-import {sat,poseNormals} from './form.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import {shoulder,creaseField} from './drape.mjs?v=175';
+import {sat,poseNormals} from './form.mjs?v=175';
 
 // Continue the bend in the first centimetres of the palm instead of
 // forcing the entire wrist turn into the narrow strip above a bracelet.
@@ -227,6 +227,17 @@ function sleeveMaterial(finish,hinge,coarseHair){
   };
 }
 
+// Dot turns her linen sleeve back once above the binding. Reuse
+// the fifteen rows between the shoulder cap and the inside return.
+// Each row gives distance down the sleeve, radius and light.
+const linenHem=[
+  [28.10,17.88,1.00],[30.40,18.02,.98],[32.78,17.73,.87],[34.80,17.38,.59],
+  [35.69,17.25,.33],[35.48,17.82,.45],[35.19,18.55,.73],
+  [35.61,19.16,.98],[36.42,19.38,1.09],[38.06,19.49,1.04],
+  [40.72,19.34,1.02],[43.26,18.94,1.02],[44.48,18.73,.99],
+  [45.07,18.30,.87],[45.52,17.90,1.01]
+];
+
 // One continuous surface runs from the shoulder seam to the hand. The
 // inside of the elbow compresses, while the outside rolls over the joint.
 export function armSurface(upper,fore,hand,p,side,finish,band=false){
@@ -242,6 +253,8 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const player=!p.fit.studio;
   const bareArm=player&&!long;
   const short=player&&length<=50;
+  const linen=short&&id==='dot';
+  const pleat=(d,w)=>soft(d,w)-.71*soft(d-1.02*w,.64*w);
   const cap=shoulder(upper,p.fit,side,hooped?1.89:1,short&&side===1&&p.fit.heavy?length:0);
   const armhole=p.fit.armholes?.[side];
   const checks=id==='vito';
@@ -251,6 +264,9 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   // plainly the bone and muscle planes show through that silhouette.
   const definition=p.fit.athletic?1.12:p.fit.slim?.81:p.fit.heavy?.46:p.fit.tailored?.61:.76;
   const silk=id==='sal'||id==='vera';
+  // The short sports cut ends above the elbow. Longer, looser sleeves
+  // and silk keep their own drape, including Dot's turned linen cuff.
+  const fitted=short&&length<=42&&!silk;
   const rows=[],n=p.fit.studio?64:48;
   const row=(x,r,h,color=sleeve,light=1,type=4,crease=0)=>rows.push({x,r,h,color,light,type,crease});
   // A set-in sleeve. The cap rolls smoothly onto the deltoid. Folds
@@ -339,7 +355,8 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     // The contrast strip is knitted into the hem. A shallow channel
     // keeps it flush with the run of the sleeve, even on a bent arm.
     if(checks)row(finishAt+.04,end-.07,end-.41,cuff,.74);
-    row(finishAt+.14,end-.23,end-.57,sleeve,.59);
+    if(fitted)row(finishAt+.14,end-.09,end-.43,sleeve,.76);
+    else row(finishAt+.14,end-.23,end-.57,sleeve,.59);
     row(finishAt+.28,end+.07,end-.27,id==='sid'?'#fe3749':cuff,.86);
     row(finishAt+.64,end+.28,end-.06,id==='sid'?'#fe3749':cuff,1.027);
     if(id==='sid'){
@@ -371,6 +388,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
     row(length-.83,end+.17,end-.17,cuff,.74);
     row(length-.54,end+.25,end-.09,cuff,1);
   }
+  if(linen)for(const [i,turn] of linenHem.entries())rows[capStep.length+i].turn=turn;
   // Negative distance to the edge identifies the inside of the binding.
   const turnAt=rows.length+2;
   const bare=id==='kit'&&side===1?6:5;
@@ -581,9 +599,39 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           const lift=scale*(.081*tuck*(.16+gather)+.041*stretch+.052*fan);
           folds[0]=.68*folds[0]+.72*rest;
           folds[1]=.68*folds[1]+.72*(lift-rest);
+          if(fitted){
+            // The cloth eases into the narrower band on the bias.
+            // Lifting the shoulder pulls most of the slack back out.
+            const roll=.065*soft(x-finishAt+4.6+3.2*across,4.8);
+            folds[0]+=roll;
+            folds[1]-=.83*roll;
+          }
           shade*=1+.18*tuck*gather+.063*stretch+.09*fan;
         }
         folds[0]*=weight;folds[1]*=weight;
+      }
+      let X=x;
+      if(linen&&cloth&&x>1){
+        // Preserve the fit against the waistcoat. On the outside,
+        // a long hanging fold gives way to a shorter diagonal as
+        // the arm rises. Use the same cloth motion as the cap.
+        const outside=sn*side,open=ramp((outside+.22+.17*cs)/.415);
+        const {turn}=item,at=turn?turn[0]:x;
+        const free=ramp((at-1)/15)*ramp((35-at)/10);
+        const bias=at-21.8+9.6*cs-6.8*outside;
+        const gather=at-15.2-6.4*cs-6.2*outside;
+        const hang=pleat(bias,4.98)+.54*pleat(bias+10.47+4.8*outside,4.12);
+        const tuck=pleat(gather,4.64)+.61*pleat(gather-10.1-3.6*cs,4.7);
+        if(folds&&open){
+          const keep=1-open*(1-.46*free);
+          folds[0]=keep*folds[0]+.105*open*free*hang;
+          folds[1]=keep*folds[1]+.105*open*free*(tuck-hang);
+        }
+        const roll=turn?turn[1]-r-ridge:0;
+        const shadow=turn?turn[2]/light-1:0;
+        X+=open*(at-x);
+        ridge+=open*(roll+1.58*free+.18*soft(at-35.32,6.49));
+        shade*=1+(.73+.27*open)*shadow+.22*(.49+.51*open)*free*(.61*hang+.39*tuck);
       }
       // Carry the two long forearm masses across the twist. The thumb
       // side fills earlier, the thin ridge of the ulna runs to the cuff.
@@ -644,7 +692,6 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           -.21*drop*outer-.13*notch+.31*cap-.18*inner*peak);
         blush=sculpt*(.71*jointLine+.48*soft(x-81,9)*back+.33*heel-1.01*cord*tendon-.45*channel*sweep);
       }
-      let X=x;
       if(hooped&&x<length+11){
         const turn=ramp((x-17)/19)*(1-ramp((x-length)/11));
         X+=turn*(1.09*Math.cos(2*angle+.37*side)+.81*sn+.69*cs);
@@ -716,7 +763,9 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   geo.setAttribute('finish',new T.Float32BufferAttribute(uv,3));
   geo.setAttribute('position',at);geo.setIndex(faces);
   if(patterned)geo.setAttribute('uv',new T.Float32BufferAttribute(textile,2));
-  const mat=new T.MeshStandardMaterial({roughness:.69,metalness:0,vertexColors:true,map:patterned?p.print:null});
+  // Give solid knitted panels the same roughness as the printed jersey.
+  // Bare arms have their own response in sleeveMaterial.
+  const mat=new T.MeshStandardMaterial({roughness:fitted?.86:.69,metalness:0,vertexColors:true,map:patterned?p.print:null});
   const hinge=new T.Vector4(0,0,0,length);
   if(player)mat.defines.PLAYER_ARM=1;
   mat.onBeforeCompile=player?sleeveMaterial(finish,hinge,hooped):finish;
@@ -727,7 +776,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
   const sleeveBase=Array.from({length:n},(_,i)=>({
     ray:new T.Vector3(0,Math.cos(2*Math.PI*i/n),Math.sin(2*Math.PI*i/n)),
     edge:new T.Vector3(),drape:new T.Vector3(),deltoid:new T.Vector3(),
-    cut:0,ease:0,tension:0,crown:0
+    cut:0,band:0,ease:0,tension:0,crown:0
   }));
   const chest=upper.parent.geometry.attributes.position;
   if(armhole)for(const [i,section] of sleeveBase.entries()){
@@ -847,6 +896,7 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
           // As the inner edge settles, the underside of the binding
           // runs against the arm before its topstitch reaches the skin.
           if(section.ease<0)section.ease*=.46/(.46-section.ease);
+          if(fitted)section.ease=.33*section.ease+.38*fall;
         }
       }
       v.copy(ray).applyQuaternion(toHole);
@@ -940,6 +990,22 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
         deltoid.x-=.37*gather;
       }
     }
+    if(fitted){
+      // A doubled knit band resists the small folds in the loose fabric.
+      // Fit a plane through the evenly spaced rays of the opening to
+      // follow its changing tilt. Leave some give above the biceps.
+      let center=0,y=0,z=0;
+      for(const s of sleeveBase){
+        center+=s.cut;
+        y+=s.cut*s.ray.y;
+        z+=s.cut*s.ray.z;
+      }
+      for(const s of sleeveBase){
+        const plane=(center+2*(y*s.ray.y+z*s.ray.z))/n;
+        // Keep part of the 1.24-deep inside facing under the lip.
+        s.band=Math.max(-.78,.99+.58*(plane-s.cut));
+      }
+    }
     // Remove forearm pronation from the hinge. It belongs along
     // the radius and ulna, not in the inside of the elbow.
     full.setFromUnitVectors(unit,forward);
@@ -996,11 +1062,13 @@ export function armSurface(upper,fore,hand,p,side,finish,band=false){
         const crease=soft(x-length+9,3.61)-soft(x-length+14,4.71);
         pinch=-.037*tuck*flexion-.033*crease*lift;
       }
+      // Fold the binding back onto its original seam inside the sleeve.
+      const bind=j<=turnAt?1:j===turnAt+1?.64:0;
       const stop=x===139?at.count:(j+1)*n;
       for(let i=j*n;i<stop;i++){
         const restAt=i*6,axial=base[restAt],Y=base[restAt+1],Z=base[restAt+2],hem=base[restAt+3];
         const section=sleeveBase[i%n];
-        const X=axial+hem*section.cut;
+        const X=axial+hem*(section.cut+bind*section.band);
         let gain=1+(cloth?hem*section.ease/18:0);
         if(base[restAt+4]||base[restAt+5]){
           if(player){

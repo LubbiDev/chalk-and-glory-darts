@@ -1,14 +1,15 @@
 // Short lessons, full recall and board practice share the same referee.
 // No clock and no stars here. A clean answer opens the next layer.
-import {bedValue} from '../engine.mjs?v=165';
-import {castPortraitUrl} from './trev-portrait.mjs?v=165';
-import {lessons,lessonPair,explainPair,rimPairs} from '../game/rim-lessons.mjs?v=165';
-import {buildFrom,buildsFor,explainBuild} from '../game/treble-bridges.mjs?v=165';
-import {legalPairs} from '../game/route-book.mjs?v=165';
-import {rounds} from '../game/rim-rounds.mjs?v=165';
-import {finishStatus,recordRecall,sanitiseProgress} from '../game/finish-progress.mjs?v=165';
+import {bedValue} from '../engine.mjs?v=175';
+import {castPortraitUrl} from './trev-portrait.mjs?v=175';
+import {lessons,lessonPair,explainPair} from '../game/rim-lessons.mjs?v=175';
+import {buildFrom,buildsFor,explainBuild} from '../game/treble-bridges.mjs?v=175';
+import {legalPairs} from '../game/route-book.mjs?v=175';
+import {rounds} from '../game/rim-rounds.mjs?v=175';
+import {finishStatus,recordRecall,sanitiseProgress} from '../game/finish-progress.mjs?v=175';
+import {savedSpot,saveSpot} from '../game/practice-book.mjs?v=175';
 import {chart,openers,shape,title,topic,remembered,listFor,reviewFor,nextScore,startOf,comparePairs,
-  recallDeck,splitChoices,checkPair,diagnose,singleSlip} from '../game/finish-course.mjs?v=165';
+  recallDeck,leaveDeck,returnDeck,gradeVisit,leaveTip,revisit,splitChoices,checkPair,diagnose,singleSlip} from '../game/finish-course.mjs?v=175';
 
 const action=(id,label,attr='')=>`<button type="button" data-fc="${id}" ${attr}>${label}</button>`;
 const go=(id,label,attr='')=>action(id,label,'class="rb-go" '+attr);
@@ -28,9 +29,13 @@ const kinds=['easy','25','30','35','hard','bull'];
 const legend=['Quick wins','Rule of 25','Rule of 30','Rule of 35','Tricky five','95 on bull'];
 const leftPad=n=>String(n).padStart(2,'0');
 const states=(s,n,o)=>reviewFor(s,o).includes(n)?'due':remembered(s,n,o)?'done':'new';
+const tally=h=>h.filter(x=>x==='good').length;
 
 export function showCourse(session,context,{mark,chart:showChart,resume}){
   const {body,signal,replace,accept}=session,{mastery}=context;
+  const book=mastery?.data?.practiceBook;
+  const keepVisit=card=>saveSpot(book,card,()=>mastery.save());
+  let reminderTimer;
   let progress=sanitiseProgress(mastery?.data?.finishProgress),s=finishStatus(progress);
   let opener=null,n=nextScore(s,null)||60,at=0,quiz,bonus,unsaved=false;
   const mapScore=k=>startOf(k,opener);
@@ -39,10 +44,41 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
   const full=()=>done()===chart.length;
   const selected=()=>topic(n);
   function draw(html,codes=[],focus='',keep=false){
+    clearTimeout(reminderTimer);
     replace(`<div class="fc" data-pad-sequence data-track="${opener||'two'}">${html}${unsaved?'<p class="fc-warning" role="status">Progress is here for this session. Your browser couldn’t save it.</p>':''}</div>`,focus,keep);
     mark(body.querySelector('canvas'),context.board,codes.slice(-2));
   }
+  // A held tab can cross the due time. Update just the cue in place so
+  // changing the hour never moves a player's hand, cursor or pad focus.
+  function reminderCue(){
+    clearTimeout(reminderTimer);
+    const cue=body.querySelector('.fc-return span'),now=Date.now(),visit=savedSpot(book,now);
+    if(!cue||!visit)return;
+    const play=body.querySelector('[data-fc="cold"]');
+    play.textContent=visit.ready?'Play saved ›':'Play cold ›';
+    play.classList.toggle('rb-go',visit.ready);
+    play.setAttribute('aria-label',visit.ready?'Play saved visit without an example':'Play Spot the leave without an example');
+    if(visit.ready){
+      cue.textContent='Saved visit ready';
+      return;
+    }
+    const left=visit.due-now,unit=left>3600000?3600000:60000,count=Math.ceil(left/unit);
+    cue.textContent='Saved visit · Ready in '+count+(unit===60000?' min':' h');
+    reminderTimer=setTimeout(reminderCue,Math.max(1000,left-(count-1)*unit+1));
+  }
+  signal.addEventListener('abort',()=>clearTimeout(reminderTimer),{once:true});
+  document.addEventListener('visibilitychange',reminderCue,{signal});
+
+  // A hint or bad subtraction ends the cold attempt even if the player
+  // leaves mid-call. Later answers in these five never change that result.
+  function settleReturn(clean){
+    if(!quiz.returning||quiz.i!==0||quiz.returnNote)return;
+    const ok=keepVisit(clean?null:quiz.cards[0]);
+    quiz.returnNote=!ok?'Couldn’t update your saved visit.':clean?'Saved visit solved':'Try again in 24 h';
+  }
   function record(pair,assisted){
+    // Mixed starts are open from day one. Never give or take a track mark.
+    if(quiz?.spot)return settleReturn(false);
     progress=recordRecall(progress,n,pair,{opener,assisted});
     s=finishStatus(progress);
     if(mastery?.data){
@@ -59,7 +95,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     const text=opener?mapScore(k):k;
     return pick('tile',k,'<span>'+text+'</span>','class="fc-tile" data-kind="'+look+'" data-state="'+state+'" aria-label="'+text+', '+title(k)+', '+desc+'"');
   }
-  function map(focus=''){
+  function map(focus='',error=''){
     quiz=bonus=null;
     const due=queue().length,up=nextScore(s,opener),next=up||60;
     const t=topic(next),order=lessons.indexOf(t)+1;
@@ -75,7 +111,16 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       ${s.unlocked?openers.map(o=>pick('track',o,'+ '+o,pressed(opener===o))).join(''):action('unlock','Three darts · '+done()+'/44')}
     </nav>`;
     const top=`<div class="fc-top">${tabs}${action('chart','Chart ›')}</div>`;
+    const visit=savedSpot(book);
+    const spotEntry=opener?'':`<div class="fc-spot-entry">
+      <div${visit?' class="fc-return"':''}><small>Spot the leave</small>
+        ${visit?'<span role="status"></span>':'<span>After T20, T19 or T18</span>'}</div>
+      ${action('spot','Teach me ›')}${action('cold','Play cold ›','aria-label="Play Spot the leave without an example"')}
+      ${visit?action('spot-clear','Remove','aria-label="Remove saved visit"'):''}
+      ${error?'<p class="fc-warning" role="alert">'+error+'</p>':''}
+    </div>`;
     const intro=`<section class="fc-left">
+      ${visit?.ready?spotEntry:''}
       <div class="fc-hero">${kev(prize?'proud':'neutral')}<div><small>${prize?'Target reached':(opener?opener+' · ':'')+'Lesson '+leftPad(order)+' / '+lessons.length}</small>
       <h3>${headline}</h3>
       <div class="fc-metre" aria-hidden="true"><span style="width:${done()/44*100}%"></span></div>
@@ -84,6 +129,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       <div class="fc-main">${prize?(goNext?go('next-track','Add '+goNext+' ›','data-val="'+goNext+'"'):go('games','Play a bonus round ›')):go('start','Learn '+t.scores.map(mapScore).join(' · ')+' ›')}
         ${due?go('review','Review '+Math.min(5,due)+(due>5?' of '+due:'')+' ›'):''}</div>
       <div class="fc-tools">${action('mixed','Mix five')+action('all','Call all 44')+action('games','Bonus rounds')}</div>
+      ${visit?.ready?'':spotEntry}
       </section>`;
     const grid=`<section class="fc-map" aria-label="Choose any score">
       <div class="fc-row"><h4>${opener?'Add '+bedValue(opener)+' to the 44':'The Golden 44'}</h4><small>Pick a score</small></div>
@@ -91,7 +137,8 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       <div class="fc-key">${kinds.map((k,i)=>`<span data-kind="${k}"><i></i>${opener&&k==='bull'?'Bull finish':legend[i]}</span>`).join('')}</div>
       ${done()||due?'<div class="fc-key fc-note"><span>✓ Recalled</span><span>↻ Review</span></div>':''}
     </section>`;
-    draw(top+'<div class="fc-columns">'+intro+grid+'</div>',[],focus);
+    draw(top+'<div class="fc-columns">'+intro+grid+'</div>',[],focus,!!focus);
+    reminderCue();
   }
   function help(){
     const left=44-done();
@@ -100,7 +147,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       <p>You already know the last two darts once you know 66. Add 60, 57 or 54 to build a new finish.</p>
       <div class="fc-splits">${openers.map(o=>`<div><strong>${startOf(66,o)}</strong><span>− ${bedValue(o)} (${o})</span><b>= 66</b></div>`).join('')}</div>
       <p>Recall ${left} more ${left===1?'score':'scores'} without clues to open all three tracks. You can take it a group at a time or call all 44 now.</p>
-      <div class="fc-tools">${go('start','Next lesson ›')+action('all','Call all 44')}</div></div>`));
+      <div class="fc-tools">${go('start','Next lesson ›')+action('all','Call all 44')+action('spot','Spot the leave ›')}</div></div>`));
   }
   function gap(){
     draw(page('The gap',`<div class="fc-centre"><small>99 · Three darts</small><h3>Why is 99 missing?</h3>
@@ -135,6 +182,7 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
         ${b?'<em>Last two shown</em>':''}</div></div>
         <div class="fc-chain">${points(codes)}</div>
         ${more}${allStarts}
+        ${opener?'':pick('spot',n,'Spot '+n+' after a treble ›','class="fc-spot-study"')}
       </div>
       <section class="fc-reading"><p>${why} ${shortcut}</p>
         <div class="fc-sum"><small>${e.rule}${b?' · '+n+' left':''}</small>
@@ -146,6 +194,62 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     context.onStudy?.(n);
     if(opener)context.onStudy?.(value);
     draw(page('Lesson '+leftPad(order)+' / '+lessons.length,copy),pair,keep?'[data-fc="route"][aria-pressed="true"]':'',keep);
+  }
+  function guide(added=false){
+    quiz=bonus=null;
+    const pair=comparePairs(n)[at]||lessonPair(n);
+    const {rule,steps}=explainPair(n,pair,!at&&difficulty(n));
+    const family=at?'Your route':title(n)===rule?'Rim pattern':title(n);
+    const {start}=buildFrom(n,'T20');
+    const example=added?`<small>Three darts · T20 is in</small><h3>Back on ${n}</h3>
+      <div class="fc-equation"><b>${start}</b> − <b>60</b> = <b>${n}</b></div>
+      <p>Treble 20 scores 60. That leaves the same two darts, ${chain(pair)}.</p>
+      <p>Now try five visits. Subtract the first dart, then call both beds. Any legal finish counts.</p>
+      <div class="fc-tools">${action('pair','‹ See the pair')}${go('spot-start','Try five visits ›')}</div>`:
+      `<small>${family} · Two darts</small><h3>${rule}</h3>
+      <p>${steps[0]}</p><div class="fc-miss"><p>${steps[1]}</p></div>
+      <p>What if you started on ${start} and hit treble 20?</p>
+      ${go('add-treble','Put T20 in front ›')}`;
+    const content=`<section class="fc-game fc-guide">
+      <div class="fc-picture">
+        <div class="fc-diagram">${face(pair)}<div><small>${added?'Two left':'You need'}</small><strong>${n}</strong></div></div>
+        <div class="fc-chain">${points(added?['T20',...pair]:pair)}</div>
+      </div><div class="fc-choice">${example}</div>
+    </section>`;
+    context.onStudy?.(n);
+    if(added)context.onStudy?.(start);
+    draw(page('Spot the leave · Example',content),pair,'button.rb-go');
+  }
+  function spotRound(target,cold=false,retry=null,visit=null){
+    bonus=null;
+    const cards=visit?returnDeck(visit):leaveDeck(target,cold,Math.random,retry);
+    quiz={name:'Spot the leave',spot:target,cards,returning:!!visit,i:0,history:[],results:[],mistakes:[]};
+    nextCall();
+  }
+  function spotResult(changed=false){
+    const {history,results}=quiz;
+    const count=tally(history),leaves=results.filter(r=>r.unaidedLeave).length;
+    const {shot,tip}=quiz.plan??=revisit(results);
+    const again=shot.card.leave;
+    const held=savedSpot(book);
+    const note=quiz.reminderError||(!held?'Your 44 record stays the same.':
+      held.ready?'Your saved visit is ready on the map.':Date.now()-held.at<3600000?
+      'Saved '+held.leave+'. New treble in 24 h.':'Saved '+held.leave+' for a different treble.');
+    const reminder=book?action('spot-keep',held?'Remove saved visit':'Save '+again+' for tomorrow'):'';
+    const rows=results.map(({card,rightPair,rightLeave,clean,pair})=>{
+      const grade=clean?'Unaided':!rightLeave?'Check leave':!rightPair?'Check route':'With help';
+      return `<li data-grade="${clean?'good':rightPair&&rightLeave?'help':'bad'}"><b>${card.start} − ${card.opener} = ${card.leave}</b>
+        <span>${rightPair?'':'Try '}${chain(pair)}</span><em>${grade}</em></li>`;
+    }).join('');
+    draw(page(quiz.name,`<section class="fc-end fc-spot-end">
+      <h3>Without help</h3>
+      <div class="fc-row"><div><small>Right leaves</small>${stat(leaves,results.length)}</div>
+        <div><small>Full visits</small>${stat(count,results.length)}</div></div>
+      <ol>${rows}</ol>
+      <p role="status">${tip} ${note}</p>
+      <div class="fc-tools fc-spot-tools">${pick('tile',again,'Study '+again)}
+        ${context.onThrow?action('spot-throw','Throw '+shot.card.start):''}${reminder}${go('spot-again','Mix five ›')}</div>
+    </section>`),[],changed?'[data-fc="spot-keep"]':'button.rb-go',changed);
   }
   function playVisit(){
     const pair=comparePairs(n)[at]||lessonPair(n);
@@ -167,7 +271,6 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       <div class="fc-rounds">${cards}</div></div>`));
   }
   const lights=(count,index,history)=>`<div class="fc-dots" aria-hidden="true">${Array.from({length:count},(_,i)=>`<i data-on="${history[i]||((i===index)?'live':'')}"></i>`).join('')}</div>`;
-  const tally=h=>h.filter(x=>x==='good').length;
   function playBonus(){
     const {r,i,answer,history}=bonus,c=r.cards[i];
     if(!c)return result(r.title,history,true);
@@ -216,20 +319,23 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     nextCall();
   }
   function nextCall(){
-    if(quiz.i===quiz.cards.length)return result(quiz.name,quiz.history);
-    n=quiz.cards[quiz.i];
+    if(quiz.i===quiz.cards.length)return quiz.spot?spotResult():result(quiz.name,quiz.history);
+    const card=quiz.cards[quiz.i],first=quiz.spot?card.opener:opener;
+    n=quiz.spot?card.leave:card;
     at=0;
-    Object.assign(quiz,{answer:[],ring:'T',assisted:false,reply:null,split:!!opener,
+    Object.assign(quiz,{answer:[],ring:'T',assisted:false,reply:null,split:!!first,
+      first,start:startOf(n,first),leave:null,
       digits:'',choices:null,wrongLeave:'',help:false});
     call();
   }
   function sayLeave(value){
     if(!quiz.split||!Number.isInteger(value))return;
     quiz.split=false;
+    quiz.leave=value;
     if(value!==n){
       if(!quiz.assisted)record([],true);
       quiz.wrongLeave=String(value);quiz.assisted=true;
-      context.onStudy?.(mapScore(n));
+      context.onStudy?.(quiz.start);
     }
     call();
   }
@@ -237,9 +343,9 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     if(quiz.reply)return;
     if(!quiz.assisted)record([],true);
     quiz.assisted=true;
-    context.onStudy?.(mapScore(n));context.onStudy?.(n);
+    context.onStudy?.(quiz.start);context.onStudy?.(n);
     if(quiz.split){
-      quiz.choices=splitChoices(n,opener);
+      quiz.choices=splitChoices(n,quiz.first);
       quiz.digits='';
     }else{
       quiz.help=true;
@@ -255,28 +361,31 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       q.answer.push(code);q.ring='D';call('[data-fc="bed"][data-val="'+code.slice(1)+'"]');return;
     }
     q.answer.push(code);
-    const right=checkPair(n,q.answer);
+    const card=q.cards[q.i];
+    const grade=q.spot?gradeVisit(card,{leave:q.leave,pair:q.answer,choices:!!q.choices,help:q.help}):null;
+    const right=grade?grade.rightPair:checkPair(n,q.answer);
     // Keep a valid first dart in both the diagram and the explanation.
     // A correct T20 on 68 needs D4 even if the lesson started at T18.
     const rescue=right?null:legalPairs(n).find(([first])=>first===q.answer[0]);
     const pair=right?q.answer:rescue||lessonPair(n);
-    const clean=right&&!q.assisted,was=s.unlocked;
+    const clean=grade?grade.clean:right&&!q.assisted,was=s.unlocked;
     const text=right?(chain(q.answer)===chain(lessonPair(n))?'':'That works too. ')+
       q.answer.map(code=>bedValue(code)).join(' + ')+' = '+n+'.':
       diagnose(n,q.answer);
-    record(q.answer,q.assisted);
+    if(grade){q.results.push({card,...grade,pair});settleReturn(grade.clean);}
+    else record(q.answer,q.assisted);
     if(!was&&s.unlocked)q.unlocked=true;
-    q.history.push(clean?'good':right?'help':'bad');
+    q.history.push(clean?'good':right&&(!grade||grade.rightLeave)?'help':'bad');
     if(!clean)q.mistakes.push(n);
     q.reply={right,clean,pair,text,rescue:!!rescue};
-    context.onStudy?.(mapScore(n));context.onStudy?.(n);
+    context.onStudy?.(q.start);context.onStudy?.(n);
     call();
   }
   function splitPad(){
     const q=quiz;
-    if(q.choices)return `<p>${opener} scores ${bedValue(opener)}. Take that off ${mapScore(n)}.</p>
+    if(q.choices)return `<p>${q.first} scores ${bedValue(q.first)}. Take that off ${q.start}.</p>
       <div class="fc-picks">${q.choices.map(v=>pick('split',v,v)).join('')}</div>
-      <small>With help · Comes back for review</small>`;
+      <small>With help · ${q.spot?(q.i===0&&q.returnNote||'Practice only'):'Comes back for review'}</small>`;
     return `<div class="fc-entry"><output aria-live="polite" aria-label="Your leave">${q.digits||'–'}</output>
       ${action('backspace','⌫','aria-label="Delete last digit"')}</div>
       <div class="fc-keys fc-digits">${[1,2,3,4,5,6,7,8,9,0].map(k=>pick('digit',k,k)).join('')}</div>
@@ -296,32 +405,37 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
       </div>`;
   }
   function call(focus=''){
-    const q=quiz,value=mapScore(n),reply=q.reply;
+    const q=quiz,{start:value,first:opener,reply}=q;
     const prompt=q.split?'What’s left after '+opener+'?':q.answer.length?'Finish on a double or bull':'Call the first of two darts';
     const hint=!q.help?[]:q.answer.length===0?lessonPair(n):
       legalPairs(n).find(([first])=>first===q.answer[0])||[q.answer[0]];
-    const clue=q.help?(hint.length===2?'Try '+chain(hint)+'. Review later.':
+    const clue=q.help?(hint.length===2?'Try '+chain(hint)+(q.spot?'.':'. Review later.'):
       label(hint[0])+' leaves no double. Change first.') :'';
     const pins=reply?reply.pair:q.help?hint:q.answer;
     const overall=opener&&!q.split?`<em>${value} − ${bedValue(opener)} = ${n}</em>`:'';
-    const first=q.split?'':`<div class="fc-rack">${opener?'<b>'+opener+'</b>':''}
+    const wrongBed=q.spot&&reply&&!reply.right?' data-wrong="'+(reply.rescue?'last':'setup')+'"':'';
+    const first=q.split&&!q.spot?'':`<div class="fc-rack"${wrongBed}>${opener?'<b>'+opener+'</b>':''}
         <b>${label(q.answer[0]||'–')}</b><b>${label(q.answer[1]||'–')}</b></div>`;
+    const scoreLabel=q.spot?(q.split?'Started on':'After '+opener):opener&&!q.split?'Two left':'You need';
     const slate=`<div class="fc-story">
-       <div><small>${opener&&!q.split?'Two left':'You need'}</small><strong>${q.split?value:n}</strong>${overall}${first}</div>
+       <div><small>${scoreLabel}</small><strong>${q.split?value:n}</strong>${overall}${first}</div>
        ${q.split?kev('neutral'):face(pins)}
       </div>`;
     const dots=q.cards.length<=8?lights(q.cards.length,q.i,q.history):`<em>${tally(q.history)} recalled</em>`;
     const badMath=q.wrongLeave&&!q.help?`<p class="fc-correct">You called ${q.wrongLeave}. ${value} − ${bedValue(opener)} = ${n}.</p>`:'';
     let choices;
     if(reply){
-      const msg=reply.clean?'Game shot':reply.right?'In with help':reply.rescue?'Keep your first dart':'Try this route';
-      const detail=!reply.right||q.help?explainPair(n,reply.pair,difficulty(n)):null;
+      const keep=q.spot?'Keep '+label(reply.pair[0]):'Keep your first dart';
+      const msg=reply.clean?'Game shot':reply.right?(q.spot&&q.wrongLeave?'Right pair, wrong leave':'In with help'):reply.rescue?keep:'Try this route';
+      const tip=q.spot&&!reply.rescue?leaveTip(n,reply.pair):'';
+      const detail=tip||(!reply.right||q.help?explainPair(n,reply.pair,difficulty(n)).steps[q.spot?1:0]:'');
+      const mark=reply.clean?'Full visit · Without help':q.wrongLeave?'Leave corrected':q.assisted?'With help':'Check the pair';
       choices=`<div class="fc-why" role="status"><h3>${msg}</h3>
         <p>${reply.text}</p></div>
         <div class="fc-chain">${points(reply.pair)}</div>
-        ${detail?'<p>'+detail.steps[0]+'</p>':''}
-        ${opener?'<p class="fc-miss">'+singleSlip(n,opener).cue+'</p>':''}
-        <em>${reply.clean?'Recalled · '+done()+' / 44':'In your review list'}</em>
+        ${detail?'<p>'+detail+'</p>':''}
+        ${opener&&!q.spot?'<p class="fc-miss">'+singleSlip(n,opener).cue+'</p>':''}
+        <em>${q.spot?(q.i===0&&q.returnNote||mark):reply.clean?'Recalled · '+done()+' / 44':'In your review list'}</em>
         ${go('next',q.i+1===q.cards.length?'Your score ›':'Next call ›')}`;
     }else{
       choices=`<h4>${prompt}</h4>${badMath}
@@ -345,6 +459,31 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     if(id==='track'||id==='next-track')return switchTrack(val);
     if(id==='games')return games();
     if(id==='unlock')return help();
+    if(id==='spot'){
+      if(!val){n=86;at=0;}
+      return guide();
+    }
+    if(id==='add-treble'||id==='pair')return guide(id==='add-treble');
+    if(id==='spot-start')return spotRound(n);
+    if(id==='cold'){
+      const visit=savedSpot(book);
+      if(visit?.ready)return spotRound(visit.leave,true,null,visit);
+      return spotRound(queue()[0]||chart[Math.floor(Math.random()*chart.length)],true);
+    }
+    if(id==='spot-clear')return map('[data-fc="cold"]',keepVisit(null)?'':'Couldn’t remove your saved visit.');
+    if(id==='spot-keep'&&quiz?.plan){
+      const held=savedSpot(book);
+      quiz.reminderError=keepVisit(held?null:quiz.plan.shot.card)?'':
+        held?'Couldn’t remove your saved visit.':'Couldn’t save your visit.';
+      return spotResult(true);
+    }
+    if(id==='spot-again')return spotRound(quiz.plan.next,true,quiz.plan.retry);
+    if(id==='spot-throw'&&context.onThrow){
+      const {card,pair}=quiz.plan.shot;
+      accept(context.onThrow,{q:[card.start,3],route:[card.opener,...pair],visitStart:card.start,
+        back:()=>resume({round:quiz})});
+      return;
+    }
     if(id==='game'){
       const r=rounds[+val];
       if(!r||r.advanced&&!s.unlocked)return;
@@ -398,6 +537,10 @@ export function showCourse(session,context,{mark,chart:showChart,resume}){
     body.querySelector('[data-fc="'+id+'"]'+(digit?'[data-val="'+e.key+'"]':''))?.click();
   },{signal});
   const saved=context.course;
+  if(saved?.round?.plan){
+    quiz=saved.round;n=quiz.plan.shot.card.leave;
+    return spotResult();
+  }
   if(saved&&topic(saved.n)&&(!saved.opener||s.unlocked&&openers.includes(saved.opener))){
     opener=saved.opener;n=saved.n;at=saved.at;study();
   }else map();

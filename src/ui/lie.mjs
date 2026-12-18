@@ -1,9 +1,9 @@
-import {entryOptions,entryChoice,angleText,baseAngle,angles,elevation} from '../game/entry.mjs?v=165';
-import {delivery} from '../game/delivery.mjs?v=165';
-import {lineOfSight,positionName} from '../game/footwork.mjs?v=165';
-import {markerLessons,markerView,markChoice} from '../game/markers.mjs?v=165';
-import {lieRows,lieSummary,viewOf,contactText} from '../game/lie.mjs?v=165';
-import {lieCamera} from '../render/lie-camera.mjs?v=165';
+import {entryOptions,entryChoice,angleText,baseAngle,angles,elevation} from '../game/entry.mjs?v=175';
+import {delivery} from '../game/delivery.mjs?v=175';
+import {lineOfSight,positionName} from '../game/footwork.mjs?v=175';
+import {markerLessons,markerView,markChoice} from '../game/markers.mjs?v=175';
+import {lieRows,lieSummary,viewOf,contactText} from '../game/lie.mjs?v=175';
+import {lieCamera} from '../render/lie-camera.mjs?v=175';
 
 const button=(code,content,props='')=>`<button type="button" data-lie="${code}" ${props}>${content}</button>`;
 const pick=(key,content,on)=>button(key,content,'aria-pressed="'+on+'"');

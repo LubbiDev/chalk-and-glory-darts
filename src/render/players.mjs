@@ -1,36 +1,36 @@
 // A joint is one draw, including jewellery, tailoring and hair. Each
 // performer has a single skeleton for the entrance and the live side view.
 // +X is down the throwing lane, +Y up, +Z the throwing shoulder.
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
 
-import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=165';
-import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=165';
-import { throwCycle } from '../game/throw-cycle.mjs?v=165';
-import { bedToXY } from '../engine.mjs?v=165';
-import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=165';
-import { reviewClock, REVERSE_TO_MICK } from '../game/film.mjs?v=165';
-import { houseLights } from '../game/houses.mjs?v=165';
-import { actionFor,rivalLaunch } from '../game/actions.mjs?v=165';
-import { respect,turnToMick } from './respect.mjs?v=165';
-import { reaction } from './reactions.mjs?v=165';
-import { exchangeEnds,changeLens } from './changeover.mjs?v=165';
-import { introduction,entranceGrip } from './entrances.mjs?v=165';
-import { walkOn } from './walk-on.mjs?v=165';
-import { stageKit } from './props.mjs?v=165';
-import { matchDart,visitDart } from './kit.mjs?v=165';
-import { runway } from './runway.mjs?v=165';
-import { decider,filmAngle } from './decider.mjs?v=165';
-import { reflectedBaize } from './baize.mjs?v=165';
-import { beam } from './atmosphere.mjs?v=165';
-import { modelFace } from './face.mjs?v=165';
-import { posture } from './posture.mjs?v=165';
-import { fitFor } from './fit.mjs?v=165';
-import { tailored,printShirt } from './jersey.mjs?v=165';
-import { armSurface } from './limbs.mjs?v=165';
-import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=165';
-import { attachKeepsake, palmAt } from './keepsakes.mjs?v=165';
-import { shirtFinish,tailoringFinish } from './textiles.mjs?v=165';
-import { groom,hairFinish } from './groom.mjs?v=165';
+import { delivery,exchange,releasePlan,relaxWrist } from './stroke.mjs?v=175';
+import { stanceFor,preparation,liftArcFor } from '../game/gestures.mjs?v=175';
+import { throwCycle } from '../game/throw-cycle.mjs?v=175';
+import { bedToXY } from '../engine.mjs?v=175';
+import { boardFace,bullHeight,boardUnit } from './lane-flight.mjs?v=175';
+import { reviewClock, REVERSE_TO_MICK } from '../game/film.mjs?v=175';
+import { houseLights } from '../game/houses.mjs?v=175';
+import { actionFor,rivalLaunch } from '../game/actions.mjs?v=175';
+import { respect,turnToMick } from './respect.mjs?v=175';
+import { reaction } from './reactions.mjs?v=175';
+import { exchangeEnds,changeLens } from './changeover.mjs?v=175';
+import { introduction,entranceGrip } from './entrances.mjs?v=175';
+import { walkOn } from './walk-on.mjs?v=175';
+import { stageKit } from './props.mjs?v=175';
+import { matchDart,visitDart } from './kit.mjs?v=175';
+import { runway } from './runway.mjs?v=175';
+import { decider,filmAngle } from './decider.mjs?v=175';
+import { reflectedBaize } from './baize.mjs?v=175';
+import { beam } from './atmosphere.mjs?v=175';
+import { modelFace } from './face.mjs?v=175';
+import { posture } from './posture.mjs?v=175';
+import { fitFor } from './fit.mjs?v=175';
+import { tailored,printShirt } from './jersey.mjs?v=175';
+import { armSurface } from './limbs.mjs?v=175';
+import { fingers,seat,pitch,steel,releaseHand } from './hand.mjs?v=175';
+import { attachKeepsake, palmAt } from './keepsakes.mjs?v=175';
+import { shirtFinish,tailoringFinish } from './textiles.mjs?v=175';
+import { groom,hairFinish } from './groom.mjs?v=175';
 
 const pi=Math.PI,rad=pi/180,gold='#ffb733',cream='#fff1d3',black='#160f20',ink='#131927';
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -1204,7 +1204,14 @@ function actorRig(scene,palette,flight,id,name,visit){
         spine.rotation.x+=flick;
         upper.position.y=6*pull-5*follow;
       }
-      if(p.id==='vito'&&showboat)head.rotation.y-=1.33*showboat;
+      if(id==='vito'&&showboat){
+        // Vito turns across his body towards camera two. Leave the
+        // throwing arm on line and give way to a checkout reaction.
+        const turn=showboat*(1-turnAway);
+        head.rotation.y+=.84*turn;
+        head.rotation.z-=.071*turn;
+        head.rotation.x+=.057*turn;
+      }
       if(p.id==='len')head.rotation.z+=(.16-.128*posture)*follow;
       // Counter the shoulders in the neck, never in the throwing chain.
       const roll=.12*spine.rotation.x-.046*cant*posture;
@@ -1228,10 +1235,11 @@ function actorRig(scene,palette,flight,id,name,visit){
     }
     if(ritual)prepareGrip(lead,ritual,clock,held);
     airborne.visible=!!outgoing&&!reduced;
-    exchange(lead,free,rack,{type,carrier:id,height:spares+(type==='kick'?7*pull:0),count,willTake:held,wave,reset,watch,waiting,finish,build:p.width,hip:p.fit.seat,clearance,offerHeight:ritual?.offer,
+    const raised=id==='dot'&&!reduced&&reset>0;
+    exchange(lead,free,rack,{type,carrier:id,raised,height:spares+(type==='kick'?7*pull:0),count,willTake:held,wave,reset,watch,waiting,finish,build:p.width,hip:p.fit.seat,clearance,offerHeight:ritual?.offer,
       liftArc:ritual&&held&&reset?liftArcFor(id,high):null});
     const curl=Math.min(1,(style.set-6)/17+.18*draw+(type==='push'?-.32:type==='check'?.22:0));
-    releaseHand(lead,clock,reset,curl,held,ritual,id==='riff');
+    releaseHand(lead,clock,reset,curl,held,ritual,id==='riff',raised);
     const footing=balance.throwWeight(wave,draw,wide,finish,save);
     if(airborne.visible){
       trajectory(outgoing).pose(airborne,outgoing.age);
@@ -1250,7 +1258,13 @@ function actorRig(scene,palette,flight,id,name,visit){
     if(inhale)aim.y-=14*inhale;
     if(aside)aim.lerp(v(572,320-p.fit.floor,-247*frame.scale.z),aside);
     if(look&&readScore)aim.lerp(v(572,320-p.fit.floor,247),look);
-    eyeLine(aim,(1-watch)*(1-showboat)*(active?1:.97)*(1-turnAway),active);
+    if(id==='vito'&&showboat){
+      // The eyes lead both ways. Camera two sits below his board
+      // sight, across the lane from the throwing shoulder.
+      const glance=showboat/.8;
+      aim.lerp(v(815,-70,-600*frame.scale.z),waiting>.37?glance*glance:glance*(2-glance));
+    }
+    eyeLine(aim,(1-watch)*(active?1:.97)*(1-turnAway),active);
     if(look&&checkGrip){
       const glance=stance.eyes==='hand'?free.hand:dart;
       eyeLine(glance.localToWorld(v(0,0,0)),look*.87);

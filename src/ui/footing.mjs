@@ -1,5 +1,5 @@
-import {drawLie,inLieWindow} from './optic.mjs?v=165';
-import {positionName,lineOfSight,fixedInBoard} from '../game/footwork.mjs?v=165';
+import {drawLie,inLieWindow} from './optic.mjs?v=175';
+import {positionName,lineOfSight,fixedInBoard} from '../game/footwork.mjs?v=175';
 
 // Start each new set of darts on the player's saved mark. Temporary
 // steps belong to these darts even if a challenge object is reused.

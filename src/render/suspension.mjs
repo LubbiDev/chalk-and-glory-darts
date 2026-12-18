@@ -1,7 +1,7 @@
 // The clasp is in the coordinate frame of the closed hand. Only the
 // short bow above the swivel is rigid. The dial hangs from that swivel
 // and the two ends of the chain attach to the case.
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
 const {min,max,cos,sin,PI}=Math;
 const clamp=(a,b=0,c=1)=>max(b,min(c,a));
 const ease=t=>{t=clamp(t);return t*t*(3-2*t);};

@@ -1,7 +1,7 @@
 // A tag is a player's choice or an existing throw review. Nothing here
 // infers a physical fault, grades a film or adjusts the throw.
-import {isCheckoutable3Dart} from '../engine.mjs?v=165';
-import {validBed} from './drill-session.mjs?v=165';
+import {isCheckoutable3Dart} from '../engine.mjs?v=175';
+import {validBed} from './drill-session.mjs?v=175';
 
 // A library game owns its length. Otherwise repeat a bed or use Pick a
 // finish for two visits of up to three darts. An empty bed invites a choice.

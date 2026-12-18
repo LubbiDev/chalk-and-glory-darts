@@ -8,7 +8,7 @@ import {
   isProEvOptimalOpener,
   getProEvMasterclassDeck,
   SHORTCUT_EFFICIENCY_PCT,
-} from './pro-routes.mjs?v=165';
+} from './pro-routes.mjs?v=175';
 
 export const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export const SECTOR_INDEX = Object.fromEntries(SECTORS.map((s, i) => [s, i]));
@@ -3860,7 +3860,7 @@ export function matchMaximumOn(m,ch){
 }
 
 export function matchTask(score, darts, opened, automatic = false) {
-  if (!opened) return 'Open with any double or bull. Earlier singles score zero.';
+  if (!opened) return 'Any double or the centre bull opens. Earlier darts score zero.';
   if (score===50) return darts===1 ? 'One dart. The bull wins.' : 'Bull wins it. Or set up a double.';
   if (isCheckoutable1Dart(score)) return 'Hit the double worth exactly the score left.';
   if (darts>=2 && isCheckoutable2Dart(score)) return `${darts} darts left. Set up a double or bull, then finish.`;

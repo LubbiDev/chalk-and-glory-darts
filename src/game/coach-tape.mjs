@@ -1,7 +1,7 @@
 // Relative time only, measured from the start of this draw. Pausing between
 // two recorded samples shows the latest actual reading, never an invented
 // sweep or a hand movement inferred from a score.
-import {rateRoutine} from './throw-coach.mjs?v=165';
+import {rateRoutine} from './throw-coach.mjs?v=175';
 const finite=Number.isFinite;
 const clamp=(x,hi)=>Math.min(hi,Math.max(0,x));
 

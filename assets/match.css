@@ -111,6 +111,10 @@ body.match-desk #tv-score .tv-centre i{
   font:700 clamp(17px,min(7.1cqi,3.1vh),29px)/1.45 var(--club-face);text-align:center;letter-spacing:.05em;
 }
 body.match-desk #tv-score .tv-centre i.hit{background:var(--gold);color:#0b1713}
+body[data-cast] #tv-score .tv-centre i.hit:has(s){color:#ccdad6;background:#28383a}
+#tv-score .tv-centre i.hit s,#visit-dart-pills .vdp-chip s{
+  text-decoration:line-through #ff997c 2px;text-decoration-skip-ink:none
+}
 body.match-desk #tv-score .tv-centre i:not(.hit):after{left:8%;width:84%}
 body.match-desk .hud-top .prompt-main{
   padding:.3em 5% .55em;margin:0;width:100%;gap:.55em;flex-wrap:wrap;

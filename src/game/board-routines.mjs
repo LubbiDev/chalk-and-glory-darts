@@ -1,8 +1,8 @@
 // The player chooses what to compare. No observation is inferred from a
 // clip, and no game score is used to judge a real movement.
-import {isCheckoutable3Dart} from '../engine.mjs?v=165';
-import {validBed} from './drill-session.mjs?v=165';
-import {coachRoutine} from './coach-routines.mjs?v=165';
+import {isCheckoutable3Dart} from '../engine.mjs?v=175';
+import {validBed} from './drill-session.mjs?v=175';
+import {coachRoutine} from './coach-routines.mjs?v=175';
 
 export const boardFocus=Object.freeze([
   ['head','My head shifts'],['elbow','My elbow moves'],['rhythm','My rhythm varies'],

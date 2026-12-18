@@ -1,69 +1,70 @@
-import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint,festivalHint,startFestival,addHit,nextSide,visitPoints} from './game/festival.mjs?v=165';
-import {fourthRing,summerTask,cricketCall} from './ui/festival.mjs?v=165';
-import { openHold } from './ui/hold.mjs?v=165';
-import { openFilmRoom } from './ui/film-room.mjs?v=165';
-import { openHomeSpot } from './ui/home-spot.mjs?v=165';
-import {createPadControls} from './ui/gamepad.mjs?v=165';
-import {createInputDesk} from './ui/input-desk.mjs?v=165';
-import {padTarget,selectPadTarget} from './game/pad-input.mjs?v=165';
-import {phoneHint,phonePair} from './ui/view-tip.mjs?v=165';
-import { openStance } from './ui/stance.mjs?v=165';
-import { openGear } from './ui/gear.mjs?v=165';
-import { createLounge, friendly } from './ui/roster.mjs?v=165';
-import { friendlyRules } from './ui/events.mjs?v=165';
-import { createTour } from './ui/season.mjs?v=165';
-import { partnerDouble, tourResult } from './ui/bulletin.mjs?v=165';
-import { matchRoutine } from './game/match-routine.mjs?v=165';
-import { noteForm,workedLeg } from './game/form-book.mjs?v=165';
-import { legNumbers,pubRow,matchNumbers } from './game/scorecard.mjs?v=165';
-import { recordTourLeg,tourBot,tourState,eventFor,nextMember,tourCalls } from './game/season.mjs?v=165';
-import {openLie} from './ui/lie.mjs?v=165';
-import {entrySample} from './game/entry.mjs?v=165';
-import {SIDE_SLOPE,approachCamera,projectedLane,readLie,lineOfSight,positionName,soundCover,coverAvailable} from './game/footwork.mjs?v=165';
-import {footing} from './ui/footing.mjs?v=165';
-import {createVisitDesk,visitSubtraction} from './ui/visit.mjs?v=165';
-import {carryLine,rememberLine,routineNote,publicThrowScore} from './game/routine.mjs?v=165';
-import { houseFor } from './game/houses.mjs?v=165';
-import { createCabinet } from './ui/trophies.mjs?v=165';
-import { createBanter } from './ui/banter.mjs?v=165';
-import { refreshSpeakers } from './ui/speaker.mjs?v=165';
-import { createMatchroom, drawOrderSlates } from './ui/matchroom.mjs?v=165';
-import { openingPhase, cueClock, timedPeriod, pressMotion, lineLesson, rememberGaugeFrame, lastGaugeFrame, releaseFrame, drawSpan, padGeometry, releaseCorrection, delivery, groupForDelivery, sweepAt, inReleaseWindow, throwReport, drawCrossing, returnStroke, strokeReport, inputTime, heldLine, keyTrim, aimWaveAt } from './game/delivery.mjs?v=165';
-import { onTour, scoringVisit, scoreAssist, scoreNote, renderScoreCall, createEntryGuide, finishChoice, acceptsEntry, scorePrompt, callInstructions } from './ui/scorer.mjs?v=165';
-import { createCommentary } from './ui/commentary.mjs?v=165';
-import { compareFinish } from './game/film.mjs?v=165';
-import { matchAdvice,perfectLeg,markRivalOpening,rivalNine,checkoutStake } from './game/commentary.mjs?v=165';
-import { clinicAdvice, executionReport, recordFlight, retainedDart, wireReview } from './game/review.mjs?v=165';
-import { tempoSample } from './game/tempo.mjs?v=165';
-import { rangeThrow, samplePath, practiceFeedback } from './game/range.mjs?v=165';
-import { addPhysicalLeg } from './game/physical.mjs?v=165';
-import { createChecks } from './ui/transfer.mjs?v=165';
-import { visitSlates } from './ui/group.mjs?v=165';
-import { rooms as practiceRooms } from './ui/venues.mjs?v=165';
-import { createRange } from './ui/range.mjs?v=165';
-import { createReview } from './ui/review.mjs?v=165';
-import { createStage, tempo } from './ui/stage.mjs?v=165';
-import { createSight, createThrowRail, shotReadout, throwCue, throwGuide, releaseLabel } from './ui/sight.mjs?v=165';
-import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket,createBoardLayout,placeSplit} from './ui/cabinet.mjs?v=165';
-import {resultLens,trebleLens,frameTrebles} from './render/result-lens.mjs?v=165';
-import { createLandingLens } from './render/landing-lens.mjs?v=165';
-import { createOptic, createTouchLens } from './ui/optic.mjs?v=165';
-import { fixture, champions, rememberLeg, rivalById, callback } from './game/circuit.mjs?v=165';
-import { rivalCount, performer, dressVisit, signCard, scalps, resultPose, titleOnThisBoard } from './game/exhibition.mjs?v=165';
-import {budget,pixels} from './render/quality.mjs?v=165';
-import {createInterval} from './ui/interval.mjs?v=165';
-import {scorecards,roomFor,trophyRoom,replyStream,replyModel,newSeed} from './game/interval.mjs?v=165';
-import {openForm} from './ui/form-book.mjs?v=165';
-import {createLocker} from './ui/locker.mjs?v=165';
-import { createCollection, collectionLink } from './ui/collection.mjs?v=165';
-import { createPause, confirmAction, canSkip, controls, throwTip } from './ui/pause.mjs?v=165';
-import { portraitAttrs } from './ui/portraits.mjs?v=165';
-import { createClub, updateBroadcast, presentResult, finishLine, recallCard, answerRecall, illustrateBoardRules, stations, throwPrompt, routeReview } from './ui/club.mjs?v=165';
+import {QUAD_IN,QUAD_OUT,festivalBed,festivalPoint,festivalHint,startFestival,addHit,nextSide,visitPoints} from './game/festival.mjs?v=175';
+import {fourthRing,summerTask,cricketCall} from './ui/festival.mjs?v=175';
+import { openHold } from './ui/hold.mjs?v=175';
+import { openFilmRoom } from './ui/film-room.mjs?v=175';
+import { openHomeSpot } from './ui/home-spot.mjs?v=175';
+import {createPadControls} from './ui/gamepad.mjs?v=175';
+import {createInputDesk} from './ui/input-desk.mjs?v=175';
+import {padTarget,selectPadTarget} from './game/pad-input.mjs?v=175';
+import {phoneHint,phonePair} from './ui/view-tip.mjs?v=175';
+import { openStance } from './ui/stance.mjs?v=175';
+import { openGear } from './ui/gear.mjs?v=175';
+import { createLounge, friendly } from './ui/roster.mjs?v=175';
+import { friendlyRules } from './ui/events.mjs?v=175';
+import { createTour } from './ui/season.mjs?v=175';
+import { partnerDouble, tourResult } from './ui/bulletin.mjs?v=175';
+import { matchRoutine } from './game/match-routine.mjs?v=175';
+import { noteForm,workedLeg } from './game/form-book.mjs?v=175';
+import { legNumbers,pubRow,matchNumbers } from './game/scorecard.mjs?v=175';
+import { recordTourLeg,tourBot,tourState,eventFor,nextMember,tourCalls } from './game/season.mjs?v=175';
+import {openLie} from './ui/lie.mjs?v=175';
+import {entrySample} from './game/entry.mjs?v=175';
+import {SIDE_SLOPE,approachCamera,projectedLane,readLie,lineOfSight,positionName,soundCover,coverAvailable} from './game/footwork.mjs?v=175';
+import {footing} from './ui/footing.mjs?v=175';
+import {createVisitDesk,visitSubtraction} from './ui/visit.mjs?v=175';
+import {carryLine,rememberLine,routineNote,publicThrowScore,keepsCheckout,permittedOpener,
+  openingLesson,openingSumCue,openingReceipt} from './game/routine.mjs?v=175';
+import { houseFor } from './game/houses.mjs?v=175';
+import { createCabinet } from './ui/trophies.mjs?v=175';
+import { createBanter } from './ui/banter.mjs?v=175';
+import { refreshSpeakers } from './ui/speaker.mjs?v=175';
+import { createMatchroom, drawOrderSlates } from './ui/matchroom.mjs?v=175';
+import { openingPhase, cueClock, timedPeriod, pressMotion, lineLesson, rememberGaugeFrame, lastGaugeFrame, releaseFrame, drawSpan, padGeometry, releaseCorrection, delivery, groupForDelivery, sweepAt, inReleaseWindow, throwReport, drawCrossing, returnStroke, strokeReport, inputTime, heldLine, keyTrim, aimWaveAt } from './game/delivery.mjs?v=175';
+import { onTour, scoringVisit, scoreAssist, scoreNote, renderScoreCall, createEntryGuide, finishChoice, acceptsEntry, scorePrompt, callInstructions } from './ui/scorer.mjs?v=175';
+import { createCommentary } from './ui/commentary.mjs?v=175';
+import { compareFinish } from './game/film.mjs?v=175';
+import { matchAdvice,perfectLeg,markRivalOpening,rivalNine,checkoutStake } from './game/commentary.mjs?v=175';
+import { clinicAdvice, executionReport, recordFlight, retainedDart, wireReview } from './game/review.mjs?v=175';
+import { tempoSample } from './game/tempo.mjs?v=175';
+import { rangeThrow, samplePath, practiceFeedback } from './game/range.mjs?v=175';
+import { addPhysicalLeg } from './game/physical.mjs?v=175';
+import { createChecks } from './ui/transfer.mjs?v=175';
+import { visitSlates } from './ui/group.mjs?v=175';
+import { rooms as practiceRooms } from './ui/venues.mjs?v=175';
+import { createRange } from './ui/range.mjs?v=175';
+import { createReview } from './ui/review.mjs?v=175';
+import { createStage, tempo } from './ui/stage.mjs?v=175';
+import { createSight, createThrowRail, shotReadout, throwCue, throwGuide, releaseLabel } from './ui/sight.mjs?v=175';
+import {resultFrame,fitCabinet,placeHand,laneFrame,applyFrame,fitPocket,createBoardLayout,placeSplit} from './ui/cabinet.mjs?v=175';
+import {resultLens,trebleLens,frameTrebles} from './render/result-lens.mjs?v=175';
+import { createLandingLens } from './render/landing-lens.mjs?v=175';
+import { createOptic, createTouchLens } from './ui/optic.mjs?v=175';
+import { fixture, champions, rememberLeg, rivalById, callback } from './game/circuit.mjs?v=175';
+import { rivalCount, performer, dressVisit, signCard, scalps, resultPose, titleOnThisBoard } from './game/exhibition.mjs?v=175';
+import {budget,pixels} from './render/quality.mjs?v=175';
+import {createInterval} from './ui/interval.mjs?v=175';
+import {scorecards,roomFor,trophyRoom,replyStream,replyModel,newSeed} from './game/interval.mjs?v=175';
+import {openForm} from './ui/form-book.mjs?v=175';
+import {createLocker} from './ui/locker.mjs?v=175';
+import { createCollection, collectionLink } from './ui/collection.mjs?v=175';
+import { createPause, confirmAction, canSkip, controls, throwTip } from './ui/pause.mjs?v=175';
+import { portraitAttrs } from './ui/portraits.mjs?v=175';
+import { createClub, updateBroadcast, presentResult, finishLine, recallCard, answerRecall, illustrateBoardRules, stations, throwPrompt, routeReview, dartLabel } from './ui/club.mjs?v=175';
 let matchroom, club, trophies, tour, players, lab, controller, inputDesk;
 const boardLayout=createBoardLayout(playerKey('throw_screen'),onResize);
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion = {get matches(){return motionPreference.matches || !!mastery.data.stillCamera;}};
-import * as THREE from '../vendor/three/three.module.min.mjs?v=165';
+import * as THREE from '../vendor/three/three.module.min.mjs?v=175';
 import {
   createSeededRng, SECTORS, SECTOR_INDEX,
   R_INNER_BULL, R_OUTER_BULL, R_TREBLE_IN, R_TREBLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT, R_NUM_RING, R_BOARD_EDGE,
@@ -104,67 +105,67 @@ import {
   PLACEMENT_RUNG_ORDER, MATCH_CIRCUIT_UNLOCKS, getStageUnlockReward,
   createAdaptivePlacementState, stepAdaptivePlacement, finalizeAdaptivePlacement,
   TREV_3BEAT_CLINIC_STEPS, grade3BeatClinicThrow,
-} from './engine.mjs?v=165';
-import { academyScout, scoutSamples } from './game/scouts.mjs?v=165';
-import { noteCall, noteLeg, legPractice } from './game/academy.mjs?v=165';
-import {rivalLaunch} from './game/actions.mjs?v=165';
-import {visitPace} from './game/visit-pace.mjs?v=165';
-import { rivalNotes } from './game/rivalry.mjs?v=165';
-import { pressureResult, nextPressureOptions } from './game/pressure.mjs?v=165';
-import { freshReply, walkUpLine, switchLine } from './game/exhibition.mjs?v=165';
-import { playerCamera } from './render/players.mjs?v=165';
-import { firstGrip } from './render/grip.mjs?v=165';
-import { boardTip, boardResult, locationAnswer, boardTrial, trialPicker } from './game/lessons.mjs?v=165';
-import { rehearseThrow } from './ui/rehearsal.mjs?v=165';
-import { examples, mountExample } from './ui/academy-entry.mjs?v=165';
-import { createLessonGuide, guideFor, matchLesson } from './ui/lesson-guide.mjs?v=165';
-import { createAcademy } from './ui/academy.mjs?v=165';
-import { BOT_PROFILES, BOT_IDS, rivalForm, simulateBot501Visit, simulateBotMatchVisit, updateBotFlow } from './bots.mjs?v=165';
+} from './engine.mjs?v=175';
+import { academyScout, scoutSamples } from './game/scouts.mjs?v=175';
+import { noteCall, noteLeg, legPractice } from './game/academy.mjs?v=175';
+import {rivalLaunch} from './game/actions.mjs?v=175';
+import {visitPace} from './game/visit-pace.mjs?v=175';
+import { rivalNotes } from './game/rivalry.mjs?v=175';
+import { pressureResult, nextPressureOptions } from './game/pressure.mjs?v=175';
+import { freshReply, walkUpLine, switchLine } from './game/exhibition.mjs?v=175';
+import { playerCamera } from './render/players.mjs?v=175';
+import { firstGrip } from './render/grip.mjs?v=175';
+import { boardTip, boardResult, locationAnswer, boardTrial, trialPicker } from './game/lessons.mjs?v=175';
+import { rehearseThrow } from './ui/rehearsal.mjs?v=175';
+import { examples, mountExample } from './ui/academy-entry.mjs?v=175';
+import { createLessonGuide, guideFor, matchLesson } from './ui/lesson-guide.mjs?v=175';
+import { createAcademy } from './ui/academy.mjs?v=175';
+import { BOT_PROFILES, BOT_IDS, rivalForm, simulateBot501Visit, simulateBotMatchVisit, updateBotFlow } from './bots.mjs?v=175';
 import {
   STAGES, LEVEL_FLOW_ORDER, CAREER_CHALKER_SHIFTS, CAREER_CHALKER_IDS, STORAGE_KEY, playerKey, PRACTICE_PIPS_NEEDED, LEVEL_TRIAL_TARGETS,
   DIFFICULTY_PROFILES, DIFFICULTY_ORDER, DART_SETS, PUB_RANKS, STAGE_FLOW_ORDER, STAGE_BRIEFS, STAGE_BRIEFING_CARDS,
   EXTRA_CHALLENGES, getDartSetSpec as _getDartSetSpec,
-} from './game/config.mjs?v=165';
-import { MasteryEngine, mastery, bindMasteryHooks, getPubPaceGrade } from './game/mastery.mjs?v=165';
-import { PubAudio, audio, JUKEBOX_TRACKS, GOLDEN_44_RE, formatRichPubText } from './audio/mix.mjs?v=165';
-import { trevClips } from './audio/voices.mjs?v=165';
-import { TREV_IMG_URI } from './ui/trev-portrait.mjs?v=165';
-import { TREV_DECKS, FAMILY_CAST, TREV_PINT_LINE, TREV_SUB_TRICK_LINE, CoachTrev, trev, bindCastDeps } from './ui/cast.mjs?v=165';
-import { openRealOcheCompanion, closeRealOcheCompanion, isRealOcheOpen, scorerSuggestion } from './ui/real-oche.mjs?v=165';
-import { openDailyScorecard, closeDailyScorecard, isDailyScorecardOpen } from './ui/daily.mjs?v=165';
-import { markerMethod, recordMarkerCall, openChalkerSetupModal, openChalkerReportModal, closeChalkerModal, isChalkerModalOpen } from './ui/chalker.mjs?v=165';
-import { createChalkPadController } from './ui/chalkpad.mjs?v=165';
-import { openTrebleTable } from './ui/treble-table.mjs?v=165';
-import { groupedTreble, trebleStep, trialTrebles, correction as trebleCorrection } from './game/treble-table.mjs?v=165';
-import { openWireCall } from './ui/wire-call.mjs?v=165';
-import { openPlayMiss } from './ui/play-miss.mjs?v=165';
-import { openChalkDuel } from './ui/chalk-duel.mjs?v=165';
-import { explainRoute } from './game/route-book.mjs?v=165';
-import { markRound, nextTreble, trebleResult } from './game/practice-book.mjs?v=165';
-import { openGolden44WallChart, openGolden44ExamReport, closeGolden44Modal, isGolden44ModalOpen, getGolden44Summary } from './ui/golden44.mjs?v=165';
-import { openFillSlateModal, openCoasterFlashModal, openStageStampsHubModal, closePubModeModal, isPubModeModalOpen, handlePubModeKeydown } from './ui/pub-modes.mjs?v=165';
+} from './game/config.mjs?v=175';
+import { MasteryEngine, mastery, bindMasteryHooks, getPubPaceGrade } from './game/mastery.mjs?v=175';
+import { PubAudio, audio, JUKEBOX_TRACKS, GOLDEN_44_RE, formatRichPubText } from './audio/mix.mjs?v=175';
+import { trevClips } from './audio/voices.mjs?v=175';
+import { TREV_IMG_URI } from './ui/trev-portrait.mjs?v=175';
+import { TREV_DECKS, FAMILY_CAST, TREV_PINT_LINE, TREV_SUB_TRICK_LINE, CoachTrev, trev, bindCastDeps } from './ui/cast.mjs?v=175';
+import { openRealOcheCompanion, closeRealOcheCompanion, isRealOcheOpen, scorerSuggestion } from './ui/real-oche.mjs?v=175';
+import { openDailyScorecard, closeDailyScorecard, isDailyScorecardOpen } from './ui/daily.mjs?v=175';
+import { markerMethod, recordMarkerCall, openChalkerSetupModal, openChalkerReportModal, closeChalkerModal, isChalkerModalOpen } from './ui/chalker.mjs?v=175';
+import { createChalkPadController } from './ui/chalkpad.mjs?v=175';
+import { openTrebleTable } from './ui/treble-table.mjs?v=175';
+import { groupedTreble, trebleStep, trialTrebles, correction as trebleCorrection } from './game/treble-table.mjs?v=175';
+import { openWireCall } from './ui/wire-call.mjs?v=175';
+import { openPlayMiss } from './ui/play-miss.mjs?v=175';
+import { openChalkDuel } from './ui/chalk-duel.mjs?v=175';
+import { explainRoute } from './game/route-book.mjs?v=175';
+import { markRound, nextTreble, trebleResult } from './game/practice-book.mjs?v=175';
+import { openGolden44WallChart, openGolden44ExamReport, closeGolden44Modal, isGolden44ModalOpen, getGolden44Summary } from './ui/golden44.mjs?v=175';
+import { openFillSlateModal, openCoasterFlashModal, openStageStampsHubModal, closePubModeModal, isPubModeModalOpen, handlePubModeKeydown } from './ui/pub-modes.mjs?v=175';
 import {
   getSafe2DContext, verifyCanvasNonBlank, recoverAllProceduralTextures,
   makeSisalBoardTextures, makeWoodTexture, makeWoodPBRMaps, makeBrickTexture, makeBrickPBRMaps,
   makeBrushedBrassRoughnessMap, makeSlateBumpMap, makePubGlassTexture,
   getFlightPatternTexture, makeSpongeTexture, makeChalkStickTexture, makeChalkTrayDustTexture,
   CHALK_FONT, SLATE_SERIF, SLATE_MONO, drawSlateBackdrop, drawChalkText, wrapText,
-} from './render/textures.mjs?v=165';
-import { mergeStaticGeometries, makeTransformMatrix, spider } from './render/geometry.mjs?v=165';
-import { VENUE_MOODS, VENUE_MOOD_ORDER, createPubLightingRig } from './render/lighting.mjs?v=165';
-import { tourWall, tourColours } from './render/pavilion.mjs?v=165';
-import {homeRing} from './render/home-ring.mjs?v=165';
-import {homeWall} from './render/home-wall.mjs?v=165';
-import {boardKit,kitFor} from './render/board-kit.mjs?v=165';
-import {numberRing} from './render/number-ring.mjs?v=165';
-import { createBoardWear } from './render/textures.mjs?v=165';
-import { createImpacts } from './render/impact.mjs?v=165';
-import { createDartRig } from './render/dart-rig.mjs?v=165';
+} from './render/textures.mjs?v=175';
+import { mergeStaticGeometries, makeTransformMatrix, spider } from './render/geometry.mjs?v=175';
+import { VENUE_MOODS, VENUE_MOOD_ORDER, createPubLightingRig } from './render/lighting.mjs?v=175';
+import { tourWall, tourColours } from './render/pavilion.mjs?v=175';
+import {homeRing} from './render/home-ring.mjs?v=175';
+import {homeWall} from './render/home-wall.mjs?v=175';
+import {boardKit,kitFor} from './render/board-kit.mjs?v=175';
+import {numberRing} from './render/number-ring.mjs?v=175';
+import { createBoardWear } from './render/textures.mjs?v=175';
+import { createImpacts } from './render/impact.mjs?v=175';
+import { createDartRig } from './render/dart-rig.mjs?v=175';
 
 // A stale entry page can arrive during a static-host rollout. Stop before
 // state or controls exist. Only an uncontrolled first load may retry.
 const entryScript=document.querySelector('script[src*="src/main.mjs?"]');
-const releaseTag='./src/main.mjs?v=165'.split('?')[1];
+const releaseTag='./src/main.mjs?v=175'.split('?')[1];
 if(entryScript&&!entryScript.src.endsWith('?'+releaseTag)){
   const retry=new URL(location.href);
   if(/^https?:$/.test(retry.protocol)&&!navigator.serviceWorker?.controller&&!retry.searchParams.has('club-refresh')){
@@ -1380,7 +1381,7 @@ function loadVenueTexture(url,paint,failed){
 }
 // Keep the procedural oak until the veneer arrives, and on texture
 // decode failure. The colour and relief share a UV frame on the doors.
-loadVenueTexture('./assets/matchroom/walnut.webp?v=165', veneer=>{
+loadVenueTexture('./assets/matchroom/walnut.webp?v=175', veneer=>{
   veneer.colorSpace=THREE.SRGBColorSpace;
   veneer.anisotropy=safeMaxAniso;
   veneer.wrapS=veneer.wrapT=THREE.MirroredRepeatWrapping;
@@ -2188,10 +2189,10 @@ scene.add(mergedGlassMesh);
 // Preserve the central framing while filling the wider replay angles.
 let pubPlate;
 const venuePlates=new Map([
-  ['sunday',{url:'./assets/matchroom/sunday.webp?v=165',repeat:[1.68*4,2.32*2]}],
-  ['league',{url:'./assets/matchroom/league.webp?v=165',repeat:[1.68*4,2.32*2]}],
+  ['sunday',{url:'./assets/matchroom/sunday.webp?v=175',repeat:[1.68*4,2.32*2]}],
+  ['league',{url:'./assets/matchroom/league.webp?v=175',repeat:[1.68*4,2.32*2]}],
   ['showtime',{url:'./assets/matchroom/showtime.webp',repeat:[1.4*4,1.66*2]}],
-  ['arena',{url:'./assets/matchroom/arena.webp?v=165',repeat:[1.54*4,1.72*2]}]
+  ['arena',{url:'./assets/matchroom/arena.webp?v=175',repeat:[1.54*4,1.72*2]}]
 ]);
 function updateVenuePlate(){
   const mood=document.body.dataset.venueMood;
@@ -2218,7 +2219,7 @@ function setExhibition(id) {
   state.showId = performer(id)?.id || null;
   document.body.toggleAttribute('data-showtime',Boolean(state.showId));
 }
-loadVenueTexture('./assets/matchroom/snug.webp?v=165', texture => {
+loadVenueTexture('./assets/matchroom/snug.webp?v=175', texture => {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = safeMaxAniso;
   texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
@@ -3048,7 +3049,7 @@ function automatic(m){return friendlyScoring(m)==='auto';}
 function playerThrowTask(m,ch,recovery=false,screened=null){
   if(!m.dartsThrown&&m.legNum===1&&ch.liveRem>189&&!m.festival&&!state.ghostMode&&!state.spectator.active&&!aimGauge.active){
     const pick=state.isTouch?'Tap':'Click';
-    if(!m.playerIsIn)return pick+' a double or the bull to start.';
+    if(!m.playerIsIn)return pick+' a double or the centre bull to start.';
     if(state.isTouch&&canRefineTouch())return 'Tap a bed to aim. Hold to zoom.';
     return pick+' a bed to '+(state.aimMode==='scatter'?'throw.':'aim.');
   }
@@ -3227,7 +3228,7 @@ function clearVisitDartReadout() {
 }
 
 // Displays exact landed bed codes (ZERO point values!) in the top bar + luminous 3D landed-bed outlines & crisp dart hit pin tags!
-function setVisitDartReadout(darts = [], coords = [], { anchorIdx = null, oddIdx = -1, labelPrefix = null, totalSlots = 0, highlightLast = false, showBoardPins = true } = {}) {
+function setVisitDartReadout(darts = [], coords = [], { anchorIdx = null, oddIdx = -1, labelPrefix = null, totalSlots = 0, highlightLast = false, showBoardPins = true, entries = null } = {}) {
   clearGroup(dartBadgeGroup);
   const list = Array.isArray(darts) ? darts.filter(Boolean) : [];
   if (!list.length) {
@@ -3238,6 +3239,9 @@ function setVisitDartReadout(darts = [], coords = [], { anchorIdx = null, oddIdx
   const counts = {};
   const byBedCoords = {};
   list.forEach((code, i) => {
+    // Keep its physical dart and numbered chip, but don't highlight a
+    // non-scoring hit or count it towards a pair in the same bed.
+    if(entries?.[i]?.ignoredNotIn)return;
     counts[code] = (counts[code] || 0) + 1;
     if (coords && coords[i]) {
       byBedCoords[code] = byBedCoords[code] || [];
@@ -3336,7 +3340,7 @@ function setVisitDartReadout(darts = [], coords = [], { anchorIdx = null, oddIdx
           : (i === oddIdx && anchorSet.size > 0)
             ? `vdp-chip ring-${rType} odd${freshCls}`
             : `vdp-chip ring-${rType}${isTwin ? ' twin' : ''}${freshCls}`;
-      const disp = isMiss ? 'MISS' : code;
+      const disp = dartLabel(isMiss?'MISS':code,entries?.[i]?.ignoredNotIn);
       return `<span class="${cls}"><span class="vdp-num">${nums[i] || (i + 1)}</span>${disp}</span>`;
     }).join('');
     let pendingHtml = '';
@@ -4499,16 +4503,31 @@ function syncAimRowClasses() {
   }
 }
 
+// The button and Space offer the same action. Keep a recall question
+// neutral even when stepping back from a possible answer.
+function repeatAimAction(ch){
+  if(!ch||!['countdown301','match501','sector_combo'].includes(ch.kind)||ch.phase!=='throw'||
+    ch.onOche||ch.bust||ch.inFlight||ch.replySaved||!ch.darts||ch.darts.length>=3||
+    (!ch.darts.length&&offLine?.visit!==ch))return '';
+  if(ch.kind==='sector_combo'&&ch.isSwitch&&ch.route)return `Aim T${ch.route[ch.darts.length]} Next`;
+  const bed=state.lastAimBed,m=state.match501;
+  if(!bed)return '';
+  if(ch.kind==='match501'&&m&&!m.festival){
+    // Only a double or red bull can open a double-in leg. A dart
+    // aimed at tops can still be repeated if it landed in single 20.
+    if(m.doubleIn&&!m.playerIsIn&&!permittedOpener(bed.code,true))return '';
+    if(ch.noPeekFdi||!showScoringMethod())return 'Repeat aim';
+    if(m.playerIsIn&&publicThrowScore(ch,automatic(m))&&!keepsCheckout(ch.liveRem,3-ch.darts.length,bed))return '';
+  }
+  return `Aim ${bed.code} Again`;
+}
+
 function updateRelockPill() {
   const ch = state.challenge;
   const blocked = state.briefingOpen || state.theaterOpen || state.kevDemoActive || state.tutorialActive || isRealOcheOpen() || isDailyScorecardOpen() || elDrawerBg.classList.contains('open') || elLevelUp.classList.contains('show') || elNumpad.classList.contains('visible');
-  const canRepeat = !state.ghostMode && state.useAimGauge && !aimGauge.active && !state.busy && !blocked
-    && ch && (ch.kind === 'countdown301' || ch.kind === 'match501' || ch.kind === 'sector_combo') && ch.phase === 'throw'
-    && ch.darts && (ch.darts.length>0||offLine?.visit===ch) && ch.darts.length < 3 && !ch.onOche && (state.lastAimBed || (ch.isSwitch && ch.route));
-  if (canRepeat && !ch.inFlight && !releaseHeld && !state.ocheRelockTimerId) {
-    const nextSwitchSec = (ch.kind === 'sector_combo' && ch.isSwitch && ch.route) ? ch.route[ch.darts.length] : null;
-    const lblCode = nextSwitchSec ? `T${nextSwitchSec}` : state.lastAimBed.code;
-    const actionWord = nextSwitchSec ? `Aim ${lblCode} Next` : `Aim ${lblCode} Again`;
+  const actionWord = !state.ghostMode && state.useAimGauge && !aimGauge.active && !state.busy && !blocked
+    && !releaseHeld && !state.ocheRelockTimerId && repeatAimAction(ch);
+  if (actionWord) {
     const compact=isMobilePortraitViewport()||document.body.classList.contains('phone-landscape');
     elRelockPill.textContent = actionWord+(compact?'':kbHint('Space'));
     elRelockPill.classList.add('visible');
@@ -4520,8 +4539,7 @@ function updateRelockPill() {
 function relockLastAim() {
   if (aimGauge.active || state.busy) return false;
   const ch = state.challenge;
-  if (!ch || (ch.kind !== 'countdown301' && ch.kind !== 'match501' && ch.kind !== 'sector_combo') || ch.phase !== 'throw') return false;
-  if(ch.onOche||(!ch.darts?.length&&offLine?.visit!==ch)||ch.darts?.length>=3||ch.bust)return false;
+  if (!repeatAimAction(ch)) return false;
   let targetBed = state.lastAimBed;
   let targetXY = state.lastAimXY;
   if (ch.kind === 'sector_combo' && ch.isSwitch && ch.route && ch.darts.length < 3) {
@@ -4767,7 +4785,7 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
   } else if (mode === '501') {
     const m=state.match501;
     if(!m.dartsThrown&&m.legNum===1&&ch.liveRem>189&&!m.festival&&!state.ghostMode&&!state.spectator.active){
-      elPromptTask.textContent=!m.playerIsIn?'Open on a double or bull.':automatic(m)?
+      elPromptTask.textContent=!m.playerIsIn?'Open on any double or the centre bull.':automatic(m)?
         'Three darts · We keep score.':'Three darts · You call the total.';
     }
     elAimFlowPill.textContent = bevActive
@@ -4839,7 +4857,7 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
     if(recap&&!detailLens)setFeedback(recap.label+' · '+recap.copy,previous.kind==='warn'?'warn':'cue',{sticky:true});
     else if(returned)setFeedback('Same dart · New line','cue');
     else if(mode==='501'&&state.match501.doubleIn&&!state.match501.playerIsIn)
-      setFeedback('Scoring starts on a double or the bull.','cue');
+      setFeedback('Any double or the centre bull opens and scores. The outer 25 scores zero.','cue');
     else if(boardSwitch.level==='cross')setFeedback('New target · Brief extra sway','cue');
     else setFeedback(throwGuide(usesStroke(),controller?.active),'cue');
   } else if (isPracticePace && mode !== 'tutorial') {
@@ -4853,6 +4871,8 @@ function startAimGauge(mode, bed, rawXY, finishCtx = null) {
 
 let releaseHeld=false;
 function cancelAimGauge(holdRelease=false) {
+  // Step back, Esc and the pause drawer all abandon a pending touch.
+  if(selectingOcheAim())hideTouchAimPill();
   if(releaseHeld)hideAimPanel();
   clearOcheAutoRelock();
   elRelockPill.classList.remove('visible');
@@ -7759,8 +7779,8 @@ function syncX01LeftSlate(mode = '501') {
       big: 'LIVE 501',
       sub: `${bA.short} vs ${bB.short}`,
       lines: [
-        'Watch real-physics bots trade visits!',
-        'Click anywhere on the board to step up and take over.',
+        'One leg. Finish on a double or bull.',
+        exhibitionCue(),
       ],
     });
     return;
@@ -7915,6 +7935,11 @@ function syncX01LeftSlate(mode = '501') {
       sub:'Use the numbers on the rim',lines:['Find the missing number.','Aim for its double.']});
     return;
   }
+  if(phase==='throw'&&m.doubleIn&&!m.playerIsIn&&!ch?.onOche){
+    renderLeftSlate({header:'DOUBLE IN',big:'OPEN UP',sub:'Any double or the centre bull',
+      lines:['Your opening dart counts.','Earlier darts score zero.','The outer 25 cannot open.']});
+    return;
+  }
   if(m.event && phase==='throw'&&!awaitingCall){
     const active=ch?.onOche;
     renderLeftSlate({
@@ -7969,7 +7994,7 @@ function syncX01LeftSlate(mode = '501') {
     renderLeftSlate({
       header: matchGameMeta().label + ' · STEP 1 OF 2',
       big: 'CALL VISIT',
-      sub: ignored?'Count from the opening double':'Add the darts in the board',
+      sub: ignored?'Start at the double or centre bull':'Add the darts in the board',
       lines: [
         ignored?'The opening double or bull counts.':'Start with an easy pair.',
         ignored?'Ignore earlier darts.':'Add the third dart.',
@@ -8006,9 +8031,6 @@ function syncX01LeftSlate(mode = '501') {
       sub: subLine,
       lines,
     });
-  } else if (phase==='throw'&&m.doubleIn&&!m.playerIsIn){
-    renderLeftSlate({header:'DOUBLE IN',big:'OPEN UP',sub:'Start with a double or bull',
-      lines:['It counts towards your visit.','Earlier throws score zero.']});
   } else if (phase==='throw'&&!ch?.onOche&&state.dartsLeft>0&&rem>=2&&rem<=230&&
       (state.dartsLeft===1||state.dartsLeft===2&&!isCheckoutable2Dart(rem)||
        rem===99||rem>=101||rem===60||isCheckoutable1Dart(rem))) {
@@ -8082,9 +8104,9 @@ function syncX01LeftSlate(mode = '501') {
         : `Fav Double: ${state.favDouble} · Board IQ Live`,
       lines: needDblIn
         ? [
-            '1. Non-double darts do not score until you double in.',
-            `2. ${state.favDouble} or D16 is your fastest opener!`,
-            '3. Once in, subtract straight off 301 & build Flow!',
+            '1. Earlier darts score zero.',
+            '2. Count the double or centre bull.',
+            `3. Subtract the scoring darts from ${gm.startScore}.`,
           ]
         : [
             aimHint501,
@@ -8224,15 +8246,29 @@ function refreshCallCopy() {
     renderMatchChalkboard(lastChalkDraw.args);
   }
 }
-// Apply accurate initial Touch vs Desktop mode immediately & switch live on actual touch/mouse/keyboard input!
+// The finger chooses the new bed on lift. Until then, a hybrid device's
+// keyboard or mouse must not draw against the old mark behind the lens.
+function selectingOcheAim(){
+  return state.challenge?.phase==='throw'&&state.useAimGauge&&state.aimMode==='oche'&&touchAim.active;
+}
 setInputMode(state.inputMode, { force: true });
 window.addEventListener('pointerdown', (e) => {
+  if(selectingOcheAim()&&(e.target===canvas||elAimOchePad?.contains(e.target))){
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
   if (e.pointerType === 'touch') setInputMode('touch');
   else if (e.pointerType === 'mouse' || e.pointerType === 'pen') setInputMode('desktop');
-}, { capture: true, passive: true });
+}, { capture: true });
 window.addEventListener('keydown', (e) => {
+  if(selectingOcheAim()&&(e.key===' '||e.key==='Enter')){
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
   if (e.isTrusted&&!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) setInputMode('desktop');
-}, { capture: true, passive: true });
+}, { capture: true });
 
 function dismissWelcome() {
   elWelcome.classList.remove('show');
@@ -9288,7 +9324,7 @@ function updateHudStats() {
   const starTxt = stars > 0 ? ` ${formatStars(stars)}` : '';
   document.body.classList.toggle('stage-basics-0', state.stage === 'LEVEL_0' && !state.extraChallenge);
   const gm = matchGameMeta();
-  const extraLbl = state.clinicActive
+  const extraLbl = state.spectator.active ? 'Watch Bots · 501' : state.clinicActive
     ? `🎯 ${state.clinicUseOche ? 'Oche Clinic' : '3-Beat Clinic'} (${Math.min(4, state.clinicIdx + 1)}/4)`
     : state.chalkerMatch
     ? (state.chalkerMatch.careerShiftId === 'CHALKER_301'
@@ -11773,6 +11809,13 @@ function askNextDart(score, hits, task) {
   updateHudStats();
 }
 
+function showOpeningSum(codes){
+  const cue=openingSumCue(codes);
+  // On portrait phones the number pad covers the feedback strip.
+  if(state.isTouch&&window.innerWidth<window.innerHeight)elPromptTask.textContent=cue;
+  setFeedback(cue,'cue');
+}
+
 function applyChallengeHint(auto = false) {
   const ch = state.challenge;
   if(ch?.festival){
@@ -11857,7 +11900,7 @@ function applyChallengeHint(auto = false) {
   } else if (ch.kind === 'match501') {
     if (ch.phase === 'mark_rival') {
       if(ch.rivalVisitDarts?.length<3){
-        setFeedback('Count from the double or bull · '+ch.rivalVisitDarts.map(d=>d+' ('+bedValue(d)+')').join(' + '),'cue');
+        showOpeningSum(ch.rivalVisitDarts);
         return;
       }
       const info = buildVisitCue(ch.rivalVisitDarts || []);
@@ -11876,11 +11919,7 @@ function applyChallengeHint(auto = false) {
           .filter((_, idx) => ch.dartEntries[idx] && !ch.dartEntries[idx].ignoredNotIn)
           .map(dc => ({ x: dc.x, y: dc.y, color: 0xf3cc7d }));
         showBoardOverlays({ groupRings: rings });
-        const parts = ch.dartEntries
-          .filter(e => !e.ignoredNotIn)
-          .map(e => `${e.code}(${e.scored})`)
-          .join(' + ');
-        setFeedback(`Cue (Double In): Only darts from your opening Double count -> ${parts || '0'} = ${ch.visitTotal}!`, 'cue');
+        showOpeningSum(scoring);
       } else {
         const info = buildVisitCue(ch.darts);
         const rings = ch.dartCoords.map((dc, idx) => ({ x: dc.x, y: dc.y, color: idx === info.oddIdx ? 0x7ba3c4 : 0xf3cc7d }));
@@ -11900,9 +11939,9 @@ function applyChallengeHint(auto = false) {
       const g = G44_BY_SCORE[rem];
       const fdi = getFdiRule(rem);
       if (state.match501 && state.match501.doubleIn && !state.match501.playerIsIn) {
-        const openD = state.favDouble || 'D16';
-        showBoardOverlays({ highlights: [{ code: openD, color: 0x79d499, opacity: 0.52 }, { code: 'D20', color: 0xf3cc7d, opacity: 0.36 }] });
-        setFeedback(`Cue (Double In): Hit ANY Double (like ${openD} or D20) or Bull to start scoring!`, 'cue');
+        const {bed,tip}=openingLesson(state.favDouble);
+        showBoardOverlays({ highlights: [{ code: bed, color: 0x79d499, opacity: 0.52 }, { code: 'BULL', color: 0xf3cc7d, opacity: 0.36 }] });
+        setFeedback(tip,'cue');
       } else if (rem === 50 || (rem >= 2 && rem <= 40 && rem % 2 === 0)) {
         const out = rem === 50 ? 'BULL' : 'D' + (rem / 2);
         showBoardOverlays({ highlights: [{ code: out, color: 0x79d499, opacity: 0.56 }] });
@@ -12351,19 +12390,83 @@ function showLessonReward(startXp,host=null) {
 }
 
 function stopSpectatorMode() {
+  if(state.spectator.active)state._pWin=null;
   delete state.spectator.visitHold;
   state.spectator.active = false;
+  if(document.body.dataset.drill==='spectator')delete document.body.dataset.drill;
+}
+
+const watchDesk=document.getElementById('watch-desk');
+watchDesk.addEventListener('click',e=>{
+  const sp=state.spectator;
+  const action=e.target.closest('button')?.dataset.watch;
+  if(!sp.active||!action||elLevelUp.classList.contains('show'))return;
+  if(action==='leave')return leaveExhibition();
+  if(action==='play')return playExhibition();
+  // Let a dart in the air reach the board. The rest of the visit stays
+  // queued on the same simulation clock as the menu pause.
+  if(action==='study'){
+    sp.study=!sp.study;
+    sp.paused=sp.study&&!!sp.visitHold;
+  }else if(action==='next'&&sp.paused){
+    sp.paused=false;
+    if(sp.visitHold)sp.visitHold.left=0;
+  }
+  updateBroadcast(state,currentRival());
+});
+
+function exhibitionCue(){
+  return actionVerb()+' the board to set up a 501 friendly.';
+}
+
+function leaveExhibition(){
+  if(!state.spectator.active)return;
+  const room=state.spectator.returnRoom;
+  closeDrawer(true);
+  stopSpectatorMode();
+  clearDarts();
+  clearGroup(overlayGroup);
+  trev.dismissBubble();
+  elLevelUp.classList.remove('show');
+  state.busy=false;
+  updateBroadcast(state,currentRival());
+  matchroom.home(room||'match');
+  if(room)intervals.offer(room);
+}
+
+function playExhibition(rivalId){
+  if(!state.spectator.active)return;
+  // The standard friendly walk-on protects the saved leg. During play
+  // confirm the opponent, even if the visit changed as the player tapped.
+  const sp=state.spectator,scoring=state.match501?.event?.scoring;
+  closeDrawer(true);
+  if(!rivalId)return club.show('match',state.stage,{
+    rival:sp.seat===1?sp.botB:sp.botA,game:'501',friendly:true,scoring
+  });
+  const game=friendly(BOT_PROFILES[rivalId],mastery.data.rivalForm,'501',scoring);
+  launchEvent({...game,format:'single',title:'Match Night',local:true});
 }
 
 function startSpectatorMatch(botAId = null, botBId = null) {
+  const returnRoom=state.spectator.active ? state.spectator.returnRoom :
+    state.challenge?.kind==='match501'&&!state.match501.finished ? roomFor(state.match501.event,state.showId) : null;
   if (state.tutorialActive) stopTrevTutorial(null, { skipReload: true });
   if (state.kevDemoActive) stopKevBoardDemo({ restoreChallenge: false });
   stopSpectatorMode();
-  if (state.advanceTimerId) { clearTimeout(state.advanceTimerId); state.advanceTimerId = null; }
   cancelAimGauge();
-  closeDrawer();
+  // Watching owns the stage, never the player's saved game or match settings.
+  clearArcadeSubmodes();
+  trev.bar?.stop();
+  trev.clearCalculation();
+  clearDarts();
+  clearGroup(overlayGroup);
+  clearVisitDartReadout();
+  hideTouchAimPill();
+  elRelockPill.classList.remove('visible');
+  closeDrawer(true);
   closeStageBriefing();
-  dismissWelcome();
+  elWelcome.classList.remove('show');
+  state._pWin=null;
   elLevelUp.classList.remove('show');
   showNumpad(false);
 
@@ -12373,13 +12476,19 @@ function startSpectatorMatch(botAId = null, botBId = null) {
     : (BOT_IDS.find(id => id !== chosenA && id !== 'big_dave') || 'pub_shark');
 
   state.stage = 'LEVEL_9';
+  document.body.dataset.level = state.stage;
+  document.body.dataset.drill = 'spectator';
+  syncVenueMood();
   state.ghostMode = false;
   state.inTrial = false;
   state.busy = true;
   state.challenge = null;
-  state.rivalSkipFn = null;
+  state.inIntroDemo = false;
+  state.introDemo = null;
+  state.bevMatchVisitActive = false;
   state.spectator = {
     active: true,
+    returnRoom,
     botA: chosenA,
     botB: chosenB,
     scores: [501, 501],
@@ -12388,6 +12497,13 @@ function startSpectatorMatch(botAId = null, botBId = null) {
     rowsB: [{ scored: null, rem: 501 }],
     turn: 0,
     visitNum: 1,
+    seat: 0,
+    shots: [],
+    from: 501,
+    live: 501,
+    result: '',
+    study:false,
+    paused:false,
   };
 
   const bA = BOT_PROFILES[chosenA];
@@ -12398,9 +12514,11 @@ function startSpectatorMatch(botAId = null, botBId = null) {
   elRivalTag.innerHTML = `${imgA}<span>${bA.short} vs ${bB.short}</span>${imgB}`;
   elRivalTag.className = 'rival-tag';
   setBridgeBadge(null);
-  elPromptSub.textContent = 'LIVE 3D PUB SPECTATOR · 501';
+  elPromptSub.textContent = 'Watch Bots · 501';
   elScoreBig.textContent = '501';
-  elPromptTask.textContent = `${bA.name} vs ${bB.name} — click board anytime to grab the darts!`;
+  elPromptTask.textContent = `${bA.name} vs ${bB.name}`;
+  syncX01LeftSlate();
+  setFeedback(exhibitionCue()+' Menu to leave.','cue');
   renderMatchChalkboard({
     title: 'PUB NIGHT EXHIBITION',
     leftName: bA.short,
@@ -12445,10 +12563,17 @@ function stepSpectatorTurn() {
   });
   const number=Math.floor(sp.turn/2)+1;
   const release=boardReleases(bot,visit.throws,number);
+  // The simulation knows the entire visit. The audience only knows what hit.
+  sp.seat=idx;
+  sp.visitNum=number;
+  sp.shots=[];
+  sp.result='';
+  sp.from=startScore;
+  sp.live=startScore;
   elPromptSub.textContent = `BOT VS BOT · VISIT #${number}`;
   elScoreBig.textContent = String(startScore);
-  elPromptTask.textContent = bot.short+' throwing · '+actionVerb()+' board to take over';
-  setFeedback(bot.name+' on '+startScore+' · '+actionVerb()+' board to play','cue');
+  elPromptTask.textContent = bot.short+' throwing';
+  setFeedback(bot.name+' on '+startScore+' · '+exhibitionCue(),'cue');
   visit.throws.forEach((t, i) => {
     const isWireBounce = t.landed.code === 'MISS';
     const isHot = t.zone === 'green' && (t.landed.ring === 'T' || t.landed.ring === 'D' || t.landed.ring === 'BULL');
@@ -12461,10 +12586,13 @@ function stepSpectatorTurn() {
       ringScale: t.isWin ? 4.4 : 2.8,
       onLand: () => {
         if (state.spectator!==sp || !sp.active) return;
+        sp.shots.push(t.landed.code);
+        sp.live=t.isBust ? startScore : t.remAfter;
+        sp.paused=sp.study&&!t.isWin;
+        if(t.isWin)sp.study=false;
         if (t.isBust) spawnCallout('BUST!', { x: t.x, y: t.y + 0.16, style: 'warn' });
         else if (t.landed.code === 'MISS') spawnCallout('WIRE MISS!', { x: t.x, y: t.y + 0.16, style: 'warn' });
         else if (t.isWin) spawnCallout(`GAME SHOT! ${t.landed.code}`, { x: t.x, y: t.y + 0.2, style: 'gold' });
-        else spawnCallout(`${t.landed.code} (+${t.landed.value})`, { x: t.x, y: t.y + 0.14, style: isHot ? 'gold' : 'ok' });
         if(i===visit.throws.length-1)showSpectatorVisit(sp,idx,bot,oppBot,visit,startScore);
       },
     });
@@ -12474,6 +12602,8 @@ function stepSpectatorTurn() {
 function showSpectatorVisit(sp,idx,bot,oppBot,visit,startScore){
   const opp=1-idx;
   sp.scores[idx] = visit.endScore;
+  sp.live=visit.endScore;
+  sp.result=visit.won?'Game shot':visit.busted?'Bust':'Visit · '+visit.visitTotal;
   sp.d1Darts[idx] += visit.d1Darts;
   const targetRows = idx === 0 ? sp.rowsA : sp.rowsB;
   targetRows.push({ scored: visit.busted ? 'BUST' : visit.visitTotal, rem: visit.endScore });
@@ -12488,7 +12618,7 @@ function showSpectatorVisit(sp,idx,bot,oppBot,visit,startScore){
 
   audio.playChalk();
   elScoreBig.textContent = String(visit.endScore);
-  elPromptTask.textContent = `${note} · ${actionVerb()} board to take over`;
+  elPromptTask.textContent = note;
   renderMatchChalkboard({
     title: 'PUB NIGHT EXHIBITION',
     leftName: BOT_PROFILES[sp.botA].short,
@@ -12499,7 +12629,9 @@ function showSpectatorVisit(sp,idx,bot,oppBot,visit,startScore){
     footer2: visit.won ? `${bot.name} wins the leg!` : `${oppBot.name} stepping up on ${sp.scores[opp]}...`,
   });
   syncX01LeftSlate('501');
-  setFeedback(`${note} — ${actionVerb()} the 3D board anytime to play 501 yourself!`, visit.won ? 'ok' : 'cue');
+  setFeedback(visit.won ? bot.short+' wins on '+visit.finishingBed :
+    visit.busted ? bot.short+' busts · Back to '+startScore :
+    bot.short+' scores '+visit.visitTotal+' · '+visit.endScore+' left', visit.won ? 'ok' : 'cue');
   updateHudStats();
 
   if (visit.visitTotal === 180) {
@@ -12539,7 +12671,8 @@ function showSpectatorVisit(sp,idx,bot,oppBot,visit,startScore){
             const nextB = BOT_IDS[(BOT_IDS.indexOf(sp.botB) + 2) % BOT_IDS.length];
             startSpectatorMatch(nextA, nextB === nextA ? BOT_IDS[0] : nextB);
           } },
-          { label: `Play 501 vs ${bot.name} →`, ghost: true, onClick: () => { state.rivalId = bot.id; selectStage('LEVEL_9', true, false); } },
+          { label: `Play 501 vs ${bot.name} →`, ghost: true, onClick: () => playExhibition(bot.id) },
+          { label: 'Exit watch', ghost: true, onClick: leaveExhibition },
         ]
       );
     }};
@@ -13543,7 +13676,7 @@ function restoreTurn(c){
     dart.mesh.position.copy(dart.end);
     dart.mesh.rotation.set(dart.entryPitch,dart.entryYaw,dart.entryRoll);
   }
-  if(ch.darts.length&&ch.phase!=='chalk_rem')setVisitDartReadout(ch.darts,ch.dartCoords,{labelPrefix:'YOU:',totalSlots:3});
+  if(ch.darts.length&&ch.phase!=='chalk_rem')setVisitDartReadout(ch.darts,ch.dartCoords,{labelPrefix:'YOU:',totalSlots:3,entries:ch.dartEntries});
   const throwing=ch.phase==='throw',visit=ch.phase==='chalk_visit';
   showNumpad(!throwing);
   let pending=null;
@@ -13823,6 +13956,8 @@ function runBigDaveTurn() {
   const daveScored = visit.visitTotal;
   const daveWon = visit.won;
   const landedCodes = visit.throws.map(t => t.landed.code);
+  const ignored=visit.ignoredNotInDarts||0;
+  const {counted,line}=openingReceipt(landedCodes,ignored);
   const missedMatchDart = visit.throws.some((t,i) => t.isMatchDart && !t.isWin &&
     t.aimed.value===(i?visit.throws[i-1].remAfter:startScore));
 
@@ -13841,7 +13976,8 @@ function runBigDaveTurn() {
       ? `${rv.name} BUSTED on ${startScore}!`
       : (m.doubleIn && !visit.isInAfter)
         ? `${rv.name}: missed Double In (${landedCodes.join('+')}) — still ${startScore}`
-        : `${rv.name}: ${landedCodes.join('+')} (${daveScored}) -> ${visit.endScore}${visit.doubledIn ? ' · Doubled in' : ''}`;
+        : ignored?`${rv.short} · ${line} = ${daveScored} · ${visit.endScore} left`
+          : `${rv.name}: ${line} (${daveScored}) -> ${visit.endScore}${visit.doubledIn ? ' · Doubled in' : ''}`;
 
   // Feed the top score strip only when the corresponding mesh lands.
   const televised = state.challenge;
@@ -13849,6 +13985,7 @@ function runBigDaveTurn() {
   televised.actorVisit = m.rivalVisitNum;
   televised.rivalCount = visit.throws.length;
   televised.onOche = [];
+  televised.ignoredAtOche=0;
   // Decide from the marking setting alone. Looking at whether there will
   // be a prompt would tell the audience about a future finish or bust.
   televised.countAway=!state.ghostMode&&markAway(m);
@@ -13879,7 +14016,7 @@ function runBigDaveTurn() {
   visit.throws.forEach((t, idx) => {
     const {beat,lead,at:releaseAt}=cues[idx];
     const isWireBounce = t.landed.code === 'MISS';
-    const isHot = t.zone === 'green' && (t.landed.ring === 'T' || t.landed.ring === 'D' || t.landed.ring === 'BULL');
+    const isHot = !t.ignoredNotIn && t.zone === 'green' && (t.landed.ring === 'T' || t.landed.ring === 'D' || t.landed.ring === 'BULL');
     const live=throwDartTo(t.x, t.y, {
       kind: t.landed.ring === 'MISS' ? 'S' : t.landed.ring,
       accent: rv.flightHex, rivalId: rv.id, visitNumber: m.rivalVisitNum,
@@ -13893,6 +14030,7 @@ function runBigDaveTurn() {
         if(!idx)trev.clearRoutingNotice();
         trev.bar?.landed(idx===televised.rivalCount-1);
         televised.onOche[idx]=t.landed.code;
+        if(t.ignoredNotIn)televised.ignoredAtOche++;
         if(t.doubledIn)m.rivalIsIn=true;
         if(!televised.countAway)televised.awayLive=t.remAfter;
         if(idx===televised.rivalCount-1&&!doMarkRival){
@@ -13907,7 +14045,7 @@ function runBigDaveTurn() {
           const last=idx===televised.rivalCount-1;
           const good=last && (daveWon || daveScored>=100);
           const poor=last && (visit.busted || missedMatchDart || daveScored<30);
-          const miss=t.isBust||t.isMatchDart&&!t.isWin||t.landed.code==='MISS';
+          const miss=t.ignoredNotIn||t.isBust||t.isMatchDart&&!t.isWin||t.landed.code==='MISS';
           const face=t.isWin?1:miss?-1:isHot?1:poor?-1:good?1:0;
           const decision=televised.countAway?0:t.isWin?1:t.isBust?-1:0;
           // A hidden total must not come back through the sound mix or a
@@ -13971,8 +14109,6 @@ function runBigDaveTurn() {
       if (!ch || ch.kind !== 'match501') return;
       state.busy = false;
       ch.phase = 'mark_rival';
-      const ignored=visit.ignoredNotInDarts;
-      const counted=landedCodes.slice(ignored);
       ch.rivalVisitDarts = counted;
       ch.rivalDartCoords = visit.throws.slice(ignored).map(t => ({ code: t.landed.code, x: t.x, y: t.y }));
       ch.rivalExpected = daveScored;
@@ -14022,7 +14158,7 @@ function runBigDaveTurn() {
       } else if (daveScored === 26) {
         audio.playPubGroan();
         trev.onBedAndBreakfast26({ isRival: true });
-      } else if (trev.onVisit(daveScored,landedCodes,visit.busted)) {
+      } else if (counted.length&&trev.onVisit(daveScored,counted,visit.busted)) {
         // Named score takes precedence over general chatter.
       } else if (m.rivalScore === 170) {
         trev.onBigFish170(`m501_rv:${m.visitNum}:170`);
@@ -15578,7 +15714,6 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
   if (resM.doubledIn) {
     awardAtBoard({type:'in',dart:m.dartsThrown+1,code:landed.code});
     m.playerIsIn = true;
-    responses.push(()=>spawnCallout(`✓ DOUBLED IN! (${landed.code})`, { x: dartPt.x, y: dartPt.y + 0.30, style: 'gold' }));
   }
   const newRem = resM.newScore;
   m.dartsThrown++;
@@ -15668,7 +15803,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
   }
 
   const pulled = landed.code !== aimedBed.code;
-  const sweetHit = !pulled && zone === 'green' && (landed.ring === 'T' || landed.ring === 'BULL' || landed.ring === 'D');
+  const sweetHit = !resM.ignoredNotIn && !pulled && zone === 'green' && (landed.ring === 'T' || landed.ring === 'BULL' || landed.ring === 'D');
   const ringHex = isWin ? 0xffe494 : sweetHit ? 0x7ae09f : (zone === 'red' && pulled) ? 0xf0685e : null;
   const ringScale = isWin ? 4.6 : sweetHit ? 3.5 : 2.3;
   remember(throwDartTo(dartPt.x, dartPt.y, {
@@ -15696,9 +15831,9 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
       }
       if(!onAir&&ch.placedTreble&&!isOpeningDoubleIn&&!matchMaximumOn(m,ch))
         betweenDarts(ch,()=>trev.onTreble(landed.code),120);
-      if(landed.code==='T20')stageCam.impact(!automatic(m)&&ch.darts.length===3?0:is180DartHit?1:matchMaximumOn(m,ch)?.72:.35);
+      if(landed.code==='T20'&&!resM.ignoredNotIn)stageCam.impact(!automatic(m)&&ch.darts.length===3?0:is180DartHit?1:matchMaximumOn(m,ch)?.72:.35);
       else if(sweetHit)stageCam.impact(.28);
-      if(sweetHit && !resM.ignoredNotIn)audio.playSweetSpot();
+      if(sweetHit)audio.playSweetSpot();
       // One impact, one cue. Keep the value out of the mental-maths prompt.
       const detail=resM.ignoredNotIn?'Double in first'
         : landed.code==='MISS'?'Outside wire'
@@ -15706,9 +15841,9 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
         : pulled&&tac.execution?.centreBed===aimedBed.code&&!releaseCorrection(tac.execution)?`Spread from ${aimedBed.code}`
         : tac.execution?`${tac.execution.line} · ${pulled&&tac.execution.release==='Spot on'?'On time':tac.execution.release}`
         : pulled?`Aimed ${aimedBed.code}`:'On target';
-      spawnCallout(`${landed.code} · ${detail}`, {
+      spawnCallout(`${landed.code} · ${resM.doubledIn?'Doubled in':detail}`, {
         x:dartPt.x*.58, y:dartPt.y*.55+.14, impact:true,
-        style:resM.ignoredNotIn||pulled?'warn':sweetHit?'gold':'ok'
+        style:resM.doubledIn?'gold':resM.ignoredNotIn||pulled?'warn':sweetHit?'gold':'ok'
       });
     } : null,
   }));
@@ -15718,7 +15853,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
   ch.dartEntries.push({ code: landed.code, scored: resM.scoredValue, ignoredNotIn: Boolean(resM.ignoredNotIn) });
   if (!resM.ignoredNotIn) ch.scoringDarts.push(landed.code);
   ch.dartCoords.push({ code: landed.code, x: dartPt.x, y: dartPt.y });
-  show(()=>setVisitDartReadout(ch.darts, ch.dartCoords, { labelPrefix: 'YOU:', totalSlots: 3, highlightLast: true }));
+  show(()=>setVisitDartReadout(ch.darts, ch.dartCoords, { labelPrefix: 'YOU:', totalSlots: 3, highlightLast: true, entries:ch.dartEntries }));
   ch.visitTotal += resM.scoredValue;
   ch.liveRem = newRem;
   state.remainingScore = newRem;
@@ -15849,6 +15984,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
     const dartCount=state.dartsLeft===1?'One dart left':state.dartsLeft?'Two darts left':'Visit complete';
     show(()=>{
       if(resM.ignoredNotIn)setFeedback(landed.code+' scores zero · '+dartCount,'score');
+      else if(resM.doubledIn)setFeedback(landed.code+' opens and scores · '+dartCount,'ok');
       else setFeedback(`${driftNote} · ${dartCount}`, !pulled ? 'ok' : zone === 'red' ? 'warn' : 'cue');
     });
     responses.push(()=>{
@@ -15937,7 +16073,11 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
     }
   });
   const prompt=state.dartsLeft ? playerThrowTask(m,ch,automatic(m)) : pendingChalk?'Add your scoring darts':'Visit complete';
-  const entryFooter = (ch.dartEntries || []).map(e => e.ignoredNotIn ? `${e.code}(not in·0)` : `${e.code}(${e.scored})`).join(' + ');
+  // A last-dart opener is also the whole answer. During the handover
+  // keep the same bed-only question as the keypad that follows it.
+  const entryFooter = pendingChalk&&ch.dartEntries.some(e=>e.ignoredNotIn)
+    ? summarizeDoubleInVisit(ch.dartEntries).formattedList
+    : ch.dartEntries.map(e => e.ignoredNotIn ? `${e.code}(not in·0)` : `${e.code}(${e.scored})`).join(' + ');
   show(()=>{
     draw501Slate({
       pendingLeft: { scored: '…', rem: '…' },
@@ -16009,7 +16149,7 @@ function score501Dart(aimedBed, landedBed, pt, zone, tac) {
         elScoreBig.textContent = 'Start '+ch.startScore;
         elPromptSub.textContent = `Level 9 · Chalk Visit #${m.visitNum}`;
         elPromptTask.textContent = callVisitTask(ch,diSum);
-        setVisitDartReadout(ch.darts, ch.dartCoords, { labelPrefix: 'YOUR 3:' });
+        setVisitDartReadout(ch.darts, ch.dartCoords, { labelPrefix: 'YOUR 3:', entries:ch.dartEntries });
         showNumpad(true);
         draw501Slate({
           pendingLeft: { scored: '?', rem: '…' },
@@ -17983,6 +18123,8 @@ function computeTouchDragOffsetPx(clientX, clientY) {
 }
 
 function beginTouchAim(e) {
+  // A mouse button held on the board may still be waiting for its first drag.
+  directDraw = null;
   touchAim.active = true;
   touchAim.pointerId = e.pointerId;
   touchAim.startX = e.clientX;
@@ -18190,8 +18332,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (state.spectator.active) {
     e.preventDefault();
     if (!audio.ctx) { audio.unlock(); syncSoundPillUI(); }
-    selectStage('LEVEL_9', true, false);
-    setFeedback(`You took over the oche! Throw 3 darts against ${currentRival().name}!`, 'ok');
+    playExhibition();
     return;
   }
   if (aimGauge.active) {
@@ -18254,10 +18395,10 @@ canvas.addEventListener('pointerup', (e) => {
   }
 });
 
-// A touch can finish the trial on pointerup. Suppress the compatibility
-// click on a result button that just appeared under the same fingertip.
+// A touch can finish the trial, or another input can open the menu.
+// Don't click a new button that appeared under the same fingertip.
 canvas.addEventListener('touchend', e => {
-  if (e.cancelable && elLevelUp.classList.contains('show')) e.preventDefault();
+  if (e.cancelable && (elLevelUp.classList.contains('show')||elDrawerBg.classList.contains('open'))) e.preventDefault();
 }, { passive: false });
 
 for(const type of ['pointercancel','lostpointercapture']){
@@ -18482,7 +18623,7 @@ window.addEventListener('keydown', (e) => {
     if (state.inTrial) { setFeedback("No skipping in a Pub Trial — finish the shot, sunshine!", 'warn'); return; }
     if (state.dailyRun) { setFeedback("No skipping in Today's Daily Pub Challenge — play all 8 shots!", 'warn'); return; }
     if (state.extraChallenge) { setFeedback(`No skipping in ${state.extraChallenge.meta?.title || 'this challenge'} — play it out or open Menu!`, 'warn'); return; }
-    if (state.spectator.active) { setFeedback('Bot vs Bot Spectator live — tap Take the Oche or open Menu to switch!', 'cue'); return; }
+    if (state.spectator.active) { setFeedback(exhibitionCue()+' Menu to leave.', 'cue'); return; }
     if (state.stage === 'LEVEL_9') { setFeedback('Finish this visit in Match Night (or open Menu to pick a new rival)!', 'cue'); return; }
     if (state.stage === 'CALIBRATION') { setFeedback('Finish this Placement Check shot to place your starting level!', 'cue'); return; }
     loadChallenge(nextChallengeForStage(state.stage));
@@ -18502,7 +18643,7 @@ window.addEventListener('keydown', (e) => {
       return;
     }
     if (state.spectator.active) {
-      setFeedback('Spectator Mode: watch two East End bots battle in real 3D physics — click Take the Oche anytime!', 'cue');
+      setFeedback(exhibitionCue()+' Menu to leave.', 'cue');
       return;
     }
     openStageBriefing(state.stage);
@@ -18730,6 +18871,7 @@ const elBtnHelp = document.getElementById('help-btn');
 if (elBtnHelp) elBtnHelp.addEventListener('click', () => openDrawer('howto'));
 document.getElementById('welcome-close').addEventListener('click', dismissWelcome);
 document.getElementById('levelup-close').addEventListener('click', () => {
+  if(state.spectator.active){leaveExhibition();return;}
   if (elLevelUpMsg.querySelector('.clinic-recap')) {
     elLevelUpActs.querySelector('button')?.click();
     return;
@@ -19172,7 +19314,10 @@ function openDrawer(tab = 'stages') {
   renderDrawer();
   const m=state.match501;
   const saved=state.stage==='LEVEL_9'&&m&&cards.get(roomFor(m.event,state.showId));
-  pause.open({state,stage:stations.find(([id])=>id===state.stage),rival:currentRival(),testing:inAssessment(),
+  const sp=state.spectator;
+  const stage=sp.active ? [state.stage, BOT_PROFILES[sp.botA].short+' v '+BOT_PROFILES[sp.botB].short,
+    '501 · One leg · Double out'] : stations.find(([id])=>id===state.stage);
+  pause.open({state,stage,rival:currentRival(),testing:inAssessment(),
     gettingStarted:state.stage==='CALIBRATION',saved:saved?.rival===currentRival().id});
 }
 function closeDrawer(skipFallback = false) {
@@ -21051,8 +21196,7 @@ function renderDrawer() {
     }));
     elDrawerBody.querySelectorAll('[data-spectate]').forEach(b => b.addEventListener('click', () => {
       if (state.spectator.active) {
-        closeDrawer();
-        selectStage('LEVEL_9', true, false);
+        leaveExhibition();
       } else {
         const a = resolveRivalId(state.rivalId);
         const opp = a === 'pub_shark' ? 'nervy_nigel' : 'pub_shark';
@@ -22038,6 +22182,10 @@ controller=createPadControls({
     requestAnimationFrame(()=>{
       if(!matchroom.open||matchroom.playing||document.querySelector('dialog[open]'))return;
       if(filmId)club.watch(filmId);
+      else if(ground==='watch'){
+        matchroom.enterCareer();
+        startSpectatorMatch('big_dave','pub_shark');
+      }
       else if(performer(ground))club.pressure(ground);
       else if(ground==='free'||ground==='drills'||ground==='tempo'||ground==='coach'||ground==='film'||ground==='sample'){
         matchroom.enterCareer();
@@ -22321,7 +22469,7 @@ function animate(now) {
   const tourVisible=tour?.visible;
   const pausedByOverlay = inputDesk?.opened || tourVisible || lab.active || checks.open || guide.open || academy.open || replay.open || matchroom.open || club.open || state.theaterOpen || state.tutorialActive || state.clinicActive || state.kevDemoActive || state.briefingOpen || elDrawerBg.classList.contains('open') || elLevelUp.classList.contains('show') || isRealOcheOpen() || isDailyScorecardOpen() || isChalkerModalOpen() || isGolden44ModalOpen() || isPubModeModalOpen();
   const visiting=state.spectator.active?state.spectator:state.rivalSkipFn&&state.challenge;
-  const pauseVisit=visiting&&(pausedByOverlay||document.hidden);
+  const pauseVisit=visiting&&(pausedByOverlay||document.hidden||visiting.paused);
   if(visiting&&!pauseVisit)tickVisitHold(visiting,dt);
   visitDesk.frame(!pausedByOverlay&&!aimGauge.active&&!touchAim.active&&!releaseHeld&&!state.challenge?.inFlight);
   const takingAim=!pausedByOverlay||(lab.active&&!lab.inspecting&&!replay.open&&!inputDesk?.opened);
@@ -22622,7 +22770,9 @@ function animate(now) {
       let topPx = topRect ? Math.min(h * 0.44, Math.max(48, topRect.bottom + 6)) : 108;
       let bottomPx = h - 18;
       let deckH = 0;
-      if(state.kevDemo?.inPractice&&!elNumpad.classList.contains('visible')){
+      if(state.spectator.active){
+        bottomPx=watchDesk.getBoundingClientRect().top-6;
+      } else if(state.kevDemo?.inPractice&&!elNumpad.classList.contains('visible')){
         // The next bed can be anywhere. The portrait controls have a fixed
         // envelope and the speaker is a tappable chip below the board.
         topPx=(topRect?.top||5)+(w<355?176:165);

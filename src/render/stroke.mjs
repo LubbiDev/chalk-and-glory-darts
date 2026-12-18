@@ -1,9 +1,9 @@
 // Side-camera kinematics in the plane of the oche. Angles are absolute
 // inclinations from horizontal, in degrees. Time zero is separation. The
 // tangents on either side of that frame are deliberately identical.
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
-import {seat,pitch,steel,gripRest} from './hand.mjs?v=165';
-import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import {seat,pitch,steel,gripRest} from './hand.mjs?v=175';
+import {laneFlight,boardFace,bullHeight,boardUnit} from './lane-flight.mjs?v=175';
 
 const rad=Math.PI/180;
 const sat=x=>Math.min(1,Math.max(0,x));
@@ -361,7 +361,7 @@ const rests={
   pub_shark:[2,8,-4,-12,11,10], treble_hunter:[7,13,0,2,8,13,-.06]
 };
 
-export function exchange(lead,free,rack,{type,carrier,height,count,willTake,wave,reset,watch,waiting,finish=0,build=1,hip=49,clearance=0,offerHeight=0,liftArc}){
+export function exchange(lead,free,rack,{type,carrier,raised=false,height,count,willTake,wave,reset,watch,waiting,finish=0,build=1,hip=49,clearance=0,offerHeight=0,liftArc}){
   const rest=finish?ease((finish-.148)/.476):ease((waiting-.16)/.34);
   // Cradle the spares near the belt and bring the next one up to
   // meet the returning hand, releasing it from the support last.
@@ -384,6 +384,10 @@ export function exchange(lead,free,rack,{type,carrier,height,count,willTake,wave
   // is continuous across the frame when the other hand takes ownership.
   post.y+=clearance*(4+10*approach)+offerHeight;
   post.addScaledVector(V(3.12,4.86,-.95),give);
+  // Dot offers the next stem just above her buckle. Keep her
+  // resting elbow and wrist angle as the hands come together.
+  const present=raised?ease(reset/.93)*(1-rest)*(1-watch):0;
+  post.y+=11*present;
   // The empty hand drops with its own weight. Keep the earlier pickup
   // firm so the same fingers still have the second stem under control.
   const fall=count===0?feed:0;
@@ -498,6 +502,8 @@ export function exchange(lead,free,rack,{type,carrier,height,count,willTake,wave
     // Reach round the exposed side of the stem. Approaching along the
     // hand's normal would sweep the thumb right through the barrel.
     else if(reset)point.add(V(0,-8.4,.12).multiplyScalar(opening).applyQuaternion(angle));
+    // Peel the selected barrel away after the fingers let it go.
+    if(taken&&present)point.z+=4*present*ease((feed-.035)/.245)*(1-ease((feed-.36)/.5));
     // A checkout with darts to spare can interrupt the start of a
     // pickup. Let that hand clear the barrel and settle at the hip.
     if(rest>0){

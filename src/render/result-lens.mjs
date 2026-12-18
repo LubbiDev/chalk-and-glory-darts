@@ -1,7 +1,7 @@
 // Pick one clear view of the actual settled visit. Work in height units
 // so a point has the same margin on portrait, landscape and desktop.
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
-import {sectorNumberXY,xyToBed,getNeighborSectors,bedToXY} from '../engine.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import {sectorNumberXY,xyToBed,getNeighborSectors,bedToXY} from '../engine.mjs?v=175';
 
 // A tapered sleeve around each centreline, in the same units as
 // dart-rig. Include the narrow point, grip, stem and folded flight.

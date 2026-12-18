@@ -1,6 +1,6 @@
 // Short practice games never confer level stars or guess at a player's
 // match ability. Only first decisions go in this personal practice record.
-import { GOLDEN_44 } from '../engine.mjs?v=165';
+import { GOLDEN_44 } from '../engine.mjs?v=175';
 
 const limit = (n, max=99999) => Number.isSafeInteger(n) && n>0 ? Math.min(max,n) : 0;
 const stages = new Set([...Array.from({length:10},(_,i)=>'LEVEL_'+i),'CHALKER_301','CHALKER_501']);
@@ -10,6 +10,39 @@ const factIds=new Set([
   ...Array.from({length:20},(_,i)=>'visit'+(i+1))
 ]);
 const time = t=>limit(t,8640000000000000);
+const day=86400000;
+const own=(obj,key)=>obj&&Object.getOwnPropertyDescriptor(obj,key)?.value;
+
+// One optional Spot the leave reminder. It is not a test result. Never
+// import a suggested answer, a separate due date or an achievement flag.
+function readSpot(value){
+  if(!value||typeof value!=='object'||Array.isArray(value))return null;
+  const leave=own(value,'leave'),opener=own(value,'opener'),at=own(value,'at');
+  if(!GOLDEN_44.some(row=>row.score===leave)||!['T20','T19','T18'].includes(opener)||
+    !Number.isSafeInteger(at)||at<1||at>8640000000000000-day)return null;
+  return {leave,opener,at};
+}
+
+export function savedSpot(book,now=Date.now()){
+  const card=readSpot(own(book,'spot'));
+  if(!card)return null;
+  const due=card.at+day;
+  return {...card,due,ready:Number.isSafeInteger(now)&&now>=due};
+}
+
+// Share the existing player journal, including its protection against stale
+// tabs. Keep the same book object for the rest of the Academy.
+export function saveSpot(book,card,commit,now=Date.now()){
+  const next=card===null?null:readSpot({leave:card?.leave,opener:card?.opener,at:now});
+  if(!book||typeof commit!=='function'||(card!==null&&!next))return false;
+  const previous=book.spot;
+  if(next)book.spot=next;
+  else delete book.spot;
+  try{if(commit()===true)return true;}catch{/* Restore the previous reminder. */}
+  if(previous)book.spot=previous;
+  else delete book.spot;
+  return false;
+}
 
 // Validate only fixed keys. Saves can come from untrusted files. Retain no
 // question text, identity or replay trail. No unlimited per-throw log.
@@ -20,7 +53,7 @@ export function readPracticeBook(raw) {
     if(!v||typeof v!=='object'||!limit(v.calls))continue;
     const last=time(v.last),calls=limit(v.calls),right=Math.min(calls,limit(v.right));
     const step=Math.min(right,limit(v.step,days.length-1));
-    facts[id]={calls,right,step,last,due:time(last+days[step]*86400000)};
+    facts[id]={calls,right,step,last,due:time(last+days[step]*day)};
   }
   for(const level of stages){
     const v=raw?.rounds?.[level];
@@ -29,7 +62,8 @@ export function readPracticeBook(raw) {
     rounds[level]={n:limit(v.n),correct:Math.min(total,limit(v.correct)),total,
       last:time(v.last),perfect:Math.min(limit(v.n),limit(v.perfect))};
   }
-  return {facts,rounds};
+  const spot=readSpot(own(raw,'spot'));
+  return spot?{facts,rounds,spot}:{facts,rounds};
 }
 
 export function markRound(book,level,correct,total,now=Date.now()){
@@ -51,7 +85,7 @@ export function markFact(book,id,ok,now=Date.now()){
   if(!ok || due){
     entry.step=ok?Math.min(1+entry.step,days.length-1):0;
     entry.last=now;
-    entry.due=time(now+days[entry.step]*86400000);
+    entry.due=time(now+days[entry.step]*day);
   }
   entry.calls=limit(entry.calls+1);
   entry.right=limit(entry.right+(ok?1:0));

@@ -1,10 +1,10 @@
 // A save has the tables on opening day + a compact list of results. All
 // draws, including other boards and events you miss, are replayable.
-import {withNumbers} from './scorecard.mjs?v=165';
-import {FORM} from '../bots.mjs?v=165';
-import {leagueSizes,programme} from './programme.mjs?v=165';
-import {cast,player,leagueCast,seasonCast,random,mix,balancedOpener,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=165';
-import {makeRace,fieldFor,pointsList,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=165';
+import {withNumbers} from './scorecard.mjs?v=175';
+import {FORM} from '../bots.mjs?v=175';
+import {leagueSizes,programme,pointsPerWin} from './programme.mjs?v=175';
+import {cast,player,leagueCast,seasonCast,random,mix,balancedOpener,drawRound,eventRule,seriesState,cardsFor,otherBoard,sideFor} from './draws.mjs?v=175';
+import {makeRace,fieldFor,freezeCut,worldPosition,settle,startingTables,invites,movement,nextTables} from './race.mjs?v=175';
 
 const tierOf=leagues=>leagues.findIndex(div=>div.includes(player));
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
@@ -12,21 +12,19 @@ const cleanForm=form=>Object.hasOwn(FORM,form)?form:'league';
 const validSeed=n=>valid(n)&&n<=4294967295;
 const max=4294967296;
 const cache=new WeakMap();
-const signature=t=>[t.seed,t.year,t.form,t.fieldVersion,t.castSize,t.throwOrder,t.log.length,t.partner,...t.squad].join('/');
+const signature=t=>[t.seed,t.year,t.form,t.fieldVersion,t.castSize,t.throwOrder,t.rankingRule,t.log.length,t.partner,...t.squad].join('/');
 
 export function newCampaign(form='league',rng=Math.random){
   const seed=Math.floor(rng()*max)>>>0;
   const level=cleanForm(form),leagues=startingTables(seed,level);
   const squad=mix(cast,seed+30).slice(0,3);
-  return {v:3,fieldVersion:2,castSize:cast.length,throwOrder:1,seed,form:level,year:1,division:0,partner:squad[0],squad,
+  return {v:3,fieldVersion:2,castSize:cast.length,throwOrder:1,rankingRule:1,seed,form:level,year:1,division:0,partner:squad[0],squad,
     leagues,invited:leagues[4].slice(0,8),log:[],history:[],trail:[]};
 }
 function startDate(t,s){
   const event=s.dates[s.months.length];
   const seed=(s.seed+Math.imul(61981,event.index+1))>>>0;
-  const a={event,seed,rounds:[],sides:{},live:[],seeds:[],skip:false};
-  const cut={seaside:8,pub:7,last:24}[event.code];
-  if(cut)a.seeds=pointsList(s).slice(0,cut).map(r=>r.id);
+  const a={event,seed,rounds:[],sides:{},live:[],seeds:freezeCut(s,event),skip:false};
   a.entries=fieldFor(t,s,a);
   s.active=a;
   return a;
@@ -157,6 +155,20 @@ export function recordCampaignLeg(t,booking,win,stats){
 export function withdraw(t,booking){
   return commit(t,booking,{skip:true});
 }
+// The World Championship pays its 250 across two dates. A league weekend
+// has three matches. Old ledgers do not store the player's former division.
+function awardLimit(e){
+  if(e.kind==='block')return 3*Math.max(...pointsPerWin);
+  if(e.code==='world')return 150;
+  if(e.code==='final')return 100;
+  return e.points||0;
+}
+export function rankingOnRenewal(t,s){
+  // A permissive old import may have credited a non-ranking event. Don't
+  // erase its score or create a season the stricter reader cannot reopen.
+  return t.rankingRule===1||!t.trail[0]||s.dates.every(e=>
+    Object.values(t.trail[0][e.code]||{}).every(n=>n<=awardLimit(e)));
+}
 export function nextCampaign(t,form){
   const s=campaignState(t);
   if(!s||s.next)return null;
@@ -164,9 +176,11 @@ export function nextCampaign(t,form){
   const record={year:t.year,champion:s.book.final.champion,rank:worldPosition(s),division:t.division,
     wins:r.won,cash:r.cash,points:r.points,titles:r.titles,places:up,
     cups:s.months.filter(m=>m.win).map(m=>m.event.code)};
-  return {...newCampaign(form,random(t.seed+1931)),year:t.year+1,division:up,leagues:nextTables(s),
+  const next={...newCampaign(form,random(t.seed+1931)),year:t.year+1,division:up,leagues:nextTables(s),
     invited:invites(s),trail:[s.earned,...t.trail].slice(0,2),partner:t.partner,squad:t.squad.slice(),
     history:[record,...t.history].slice(0,20)};
+  if(!rankingOnRenewal(t,s))delete next.rankingRule;
+  return next;
 }
 
 
@@ -188,16 +202,21 @@ export function readCampaign(raw){
   // Older saves omit this key. Keep their draw model for the whole year.
   if(raw.fieldVersion===2)t.fieldVersion=2;
   if(raw.throwOrder===1)t.throwOrder=1;
+  if(raw.rankingRule!==undefined){
+    if(raw.rankingRule!==1)return null;
+    t.rankingRule=1;
+  }
   if(raw.castSize!==undefined)t.castSize=raw.castSize;
-  const codes=programme(t.year).map(e=>e.code);
+  const dates=programme(t.year),codes=dates.map(e=>e.code);
   for(const recent of raw.trail){
     if(!recent||typeof recent!=='object'||Array.isArray(recent))return null;
     const year={};
     for(const [code,row] of Object.entries(recent)){
       if(!codes.includes(code)||!row||typeof row!=='object'||Array.isArray(row))return null;
+      const cap=t.rankingRule===1?awardLimit(dates[codes.indexOf(code)]):250;
       const clean={};
       for(const [id,n] of Object.entries(row)){
-        if(!roster.includes(id)||!valid(n)||n>250)return null;
+        if(!roster.includes(id)||!valid(n)||n>cap)return null;
         clean[id]=n;
       }
       year[code]=clean;

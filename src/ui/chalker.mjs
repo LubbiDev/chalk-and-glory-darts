@@ -1,9 +1,9 @@
-import {portraitAttrs} from './portraits.mjs?v=165';
+import {portraitAttrs} from './portraits.mjs?v=175';
 import {
   CHALKER_FORMATS, getChalkerFormat, getChalkerGrade,
   canVisitBust, bedValue, buildCroupierSnap, buildSubtractionChunk, evalChalkerFinishCall,
-} from '../engine.mjs?v=165';
-import { BOT_PROFILES } from '../bots.mjs?v=165';
+} from '../engine.mjs?v=175';
+import { BOT_PROFILES } from '../bots.mjs?v=175';
 
 // The method is safe before a call. Only the explicit working and the
 // end-of-shift review may show the answer.

@@ -1,15 +1,15 @@
-import {openFilmRoom} from './film-room.mjs?v=165';
-import {createCoachRoom} from './coach-room.mjs?v=165';
-import { createHomeBoard } from './home-board.mjs?v=165';
-import { phoneButton } from './practice-phone.mjs?v=165';
-import {warmTargets,warmCue,lessonDart} from '../game/first-visit.mjs?v=165';
-import {firstVisitCard} from './first-visit.mjs?v=165';
-import {boardCard,cycleBoard,rooms} from './venues.mjs?v=165';
-import { finishVisit } from '../game/academy.mjs?v=165';
-import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=165';
-import { showTwentyResult } from './twenty.mjs?v=165';
-import { plotVisit } from './group.mjs?v=165';
-import { rangeReview, rangeStats, rangeExport, withoutSpread, livePracticeCue, practiceReplayCue } from '../game/range.mjs?v=165';
+import {openFilmRoom} from './film-room.mjs?v=175';
+import {createCoachRoom} from './coach-room.mjs?v=175';
+import { createHomeBoard } from './home-board.mjs?v=175';
+import { phoneButton } from './practice-phone.mjs?v=175';
+import {warmTargets,warmCue,lessonDart} from '../game/first-visit.mjs?v=175';
+import {firstVisitCard} from './first-visit.mjs?v=175';
+import {boardCard,cycleBoard,rooms} from './venues.mjs?v=175';
+import { finishVisit } from '../game/academy.mjs?v=175';
+import { bedValue,BOGEY_NUMBERS } from '../engine.mjs?v=175';
+import { showTwentyResult } from './twenty.mjs?v=175';
+import { plotVisit } from './group.mjs?v=175';
+import { rangeReview, rangeStats, rangeExport, withoutSpread, livePracticeCue, practiceReplayCue } from '../game/range.mjs?v=175';
 
 const byId=id=>document.getElementById(id);
 const button=(id,label,alt='')=>`<button type="button" data-lab="${id}" ${alt}>${label}</button>`;

@@ -1,5 +1,5 @@
 import {bedValue,resolveMatchDart,canLeaveFinish,getRealOcheAdvice,isCheckoutable1Dart,
-  isCheckoutable2Dart,isCheckoutable3Dart} from '../engine.mjs?v=165';
+  isCheckoutable2Dart,isCheckoutable3Dart} from '../engine.mjs?v=175';
 
 // The line comes from the previous action, never the scatter or where
 // the next dart will land. A different target needs a fresh sight picture.
@@ -40,6 +40,34 @@ export function publicThrowScore(c,auto){
   return auto?Number.isFinite(c.liveRem):!c.noPeekFdi&&c.liveRem<=189&&c.darts.length<3;
 }
 
+// Check the previous aim against the score after the actual landing.
+// Any route that keeps a finish alive is fair, including splitting a double.
+export function keepsCheckout(score,darts,bed){
+  const {bust,doubledOut,newScore}=resolveMatchDart(score,bed);
+  if(bust||doubledOut)return doubledOut;
+  if(darts===1)return !isCheckoutable1Dart(score);
+  if(darts===2)return !isCheckoutable2Dart(score)||isCheckoutable1Dart(newScore);
+  return !isCheckoutable3Dart(score)||isCheckoutable2Dart(newScore);
+}
+
+// A spectator can inspect the last hit, never the simulated next dart.
+// Distinguish what can still be won now from a leave for the next visit.
+export function watchVisit({from,live,shots,result},favDouble){
+  const thrown=shots.length;
+  if(result==='Bust')return {math:'Bust · Back to '+from,lead:'Visit ends',route:[]};
+  const math=thrown?`${from} − ${from-live} = ${live}`:`${live} to go`;
+  if(!live)return {math,lead:'Game shot · '+shots.at(-1),route:[]};
+  const left=result?3:3-thrown;
+  const now=[null,isCheckoutable1Dart,isCheckoutable2Dart,isCheckoutable3Dart][left]?.(live);
+  if(now){
+    const route=isCheckoutable1Dart(live)?[live===50?'BULL':'D'+live/2]:getRealOcheAdvice(live,left,favDouble).route;
+    return {math,lead:result?'Next visit':route.length===1?'For the leg':'One way out',route};
+  }
+  if(live<=170&&!isCheckoutable3Dart(live))return {math,lead:result?'Bogey · No three-dart out':'Bogey · Set up a finish',route:[]};
+  if(!result&&live<=170)return {math,lead:'Set up the next visit',route:[]};
+  return {math,lead:result?'Visit complete':thrown===2?'Last dart':thrown?'Two darts left':'Three darts',route:[]};
+}
+
 // Both sides can think at the same time. A pending visit must never
 // read the opponent's pre-rolled result or an unmarked subtraction.
 export function visitTurn(state) {
@@ -78,6 +106,29 @@ export const openers=Object.freeze(['BULL','25',...['T','D','S'].flatMap(ring=>
   Array.from({length:20},(_,i)=>ring+(20-i)))]);
 export function permittedOpener(bed,needsDouble) {
   return openers.includes(bed)&&(!needsDouble||bed==='BULL'||bed[0]==='D');
+}
+
+// The centre is double 25. The green 25 is a single and cannot open.
+export function openingLesson(fav){
+  const bed=permittedOpener(fav,true)&&fav!=='BULL'?fav:'D16';
+  return {bed,tip:bed+' scores '+bedValue(bed)+'. Any double or the centre bull opens. The outer 25 scores zero until then.'};
+}
+
+// A short opening call may have just one scoring dart. Give the learner
+// the operation, even then, and leave the answer for the keypad.
+export function openingSumCue(codes){
+  const term=code=>code==='BULL'?'(2 × 25)':code==='MISS'?'0':
+    code[0]==='D'?'(2 × '+code.slice(1)+')':code[0]==='T'?'(3 × '+code.slice(1)+')':String(bedValue(code));
+  return 'Count from '+codes[0]+' · '+codes.map(term).join(' + ')+' = ?';
+}
+
+// Keep the three physical landings for the camera. Only the scoring
+// suffix belongs on the marker's pad or in a confirmed equation.
+export function openingReceipt(codes,ignored=0){
+  const counted=codes.slice(ignored);
+  const line=ignored?codes.slice(0,ignored).map(code=>code+' (0)').join(' · ')+
+    (counted.length?' · '+counted.join(' + '):''):codes.join('+');
+  return {counted,line};
 }
 
 export function rehearse({score,needsDouble,guided,visitStart=score},bed) {

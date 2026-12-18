@@ -1,9 +1,9 @@
 // The side camera uses articulated original profiles. Elbow, wrist, hand
 // and release all follow the simulation clock of the actual opposing dart.
-import {rivalKit} from '../game/rival-kit.mjs?v=165';
-import {actionFor} from '../game/actions.mjs?v=165';
-import {throwCycle,boardSpot} from '../game/throw-cycle.mjs?v=165';
-import {visitingCast} from '../game/visitors.mjs?v=165';
+import {rivalKit} from '../game/rival-kit.mjs?v=175';
+import {actionFor} from '../game/actions.mjs?v=175';
+import {throwCycle,boardSpot} from '../game/throw-cycle.mjs?v=175';
+import {visitingCast} from '../game/visitors.mjs?v=175';
 const cast={
   ...visitingCast,
   sal:['#faad70','#ffcf65','#a15217','#fceac2','crown',-122,1,.62,'Royal wave'],
@@ -316,8 +316,10 @@ export function createStage(audio,reduce,playerCamera) {
     // Wait for two actual scores before the look-away. The planned throw
     // list contains no result that is safe to show before board contact.
     const pair=visit.onOche[1]==='T20'&&visit.onOche[0]==='T20';
+    // The dart stops ticking once it settles. Bring Vito back from
+    // the crowd on the player's recovery clock, after a short hold.
     const showboat=who==='vito'&&pair&&!cycle.spares?
-      .8*smooth((t-.043)/.411)*(1-smooth((t-.48)/.51)):0;
+      .8*smooth((t-.043)/.327)*(1-smooth((waiting-.37)/.39)):0;
     // Come in close only once the third dart has left the spare hand.
     const tight=televised&&live&&!cycle.spares&&cycle.fetch<.32&&(pair||booth?.lens==='finish');
     let read=null;

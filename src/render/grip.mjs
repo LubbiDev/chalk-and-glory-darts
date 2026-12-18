@@ -1,9 +1,9 @@
 // The hand and the dart share a line while held. Once the release has
 // been sampled only the hand follows the animation, never the score.
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
-import {wristFromSteel} from './stroke.mjs?v=165';
-import {fingers,seat,pitch} from './hand.mjs?v=165';
-import {fitPinch} from './pinch.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import {wristFromSteel} from './stroke.mjs?v=175';
+import {fingers,seat,pitch} from './hand.mjs?v=175';
+import {fitPinch} from './pinch.mjs?v=175';
 
 const vector=(...a)=>new T.Vector3(...a);
 const sat=x=>Math.max(0,Math.min(1,x));

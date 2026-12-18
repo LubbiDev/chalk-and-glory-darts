@@ -1,5 +1,5 @@
-import {readPad,padDirection,stickSector,stickThrow} from '../game/pad-input.mjs?v=165';
-import {createPadNav,padBoardFor} from './pad-nav.mjs?v=165';
+import {readPad,padDirection,stickSector,stickThrow} from '../game/pad-input.mjs?v=175';
+import {createPadNav,padBoardFor} from './pad-nav.mjs?v=175';
 
 // Buttons are edge-triggered. A held button, a lost connection or a
 // menu transition cannot carry a throw into the next dart. The host owns
@@ -137,7 +137,8 @@ export function createPadControls(host){
     }
     if(top){
       sector=null;
-      if(pressed(1)||pressed(9)&&top.id==='drawer-backdrop')nav.act('back');
+      if(pressed(9)&&top.id==='watch-desk')host.pause();
+      else if(pressed(1)||pressed(9)&&top.id==='drawer-backdrop')nav.act('back');
       else if(pressed(0))nav.act('accept');
       else if(pulse)nav.act(direction);
       if(top!==nav.foreground()){locked=true;last=null;}

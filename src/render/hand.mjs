@@ -1,10 +1,10 @@
 // The same connected mesh runs from the wrist to all five fingertips.
 // Four jointed fingers and an opposed thumb have independent axes.
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
-import {actionFor} from '../game/actions.mjs?v=165';
-import {palm} from './anatomy.mjs?v=165';
-import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=165';
-import {rays,digits,bones} from './digits.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import {actionFor} from '../game/actions.mjs?v=175';
+import {palm} from './anatomy.mjs?v=175';
+import {subdivide,unpack,sat,poseNormals} from './form.mjs?v=175';
+import {rays,digits,bones} from './digits.mjs?v=175';
 const V=(...xyz)=>new T.Vector3(...xyz);
 const ease=x=>{const t=sat(x);return t*t*(3-2*t);};
 export const seat=[27.82,5.27,-6.19];
@@ -1405,7 +1405,7 @@ function openGrip(goal,path,slide,weight=1){
   goal[1][1]-=weight*(a[2]+k*(b[2]-a[2]));
   goal[4][1]+=weight*(a[3]+k*(b[3]-a[3]));
 }
-export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
+export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false,raised=false){
   const settled=ease((clock-.058)/.087);
   const reach=held?0:.31*ease(reset/.75)*ease(Math.sqrt((1-reset)/.026));
   const loose=ease(clock/.031)*(1-reset);
@@ -1498,6 +1498,29 @@ export function releaseHand(arm,clock,reset,curl,held,ritual,broad=false){
     if(broad&&reset)openGrip(goal,shoulderGrip,held?seated:0,held?1:ease((reset-.69)/.27));
     return held?.8+.2*seated:(1-ease(clock/.004))*weight;
   }
+  // Once the offered stem is clear, Dot lets the unloaded fingers
+  // trail it at slightly different times. Preserve all three contact
+  // pads and let the regular grip take over before the draw.
+  const hold=weight||guide||broad&&reset?roll:null;
+  const phase=raised&&held?Math.sqrt(Math.max(0,1-reset)):0;
+  function relax(goal,...args){
+    const pressure=hold?.(goal,...args);
+    const ring=ease((phase-.07)/.17)*(1-ease((phase-.42)/.35));
+    const pinky=ease((phase-.04)/.17)*(1-ease((phase-.38)/.37));
+    // Keep the ring finger clear of the point. Let the little
+    // finger open slightly earlier and trail below it.
+    goal[2][0]-=2*ring;
+    goal[2][1]-=21*ring;
+    goal[2][2]-=16*ring;
+    goal[2][3]-=7*ring;
+    goal[2][4]+=14*ring;
+    goal[3][0]-=6*pinky;
+    goal[3][1]-=16*pinky;
+    goal[3][2]-=8*pinky;
+    goal[3][3]-=5*pinky;
+    goal[3][4]+=12*pinky;
+    return pressure;
+  }
   arm.act(reach,0,0,0,0,0,0,loose*(1-settled),loose*settled,ease(reset/.67),
-    curl,0,weight||guide||broad&&reset?roll:null);
+    curl,0,phase>.04&&phase<.77?relax:hold);
 }

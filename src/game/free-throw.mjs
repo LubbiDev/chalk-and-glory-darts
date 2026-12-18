@@ -1,7 +1,7 @@
 // One local session. No clock, profile, opponent or automatic bed selection.
 // The UI can keep last.visit on the board until the next throw is ready.
-import {bedValue,parseBedCode,resolve501Dart,getRealOcheAdvice,isCheckoutable3Dart} from '../engine.mjs?v=165';
-import {canFinish,exampleOut} from './academy.mjs?v=165';
+import {bedValue,parseBedCode,resolve501Dart,getRealOcheAdvice,isCheckoutable3Dart} from '../engine.mjs?v=175';
+import {canFinish,exampleOut} from './academy.mjs?v=175';
 
 const modes=['free','clock','finish','ladder'];
 const codeOf=bed=>{

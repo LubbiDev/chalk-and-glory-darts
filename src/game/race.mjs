@@ -1,9 +1,9 @@
 // The five league tables decide movement between divisions. European
 // wins and pairs wins each book a different final. Only world points
 // confer a seed. Money has no influence on any of those four decisions.
-import {secondField} from './field.mjs?v=165';
-import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=165';
-import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=165';
+import {secondField} from './field.mjs?v=175';
+import {leagueSizes,pointsPerWin,programme} from './programme.mjs?v=175';
+import {player,leagueCast,seasonCast,winner,random,mix,chunks,bracket,tableRows,divisionTable} from './draws.mjs?v=175';
 
 export const women=['pub_shark','sal','ice','dot','mo','nell','marge','ida','vera','nora','pearl','rhea','ada','pat','ivy','flo','tess','joy','zap'];
 export const slamRoutes=['masters','open','lake','n12','cricket','salzburg','matchplay','women','gp','dortmund','clash'];
@@ -16,11 +16,93 @@ export function startingTables(seed,form){
 }
 const ids=rows=>rows.map(r=>r.id);
 export function contest(s,code){return s.book[code];}
+// A season's order also determines future opponents. Unmarked seasons
+// replay the old all-trophies tiebreak until their next opening day.
+export const titleColumn=s=>s.rankingRule===1?'rankedTitles':'titles';
+export function worldDivider(s,a,b){
+  if(a.points!==b.points)return 'points';
+  if(a.earned!==b.earned)return 'earned';
+  const titles=titleColumn(s);
+  return a[titles]!==b[titles]?titles:'seed';
+}
 export function pointsList(s){
-  return Object.values(s.stats).sort((a,b)=>b.points-a.points||b.earned-a.earned||
-    b.titles-a.titles||a.seed-b.seed);
+  return Object.values(s.stats).sort((a,b)=>{
+    const key=worldDivider(s,a,b);
+    return key==='seed'?a.seed-b.seed:b[key]-a[key];
+  });
 }
 export const worldPosition=s=>pointsList(s).findIndex(r=>r.id===player)+1;
+// One definition for the draw, the diary, and the World table. A play-in
+// freezes its seeds when the first round is drawn, not when it finishes.
+const qualifiers={
+  seaside:{cut:8,venue:'Blackpool',event:'matchplay',wins:1},
+  pub:{cut:7,venue:'Leicester',event:'gp',wins:3},
+  last:{cut:24,venue:'Alexandra Palace',event:'world',wins:1}
+};
+function cutFor(e){
+  return qualifiers[e.code]?{code:e.code,date:e.date,...qualifiers[e.code]}:null;
+}
+// Invitations belong to the draw that was made on the day. Later points
+// (or expiring points) can put a player on the other side of that line.
+export function majorDraws(s){
+  return s.dates.filter(e=>qualifiers[e.code]).map(e=>{
+    const gate=cutFor(e),cut=s.cuts[e.code],played=s.book[e.code];
+    const title=s.dates.find(d=>d.code===gate.event).title;
+    const state=!cut?'upcoming':cut.ahead?'direct':!played?'playing':
+      played.skip?'withdrew':played.through?'qualified':'out';
+    const left=state==='playing'?gate.wins-s.active.rounds.length:0;
+    return {gate,title,cut,state,left,qualifier:e.title};
+  });
+}
+export function nextCut(s){
+  const e=s.dates.find(d=>qualifiers[d.code]&&!s.book[d.code]&&s.active?.event.code!==d.code);
+  if(!e)return null;
+  const gate=cutFor(e);
+  return {...gate,title:s.dates.find(d=>d.code===gate.event).title};
+}
+// Show the last seed when chasing, the first unseeded rival when inside.
+// Copy the two score lines so later dates cannot rewrite an old decision.
+export function comparePlace(s,rows,gate){
+  const place=rows.findIndex(r=>r.id===player)+1;
+  const inside=gate&&place<=gate.cut;
+  const other=gate?gate.cut+Number(inside):place===1?2:place-1;
+  const you=rows[place-1],rival=rows[other-1];
+  return {gate,place,other,you:{...you},rival:{...rival},ahead:place<other,
+    gap:Math.abs(you.points-rival.points),reason:worldDivider(s,you,rival)};
+}
+export function freezeCut(s,e){
+  const gate=cutFor(e);
+  if(!gate)return [];
+  const rows=pointsList(s);
+  s.cuts[e.code]=comparePlace(s,rows,gate);
+  return ids(rows.slice(0,gate.cut));
+}
+function anniversary(t,code){
+  const half=(t.trail[0]?.[code]?.[player]||0)/2;
+  const expired=(t.trail[1]?.[code]?.[player]||0)/2;
+  return {half,expired};
+}
+export function nextDefence(t,s){
+  for(const event of s.dates.slice(s.months.length)){
+    const {half,expired}=anniversary(t,event.code);
+    if(half||expired)return {event,half,expired};
+  }
+  return null;
+}
+// Work back from the actual score, including anniversaries on dates
+// that passed without us. No second copy of the ledger in the save.
+export function pointsHistory(t,s){
+  let total=s.stats.you.points;
+  return s.months.slice().reverse().map(d=>{
+    const code=d.event.code;
+    const earned=d.awards[player]?.points||0;
+    const {half,expired}=anniversary(t,code);
+    const opening=total-earned+half+expired;
+    const row={d,opening,earned,half,expired,total,cut:s.cuts[code],move:s.moves[code]};
+    total=opening;
+    return row;
+  });
+}
 export function weeklyTable(s){return s.weekly?tableRows(s.weekly,s.nights):[];}
 export function raceList(s,key){
   const field=key==='pairs'?Object.keys(s.pairs):s.entries;
@@ -101,7 +183,7 @@ export function fieldFor(t,s,a){
   }
   if(code==='dortmund')return bracket(ids(raceList(s,'euro')).slice(0,8));
   if(code==='seaside'||code==='last'||code==='pub'){
-    const cut=code==='seaside'?8:code==='pub'?7:24;
+    const {cut}=qualifiers[code];
     return mix(take(world.slice(cut),size),seed);
   }
   if(code==='matchplay'||code==='world'||code==='gp'){
@@ -130,7 +212,7 @@ export function makeRace(t){
   const cast=seasonCast(t);
   const entries=t.leagues.slice().reverse().flat().concat(cast.slice(leagueCast.length));
   const stats=Object.fromEntries(entries.map((id,seed)=>[id,
-    {id,seed,points:0,earned:0,cash:0,titles:0,won:0,played:0,euro:0,pairs:0}]));
+    {id,seed,points:0,earned:0,cash:0,titles:0,rankedTitles:0,won:0,played:0,euro:0,pairs:0}]));
   for(const [i,row] of t.trail.entries()){
     for(const ledger of Object.values(row))for(const [id,value] of Object.entries(ledger)){
       stats[id].points+=value*(i?.5:1);
@@ -138,8 +220,8 @@ export function makeRace(t){
   }
   const rivals=mix(cast.filter(id=>id!==t.partner),t.seed+935);
   const pairs=Object.fromEntries([[player,t.partner],...chunks(rivals,2).slice(0,7)].map(p=>[p[0],p]));
-  return {campaign:true,entries,stats,year:t.year,seed:t.seed,dates:programme(t.year),leagues:t.leagues,
-    division:t.division,league:[],weekly:null,nights:[],pairs,book:{},months:[],index:0,active:null,next:null,earned:{}};
+  return {campaign:true,rankingRule:t.rankingRule,entries,stats,year:t.year,seed:t.seed,dates:programme(t.year),leagues:t.leagues,
+    division:t.division,league:[],weekly:null,nights:[],pairs,book:{},cuts:{},moves:{},months:[],index:0,active:null,next:null,earned:{}};
 }
 
 
@@ -169,7 +251,10 @@ export function settle(t,s,a){
   const team=champion?sides[champion]||[champion]:[];
   const winners=last.map(winner);
   const games=rounds.flat(),all={},awards={};
-  const before=worldPosition(s);
+  const opening=pointsList(s),before=opening.findIndex(r=>r.id===player)+1;
+  // The live rows are mutated below. Capture only the position and
+  // points needed to explain simultaneous crossings in the diary.
+  const start=new Map(opening.map(({id,points},i)=>[id,{ahead:i+1<before,points}]));
   // The same slot on the calendar is the anniversary of the old award.
   // A skipped event still advances that clock.
   for(const row of t.trail)for(const [id,pts] of Object.entries(row[e.code]||{})){
@@ -180,15 +265,16 @@ export function settle(t,s,a){
     const won=played.filter(g=>winner(g)===id).length;
     const top=id===champion,runnerUp=final&&!top&&final.players.includes(id);
     const tier=s.leagues.findIndex(d=>d.includes(id));
-    const points=merit(e,tier,won,top,runnerUp);
+    const members=sides[id]||[id];
+    const points=members.length===1?merit(e,tier,won,top,runnerUp):0;
     const purse=payment(e,tier,won,top,runnerUp);
     if(points)all[id]=points;
-    const members=sides[id]||[id];
     for(const member of members){
       const stats=s.stats[member];
       stats.cash+=purse;
       stats.titles+=Number(top);
       if(members.length===1){
+        if(top&&points>0)stats.rankedTitles++;
         stats.won+=won;
         stats.played+=played.length;
         stats.points+=points;
@@ -212,7 +298,15 @@ export function settle(t,s,a){
   if(Object.keys(all).length)s.earned[e.code]=all;
   const win=team.includes(player),entered=entries.includes(player);
   const through=!trophy&&e.kind!=='block'&&winners.includes(player);
-  const rank=worldPosition(s);
+  const closing=pointsList(s),rank=closing.findIndex(r=>r.id===player)+1;
+  const passed=[],passedBy=[];
+  for(const [i,{id,points}] of closing.entries()){
+    const old=start.get(id);
+    if(id===player||old.ahead===(i+1<rank))continue;
+    (old.ahead?passed:passedBy).push({id,from:old.points,points});
+  }
+  // The two groups can even cancel out. Each is nearest rival first.
+  if(passed.length||passedBy.length)s.moves[e.code]={passed,passedBy:passedBy.reverse()};
   const result={index:e.index,event:e,champion,team,through,win,trophy,entered,awards,rounds,field:entries,sides,
     seed,seeds,skip:a.skip,winners,rank,before};
   if(a.slamCut)result.slamCut=a.slamCut;

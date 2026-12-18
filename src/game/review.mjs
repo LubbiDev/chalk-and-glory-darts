@@ -1,7 +1,7 @@
-import { releaseCorrection } from './delivery.mjs?v=165';
+import { releaseCorrection } from './delivery.mjs?v=175';
 import {BOARD_MM,R_INNER_BULL,R_OUTER_BULL,R_TREBLE_IN,R_TREBLE_OUT,
-  R_DOUBLE_IN,R_DOUBLE_OUT,R_BOARD_EDGE,xyToBed,resolveMatchDart} from '../engine.mjs?v=165';
-import { getProEvComparison } from '../pro-routes.mjs?v=165';
+  R_DOUBLE_IN,R_DOUBLE_OUT,R_BOARD_EDGE,xyToBed,resolveMatchDart} from '../engine.mjs?v=175';
+import { getProEvComparison } from '../pro-routes.mjs?v=175';
 
 // Scoring zero and staying in the board are independent. Older normal
 // visits could leave a marker outside the double. Festival misses bounced.
@@ -58,7 +58,8 @@ export function explainThrow(shot) {
   }
   const result = won?'Game shot':bust?'Bust · back to '+after:opening&&after===from?'Still to open':after+' left';
   let advice = '';
-  if(opening) advice=after===from?'Open with a double or bull before you score.':'Double in. The rest of the visit counts.';
+  if(opening) advice=after===from?hit+' scored zero. Open with any double or the centre bull.':
+    (hit==='BULL'?'Centre bull is double 25':hit+' opens')+'. '+from+' − '+(from-after)+' = '+after+'.';
   else if (won) advice=hit==='BULL'?'The bull counts as double 25.':'Double '+hit.slice(1)+' took out the last '+from+'.';
   else if (bust) advice='A bust cancels the whole visit. You started it on '+after+'.';
   else if(execution?.centreBed===aim && hit!==aim){

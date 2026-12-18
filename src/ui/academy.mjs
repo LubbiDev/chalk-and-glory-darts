@@ -1,6 +1,6 @@
-import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=165';
-import { bedValue } from '../engine.mjs?v=165';
-import { threeTrebles } from '../game/treble-table.mjs?v=165';
+import { skills, recommend, grade, task, answer, tryBed, examples, canFinish, nineProof, finishSetup } from '../game/academy.mjs?v=175';
+import { bedValue } from '../engine.mjs?v=175';
+import { threeTrebles } from '../game/treble-table.mjs?v=175';
 
 const labels={visit:'Add a visit',leave:'Subtract',finish:'Check out'};
 // Keep the last operation for the player. A rounded subtraction is useful

@@ -12,13 +12,14 @@ const layers=[
   '#board-retry','#daily-result-backdrop.open','#chalker-modal-backdrop.open',
   '#pub-mode-backdrop.open','#drawer-backdrop.open','#trev-theater.open',
   '#briefing-backdrop.open','#levelup-banner.show','#welcome-banner.show',
-  '#visit-card:not([hidden])','#numpad-panel.visible','body.in-orders #orders','body.in-lobby #foyer'
+  '#visit-card:not([hidden])','#numpad-panel.visible','body.in-orders #orders','body.in-lobby #foyer',
+  'body[data-drill=spectator] #watch-desk'
 ];
 const closeButton={
   'daily-result-backdrop':'#daily-result-close','chalker-modal-backdrop':'#chalker-modal-close',
   'pub-mode-backdrop':'#pub-mode-close','drawer-backdrop':'#drawer-close',
   'briefing-backdrop':'#briefing-x','levelup-banner':'#levelup-close','welcome-banner':'#welcome-close',
-  'visit-card':'header button',orders:'[data-room=exit]'
+  'visit-card':'header button',orders:'[data-room=exit]','watch-desk':'[data-watch=leave]'
 };
 const safe='[data-pause=stay],[data-leg=stay],[data-safe=cancel]';
 const preferred='#home-start,#last-leg,#drawer-close,#briefing-start,#theater-go,[data-k="5"],[data-room="5"],[data-start="5"],[data-rockey="5"],[data-ac="5"],[autofocus]';

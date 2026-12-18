@@ -1,8 +1,8 @@
 // Personal bests and favourites belong to this browser. The active game
 // belongs to one tab, independent of the 301 / Blacks & Whites checkpoint.
-import {playerKey} from './config.mjs?v=165';
-import {game,settings,localDay} from './drill-library.mjs?v=165';
-import {encodeLog,decodeLog} from './drill-save.mjs?v=165';
+import {playerKey} from './config.mjs?v=175';
+import {game,settings,localDay} from './drill-library.mjs?v=175';
+import {encodeLog,decodeLog} from './drill-save.mjs?v=175';
 
 const prefix=playerKey('chalk_glory_practice_1.');
 const store=tab=>globalThis[tab?'sessionStorage':'localStorage'];

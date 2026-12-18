@@ -798,3 +798,112 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
   #tour-calendar[data-scene=world] .yr-actions .wt-go{gap:.52em;padding-inline:.6em}
   #tour-calendar[data-scene=world] .yr-note{margin-top:0}
 }
+
+/* Full Tour · the two scores that decide a direct entry. */
+#tour-calendar .wr-analysis{font-variant-numeric:tabular-nums;grid-template-columns:minmax(0,36fr) minmax(0,59fr);gap:5%}
+#tour-calendar .wr-panel{align-self:center;display:grid;gap:clamp(9px,1.6vh,30px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:4px}
+#tour-calendar .wr-lead>span,#tour-calendar .wr-rules>b{
+  font:700 clamp(14px,1.28vw,24px)/1.25 var(--club-face);color:var(--gold);letter-spacing:.07em;text-transform:none
+}
+#tour-calendar[data-scene=world] .wr-lead h2{font-size:clamp(36px,min(4.65vw,9.4vh),100px);line-height:1.02;margin:.12em 0 .17em}
+#tour-calendar[data-scene=world] .wr-lead p{font-weight:700;line-height:1.34;margin:0 0 .36em}
+#tour-calendar[data-scene=world] .wr-lead small{display:block;font-size:.94em;max-width:38em}
+.wr-compare{display:grid;gap:2px}
+#tour-calendar[data-scene=world] .wr-compare button{
+  display:grid;grid-template-columns:2.6em minmax(0,1fr) auto auto;gap:.55em;
+  text-align:left;text-transform:none;background:#06212fee;letter-spacing:.005em;
+  font:700 1em/1.18 var(--club-text);min-height:clamp(44px,7vh,90px);padding:.45em .75em;
+  border:0;border-inline-start:4px solid var(--mint);border-radius:0
+}
+#tour-calendar[data-scene=world] .wr-compare button:first-child{background:#352918df;border-color:var(--gold);color:var(--gold)}
+#tour-calendar[data-scene=world] .wr-compare button:hover{background:#204355}
+.wr-compare button:after{content:'›';font:700 1.55em/1 var(--club-face)}
+.wr-compare span{display:flex;gap:.55em;align-items:center;overflow-wrap:anywhere}
+.wr-compare img{width:2.25em;height:2.25em;object-fit:cover;border-radius:50%}
+.wr-compare b{font:700 1.22em/1 var(--club-face);white-space:nowrap}
+#tour-calendar[data-scene=world] [data-world=points-log]{min-height:42px;justify-self:start;gap:.65em;letter-spacing:.05em;padding:.35em .93em;border-color:#b3d1d477}
+#tour-calendar[data-scene=world] .wr-old{color:#ffe0a2}
+#wr-book[hidden],#wr-table[hidden]{display:none!important}
+#wr-table tr.up:not(:has(+tr.up)) td{border-bottom:2px solid var(--mint)}
+#wr-table tr.wr-found:not(.mine) td{background:#195050;color:#effff9}
+#wr-table tr.wr-found:not(.mine) td:first-child{box-shadow:inset 4px 0 var(--mint)}
+#wr-book{
+  align-self:stretch;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  min-height:0;background:#061a27f2;color:var(--ice);line-height:1.38
+}
+#wr-book:focus-visible,#wr-table:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+.wr-rules,#wr-book>p{padding:1.2em;background:linear-gradient(145deg,#123543,#052031)}
+#wr-book h3{font:700 1.5em/1.2 var(--club-face);margin:.32em 0;letter-spacing:.02em;color:#fff4dc}
+#tour-calendar #wr-book p{margin:.55em 0 0;max-width:62ch;font-size:.96em}
+#wr-book ol{list-style:none;padding:0;margin:0}
+#wr-book li{padding:.85em 1.2em;border-block-start:1px solid var(--line)}
+#wr-book li>div:first-child{display:flex;gap:.65em;align-items:baseline;justify-content:space-between;font-weight:800}
+#wr-book li b{white-space:nowrap}
+#wr-book small{display:block;margin-top:.22em}
+#wr-book .gain,.wr-calc i{color:var(--mint);font-style:normal}
+#wr-book .drop{color:#ffad95}
+.wr-calc{color:var(--gold);font:700 1.28em/1.3 var(--club-face);letter-spacing:.03em;margin-top:.15em}
+.wr-decision{border-left:3px solid var(--mint);padding:.5em .9em;margin-top:.65em;background:#12343e}
+.wr-decision b{display:block;color:var(--mint)}
+#wr-book .wr-draws{padding:.6em 1.2em 1em;background:#0d2836}
+#wr-book .wr-draws h3{font-size:1.25em}
+.wr-draw{border-top:1px solid var(--line)}
+.wr-draw summary{
+  display:grid;grid-template-columns:1fr auto .68em;gap:.65em;align-items:center;
+  list-style:none;cursor:pointer;font-weight:800;min-height:48px;padding:.5em 7px;margin-inline:-7px
+}
+.wr-draw summary::-webkit-details-marker{display:none}
+.wr-draw summary::after{content:'';width:.43em;height:.43em;border:solid var(--gold);border-width:0 .14em .14em 0;transform:rotate(45deg)}
+.wr-draw[open] summary::after{transform:rotate(225deg)}
+.wr-draw summary:hover,.wr-draw[open] summary{color:#fff4dc}
+.wr-draw summary b{color:var(--gold)}
+.wr-draw:is([data-entry=direct],[data-entry=qualified]) summary b{color:var(--mint)}
+.wr-draw:is([data-entry=out],[data-entry=withdrew]) summary b{color:#ffb8a5}
+#wr-book .wr-draw small{font-weight:600;margin:.12em 0 0}
+#tour-calendar #wr-book .wr-draw p{margin:0 0 .8em;border-inline-start:2px solid var(--gold);padding-inline-start:.75em}
+@media(orientation:portrait),(max-width:700px) and (min-height:560px){
+  #tour-calendar .wr-analysis{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:1vh}
+  #tour-calendar[data-scene=world] .wr-panel{padding:0;gap:.7vh;position:relative;overflow:visible}
+  #tour-calendar[data-scene=world] .wr-lead h2{font-size:clamp(26px,7vw,50px);max-width:60%;margin:.12em 0}
+  #tour-calendar[data-scene=world] .wr-lead>span{display:block;font-size:clamp(12px,3.1vw,19px);max-width:60%;line-height:1.1}
+  #tour-calendar[data-scene=world] .wr-lead p{margin:0 0 .14em;font-size:1em}
+  #tour-calendar[data-scene=world] .wr-lead small{font-size:.92em}
+  #tour-calendar[data-scene=world] [data-world=points-log]{position:absolute;top:0;right:0;max-width:40%;font-size:.99em;line-height:1.15;min-height:42px;padding:.35em .62em}
+  .wr-compare{grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:.35em}
+  #tour-calendar[data-scene=world] .wr-compare button{grid-template-columns:auto 1fr auto;gap:.3em;line-height:1.05;padding:.35em .55em;min-height:44px;font-size:.98em}
+  .wr-compare button:after,.wr-compare img{display:none}
+  .wr-compare b{font-size:1.12em}
+  #wr-book li,.wr-rules{padding:.78em .86em}
+}
+@media(orientation:landscape) and (max-height:590px){
+  #tour-calendar .wr-analysis{gap:2%;grid-template-columns:37% minmax(0,1fr)}
+  #tour-calendar[data-scene=world] .wr-panel{padding:0 .25em 0 0;gap:1vh;font-size:clamp(12px,1.65vw,16px)}
+  #tour-calendar[data-scene=world] .wr-lead h2{font-size:clamp(24px,3.7vw,42px);margin:.05em 0}
+  #tour-calendar[data-scene=world] .wr-lead p{margin:0 0 .25em;line-height:1.22}
+  #tour-calendar[data-scene=world] .wr-lead small{line-height:1.22;font-size:.94em}
+  #tour-calendar[data-scene=world] .wr-compare button{min-height:36px;padding:.27em .6em;font-size:1em;gap:.4em}
+  #tour-calendar[data-scene=world] [data-world=points-log]{min-height:36px;font-size:14px;padding:.35em .6em;justify-self:stretch}
+  .wr-compare img{display:none}
+  #wr-book li,.wr-rules{padding:.65em .9em}
+}
+@media(max-height:360px) and (orientation:landscape),(max-width:365px) and (orientation:portrait){
+  #tour-calendar .wr-lead>span{font-size:12px;letter-spacing:.04em}
+  #tour-calendar[data-scene=world] .wr-compare button{padding:.25em .36em;border-inline-start-width:3px;font-size:.92em}
+  #tour-calendar[data-scene=world] #wr-table :is(th,td){padding-inline:.22em}
+}
+.wr-pin{display:block;width:2.45em;height:2.45em;border-radius:50%;background:radial-gradient(circle,#ffdb8e 14%,#0c2633 16% 31%,#ffdb8e 33% 40%,#0c2633 42%)}
+#tour-calendar[data-scene=world] #wr-table th:not(:nth-child(2)){white-space:nowrap}
+@media(orientation:portrait),(max-width:700px) and (min-height:560px){
+  .wr-pin{width:2em;height:2em}
+  #tour-calendar[data-scene=world] #wr-table th:nth-child(3){max-width:4.6em;line-height:1;white-space:normal}
+}
+@media(max-width:364px),(orientation:landscape) and (max-width:720px){
+  .wr-pin{display:none}
+}
+@media(orientation:landscape) and (max-height:365px){
+  #tour-calendar[data-scene=world] .wr-compare{display:flex;gap:4px}
+  #tour-calendar[data-scene=world] .wr-compare button{display:flex;justify-content:center;flex:1;gap:6px;white-space:nowrap}
+  .wr-compare button:after,.wr-compare button b:last-child{display:none}
+  .wr-compare span{font-size:12px;max-width:9em;overflow:hidden;white-space:normal}
+  #tour-calendar[data-scene=world] .wr-lead p{font-size:12px}
+}

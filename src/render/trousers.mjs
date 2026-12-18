@@ -1,9 +1,9 @@
 // A pair of trousers is one cloth surface. Two half panels meet at the
 // fly and seat, then wrap into closed tubes beyond the fork. Creases are
 // built in pattern space so that movement also carries the grain of cloth.
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
-import {poseNormals} from './form.mjs?v=165';
-import { coversBelt,sheet } from './jersey.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import {poseNormals} from './form.mjs?v=175';
+import { coversBelt,sheet } from './jersey.mjs?v=175';
 const {sin,cos,PI}=Math;
 const sat=x=>Math.max(0,Math.min(1,x));
 const fade=t=>{t=sat(t);return t*t*(3-2*t);};

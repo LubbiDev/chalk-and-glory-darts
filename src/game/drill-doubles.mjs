@@ -1,7 +1,7 @@
-import {bedValue, isPossible3DartCheckout, SECTORS} from '../engine.mjs?v=165';
-import {leg, dart} from './drill-checkout.mjs?v=165';
-import {fivePoints} from './board-five.mjs?v=165';
-import {canFinish} from './academy.mjs?v=165';
+import {bedValue, isPossible3DartCheckout, SECTORS} from '../engine.mjs?v=175';
+import {leg, dart} from './drill-checkout.mjs?v=175';
+import {fivePoints} from './board-five.mjs?v=175';
+import {canFinish} from './academy.mjs?v=175';
 
 const numbers=Array.from({length:20},(_,i)=>'D'+(i+1));
 const round=[...numbers,'BULL'];

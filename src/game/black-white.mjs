@@ -1,4 +1,4 @@
-import {bedValue,SECTORS} from '../engine.mjs?v=165';
+import {bedValue,SECTORS} from '../engine.mjs?v=175';
 
 // The single beds alternate clockwise from black 20. Rank each colour
 // separately, then pair each single with the other colour's matching rank.

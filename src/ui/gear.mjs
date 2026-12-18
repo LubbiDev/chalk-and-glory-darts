@@ -1,13 +1,13 @@
 // The stand borrows the board context only for a requested frame. It never
 // resizes the game or takes the walk-on canvas away from a player poster.
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
-import {BOT_PROFILES} from '../bots.mjs?v=165';
-import {CAST} from '../game/exhibition.mjs?v=165';
-import {circuits,circuitIndex} from '../game/visitors.mjs?v=165';
-import {rivalKit} from '../game/rival-kit.mjs?v=165';
-import {rivalDartGeometry} from '../render/rival-dart.mjs?v=165';
-import {kitLight} from '../render/kit-light.mjs?v=165';
-import {headshot} from './portraits.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import {BOT_PROFILES} from '../bots.mjs?v=175';
+import {CAST} from '../game/exhibition.mjs?v=175';
+import {circuits,circuitIndex} from '../game/visitors.mjs?v=175';
+import {rivalKit} from '../game/rival-kit.mjs?v=175';
+import {rivalDartGeometry} from '../render/rival-dart.mjs?v=175';
+import {kitLight} from '../render/kit-light.mjs?v=175';
+import {headshot} from './portraits.mjs?v=175';
 
 const locals=Object.values(BOT_PROFILES).sort((a,b)=>a.ladderOrder-b.ladderOrder);
 const rivals=[...locals,...CAST];

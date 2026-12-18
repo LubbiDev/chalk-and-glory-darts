@@ -1,7 +1,7 @@
-import {isPossible3DartVisit,canVisitBust} from '../engine.mjs?v=165';
-import {canFinish} from './academy.mjs?v=165';
-import {judgeVisit} from './trophies.mjs?v=165';
-import {physicalStats} from './physical.mjs?v=165';
+import {isPossible3DartVisit,canVisitBust} from '../engine.mjs?v=175';
+import {canFinish} from './academy.mjs?v=175';
+import {judgeVisit} from './trophies.mjs?v=175';
+import {physicalStats} from './physical.mjs?v=175';
 
 // Read the Real Oche scorer at the instant the player opens the room. Undo
 // changes this ledger. The practice pad, drafts and unanswered sums stay out.

@@ -1,7 +1,7 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
-import {mergeStaticGeometries} from './geometry.mjs?v=165';
-import {getSafe2DContext,registerProceduralTexture} from './textures.mjs?v=165';
-import {marker} from './marker.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
+import {mergeStaticGeometries} from './geometry.mjs?v=175';
+import {getSafe2DContext,registerProceduralTexture} from './textures.mjs?v=175';
+import {marker} from './marker.mjs?v=175';
 
 const pi=Math.PI,TAU=2*pi;
 const vec=(...p)=>new T.Vector3(...p);

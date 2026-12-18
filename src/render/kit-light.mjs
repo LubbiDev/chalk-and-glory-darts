@@ -1,4 +1,4 @@
-import * as T from '../../vendor/three/three.module.min.mjs?v=165';
+import * as T from '../../vendor/three/three.module.min.mjs?v=175';
 
 // The tabletop is its own studio. Keep its exposure, reflection cards
 // and finish controls independent of the live board renderer.

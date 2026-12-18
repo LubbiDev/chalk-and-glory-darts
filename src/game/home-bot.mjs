@@ -1,9 +1,9 @@
 // One dart on the home board. The caller owns scores, busts and turn order.
-import {atForm,FORM,throwBotDart} from '../bots.mjs?v=165';
-import {rivalById} from './circuit.mjs?v=165';
-import {dressVisit} from './exhibition.mjs?v=165';
-import {visitPace} from './visit-pace.mjs?v=165';
-import {turnBeat} from './actions.mjs?v=165';
+import {atForm,FORM,throwBotDart} from '../bots.mjs?v=175';
+import {rivalById} from './circuit.mjs?v=175';
+import {dressVisit} from './exhibition.mjs?v=175';
+import {visitPace} from './visit-pace.mjs?v=175';
+import {turnBeat} from './actions.mjs?v=175';
 
 // Starter is private to the practice board. Widen the same throw before
 // it lands. The target, actual bed, voice and turn rules stay the same.
