@@ -10119,6 +10119,8 @@ body:is([data-drill=countdown301],[data-drill=marking],[data-drill=sector_combo]
 }
 #tour-calendar{isolation:isolate;inset:0;margin:0;padding:max(3vh,env(safe-area-inset-top)) clamp(28px,6vw,170px) max(4vh,env(safe-area-inset-bottom));border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;background:#040c16;color:#fff9e8;font:600 clamp(14px,1.24vw,23px)/1.49 var(--club-text)}
 #tour-calendar::backdrop{background:#030b14}
+#tour-calendar>.wt-save-warning{position:sticky;bottom:0;z-index:6;grid-column:1/-1;justify-self:center;max-width:100%;background:#281c10;color:#ffe4ab;border-left:3px solid #ffb752;border-radius:4px;padding:.55em .85em;font:700 clamp(13px,1.08vw,19px)/1.38 var(--club-text);text-wrap:pretty}
+#tour-calendar[data-section=switch][aria-busy] .wt-go{visibility:hidden}
 #tour-calendar[open]{display:grid;grid-template-rows:auto 1fr auto;gap:2.5vh}
 #tour-calendar:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(95deg,#020d19f2,#041627bc 62%,#060c18cc),linear-gradient(0deg,#000712 4%,transparent 89%),url(matchroom/arena.webp) center/cover}
 #tour-calendar[data-scene=poster]:before{background:linear-gradient(95deg,#020b19dd 7%,#000b2033 60%,transparent),linear-gradient(0deg,#030a13d6,transparent 40%),url(matchroom/tour.webp) 66% center/cover}
@@ -20552,4 +20554,4 @@ body:not(.match-desk) .flow-control[data-state=building] .flow-brief:not(:empty)
   #flow-guide .fg-balance::before{display:none}
 }
 
-:root{--game-layout:?v=202}
+:root{--game-layout:?v=205}
