@@ -65,13 +65,15 @@ Pick Trev, Bev, Kev, Mags or Nev as your partner. You share one score in 701. Th
 
 [Try a pressure dart](https://lubbidev.github.io/chalk-and-glory-darts/?practice=flow) from 60 with two darts in hand. In **Player locker** or **Free Throw settings**, open **Touch, keys & controller → Try Flow**. This practice is free and keeps no score.
 
-Try **Match Night → 301** with a timed throw. You start with 30 Flow in 301 and zero in 501. Aim for a bed, hit it, chain high trebles, count your visit or find a route to a double. A miss, a wasted finish or a bad sum can cost you Flow.
+Try **Match Night → 301** with a timed throw. Fresh timed singles in 301 and 501 start with 30 Flow. Aim for a bed, hit it, chain high trebles, count your visit or find a route to a double. A miss, a wasted finish or a bad sum can cost you Flow.
 
 At 50, keep it or tap **Focus** before drawing or starting beat one. Press **F** on a keyboard. You can undo until you start. The striped part of the meter shows the 50 you’ll spend on release. Focus widens the timing windows on one dart and steadies you under pressure. Your aim still matters. **Deep Breath** steadies one pressure dart per visit for free. Save it for a different dart.
 
 In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Try the last dart three ways. Release unaided, take a **Free breath** or spend 50 on **Focus**. Watch how the green timing band changes. Press **S** for a breath, or use **X** (□) on a controller. Click the left stick for Focus. The rehearsal leaves your match untouched.
 
 ## Play a season
+
+On Tour with **Oche**, your chosen bed stays selected when the dart lands. Throw again on that line, tap another bed to switch or use **Step back**. Each dart needs its own throw. Use **Cue** if you want help with the route.
 
 **World Tour** has 51 dates. Who qualifies depends on results. League matches are first to six legs. The World Grand Prix needs a double or bull to start and finish. The World Championship final is first to seven sets, with three legs to win a set and an extension in the decider.
 
@@ -141,7 +143,7 @@ If the game recovers an earlier copy of a damaged save, export it. If neither co
 
 ## Credits
 
-These are the files served to players for beta 264. The players and events are fictional.
+These are the files served to players for beta 265. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

@@ -18339,6 +18339,8 @@ body[data-cast=match] .prompt-plate:has(#tv-score:is([data-marked],[data-handove
 body:is(.match-desk,.phone-landscape)[data-tv-throw=player] #tv-score[data-pending][data-columns="0"] .tv-home span small{
   display:inline;font:700 10px/1 var(--club-text);letter-spacing:.035em;margin-left:4px;color:#ffe2a6;
 }
+/* A press on the landing receipt must not reach the board underneath. */
+body.throw-lane[data-tv-throw=player] #throw-rail{pointer-events:auto;touch-action:none}
 body.throw-lane #throw-rail.warn b{color:#ffb09b}
 body.throw-lane #throw-rail:is(.gold,.ok) b{color:#8af0c9}
 body.throw-lane #throw-rail span{text-wrap:balance}
@@ -20550,4 +20552,4 @@ body:not(.match-desk) .flow-control[data-state=building] .flow-brief:not(:empty)
   #flow-guide .fg-balance::before{display:none}
 }
 
-:root{--game-layout:?v=201}
+:root{--game-layout:?v=202}
