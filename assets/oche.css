@@ -4975,6 +4975,18 @@ dialog.mc-report{
   #club-screen[data-page=career] .cl-detail{margin-block:2px}
 }
 
+#club-screen .cl-detail button[data-club=placedTrial]{background:#392e1b;border:1px solid #af9157;border-radius:4px;padding-inline:5px}
+/* Keep trial, lesson and Quick test in reach on a short phone.
+   Wrap the labels within their buttons before adding a new row. */
+@media(max-width:420px),(max-height:360px) and (min-width:480px){
+  #club-screen[open][data-page=career]{grid-template-columns:minmax(0,1fr)}
+  #club-screen[data-page=career] .cl-detail.has-mini .cl-helps{min-width:0;flex-shrink:1;flex-wrap:nowrap}
+  #club-screen[data-page=career] .cl-detail.has-mini .cl-helps .cl-guide{min-width:min-content;flex-shrink:1;padding-inline:4px;white-space:normal;text-wrap:balance}
+}
+@media(max-height:360px) and (min-width:480px){
+  #club-screen[data-page=career] .cl-detail.has-mini:has([data-club=placedTrial]){flex-wrap:nowrap}
+}
+
 /* The two-line return replaces the station blurb. Keep practice in the
    colours of its own button, away from gold trial stars and locks. */
 #club-screen .cl-practice strong{display:block;color:#a8edd4;font-weight:800;font-variant-numeric:tabular-nums}
@@ -5056,10 +5068,12 @@ body:is(.in-lobby,.in-orders)>dialog#academy-placement[open]{visibility:visible!
   touch-action:manipulation;
 }
 #east-end button:hover,#east-end select:hover{border-color:#ffe6b8;color:#ffe6b8}
+#east-end button{-webkit-tap-highlight-color:transparent}
 #east-end :is(button,select):focus-visible{outline:3px solid #fcfaff;outline-offset:3px}
 #east-end button.sx-go{background:var(--club-metal);color:#1f1a0e;font:700 1.28em/1.14 var(--club-face);text-transform:uppercase;letter-spacing:.028em;padding:12px 1.1em}
 #east-end .sx-go span{padding-left:1em}
 #east-end button.sx-go:hover{filter:brightness(1.09)}
+#east-end button:enabled:active{filter:brightness(1.2)}
 #east-end .sx-frame{max-width:1640px;min-height:100%;margin:auto;display:flex;flex-direction:column}
 #east-end header{display:flex;align-items:center;gap:12px;border-bottom:var(--line);padding-bottom:clamp(10px,2vh,26px)}
 #east-end .sx-crest{width:clamp(38px,5.4vh,62px);color:var(--gold);font-family:Anton}
@@ -5691,7 +5705,8 @@ body.using-pad #foyer:not([data-feature]) #foyer-call>span:after{
 #input-desk dl div+div{border-top:1px solid #e4f8c61f;padding-top:10px}
 #input-desk dt{font:700 18px/1.1 var(--club-face);text-transform:uppercase;letter-spacing:.05em;color:#ffdb94}
 #input-desk dd{margin:4px 0 0;color:#eff5e7}
-#input-desk footer{padding-block:12px;border-top:1px solid #edce7d3d;font-size:13px;color:#aabfb3}
+#input-desk footer{padding-block:12px;border-top:1px solid #edce7d3d;font-size:13px;color:#aabfb3;flex-wrap:wrap}
+#input-desk footer span{margin-right:auto}
 #input-desk footer button{flex:none}
 .desk-link{align-self:start;color:#93f3ce;min-height:44px}
 @media(max-width:730px),(max-height:580px){
@@ -20220,10 +20235,16 @@ body.match-desk .flow-control[data-state=spend] strong:after{
 #flow-guide .fg-rail input:focus-visible{outline:2px solid var(--fg-gold)}
 #flow-guide .fg-rail input::-webkit-slider-thumb{appearance:none;width:12px;height:34px;border:3px solid #081f1c;border-radius:3px;background:#fffae5}
 #flow-guide .fg-rail input::-moz-range-thumb{width:6px;height:28px;border:3px solid #081f1c;border-radius:3px;background:#fffae5}
-#flow-guide .fg-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#flow-guide .fg-actions button{padding-inline:4px;touch-action:manipulation}
-#flow-guide .fg-actions button[aria-pressed=true]{color:#122b25;background:var(--fg-gold)}
+#flow-guide .fg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#flow-guide .fg-actions button{font-size:clamp(16px,3.6vw,18px);padding-inline:2px;touch-action:manipulation}
+#flow-guide .fg-actions :is(button[aria-pressed=true],button[data-used=true]){color:#122b25;background:var(--fg-gold)}
 #flow-guide .fg-actions button:disabled{opacity:.62}
+#flow-guide .fg-actions button[data-used=true]{opacity:1}
+@media(max-width:370px){
+  #flow-guide .fg-windows{margin:3px 0}
+  #flow-guide .fg-windows div+div{margin-top:1px}
+  #flow-guide .fg-rule p{margin-top:4px}
+}
 @media(max-width:539px){
   #flow-guide .fg-shot{flex-direction:column}
   #flow-guide .fg-shot canvas{max-width:min(34dvh,100%,360px)}
@@ -20248,4 +20269,4 @@ body.match-desk .flow-control[data-state=spend] strong:after{
   #flow-guide .fg-balance::before{display:none}
 }
 
-:root{--game-layout:?v=196}
+:root{--game-layout:?v=199}

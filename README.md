@@ -57,17 +57,19 @@ In **Darts Academy**, try **Learn to throw** in the opening lessons. Already kno
 
 ## Trev needs a sixth player
 
-Earn at least one star at all twelve Academy stations, including chalking 301 and 501. Trev will invite you to East End. Already finished or asked him to wait? Open **Club Nights**.
+Earn at least one star at all twelve Academy stations, including chalking 301 and 501. Trev will invite you to East End. If you skipped ahead on the quick test, select the **cleared** count and choose **Placed · Trial for stars** to go straight to a missed trial. Already finished or asked him to wait? Open **Club Nights**.
 
 Pick Trev, Bev, Kev, Mags or Nev as your partner. You share one score in 701. The rest of the team play seven games before you step up for 501 singles. Win two legs to take your point. Five points win the night.
 
 ## Hold your nerve
 
+[Try a pressure dart](https://lubbidev.github.io/chalk-and-glory-darts/?practice=flow) from 60 with two darts in hand. In **Player locker** or **Free Throw settings**, open **Touch, keys & controller → Try Flow**. This practice is free and keeps no score.
+
 Try **Match Night → 301** with a timed throw. You start with 30 Flow in 301 and zero in 501. Aim for a bed, hit it, chain high trebles, count your visit or find a route to a double. A miss, a wasted finish or a bad sum can cost you Flow.
 
 At 50, keep it or tap **Focus** before drawing or starting beat one. Press **F** on a keyboard. You can undo until you start. The striped part of the meter shows the 50 you’ll spend on release. Focus widens the timing windows on one dart and steadies you under pressure. Your aim still matters. **Deep Breath** steadies one pressure dart per visit for free. Save it for a different dart.
 
-In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Compare your chances on the last dart. This rehearsal leaves your match untouched.
+In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Try the last dart three ways. Release unaided, take a **Free breath** or spend 50 on **Focus**. Watch how the green timing band changes. Press **S** for a breath, or use **X** (□) on a controller. Click the left stick for Focus. The rehearsal leaves your match untouched.
 
 ## Play a season
 
@@ -139,7 +141,7 @@ If the game recovers an earlier copy of a damaged save, export it. If neither co
 
 ## Credits
 
-These are the files served to players for beta 262. The players and events are fictional.
+These are the files served to players for beta 263. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
