@@ -5343,6 +5343,19 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
   #east-end .sx-sheet .sx-flow.sx-practice{grid-area:invite}
 }
 
+/* The home marker's replay stays below the report and out of the live leg. */
+#east-end .sx-marker{border:0;margin:0;padding:0}
+#east-end .sx-marker summary{cursor:pointer;color:var(--gold);padding:12px 0;font-weight:800}
+#east-end .sx-marker summary:focus-visible{outline:3px solid #fcfaff}
+#east-end .sx-marker :is(summary,section,button){scroll-margin-block:8px calc(76px + env(safe-area-inset-bottom))}
+#east-end .sx-marker section{padding:12px;background:#0c3128;border:1px solid #eddbab66;border-radius:6px}
+#east-end .sx-marker .sx-cap{margin:0 0 .4em}
+#east-end .sx-marker strong{color:var(--paper);font:700 1.35em/1.15 var(--club-face)}
+#east-end #sx-mark-prompt{margin-top:.5em;line-height:1.38}
+#east-end #sx-mark-prompt b{display:block;color:var(--gold)}
+#east-end .sx-mark-keys{display:flex;gap:6px;margin-top:.5em}
+#east-end .sx-mark-keys button{flex:1;padding:3px;font-size:1.05em}
+
 /* The end-of-leg desk. A common dial for different chosen marks. */
 .fb-report [hidden]{display:none!important}
 .fb-report button{touch-action:manipulation;cursor:pointer}
@@ -16243,6 +16256,53 @@ body[data-booth] #feedback-strip .skip-break{white-space:pre}
   body[data-booth=left] #stage-cam:has(canvas)::after{transform:scaleX(-1)}
 }
 
+/* Signed East End portrait when the side camera has no context. */
+body[data-booth] #stage-cam:has(.pub-card){
+  inset:0 0 0 auto;width:46vw;height:100dvh;box-shadow:none;isolation:isolate;
+  animation:none;border:none;border-radius:0;
+  background:linear-gradient(115deg,#04170ff7 5%,#1d12013b),var(--house-stage) center/cover;
+  mask-image:linear-gradient(95deg,transparent,#000 14%);
+}
+#stage-cam:has(.pub-card)::after{display:none}
+.pub-card{
+  position:relative;height:100%;color:#fff1cb;overflow:hidden;
+  text-shadow:0 2px 4px #000c;font:700 14px/1.15 var(--club-text);
+}
+.pub-card img{
+  position:absolute;right:0;bottom:0;width:94%;height:74%;object-fit:contain;object-position:center bottom;
+}
+.pub-card div{position:absolute;inset:auto 0 0;padding:11% 6% 6% 15%;background:linear-gradient(0deg,#031712f7 66%,transparent)}
+.pub-card :is(b,span,small,em){display:block}
+.pub-card b{font:400 clamp(36px,5vw,74px)/1.12 var(--club-face);text-transform:uppercase}
+.pub-card span{font-size:clamp(14px,1.37vw,23px)}
+.pub-card small,.pub-card em{color:#ffcf74;font:800 .82em/1.15 var(--club-text);letter-spacing:.07em;text-transform:uppercase}
+#stage-cam .pub-card svg{width:38%;position:absolute;right:6%;bottom:32%;filter:drop-shadow(0 2px 2px #0008)}
+.pub-card em{position:absolute;right:6%;bottom:14%;font-size:clamp(11px,1vw,18px)}
+@media(max-height:540px) and (min-aspect-ratio:1.18){
+  .pub-card img{height:79%;width:79%;object-position:right top}
+  .pub-card div{inset:6% auto auto 12%;padding:0;width:39%;background:none}
+  .pub-card span{max-width:11ch}
+  #stage-cam .pub-card svg{position:static;width:84%;margin-top:8%}
+  .pub-card em{position:static}
+  .pub-card b{font-size:clamp(24px,4.2vw,35px)}
+  .pub-card span{font-size:12px}
+  .pub-card small,.pub-card em{font-size:10px}
+}
+@media(max-aspect-ratio:1179/1000){
+  body[data-booth] #stage-cam:has(.pub-card){
+    inset:auto 0 0;width:100%;height:var(--booth-height);mask-image:none;border-top:1px solid #ffdb8e81;
+  }
+  .pub-card img{height:100%;width:61%}
+  .pub-card div{inset:0 auto 0 0;width:46%;display:grid;align-content:center;padding:0 0 0 6%;bottom:54px;background:none}
+  .pub-card b{font-size:clamp(28px,9vw,64px)}
+  .pub-card span{font-size:clamp(12px,3.3vw,20px)}
+  #stage-cam .pub-card svg{position:static;width:93%;margin-top:7%}
+  .pub-card em{position:static;font-size:clamp(10px,2.5vw,17px)}
+}
+@media(max-aspect-ratio:1179/1000) and (max-height:700px){
+  #stage-cam .pub-card svg,.pub-card em{display:none}
+}
+
 /* The current fixture sits above the six rooms in the same slot as the
    cover dart. Never let previewing a room move a button under the pointer. */
 #foyer{height:100dvh;--head:max(3.4dvh,env(safe-area-inset-top));--pick:#ffda90;--break:clamp(10px,2.6dvh,44px)}
@@ -18391,6 +18451,25 @@ body:is(.throw-lane,.phone-landscape) #aim-gauge-panel #aim-bev-btn.pulse-urgent
 }
 body.throw-lane #aim-oche-hint{font:700 12px/1.25 var(--club-text)}
 body.phone-landscape #aim-gauge-panel #aim-tac-row #aim-nerve-pill.visible{min-height:28px;align-items:center}
+/* Keep Step back inside the safe area when pressure adds a status line. */
+@media (orientation:landscape) and (max-height:340px){
+  body.phone-landscape #aim-gauge-panel.visible:has(#aim-tac-row.visible){
+    padding-block:2px;gap:2px
+  }
+  body.phone-landscape #aim-gauge-panel:has(#aim-tac-row.visible) .aim-row{min-height:20px;padding-block:1px}
+  body.phone-landscape #aim-gauge-panel #aim-tac-row.visible{flex-wrap:nowrap;gap:1px}
+  body.phone-landscape #aim-gauge-panel #aim-tac-row button.visible[data-short]{min-width:36px;padding:0}
+  body.phone-landscape #aim-gauge-panel #aim-tac-row [data-short]:before{font-size:11px;letter-spacing:0}
+  body.phone-landscape #aim-gauge-panel #aim-tac-row span.visible{
+    flex:1;display:flex;align-items:center;min-height:36px;padding:0;
+    font:700 11px/1 var(--club-face)
+  }
+  body.phone-landscape #aim-gauge-panel #aim-tac-row #aim-nerve-pill.visible{flex:1.15;min-height:36px}
+  body.phone-landscape #aim-gauge-panel:has(#aim-tac-row.visible) #aim-oche-wrap{
+    flex:0 1 max(80px,25dvh);min-height:64px;margin:0
+  }
+  body.phone-landscape #aim-gauge-panel:has(#aim-tac-row.visible) #aim-oche-pad{height:auto}
+}
 @media(max-width:660px){
   body.phone-landscape #aim-oche-pad:not(.paused) .aim-oche-puck{width:30px;height:30px}
   body.phone-landscape #aim-oche-pad .aim-oche-side{top:3px;font-size:10px;line-height:1;padding:1px 3px}
@@ -19224,6 +19303,7 @@ body[data-ground=home][data-split] #lie-lab{padding:7px 10px}
 }
 #air-live[data-mic=monty]{border-color:#78e2d4}
 #air-live .air-picture{position:relative;width:100%;aspect-ratio:16/9}
+#air-live[data-shape=column] .air-picture{width:var(--air-width,100%);max-width:100%;margin-inline:auto}
 #air-live .air-camera{position:absolute;inset:0}
 #air-live[data-picture=no] .air-picture,#air-live[data-detail=no] p{display:none}
 #air-live .air-report{min-width:0;padding:.7em .85em}
@@ -19453,6 +19533,7 @@ body:has(#pub-call:not([hidden]),dialog[open],#drawer-backdrop.open) #air-live{d
  #air-desk .air-try:has(button:not([hidden])) h4{font-size:11px;letter-spacing:.03em}
  #air-desk [data-air=throw]{min-height:36px;padding:6px 9px;font-size:14px}
 }
+
 /* World Tour scorer */
 #desk-coaches,#scoring-for,#scorer-note{display:none}
 body[data-scorer]{
@@ -19972,6 +20053,26 @@ body.phone-landscape #numpad-panel[data-entry] :is([data-k="BACK"],[data-k="ENTE
   #chalker-modal-body .dsc-shot-lbl{grid-column:2}
 }
 
+/* The short brass ticks sit just inside the old edges. The existing green
+   border is the only live threshold. Include its two 1px sides in the scale. */
+#aim-gauge-panel.gain-line #aim-oche-pad:not(.closed,.overheld) .grip-gate::before,
+#aim-gauge-panel.gain-line #aim-h-green::before,
+#aim-gauge-panel.gain-height #aim-v-green::before{
+ content:"";position:absolute;pointer-events:none;box-sizing:border-box;
+ bottom:0;left:50%;transform:translateX(-50%);height:4px;
+ width:calc((100% + 2px)*var(--plain-line));border-inline:1px solid #ffda8f
+}
+#aim-gauge-panel.gain-height #aim-v-green::before{width:calc((100% + 2px)*var(--plain-height))}
+#aim-gauge-panel.gain-line #aim-oche-pad .grip-gate::before{height:7px;bottom:3px}
+#aim-gauge-panel.gain-height #aim-oche-pad.paused:not(.closed,.overheld) .release-gate::before,
+#aim-gauge-panel.gain-height #aim-oche-pad.paused:not(.closed,.overheld) .release-gate::after{
+ content:"";position:absolute;pointer-events:none;box-sizing:border-box;
+ top:50%;transform:translateY(-50%);width:7px;
+ height:calc((100% + 2px)*var(--plain-height));border-block:1px solid #ffda8f
+}
+#aim-oche-pad .release-gate::before{left:10px}
+#aim-oche-pad .release-gate::after{right:10px}
+
 /* The match meter sits in the scoreboard's existing control area.
    It never shares a row with the dart's release or scoring actions. */
 #flow-plate.with-focus>:not(.flow-control,.flow-notice){display:none!important}
@@ -19995,10 +20096,6 @@ body[data-cast=match]:not([data-booth]) .hud-top .right-stack #flow-plate.with-f
 .flow-control .flow-recent{color:#c5dfd8;font:650 13px/1 var(--club-text);text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
 .flow-control .flow-head em:not([hidden]){display:inline;font-style:normal;letter-spacing:.015em;color:#ffe1a1}
 .flow-control .flow-head em[hidden]{display:none}
-.flow-control i{position:absolute;inset:auto 0 0;height:5px;background:#63878770}
-.flow-control i:after{content:'';position:absolute;left:var(--flow-price);inset-block:0;width:2px;margin-left:-1px;background:#0a2022;box-shadow:1px 0 #f4eac1bf}
-.flow-control[data-state=active] i{background:repeating-linear-gradient(120deg,#d79f4a 0 3px,#ffdf9b 3px 6px) left top / var(--flow-meter) 100% no-repeat,#63878770}
-.flow-control[data-state=active] i:before{width:var(--flow-kept)}
 body:not(.match-desk) .flow-control[data-state=active] .flow-head>span{display:none}
 body:not(.match-desk) .flow-control[data-state=active] .flow-head{gap:3px}
 @container(max-width:350px){
@@ -20009,7 +20106,6 @@ body:not(.match-desk) .flow-control[data-state=active] .flow-head{gap:3px}
  .flow-control[data-state=active] .flow-recent{display:none}
  .flow-control[data-state=active] strong{grid-column:3}
 }
-.flow-control i:before{content:'';display:block;width:var(--flow-meter);height:100%;background:var(--accent)}
 .flow-control strong{font:inherit;color:var(--accent)}
 .flow-control[data-state=spend]{--accent:#ffdd8e;--line:#f5be65;cursor:pointer}
 .flow-control[data-state=spend] strong{padding:4px 9px;background:var(--club-metal);color:#191907;border-radius:2px}
@@ -20040,9 +20136,6 @@ body:not(.match-desk) .flow-control[data-state=spend] strong{padding:0;backgroun
 body:not(.match-desk) .flow-control .flow-head{justify-content:center;gap:2px}
 body:not(.match-desk) .flow-control[data-state=active] .flow-head{letter-spacing:-.025em;word-spacing:-.08em}
 body:not(.match-desk) .flow-control[data-state=building] strong{display:none}
-@media(prefers-reduced-motion:no-preference){
- .flow-control:not([data-state=active]) i:before{transition:width .24s ease-out}
-}
 /* Trev and sound already occupy the first 95px on a club board. */
 body.phone-landscape:not([data-cast-away],[data-booth]) .hud-top .right-stack #flow-plate.with-focus{
  left:calc(var(--score-x) + 95px);width:calc(var(--lane-side) - 95px)
@@ -20105,6 +20198,194 @@ body.match-desk .flow-control[data-state=spend] strong:after{
  body.phone-landscape:has(#flow-plate.with-focus) #aim-gauge-panel.oche-mode:not(:has(#aim-tac-row.visible)) #delivery button{min-width:max-content}
  body.phone-landscape:has(#flow-plate.with-focus) #aim-gauge-panel.oche-mode:not(:has(#aim-tac-row.visible)) #aim-live-bed{padding-block:0}
  body.phone-landscape:has(#flow-plate.with-focus) #aim-gauge-panel #aim-oche-pad #aim-oche-hint{line-height:1;bottom:0;left:0;right:0;letter-spacing:-.015em}
+}
+/* The browser's minimum font can enlarge a 14px label to 18px without
+   changing em queries. Keep the shortcut above the cost on narrow banks. */
+body:not(.match-desk) .flow-control[data-state=spend]{
+ container:focus-offer / inline-size;--activate:'[F] '
+}
+body.input-touch:not(.match-desk) .flow-control[data-state=spend]{--activate:'Tap '}
+body.using-pad:not(.match-desk) .flow-control[data-state=spend][data-oche=yes]{--activate:'[L3] '}
+body:not(.match-desk) .flow-control[data-state=spend] .flow-head>span{display:none}
+body:not(.match-desk) .flow-control[data-state=spend] .flow-head:before{content:var(--activate)}
+body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=spend]:not([data-charge="2"],[data-debit=used]) .flow-head>span{display:inline}
+body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=spend] .flow-head:before{content:none}
+@container focus-offer (min-width:106px){
+ body:not(.match-desk) .flow-control[data-state=spend] .flow-head:before{content:none}
+ body:not(.match-desk) .flow-control[data-state=spend] .flow-head>span{display:inline}
+ body:not(.match-desk) .flow-control[data-state=spend] .flow-head:after{content:'· 1 dart'}
+ body:not(.match-desk) .flow-control[data-state=spend] strong:before{content:var(--activate)}
+}
+@container focus-offer (min-width:138px){
+ body:not(.match-desk) .flow-control[data-state=spend] .flow-head:after{content:'· Wider timing';text-transform:none}
+}
+@container(min-width:320px){
+ body.match-desk .flow-control[data-state=spend] strong:after{content:'Wider timing · 1 dart'}
+}
+
+/* One bar from 0 to 100. Earn a dart at 50. The fine brass line stays
+   put while the balance fills, a shot is held, or a miscount costs Flow. */
+.flow-control .flow-head small{
+ display:none;font:700 14px/1 var(--club-face);letter-spacing:.035em;
+ color:var(--accent);text-transform:uppercase
+}
+.flow-control{
+ --rail:#496266;--gain:#88fbda;--tip:#cbfff2;--ghost:#a3ffdc;--power:var(--flow-meter);
+ isolation:isolate
+}
+.flow-control[data-charge="1"]{--gain:#ffce70;--tip:#fff0c4}
+.flow-control[data-charge="2"]{--gain:#ffac37;--tip:#fffbb0;--line:#ffdb8c}
+.flow-control[data-state=active]{--gain:#83ffce;--tip:#e6fff4;--power:var(--flow-kept)}
+.flow-control i,.flow-control[data-state=active] i{
+ position:absolute;inset:auto 4px 2px;height:6px;pointer-events:none;overflow:hidden;
+ background:#203d40;border:0;border-radius:2px;box-shadow:inset 0 0 0 1px #689a9344;box-sizing:border-box;
+}
+.flow-control[data-state=active] i{
+ background:repeating-linear-gradient(115deg,#ae7024 0 3px,#ffe2a6 3px 6px) 0 0/var(--flow-meter) 100% no-repeat,var(--rail)
+}
+.flow-control i::before,.flow-control[data-state=active] i::before{
+ content:"";position:absolute;inset:0 auto 0 0;display:block;width:var(--power);
+ background:linear-gradient(0deg,color-mix(in srgb,var(--gain) 68%,#311b08),var(--gain) 28%,var(--tip) 68%,var(--gain));
+ transition:none
+}
+.flow-control i::after{
+ content:'';position:absolute;inset:0;display:block;width:auto;margin:0;box-shadow:none;
+ background:linear-gradient(to right,transparent calc(var(--flow-price) - 2px),#091f23 calc(var(--flow-price) - 2px) calc(var(--flow-price) + 1px),#f1e9ba calc(var(--flow-price) + 1px) calc(var(--flow-price) + 2px),transparent calc(var(--flow-price) + 2px)),
+ linear-gradient(to right,transparent calc(75% - 1px),#fff7c488 calc(75% - 1px) calc(75% + 1px),transparent calc(75% + 1px)),repeating-linear-gradient(100deg,transparent 0 9%,#06202524 9.5% 10%)
+}
+.flow-control i>span{
+ position:absolute;top:0;bottom:0;left:var(--flow-start);width:var(--flow-shift);
+ background:var(--ghost);opacity:0;transform-origin:left;z-index:1
+}
+.flow-control[data-step=loss]{--ghost:#ff816e}
+.flow-control[data-step=spend]{--ghost:#fff0b0}
+.flow-control[data-step=loss]:not([data-state=active]) .flow-recent{color:#ffaf9b}
+.flow-control[data-step=spend]:not([data-state=active]) .flow-recent{color:#ffe3ae}
+.flow-control[data-step=earn]:not([data-state=active]) .flow-recent{color:#8bfad5}
+.flow-control[data-state=spend]{background:linear-gradient(100deg,#233c35,#0a2325 75%);border-color:#cea969}
+.flow-control[data-state=spend][data-charge="2"]{
+ background:radial-gradient(ellipse at 10% 110%,#9f4a0c 0,#65320c 32%,#1b2624 90%);border-color:#ffdf85;
+ box-shadow:inset 0 0 0 1px #fdb63750,0 0 14px #eb990e38
+}
+.flow-control[data-state=spend][data-charge="2"] .flow-head{color:#fff9eb}
+.flow-control[data-state=spend][data-charge="2"] .flow-head b{color:#ffdf81}
+.flow-control[data-state=active]{border-color:#92ffcd;box-shadow:inset 0 -2px #7df8d02c}
+#aim-gauge-panel:is(.gain-line,.gain-height) :is(.grip-gate,.release-gate,#aim-h-green,#aim-v-green){box-shadow:0 0 8px #76ffc785,inset 0 0 0 1px #dcfff27a}
+/* Economical fallback when the scoreboard has no space beneath it. */
+body:not(.match-desk) .flow-control{
+ padding:1px 1px 8px;min-height:40px;line-height:1
+}
+body:not(.match-desk) .flow-control[data-state=spend]{
+ background:linear-gradient(115deg,#283526,#112123);--accent:#ffdb87;color:#fff1cf;--rail:#657574
+}
+body:not(.match-desk) .flow-control[data-state=spend] strong{color:#18180f;background:var(--club-metal);padding:0 4px;border-radius:1px}
+body:not(.match-desk) .flow-control[data-state=spend][data-charge="2"]{background:linear-gradient(110deg,#6a3512,#46210e);box-shadow:0 0 9px #fcaf306e}
+body:not(.match-desk) .flow-control[data-state=spend][data-charge="2"] .flow-head>span{display:none}
+body:not(.match-desk) .flow-control[data-state=spend][data-charge="2"] .flow-head:after{content:'Peak';font:inherit;display:inline;color:#ffe58b}
+body:not(.match-desk) .flow-control[data-state=active] .flow-head em{font-style:normal}
+body:not(.match-desk) .flow-control i{inset:auto 3px 1px}
+body.match-desk .flow-control{padding-bottom:8px}
+body.match-desk .flow-control .flow-head{gap:.26em}
+body.match-desk .flow-control[data-charge="2"]:not([data-state=active]) .flow-head>span{display:none}
+body.match-desk .flow-control[data-charge="2"]:not([data-state=active]) .flow-head small{display:inline}
+/* Keep all actionable information directly below the player's tally on a
+   full width board. It swaps sides with the score when throwing left-handed. */
+@media (min-height:635px){
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .hud-top .prompt-plate #flow-plate.with-focus{
+   display:flex!important;width:100%;max-width:none;align-self:stretch;padding:0!important;border:0;
+   margin:4px 0 0;background:none;box-shadow:none;overflow:visible;pointer-events:none
+  }
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control{
+   container-type:normal;min-height:67px;padding:4px 9px 24px;column-gap:7px;row-gap:1px;
+   grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
+   font:700 clamp(17px,6.7cqi,24px)/1 var(--club-face);
+   text-align:left
+  }
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control .flow-head{
+   grid-area:1/1;justify-content:flex-start;gap:.25em;letter-spacing:.015em
+  }
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control .flow-head b{
+   font-size:1.08em
+  }
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control .flow-recent{
+   display:block;grid-area:2/1;line-height:1.08;min-height:1.08em;font:700 clamp(13px,5.2cqi,17px)/1.07 var(--club-face);
+   letter-spacing:.02em;text-transform:uppercase
+  }
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control strong{
+   grid-area:1/2/3/3;text-align:center;font-size:.89em;padding-block:4px;letter-spacing:.015em
+  }
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control i{
+   height:12px;inset:auto 9px 4px;--rail:#496160;
+  }
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control[data-state=building] strong:empty::after{
+   content:'Keep building';display:block;font:700 .87em/1 var(--club-face);letter-spacing:.04em;color:#a8ccbe
+  }
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control[data-state=spend] .flow-head small{display:inline}
+  body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control .flow-head small{font-size:.64em;white-space:nowrap}
+  @container (max-width:289px){
+   body.match-desk[data-tv-throw=player]:not([data-booth]) .prompt-plate .flow-control[data-state=spend] .flow-head>span{display:none}
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+ .flow-control[data-step=earn]:not([data-state=active],[data-charge="2"]) i::before{transition:width .38s cubic-bezier(.22,.78,.28,1)}
+ .flow-control:is([data-step=spend],[data-step=loss]) i>span{animation:bank-trail-a .86s both}
+ .flow-control:is([data-step=spend],[data-step=loss])[data-turn=b] i>span{animation-name:bank-trail-b}
+ .flow-control[data-cross=ready]::after{
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:linear-gradient(110deg,transparent 31%,#ffdf8324 41%,#fffdd58a 50%,transparent 61%) 150% 0 / 260% 100% no-repeat;
+   animation:bank-glint .68s .23s both
+ }
+
+ .flow-control[data-state=active]::after{display:none}
+}
+@keyframes bank-trail-a{0%,37%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(0)}}
+@keyframes bank-trail-b{0%,37%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(0)}}
+@keyframes bank-glint{from{background-position-x:150%}to{background-position-x:-50%}}
+.flow-control[data-charge="2"]:not([data-state=active]) i{overflow:visible;box-shadow:0 0 7px #ffaf4c94}
+.flow-control[data-charge="2"]:not([data-state=active]) i::before{
+ border-radius:2px;transition:none;background:linear-gradient(to top,#d14a0b,#ff8d20 34%,#ffe158 79%,#fff6bf 99%)
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.aim-open,.numpad-open) .flow-control[data-cross=peak]:not([data-state=active]) i{
+   animation:bank-peak 1.25s ease-out both
+ }
+ /* Sustained, gentle glow only while the player can spend. No movement
+    during aiming or marking, and no new flame when undoing a choice. */
+ body:not(.aim-open,.numpad-open) .flow-control[data-state=spend][data-charge="2"] i::before{
+   animation:bank-breathe 2.6s ease-in-out infinite
+ }
+}
+@keyframes bank-breathe{0%,100%{opacity:1}50%{opacity:.78}}
+@keyframes bank-peak{
+ 0%,100%{box-shadow:0 0 6px #ff812367}
+ 40%{box-shadow:0 0 12px #ff7a07,0 -2px 5px #ffcf6e}
+}
+.flow-heat{
+ position:absolute;pointer-events:none;right:0;bottom:0;width:min(42%,72px);height:min(157%,calc(100% + 8px));z-index:2
+}
+.flow-control[data-marking=unknown] i{visibility:hidden}
+body.match-desk .flow-control[data-marking=held] .flow-head>span{display:inline}
+body.match-desk .flow-control[data-marking]:not([data-marking=no]) strong{visibility:hidden}
+/* Compact controls give the signed change the space occupied by “Flow”.
+   Keep the cost legible so an error cannot look like the price of Focus. */
+body:not(.match-desk) .flow-control:is([data-state=spend],[data-state=ready]):not([data-short=""]) .flow-head>span{display:none}
+body:not(.match-desk) .flow-control:is([data-state=spend],[data-state=ready]):not([data-short=""]) .flow-head::after{
+ content:var(--flow-delta);color:var(--move,#a1f7d8);order:1
+}
+.flow-control[data-step=loss]{--move:#ffae9e}
+.flow-control[data-step=spend]{--move:#ffe19d}
+
+/* On a pocket scoreboard show the amount left after a peak spend.
+   Split the debit from a separate bust penalty without hiding either. */
+body:not(.match-desk) .flow-control:is([data-state=spend],[data-state=ready])[data-debit=used] .flow-head::after{content:'left'}
+body:not(.match-desk) .flow-control[data-state=building][data-debit=bust] .flow-head::after{
+ content:var(--flow-cost);color:#ffe19d
+}
+body:not(.match-desk) .flow-control[data-state=building][data-debit=bust] .flow-head>span{display:none}
+.flow-control .flow-brief{display:none}
+body:not(.match-desk) .flow-control[data-state=building]:has(.flow-brief:not(:empty)) .flow-recent{display:none}
+body:not(.match-desk) .flow-control[data-state=building] .flow-brief:not(:empty){
+ display:block;font:700 12px/1 var(--club-face);color:var(--move,#c5dfd8)
 }
 
 #drawer-backdrop #drawer-flow-guide{
@@ -20269,4 +20550,4 @@ body.match-desk .flow-control[data-state=spend] strong:after{
   #flow-guide .fg-balance::before{display:none}
 }
 
-:root{--game-layout:?v=199}
+:root{--game-layout:?v=201}
