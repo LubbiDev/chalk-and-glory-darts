@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow" />
 <meta name="referrer" content="no-referrer" />
 <meta name="application-name" content="Chalk &amp; Glory Darts" />
-<meta name="game-beta" content="257" />
+<meta name="game-beta" content="258" />
 <meta property="og:url" content="https://lubbidev.github.io/chalk-and-glory-darts/" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -30,49 +30,69 @@
 <meta name="twitter:image" content="https://lubbidev.github.io/chalk-and-glory-darts/play.jpg" />
 <link rel="preload" as="image" href="./assets/matchroom/flight.webp" />
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/matchroom/anton.woff2" />
-  <link rel="stylesheet" href="./assets/oche.css?v=183" />
-<link rel="stylesheet" href="./assets/matchroom.css?v=183" />
-<link rel="stylesheet" href="./assets/club.css?v=183" />
-<link rel="stylesheet" href="./assets/analysis.css?v=183" />
-<link rel="stylesheet" href="./assets/lie.css?v=183" />
-<link rel="stylesheet" href="./assets/pad.css?v=183" />
-<link rel="stylesheet" href="./assets/home-spot.css?v=183" />
-<link rel="stylesheet" href="./assets/first-visit.css?v=183" />
-<link rel="stylesheet" href="./assets/stance.css?v=183" />
-<link rel="stylesheet" href="./assets/hold.css?v=183" />
-<link rel="stylesheet" href="./assets/coach.css?v=183" />
-<link rel="stylesheet" href="./assets/film-room.css?v=183" />
-<link rel="stylesheet" href="./assets/gear.css?v=183" />
-<link rel="stylesheet" href="./assets/route-book.css?v=183" />
-<link rel="stylesheet" href="./assets/finish-class.css?v=183" />
-<link rel="stylesheet" href="./assets/treble-table.css?v=183" />
-<link rel="stylesheet" href="./assets/wire-call.css?v=183" />
-<link rel="stylesheet" href="./assets/play-miss.css?v=183" />
-<link rel="stylesheet" href="./assets/chalk-duel.css?v=183" />
-<link rel="stylesheet" href="./assets/twenty.css?v=183" />
-<link rel="stylesheet" href="./assets/tour.css?v=183" />
-<link rel="stylesheet" href="./assets/nights.css?v=183" />
-<link rel="stylesheet" href="./assets/cabinet.css?v=183" />
-<link rel="stylesheet" href="./assets/season.css?v=183" />
-<link rel="stylesheet" href="./assets/calendar.css?v=183" />
-<link rel="stylesheet" href="./assets/players.css?v=183" />
-<link rel="stylesheet" href="./assets/scouting.css?v=183" />
-<link rel="stylesheet" href="./assets/walk.css?v=183" />
-<link rel="stylesheet" href="./assets/range.css?v=183" />
-<link rel="stylesheet" href="./assets/checks.css?v=183" />
-<link rel="stylesheet" href="./assets/locker.css?v=183" />
-<link rel="stylesheet" href="./assets/navigation.css?v=183" />
-<link rel="stylesheet" href="./assets/case.css?v=183" />
-<link rel="stylesheet" href="./assets/oche-view.css?v=183" />
-<link rel="stylesheet" href="./assets/finish.css?v=183" />
-<link rel="stylesheet" href="./assets/broadcast.css?v=183" />
-<link rel="stylesheet" href="./assets/foyer.css?v=183" />
-<link rel="stylesheet" href="./assets/home-board.css?v=183" />
-<link rel="stylesheet" href="./assets/drill-phone.css?v=183" />
-<link rel="stylesheet" href="./assets/match.css?v=183" />
-<link rel="stylesheet" href="./assets/pocket.css?v=183" />
-<link rel="stylesheet" href="./assets/commentary.css?v=183" />
-<link rel="stylesheet" href="./assets/scorer.css?v=183" />
+  <link rel="stylesheet" href="./assets/oche.css?v=185" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+{
+  // This classic script waits for the preceding game sheets. A failed request
+  // may still expose a CSSStyleSheet with no rules. Standalone uses inline CSS.
+  const root=document.documentElement;
+  const sheets=[...document.head.querySelectorAll('link[rel=stylesheet][href^="./assets/"]')];
+  const base=sheets.find(link=>link.getAttribute('href').startsWith('./assets/oche.css?'));
+  if(base){
+    const tag=new URL(base.href).search;
+    try{
+      const ready=sheets.every(link=>link.href.endsWith(tag)&&!link.disabled&&link.sheet?.cssRules.length);
+      // A compact export also stamps the very end of the combined sheet.
+      if(ready&&(sheets.length>1||getComputedStyle(root).getPropertyValue('--game-layout').trim()===tag)){
+        root.dataset.gameCss=tag;
+      }
+    }catch{/* An unreadable game sheet cannot be verified. */}
+  }
+  if(!root.dataset.gameCss&&(sheets.length||!document.head.querySelector('style')))root.hidden=true;
+}
+</script>
 </head>
 <body class="in-lobby">
 <main id="foyer" aria-label="Chalk and Glory Darts main menu">
@@ -134,7 +154,7 @@
       <div class="game-pair" role="group" aria-labelledby="group-match">
         <span id="group-match" class="pair-title">Play</span>
         <button data-room="match" disabled>
-          <span class="tile-tag">Head to head</span><img src="./assets/rivals/big_dave.webp?v=183" alt="">
+          <span class="tile-tag">Head to head</span><img src="./assets/rivals/big_dave.webp?v=185" alt="">
           <strong>Match Night</strong><small>301 · 501 · Double In</small>
         </button>
         <button data-room="board" title="Score on your own dartboard" disabled>
@@ -156,11 +176,11 @@
       <div class="game-pair" role="group" aria-labelledby="group-show">
         <span id="group-show" class="pair-title">Challenges</span>
         <button data-room="show" disabled>
-          <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=183" alt="">
+          <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=185" alt="">
           <strong>Showtime</strong><small id="home-cup">Films &amp; Cup</small>
         </button>
         <button data-room="play" disabled>
-          <span class="tile-tag">Checkout race</span><img src="./assets/rivals/big_dave.webp?v=183" alt="">
+          <span class="tile-tag">Checkout race</span><img src="./assets/rivals/big_dave.webp?v=185" alt="">
           <strong>Last Orders</strong><small id="club-record">Two-dart finishes</small>
         </button>
       </div>
@@ -823,11 +843,30 @@
 </div>
 
 <script>
+(()=>{
+// A late import can fall outside the browser's resource timing buffer.
+// Observe only during startup. Never probe the server or retry a download.
+const web=/^https?:$/.test(location.protocol);
+let bootObserver,limited=false;
+function checkDownloads(entries){
+  if(entries.some(e=>e.responseStatus===429&&
+    (e.initiatorType==='script'||e.initiatorType==='link'&&e.name.includes('.css?'))))limited=true;
+}
+if(web&&window.PerformanceObserver){
+  try{
+    bootObserver=new PerformanceObserver(list=>checkDownloads(list.getEntries()));
+    bootObserver.observe({type:'resource',buffered:true});
+  }catch{/* Older browsers still get the connection and retry controls. */}
+}
 /* Deferred modules have run by this point, even in the single-file edition. */
 document.addEventListener('DOMContentLoaded',()=>{
+  if(bootObserver){
+    checkDownloads(bootObserver.takeRecords());
+    bootObserver.disconnect();
+  }
   if(document.getElementById('foyer-loading').hidden)return;
   const graphics=document.getElementById('stage-canvas').dataset.graphics==='unavailable';
-  const web=/^https?:$/.test(location.protocol);
+  const layout=document.documentElement.hidden;
   const page=document.createElement('main');
   page.id='board-retry';
   page.innerHTML=`
@@ -842,6 +881,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       #board-retry button,#board-retry input{border:1px solid #e7cc92a8;background:#123933;border-radius:5px;min-height:46px;
         color:inherit;font:inherit;padding:8px 14px;cursor:pointer;touch-action:manipulation}
       #board-retry #retry{background:#ffda89;color:#12221c;font-weight:800;margin-right:6px}
+      #board-retry #retry[aria-disabled=true]{background:#b8c6bf;cursor:default}
+      #board-retry #boot-save{font-size:.92em;color:#f5d9a2}
       #board-retry button:focus-visible,#board-retry input:focus{outline:3px solid #9ef6da;outline-offset:3px}
       #board-retry input{display:block;width:100%;box-sizing:border-box;margin-top:12px;-webkit-user-select:text;user-select:text;cursor:text}
       #board-retry input::selection{background:#95e9cf;color:#061713}
@@ -857,17 +898,40 @@ document.addEventListener('DOMContentLoaded',()=>{
     <div class="foyer-scene" aria-hidden="true"></div>
     <section>
       <strong>Chalk &amp; Glory Darts</strong>
-      <h1 id="boot-title">${graphics?'The board needs WebGL 2':'The game didn’t load'}</h1>
+      <div aria-live="polite" aria-atomic="true">
+      <h1 id="boot-title">${graphics?'The board needs WebGL 2':web&&layout?'The game layout didn’t load':'The game didn’t load'}</h1>
       <p id="boot-hint">${graphics?'Try turning on graphics acceleration or open '+(web?'the game':'this file')+' in another browser.':
-        web?'Check your connection and try again. You can also open the game in another browser.':
+        web?'Check your connection and try again in this browser.':
         'Open this HTML file in a current browser. If it still won’t load, try a fresh copy.'}</p>
-      <button id="retry" aria-describedby="boot-title boot-hint">Try again</button>
+      </div>
+      ${web&&!graphics?'<p id="boot-save">Keep this browser’s site data. Clearing it can remove your saved player and offline copy.</p>':''}
+      <button id="retry" aria-describedby="boot-title boot-hint${web&&!graphics?' boot-save':''}">Try again</button>
       <span role="status"></span>
     </section>`;
   document.body.classList.remove('in-lobby');
   document.body.replaceChildren(page);
+  document.documentElement.hidden=false;
   const retry=page.querySelector('#retry'),status=page.querySelector('[role=status]');
-  retry.onclick=()=>location.reload();
+  if(web&&!graphics){
+    const title=page.querySelector('#boot-title'),hint=page.querySelector('#boot-hint');
+    const heading=limited?'The server is busy':title.textContent;
+    const advice=limited?'Downloads were temporarily limited. Wait a little before trying again.':hint.textContent;
+    function connection(event){
+      const offline=navigator.onLine===false;
+      title.textContent=offline?'You’re offline':event?'Back online':heading;
+      hint.textContent=offline?'Reconnect to finish loading the game. Then choose Try again.':
+        event&&!limited?'Choose Try again to finish loading the game.':advice;
+      retry.setAttribute('aria-disabled',String(offline));
+    }
+    connection();
+    window.addEventListener('offline',connection);
+    window.addEventListener('online',connection);
+  }
+  retry.onclick=()=>{
+    if(web&&!graphics&&navigator.onLine===false)return;
+    retry.disabled=true;
+    location.reload();
+  };
   retry.focus();
   if(!web)return;
   const copy=document.createElement('button');
@@ -887,7 +951,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   };
 },{once:true});
+})();
 </script>
-<script type="module" src="./src/main.mjs?v=183"></script>
+<script type="module" src="./src/main.mjs?v=185"></script>
 </body>
 </html>
