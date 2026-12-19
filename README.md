@@ -55,10 +55,25 @@ In **Darts Academy**, try **Learn to throw** in the opening lessons. Already kno
 
 [Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front.
 
+## Trev needs a sixth player
+
+Earn at least one star at all twelve Academy stations, including chalking 301 and 501. Trev will invite you to East End. Already finished or asked him to wait? Open **Club Nights**.
+
+Pick Trev, Bev, Kev, Mags or Nev as your partner. You share one score in 701. The rest of the team play seven games before you step up for 501 singles. Win two legs to take your point. Five points win the night.
+
+## Hold your nerve
+
+Try **Match Night → 301** with a timed throw. You start with 30 Flow in 301 and zero in 501. Aim for a bed, hit it, chain high trebles, count your visit or find a route to a double. A miss, a wasted finish or a bad sum can cost you Flow.
+
+At 50, keep it or tap **Focus** before drawing or starting beat one. Press **F** on a keyboard. You can undo until you start. The striped part of the meter shows the 50 you’ll spend on release. Focus widens the timing windows on one dart and steadies you under pressure. Your aim still matters. **Deep Breath** steadies one pressure dart per visit for free. Save it for a different dart.
+
+In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Compare your chances on the last dart. This rehearsal leaves your match untouched.
+
 ## Play a season
 
 **World Tour** has 51 dates. Who qualifies depends on results. League matches are first to six legs. The World Grand Prix needs a double or bull to start and finish. The World Championship final is first to seven sets, with three legs to win a set and an extension in the decider.
 
+- New singles matches begin with a bull-off. Red beats green, green beats outside. Ties reverse the order for another round. If you win, take the throw or give it away.
 - Coming back to an older season? In **Match day → Use longer matches**, read what will change. **Switch lengths** keeps your results and any event already in progress.
 - Change **Rival difficulty** on **Match day**. A paused leg keeps its original level. Higher-ranked opponents are tougher at each setting.
 - **Menu → Options → Sound → Booth captions** controls Des and Monty’s written match calls. Select **Text only** to hide the live camera on Tour and Club Nights. The booth has no recorded commentary voices in this build.
@@ -80,6 +95,7 @@ Pair a standard controller with your device. Open [Throw controls](https://lubbi
 | LB / RB | Move along the oche |
 | LT / RT | Change the flight |
 | X / □ | Steady a pressure dart |
+| Click the left stick (L3) | Choose or undo Focus in timed singles before you draw |
 | Menu / Options | Open the phone in Free Throw |
 
 ## Try precision aiming on a phone
@@ -123,7 +139,7 @@ If the game recovers an earlier copy of a damaged save, export it. If neither co
 
 ## Credits
 
-These are the files served to players for beta 261. The players and events are fictional.
+These are the files served to players for beta 262. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
