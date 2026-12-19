@@ -2,7 +2,7 @@
 
 [**Play the beta in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-Take a backup in **Player locker → Saves** before switching to the new World Tour calendar. Keep playing that save on this version or newer. An older game may read a round differently.
+Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
 [![The club on opening night](play.jpg)](https://lubbidev.github.io/chalk-and-glory-darts/)
 
@@ -73,6 +73,12 @@ In a timed singles leg, open **Menu → How Flow works**. With 60 left and two d
 
 ## Play a season
 
+New players start a **Seeded Tour** with a fresh card and no ranking points. Meet the other players in the lounge. Their opening points expire over two seasons. Your results decide where you stand.
+
+On **Match day**, check the format and previous meetings before the bull. Open **Draw** to see your route through the event. Look for **Ranking change** after the result. Win a title to see **Trophy & points**.
+
+Already started a second Tour? Choose **Switch Tour** to return to your other season. Each keeps its own calendar, opponents and paused leg on this device. Pub Challenge stays separate.
+
 On Tour with **Oche**, your chosen bed stays selected when the dart lands. Throw again on that line, tap another bed to switch or use **Step back**. Each dart needs its own throw. Use **Cue** if you want help with the route.
 
 **World Tour** has 51 dates. Who qualifies depends on results. League matches are first to six legs. The World Grand Prix needs a double or bull to start and finish. The World Championship final is first to seven sets, with three legs to win a set and an extension in the decider.
@@ -137,13 +143,13 @@ After one visit, what would you change on your next throw, if anything? Tell the
 
 In **Player locker → Saves** or a match’s **Menu → Options → App**, choose **Copy test details**. Paste the line alongside your report so we know which build, screen size and throw setting you used. Include your browser and a screenshot of the board or score if useful. Leave out private details and save files.
 
-Progress lives in this browser on this device. **Player locker → Saves** lets you export a copy before switching browsers or clearing data. The game has no sign-in or automatic feedback collection.
+Progress lives in this browser on this device. In **Player locker → Saves**, export a copy before switching browsers or clearing data. The file includes your Tours and completed legs. Finish a leg before moving, as a file transfer clears unfinished legs. Use this version or a newer one to open it. The game has no sign-in or automatic feedback collection.
 
-If the game recovers an earlier copy of a damaged save, export it. If neither copy can be read, autosave pauses. Import a known good copy before playing on.
+If the game recovers an earlier copy of a damaged save, export it. If autosave pauses, check **Previous restore point** when available. Otherwise import a known good copy before playing on.
 
 ## Credits
 
-These are the files served to players for beta 266. The players and events are fictional.
+These are the files served to players for beta 267. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
