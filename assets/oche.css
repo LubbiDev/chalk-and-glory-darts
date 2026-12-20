@@ -14461,45 +14461,82 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 }
 
 #cricket-school{
- width:min(422px,98vw);max-width:none;max-height:98dvh;box-sizing:border-box;overflow:auto;
- padding:12px;border:1px solid #847353;border-radius:12px;background:#102b29;color:#fff8e9;
- font:16px/1.24 system-ui,sans-serif;box-shadow:0 18px 70px #0009
+ width:min(440px,98vw);max-width:none;max-height:98dvh;box-sizing:border-box;overflow:auto;
+ padding:14px;border:1px solid #b5945c;border-radius:12px;color:var(--club-ivory);
+ font:600 16px/1.30 var(--club-text);background:linear-gradient(120deg,#163c35,#061e1e 70%);
+ box-shadow:0 18px 70px #0009,inset 0 0 0 3px #071916,inset 0 0 0 4px #e3bd762b;
+ --mark:22px;--mint:#97efd3
 }
-#cricket-school::backdrop{background:#071415e8}
+#cricket-school::backdrop{background:#041110d9}
 #cricket-school :is(header,footer){display:flex;align-items:center;justify-content:space-between;gap:6px}
-#cricket-school h2{margin:0;font:700 24px var(--club-face)}
-#cricket-school strong{font-size:20px;color:#ffda91}
-#cricket-school p{margin:6px 0}
-#cricket-school :is(small,thead){font-size:14px;color:#a9ddd1}
-#cricket-school button{
- width:100%;padding:0 4px;min-height:40px;margin:0;border:1px solid #639487;border-radius:6px;
- color:#f9fff9;background:#20463f;font:inherit;font-weight:700
+#cricket-school header:before{
+ content:'';width:31px;aspect-ratio:1;border-radius:50%;margin:0 3px;
+ background:radial-gradient(circle,#fa8060 0 6%,#0f453a 7% 14%,transparent 15% 38%,#54be96 39% 45%,transparent 46% 60%,#f68f54 61% 66%,#071816 67%),
+ repeating-conic-gradient(from -9deg,#0f211e 0 18deg,#f8e2ac 18deg 36deg);
+ box-shadow:0 0 0 1px #c9a66a
 }
-#cricket-school header button{width:auto;padding:0 12px}
-#cricket-school button:disabled{opacity:.45}
+#cricket-school h2{margin:0 auto 0 0;font:700 36px/1 var(--club-face);text-transform:uppercase;letter-spacing:.025em}
+#cricket-school h2 span{font-size:.69em;color:var(--club-gold);vertical-align:12%}
+#cricket-school small{display:block;color:var(--club-gold);font:700 16px/1.1 var(--club-face);text-transform:uppercase;letter-spacing:.12em}
+#cricket-school p{margin:8px 0}
+#cricket-school p:last-child{color:#bdd9d0;font-size:.92em}
+#cricket-school p:last-child span{white-space:nowrap}
+#cricket-school strong{display:flex;align-items:baseline;gap:12px;border-block:1px solid #b2ded44d;padding:3px 0;text-transform:uppercase;font:700 22px/1.1 var(--club-face)}
+#cricket-school strong b{color:var(--club-gold);font-size:1.35em;vertical-align:-.06em}
+#cricket-school strong span:first-child b,#cs-turn{color:var(--mint)}
+#cs-turn{font-weight:800;outline:none}
+#cricket-school button{
+ width:100%;padding:0;min-height:44px;margin:0;border:1px solid #6c9c8b;border-radius:5px;
+ color:#fffbea;background:linear-gradient(#2b584f,#1b423c);font:700 19px var(--club-face);
+ box-shadow:inset 0 -2px #031a1699;cursor:pointer
+}
+#cricket-school header button{width:auto;padding:0 15px;background:#0a231f}
+#cricket-school button:disabled{opacity:.47;cursor:default}
 #cricket-school button:enabled:is(:focus-visible,:hover){outline:2px solid #ffdb93;outline-offset:-3px}
-#cricket-school button:enabled:active{background:#ffdb93;color:#142320}
-#cricket-school tbody tr:nth-child(odd){background:#ffffff06}
-#cricket-school tbody tr.played{background:#ffdb9318;color:#ffdb93}
+#cricket-school button:is(.chosen,[data-action=next],:enabled:active){color:#142320;background:var(--club-metal);opacity:1;border-color:#ffda91}
+#cricket-school button[data-action=next]:focus-visible{outline-color:#142320}
 #cricket-school :is(table,strong){font-variant-numeric:tabular-nums}
-#cricket-school button:is(.chosen,[data-action=next]){color:#142320;background:#ffda91;opacity:1}
-#cricket-school button:focus-visible{outline:2px solid #ffda91}
-#cs-turn{color:#9bf1d7;font-weight:700;outline:none}
 #cricket-school table{width:100%;text-align:center;table-layout:fixed;border-spacing:3px}
-#cricket-school th{color:#ffda91}
-#cricket-school td span{color:#9bf1d7}
+#cricket-school thead{font:700 16px/1.2 var(--club-face);letter-spacing:.05em;text-transform:uppercase;color:var(--club-gold)}
 #cricket-school :is(th,td){padding:0}
-#cricket-school tbody td:nth-child(odd):nth-child(-n+3){background:#061e1a;border-radius:4px}
+#cricket-school tbody :is(th,td):nth-child(-n+3){background:#0217177d;box-shadow:0 2px #accabd33}
+#cricket-school tbody th{font:700 25px var(--club-face);color:#ffdb93}
+#cricket-school tbody td{font-size:14px}
+#cricket-school tbody tr.played :is(th,td):nth-child(-n+3){background:#5b4824}
+/* Chalk is decorative. Keep the exact count next to it for every mark. */
+#cricket-school [data-mark]{display:inline-block;position:relative;width:var(--mark);height:var(--mark);margin-left:4px;vertical-align:middle;
+ transform:rotate(-6deg);color:var(--mint);font-size:0;border-radius:50%}
+#cricket-school td:nth-child(3) span{color:#ffdeb1;transform:rotate(5deg)}
+#cricket-school [data-mark]:before,#cricket-school [data-mark]:after{content:'';position:absolute;top:7%;left:calc(50% - 1px);width:2px;height:86%;background:currentColor;transform:rotate(42deg)}
+#cricket-school [data-mark]:after{transform:rotate(-46deg)}
+#cricket-school [data-mark="3"]{box-shadow:inset 0 0 0 2px}
+#cricket-school [data-mark="0"]:before{transform:rotate(90deg);height:49%;top:25%;opacity:.6}
+#cricket-school :is([data-mark="0"],[data-mark="1"]):after{content:none}
+@media(min-width:800px),(min-width:540px) and (max-height:540px){
+ #cricket-school[open]{display:grid;grid-template-columns:1fr 1.37fr;align-items:center;width:min(98vw,940px);gap:20px;padding:23px}
+}
 @media(max-height:680px),(max-width:355px){
- #cricket-school{padding:7px;font-size:14px}
+ #cricket-school header:before{width:24px}
+ #cricket-school[open]{padding:7px;font:14px/1.19 system-ui,sans-serif;--mark:18px;gap:7px}
+ #cricket-school h2{font-size:26px}
  #cricket-school p{margin:4px 0}
- #cricket-school button{min-height:38px}
+ #cricket-school p:last-child{font-size:14px}
+ #cricket-school small,#cricket-school thead{font-size:14px}
+ #cricket-school strong{font-size:16px;padding:1px 0}
+ #cricket-school button{min-height:38px;font-size:17px}
  #cricket-school header button{min-height:32px}
- #cricket-school td button{padding:0;font-size:15px}
+ #cricket-school tbody th{font-size:20px}
 }
 @media(min-width:540px) and (max-height:540px){
- #cricket-school[open]{display:grid;grid-template-columns:1fr 1.42fr;align-items:center;width:min(98vw,810px);gap:6px}
  #cricket-school td button{min-height:clamp(35px,10.5dvh,44px)}
+}
+
+@media(min-width:740px) and (min-height:360px) and (max-height:540px){
+ #cricket-school[open]{font-size:16px;line-height:1.24;padding:9px;gap:14px}
+ #cricket-school header button{min-height:40px}
+ #cricket-school h2{font-size:32px}
+ #cricket-school strong{font-size:20px}
+ #cricket-school p{margin:8px 0}
 }
 
 #foyer .mr-locker{position:relative;display:grid;place-items:center;height:46px;width:46px;flex:none;border-radius:50%;margin-right:10px;color:#f6d18e;border:1px solid #eeca8459;background:#040f0ea8}
@@ -14743,6 +14780,23 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
   #recovery-dialog .restore-preview .locker-numbers{margin:5px auto;padding:4px 2px}
   #recovery-dialog .restore-preview h3{margin-top:5px}
 }
+
+/* The current set is a look. The record belongs to the player. */
+#recovery-dialog .locker-set{background:linear-gradient(110deg,#18342e,#0a201d);border:1px solid #d7aa5c80;border-radius:6px}
+#recovery-dialog .locker-set summary,#recovery-dialog [data-equipped]{display:flex;gap:7px;align-items:center}
+#recovery-dialog .locker-set summary{min-height:54px;padding:4px 10px 4px 4px;cursor:pointer;list-style:none}
+#recovery-dialog .locker-set summary::-webkit-details-marker{display:none}
+#recovery-dialog .locker-set summary:focus-visible{outline:2px solid #90ffdc}
+#recovery-dialog [data-equipped]{flex:1;font:700 20px/1.08 var(--club-face)}
+#recovery-dialog [data-equipped] svg{flex:none;width:clamp(40px,12vw,60px)}
+#recovery-dialog [data-equipped] small{font-size:12px;display:block;margin-bottom:2px}
+#recovery-dialog .locker-set summary b{font:700 16px var(--club-face);color:#9ce8c9;white-space:nowrap}
+#recovery-dialog .locker-set summary b:after{content:"＋";padding-left:4px}
+#recovery-dialog .locker-set[open] summary b:after{content:"−"}
+#recovery-dialog .locker-set p{margin:0 13px 10px}
+#recovery-dialog .locker-set p:first-of-type{margin-top:6px}
+#recovery-dialog .locker-set p b{color:var(--club-gold)}
+#recovery-dialog .locker-fit [data-safe=form] strong{color:#9ce8c9}
 
 /* Six rooms. Keep reading order, tab order and visual order the same. */
 #foyer{--edge:clamp(24px,5.2vw,168px);padding-bottom:0}
@@ -21614,4 +21668,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=224}
+:root{--game-layout:?v=225}
