@@ -5530,7 +5530,7 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 .fb-pane[data-view=form] .fb-pair>div:only-child{grid-column:1/-1}
 .fb-overflow{color:var(--gold)}
 .fb-beds{position:relative;max-height:245px;overflow:auto;margin-top:10px;scrollbar-width:thin;scrollbar-color:#769e95 transparent}
-.fb-beds button{display:grid;align-items:center;gap:10px;width:100%;grid-template-columns:15% 20% 1fr 18%;text-align:left;
+.fb-beds button{display:grid;align-items:center;gap:10px;width:100%;grid-template-columns:minmax(max-content,15%) minmax(max-content,20%) minmax(0,1fr) minmax(max-content,18%);text-align:left;
   font:600 16px var(--club-text);background:none;min-height:47px;border:1px solid transparent;border-bottom-color:var(--line);color:var(--ivory);padding:6px 12px}
 .fb-beds :is(b,strong){font:700 21px var(--club-face)}
 .fb-beds strong{text-align:right}
@@ -21792,4 +21792,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=226}
+:root{--game-layout:?v=227}
