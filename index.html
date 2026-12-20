@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow" />
 <meta name="referrer" content="no-referrer" />
 <meta name="application-name" content="Chalk &amp; Glory Darts" />
-<meta name="game-beta" content="270" />
+<meta name="game-beta" content="271" />
 <meta property="og:url" content="https://lubbidev.github.io/chalk-and-glory-darts/" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://lubbidev.github.io/chalk-and-glory-darts/play.jpg" />
 <link rel="preload" as="image" href="./assets/matchroom/flight.webp" />
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/matchroom/anton.woff2" />
-  <link rel="stylesheet" href="./assets/oche.css?v=221" />
+  <link rel="stylesheet" href="./assets/oche.css?v=223" />
 
 
 
@@ -160,7 +160,7 @@
       <div class="game-pair" role="group" aria-labelledby="group-match">
         <span id="group-match" class="pair-title">Play</span>
         <button data-room="match" disabled>
-          <span class="tile-tag">Head to head</span><img src="./assets/rivals/big_dave.webp?v=221" alt="">
+          <span class="tile-tag">Head to head</span><img src="./assets/rivals/big_dave.webp?v=223" alt="">
           <strong>Match Night</strong><small>301 · 501 · Double In</small>
         </button>
         <button data-room="board" title="Score on your own dartboard" disabled>
@@ -182,11 +182,11 @@
       <div class="game-pair" role="group" aria-labelledby="group-show">
         <span id="group-show" class="pair-title">Challenges</span>
         <button data-room="show" disabled>
-          <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=221" alt="">
+          <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=223" alt="">
           <strong>Showtime</strong><small id="home-cup">Films &amp; Cup</small>
         </button>
         <button data-room="play" disabled>
-          <span class="tile-tag">Checkout race</span><img src="./assets/rivals/big_dave.webp?v=221" alt="">
+          <span class="tile-tag">Checkout race</span><img src="./assets/rivals/big_dave.webp?v=223" alt="">
           <strong>Last Orders</strong><small id="club-record">Two-dart finishes</small>
         </button>
       </div>
@@ -199,7 +199,7 @@
       <dialog id="club-guide" aria-labelledby="guide-heading" closedby="any">
         <header><h2 id="guide-heading">Club guide</h2><button type="button" aria-label="Close guide">×</button></header>
       </dialog>
-      <button data-room="tour" disabled><span aria-hidden="true">?</span> Trev’s tour<small>Meet your coach and learn the rules.</small></button>
+      <button data-room="tour" disabled><span aria-hidden="true">?</span> Throw with Trev<small>Find your way, throw one dart and call it.</small></button>
       <button data-room="lingo" disabled>Pub lingo<small>Find out what the regulars mean.</small></button>
       <button data-room="lab" disabled>
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="11" r="7"/><circle cx="9" cy="11" r="3.5"/><path d="m9 11 8-8m0-2v2h2"/></svg>
@@ -324,7 +324,7 @@
 
     <div id="tut-banner" class="plate tut-banner" role="region" aria-label="Coach Trev Interactive Tutorial">
       <div class="tut-top">
-        <span class="tut-badge">🎯 Trev's Guided Tutorial</span>
+        <span class="tut-badge">Coach Trev</span>
         <span id="tut-tag" class="tut-tag">STEP 1/6</span>
         <span class="kev-demo-acts">
           <button id="tut-skip" class="kev-demo-act" type="button" title="Exit tutorial anytime (Esc)">Exit<span class="kb-hint"> [Esc]</span></button>
@@ -352,7 +352,7 @@
           <span id="streak-num" class="streak-num">0</span>
         </span>
         <span id="mult-pill" class="mult-pill">×2</span>
-        <span id="bev-bank-pill" class="bev-bank-pill" title="A banked Bev steadies a pressure dart in Pub Trials. Save up to three.">🍸 0</span>
+        <span id="bev-bank-pill" class="bev-bank-pill" title="One banked Bev covers your second slip in Academy Pub Trials. Save up to three." hidden>Bev ×0</span>
       </div>
     </div>
 
@@ -458,7 +458,7 @@
     </div>
     <div class="banner-actions">
       <button id="w-calib" class="chip-btn">⚡ 60s Skill Check (Find Your Level) &rarr;</button>
-      <button id="w-tour" class="chip-btn ghost">🎯 60s Guided Tour</button>
+      <button id="w-tour" class="chip-btn ghost">Throw with Trev</button>
       <button id="w-start-0a" class="chip-btn ghost">🌱 Pure Beginner (Level 0)</button>
       <button id="w-howto" class="chip-btn ghost">How to Play ?</button>
     </div>
@@ -471,7 +471,7 @@
   <div id="tut-pin-right-slate" class="tut-pin">RIGHT CABINET SLATE ➡<span class="sub">Scoreboard, 8 brass pips &amp; 501 chalkboard</span></div>
   <div id="tut-pin-trev" class="tut-pin">⬇ COACH TREV (Bottom-Left)<span class="sub">Tap for tips &amp; voice · Kev &amp; Bev join here too!</span></div>
   <div id="tut-pin-hand" class="tut-pin">⬇ DARTS IN HAND (Bottom-Right)<span class="sub">Always shows arrows left (3 → 2 → 1)</span></div>
-  <div id="tut-pin-levels" class="tut-pin">⬆ CHANGE LEVELS (Top-Left)<span class="sub">Jump Level 0–9, Arcade Drills &amp; 501 · 8 Pips → Trial</span></div>
+  <div id="tut-pin-levels" class="tut-pin">⬆ YOUR LESSON<span class="sub">Check your current Academy lesson here</span></div>
   <div id="tut-pin-tools" class="tut-pin">⬆ PUB TOOLS (Top-Right)<span class="sub">💡 Cue<span class="kb-hint"> [H]</span> · ☰ Menu (Rules · Pace · Venue · Ledger) · FLOW &amp; 🍸</span></div>
 </div>
 
@@ -628,7 +628,6 @@
   <div id="aim-tac-row" class="aim-tac-row">
     <span id="aim-nerve-pill" class="aim-nerve-pill"></span>
     <button id="aim-breath-btn" class="aim-breath-btn" type="button" title="Exhale to calm Match-Dart nerves & steady the aim bars (1 per visit!)">🫁 Deep Breath [S]</button>
-    <button id="aim-bev-btn" class="aim-bev-btn" type="button" title="Spend 1 banked Bev to clear nerves & activate Bev's Steady Hand for this entire 501 visit! [V]">🍸 Call Bev [V]</button>
     <span id="aim-lie-pill" class="aim-flow-pill"></span>
     <button id="aim-bias-btn" class="aim-bias-btn" type="button">Bias Safe Wire [B]</button>
   </div>
@@ -959,6 +958,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 },{once:true});
 })();
 </script>
-<script type="module" src="./src/main.mjs?v=221"></script>
+<script type="module" src="./src/main.mjs?v=223"></script>
 </body>
 </html>
