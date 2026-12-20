@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow" />
 <meta name="referrer" content="no-referrer" />
 <meta name="application-name" content="Chalk &amp; Glory Darts" />
-<meta name="game-beta" content="271" />
+<meta name="game-beta" content="272" />
 <meta property="og:url" content="https://lubbidev.github.io/chalk-and-glory-darts/" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://lubbidev.github.io/chalk-and-glory-darts/play.jpg" />
 <link rel="preload" as="image" href="./assets/matchroom/flight.webp" />
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/matchroom/anton.woff2" />
-  <link rel="stylesheet" href="./assets/oche.css?v=223" />
+  <link rel="stylesheet" href="./assets/oche.css?v=224" />
 
 
 
@@ -120,6 +120,10 @@
       <span class="club-bill">Chalk &amp; Glory <b>Darts</b></span>
     </div>
     <nav class="club-tools" aria-label="Club tools">
+      <button type="button" class="save-link" data-room="saves" aria-haspopup="dialog" disabled>
+        <span>Player<bdi></bdi></span>
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </button>
       <button data-room="trophies" class="cup-link" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2h6l4 7H7zM15 2h6l-4 7h-5z"/><circle cx="12" cy="15" r="7"/><path d="m12 11 1 2.7 3 .1-2.3 1.9.75 2.8L12 17l-2.45 1.5.8-2.8L8 13.8l3-.1Z" fill="currentColor" stroke="none"/></svg>Trophies<small></small></button>
     </nav>
     <button type="button" class="mr-locker" data-room="locker" aria-label="Player locker, settings and saves" title="Player locker">
@@ -160,7 +164,7 @@
       <div class="game-pair" role="group" aria-labelledby="group-match">
         <span id="group-match" class="pair-title">Play</span>
         <button data-room="match" disabled>
-          <span class="tile-tag">Head to head</span><img src="./assets/rivals/big_dave.webp?v=223" alt="">
+          <span class="tile-tag">Head to head</span><img src="./assets/rivals/big_dave.webp?v=224" alt="">
           <strong>Match Night</strong><small>301 · 501 · Double In</small>
         </button>
         <button data-room="board" title="Score on your own dartboard" disabled>
@@ -172,7 +176,7 @@
         <span id="group-events" class="pair-title">Compete</span>
         <button data-room="events" disabled>
           <span class="tile-tag">Local circuit</span>
-          <strong>Club Nights</strong><small>Cups &amp; Pub Challenge</small>
+          <strong>Club Nights</strong><small>League &amp; Pub Challenge</small>
         </button>
         <button data-room="season" disabled>
           <span class="tile-tag">Pro season</span>
@@ -182,11 +186,11 @@
       <div class="game-pair" role="group" aria-labelledby="group-show">
         <span id="group-show" class="pair-title">Challenges</span>
         <button data-room="show" disabled>
-          <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=223" alt="">
+          <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=224" alt="">
           <strong>Showtime</strong><small id="home-cup">Films &amp; Cup</small>
         </button>
         <button data-room="play" disabled>
-          <span class="tile-tag">Checkout race</span><img src="./assets/rivals/big_dave.webp?v=223" alt="">
+          <span class="tile-tag">Checkout race</span><img src="./assets/rivals/big_dave.webp?v=224" alt="">
           <strong>Last Orders</strong><small id="club-record">Two-dart finishes</small>
         </button>
       </div>
@@ -958,6 +962,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 },{once:true});
 })();
 </script>
-<script type="module" src="./src/main.mjs?v=223"></script>
+<script type="module" src="./src/main.mjs?v=224"></script>
 </body>
 </html>

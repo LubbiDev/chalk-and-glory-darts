@@ -4078,7 +4078,7 @@ body.tut-active:not(.phone-landscape):is(.aim-open,.numpad-open) #trev-text {
   --club-text:Manrope,Arial,sans-serif;
   --club-metal:linear-gradient(112deg,#ffe5a4 0%,#edb761 51%,#ffdc91 90%,#fff0bf);
 }
-body:is(.in-lobby,.in-orders)>:not(#foyer,#input-desk,#club-screen,#pace-reader,#air-desk,#academy,#lesson-book,#flow-guide,#bar-book,#trophy-case,#tour-calendar,.press-copy-sheet,#players-lounge,.pl-review,.rival-card,#tour-result,.fb-report,#skill-check,#throw-lab,#real-oche-backdrop,.finish-count,#recovery-dialog,#dart-case,#club-question,#interval,#stage-canvas,#orders,#touch-aim-pill){visibility:hidden!important;pointer-events:none!important}
+body:is(.in-lobby,.in-orders)>:not(#foyer,#input-desk,#club-screen,#pace-reader,#air-desk,#academy,#cricket-school,#lesson-book,#flow-guide,#bar-book,#trophy-case,#tour-calendar,.press-copy-sheet,#players-lounge,.pl-review,.rival-card,#tour-result,.fb-report,#skill-check,#throw-lab,#real-oche-backdrop,.finish-count,#recovery-dialog,#dart-case,#club-question,#interval,#stage-canvas,#orders,#touch-aim-pill){visibility:hidden!important;pointer-events:none!important}
 body.in-lobby #stage-canvas{visibility:hidden}
 #foyer[hidden],#orders[hidden]{display:none}
 #foyer,#orders{position:fixed;inset:0;z-index:180;color:var(--club-ivory);font:600 15px var(--club-text);isolation:isolate}
@@ -5640,6 +5640,11 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 .fb-maths b{color:#fff7e9;margin-left:.35em}
 .fb-report p.fb-scope{margin-top:6px;font-size:clamp(12px,1vw,15px);line-height:1.45}
 .fb-scope+.fb-pair{margin-top:9px}
+
+.fb-group{grid-column:1/-1;margin-top:12px;text-align:center;color:var(--ivory);font-size:14px;line-height:1.45}
+.fb-group>b{color:var(--gold);font-size:15px}
+.fb-group>div{display:grid;grid-template-columns:1fr 1fr;margin-top:5px}
+.fb-group small{display:block;color:#c3d7d0;font-size:13px}
 
 /* A still frame, shared with the board, and one playable decision. */
 #lie-lab{
@@ -9988,6 +9993,9 @@ body.in-lobby #pub-call,body:has(#drawer-backdrop.open) #pub-call{display:none}
 }
 #club-screen .ev-tabs [data-club=pubChallenge]{border-color:#eeca847d;color:#fdd385}
 #club-screen .ev-tabs [data-club=pubChallenge] b{font-size:1.18em;padding-left:.25em}
+@media(max-width:1024px){
+  #club-screen .ev-tabs button{white-space:normal;text-wrap:balance;padding-inline:3px}
+}
 @media(max-width:780px){
   #club-screen .ev-tabs button{flex:1;min-width:0;min-height:44px;white-space:normal;line-height:1.05}
   #club-screen .ev-tabs [data-club=pubChallenge]{flex:1.22}
@@ -12461,6 +12469,8 @@ dialog.pl-review{
   .rc-note{padding:.5em;min-height:5.9em;line-height:1.23}
   .rival-card footer{padding:.48em .85em;line-height:1.2}
 }
+.rc-list button .rc-unrated{height:1px;background:repeating-linear-gradient(90deg,#7794a9 0 4px,transparent 4px 8px)}
+.rc-list button .rc-unrated+strong{color:#acc3d3}
 
 /* Scouting and throw analysis share the space at the foot of the portrait.
    Portrait phones have a second button's worth of room in the play row. */
@@ -14008,7 +14018,7 @@ body:has(.aim-gauge-panel.visible) .hover-bed{visibility:hidden}
   #academy .ac-answer:has(+[data-ac=oche]){margin:8px 0;padding:7px 0}
 }
 
-#academy .ac-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0 5px}
+#academy .ac-actions{display:grid;grid-template-columns:1.35fr 1fr 1.35fr;gap:6px;margin:9px 0 5px}
 #academy .ac-actions button{padding:4px;min-height:40px;margin:0}
 #academy .ac-actions [data-ac=pick],#academy [data-ac=nine]{border-color:#d7ac68bf;color:#ffdb9a}
 #academy .ac-shortcuts,#academy .ac-count{display:grid;gap:5px;margin:5px 0;grid-template-columns:repeat(4,1fr)}
@@ -14450,6 +14460,48 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
  #real-oche-backdrop .roc-lookup .roc-adv-top{display:none}
 }
 
+#cricket-school{
+ width:min(422px,98vw);max-width:none;max-height:98dvh;box-sizing:border-box;overflow:auto;
+ padding:12px;border:1px solid #847353;border-radius:12px;background:#102b29;color:#fff8e9;
+ font:16px/1.24 system-ui,sans-serif;box-shadow:0 18px 70px #0009
+}
+#cricket-school::backdrop{background:#071415e8}
+#cricket-school :is(header,footer){display:flex;align-items:center;justify-content:space-between;gap:6px}
+#cricket-school h2{margin:0;font:700 24px var(--club-face)}
+#cricket-school strong{font-size:20px;color:#ffda91}
+#cricket-school p{margin:6px 0}
+#cricket-school :is(small,thead){font-size:14px;color:#a9ddd1}
+#cricket-school button{
+ width:100%;padding:0 4px;min-height:40px;margin:0;border:1px solid #639487;border-radius:6px;
+ color:#f9fff9;background:#20463f;font:inherit;font-weight:700
+}
+#cricket-school header button{width:auto;padding:0 12px}
+#cricket-school button:disabled{opacity:.45}
+#cricket-school button:enabled:is(:focus-visible,:hover){outline:2px solid #ffdb93;outline-offset:-3px}
+#cricket-school button:enabled:active{background:#ffdb93;color:#142320}
+#cricket-school tbody tr:nth-child(odd){background:#ffffff06}
+#cricket-school tbody tr.played{background:#ffdb9318;color:#ffdb93}
+#cricket-school :is(table,strong){font-variant-numeric:tabular-nums}
+#cricket-school button:is(.chosen,[data-action=next]){color:#142320;background:#ffda91;opacity:1}
+#cricket-school button:focus-visible{outline:2px solid #ffda91}
+#cs-turn{color:#9bf1d7;font-weight:700;outline:none}
+#cricket-school table{width:100%;text-align:center;table-layout:fixed;border-spacing:3px}
+#cricket-school th{color:#ffda91}
+#cricket-school td span{color:#9bf1d7}
+#cricket-school :is(th,td){padding:0}
+#cricket-school tbody td:nth-child(odd):nth-child(-n+3){background:#061e1a;border-radius:4px}
+@media(max-height:680px),(max-width:355px){
+ #cricket-school{padding:7px;font-size:14px}
+ #cricket-school p{margin:4px 0}
+ #cricket-school button{min-height:38px}
+ #cricket-school header button{min-height:32px}
+ #cricket-school td button{padding:0;font-size:15px}
+}
+@media(min-width:540px) and (max-height:540px){
+ #cricket-school[open]{display:grid;grid-template-columns:1fr 1.42fr;align-items:center;width:min(98vw,810px);gap:6px}
+ #cricket-school td button{min-height:clamp(35px,10.5dvh,44px)}
+}
+
 #foyer .mr-locker{position:relative;display:grid;place-items:center;height:46px;width:46px;flex:none;border-radius:50%;margin-right:10px;color:#f6d18e;border:1px solid #eeca8459;background:#040f0ea8}
 #foyer .mr-locker.warning:after{content:"";background:#ff935b;border-radius:50%;width:10px;height:10px;position:absolute;top:3px;right:0}
 #foyer #storage-state:not([hidden]){position:absolute;right:0;top:calc(100% + 6px);background:#351c10f5;color:#ffdc99;font-size:15px;min-height:38px;padding:6px 14px;border:1px solid #fa6;border-radius:5px}
@@ -14466,6 +14518,7 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 #recovery-dialog nav,#recovery-dialog [role=group]{display:flex}
 #recovery-dialog nav button{background:#0314129c;flex:1;border-width:0 0 1px;border-radius:0;color:#bebeb1;min-height:49px;font-size:20px}
 #recovery-dialog nav button[aria-pressed=true]{color:var(--club-gold);box-shadow:inset 0 -3px var(--club-gold);background:linear-gradient(0deg,#e6cf8121,transparent)}
+#recovery-dialog [data-restore-target]{overflow-wrap:anywhere;text-transform:none;letter-spacing:normal}
 #recovery-dialog article{overflow:auto;overscroll-behavior:contain;padding:6px var(--pad) max(23px,env(safe-area-inset-bottom));scrollbar-color:#356154 #091b17;scrollbar-width:thin}
 #recovery-dialog h3{margin:13px 0 7px;font:800 14px var(--club-text);color:#fff6e0}
 #recovery-dialog [role=group]{gap:5px}
@@ -14630,6 +14683,65 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 @media(max-width:400px),(max-height:400px){
   #recovery-dialog .locker-fit [data-safe]{padding:5px 8px;gap:5px;font-size:17px;min-height:44px}
   #recovery-dialog .locker-fit strong{font-size:13px}
+}
+
+/* Local players */
+#recovery-dialog .local-players{margin:9px 0 15px;padding:15px;border:1px solid #ecd5a84d;border-radius:8px;background:linear-gradient(122deg,#1d3d34c4,#061c19d9)}
+#recovery-dialog .local-players bdi{display:block;min-width:0;overflow-wrap:anywhere;line-height:1.16;text-transform:none;letter-spacing:.01em}
+#recovery-dialog .slot-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#recovery-dialog .slot-title>div{min-width:0}
+#recovery-dialog .slot-title bdi{font:400 clamp(22px,5.6vw,30px)/1.23 Anton,Impact,sans-serif;margin-top:5px}
+#recovery-dialog .slot-title button{width:auto;flex-shrink:0}
+#recovery-dialog .slot-choices{display:grid;gap:6px;margin-top:12px}
+#recovery-dialog .local-players button{margin:0;padding:7px 12px;font-size:17px}
+#recovery-dialog [data-switch-slot]{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+#recovery-dialog [data-switch-slot] span{flex-shrink:0;font-size:15px;color:#9af2c0}
+#recovery-dialog [data-slot-new]{color:var(--club-gold);border-color:#dfbc7985}
+#recovery-dialog .slot-message:empty{display:none}
+#recovery-dialog .slot-message{font-weight:700;color:#ffce80}
+#recovery-dialog .slot-edit{display:grid;grid-template-columns:auto 1fr;gap:9px}
+#recovery-dialog .slot-edit label,#recovery-dialog .slot-edit input{grid-column:1/-1}
+#recovery-dialog .slot-edit label{font:700 17px/1.1 var(--club-text);color:var(--club-gold)}
+#recovery-dialog .slot-edit input{width:100%;font:600 18px/1.3 var(--club-text);background:#061612;color:white;min-width:0;box-sizing:border-box;padding:11px;border-radius:4px;border:1px solid #eddfbc95}
+#recovery-dialog .slot-edit input:focus{outline:2px solid #90ffdc;outline-offset:1px}
+#recovery-dialog[open].player-recovery{grid-template-rows:auto minmax(0,1fr);height:auto;max-height:90dvh}
+#recovery-dialog .local-players p{margin:11px 0 0;font-size:14px;line-height:1.35}
+@media(max-height:420px){#recovery-dialog .local-players{padding:10px;margin:4px 0 8px}#recovery-dialog .slot-edit{gap:6px}}
+/* A phone keyboard can turn a narrow portrait viewport into landscape. */
+@media(max-width:460px) and (max-height:420px){
+  #recovery-dialog[open]:has(.slot-edit){
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)
+  }
+  #recovery-dialog:has(.slot-edit) header{grid-area:1/1;padding:2px 9px}
+  #recovery-dialog:has(.slot-edit) header small,
+  #recovery-dialog:has(.slot-edit) nav{display:none}
+  #recovery-dialog:has(.slot-edit) article{grid-area:2/1;padding-top:0}
+}
+
+/* Keep the two choices together while longer Tour records scroll. */
+#recovery-dialog article.restore-preview{display:flex;flex-direction:column;overflow:hidden;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#recovery-dialog .restore-summary{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+#recovery-dialog .restore-preview [role=group]{flex:none}
+#recovery-dialog .restore-preview p{margin:5px 0}
+#recovery-dialog .restore-preview h3{margin:9px 0 4px}
+#recovery-dialog #restore-bank{color:var(--club-gold)}
+#recovery-dialog .restore-preview .locker-numbers{margin:8px auto;padding:9px 3px}
+#recovery-dialog .restore-preview .locker-numbers span{min-width:0;overflow-wrap:anywhere}
+#recovery-dialog .restore-preview .locker-numbers span:first-child{flex:1.6}
+@media(max-width:440px),(max-height:560px){
+  #recovery-dialog:has(.restore-preview) header{padding-block:5px}
+  #recovery-dialog:has(.restore-preview) header small{display:none}
+  #recovery-dialog:has(.restore-preview) h2{font-size:24px}
+  #recovery-dialog .restore-preview .locker-numbers{padding:5px 2px}
+  #recovery-dialog .restore-preview .locker-numbers b{font-size:18px}
+  #recovery-dialog .restore-preview [data-safe]{font-size:16px;letter-spacing:.02em}
+}
+@media(max-width:380px) and (orientation:portrait){
+  #recovery-dialog:has(.restore-preview) nav{display:none}
+  #recovery-dialog:has(.restore-preview) article{grid-row:2/-1}
+  #recovery-dialog .restore-preview .locker-numbers span{font-size:12px}
+  #recovery-dialog .restore-preview .locker-numbers{margin:5px auto;padding:4px 2px}
+  #recovery-dialog .restore-preview h3{margin-top:5px}
 }
 
 /* Six rooms. Keep reading order, tab order and visual order the same. */
@@ -16797,6 +16909,22 @@ body[data-booth] #stage-cam:has(.pub-card){
 #foyer{height:100dvh;--head:max(3.4dvh,env(safe-area-inset-top));--pick:#ffda90;--break:clamp(10px,2.6dvh,44px)}
 #foyer :is(#home-start,#last-leg,#club-next,.glory-wordmark,.club-bill)[hidden]{display:none}
 #foyer .club-head{top:var(--head);z-index:4}
+#foyer .club-head .club-tools{min-width:0}
+#foyer .club-head .save-link{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  height:44px;min-width:0;max-width:190px;padding:0 10px;border-radius:4px;
+  color:#90f2ce;background:#051916d9;border:1px solid #81dfbd8a;
+  font:700 12px/1.05 var(--club-face);letter-spacing:.1em;text-transform:uppercase;text-align:left
+}
+#foyer .save-link svg{flex:none}
+#foyer .save-link span{min-width:0}
+#foyer .save-link bdi{
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--club-ivory);font:800 15px/1.15 var(--club-text);text-transform:none;letter-spacing:0
+}
+#foyer .save-link:focus-visible{outline:2px solid #ffdc90;outline-offset:2px}
+/* A storage alert already links to Saves and takes priority on small screens. */
+#foyer .club-head:has(#storage-state:not([hidden])) .save-link{display:none}
 #foyer .club-bill{display:none}
 #foyer[data-feature] .club-name>span:nth-last-child(2){display:none}
 #foyer[data-feature] .club-bill{display:inline;color:#fff0d1;font:400 clamp(17px,1.57vw,36px)/1 Anton;letter-spacing:.006em;transform:skew(-7deg)}
@@ -17256,6 +17384,29 @@ body.left-handed .view-side{transform-box:fill-box;transform-origin:center;trans
     #foyer .club-head .cup-link small{font-size:11px}
     #foyer .club-head .club-name b{font-size:12px;letter-spacing:.03em}
     #foyer .club-head .club-name{gap:2px}
+  }
+}
+
+@media(max-width:900px){
+  #foyer .club-head .save-link{height:var(--key,42px);max-width:145px;padding:0 7px}
+  #foyer .save-link bdi{font-size:14px}
+}
+@media(max-width:720px){
+  #foyer .club-head .club-name>span:not(#club-enamel){display:none}
+  #foyer .club-head .club-tools{margin-left:6px;flex:1;justify-content:flex-end}
+  #foyer .club-head .cup-link{flex:none}
+  #foyer .club-head .cup-link small{display:none}
+  #foyer .club-head .save-link{margin-right:auto;flex:1;gap:2px;padding:0 5px}
+  #foyer .save-link bdi{font-size:13px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #foyer .club-head .save-link{height:var(--key,38px);margin-right:0}
+}
+@media(max-width:720px){
+  #foyer .club-head:has(#storage-state:not([hidden])) .club-name{display:none}
+  #foyer .club-head:has(#storage-state:not([hidden])) .club-tools{flex:none}
+  #foyer .club-head #storage-state:not([hidden]){
+    position:static;order:-1;flex:1;min-width:0;padding:0 3px;font-size:13px;line-height:1.1;letter-spacing:0
   }
 }
 
@@ -19885,6 +20036,19 @@ body[data-split=book]:not(.tut-active,.throw-lane,.in-lab) :is(#aim-gauge-panel,
   body[data-split=book].numpad-open:not(.tut-active,.in-lab) .hud-top .right-stack{flex-direction:column;align-items:flex-end}
   body[data-split=book].numpad-open:not(.tut-active,.in-lab) #controls-row{order:-1}
 }
+/* Signed replies carry the speaker's name. Borrow the upper name strip
+   for two lines, keeping the hands clear above the score. */
+@media(min-width:568px) and (min-height:320px) and (max-height:540px) and (min-aspect-ratio:118/100){
+  body.phone-landscape[data-booth][data-tv-throw=rival]:not([data-on-air],[data-split],:has(#pub-call:not([hidden]))):has(#stage-cam .player-camera:not(.unavailable)):has(#tv-quip[data-signed][data-short]:not(:empty)) {
+    & #stage-cam:has(.player-camera) footer{visibility:hidden}
+    & .hud-top .prompt-plate{overflow:visible}
+    & .hud-top #tv-quip{
+      position:absolute;left:0;width:100%;
+      top:calc(100% - 100dvh + max(var(--air),var(--cut-bottom)) + var(--cut-top));
+      padding-block:2px;border-radius:0 0 4px 4px;
+    }
+  }
+}
 
 /* The same live feed appears in the analyst’s desk and the match.
    The match feed is passive. No pointer event ever reaches this layer. */
@@ -21450,4 +21614,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=223}
+:root{--game-layout:?v=224}
