@@ -61,15 +61,35 @@ Earn at least one star at all twelve Academy stations, including chalking 301 an
 
 Pick Trev, Bev, Kev, Mags or Nev as your partner. You share one score in 701. The rest of the team play seven games before you step up for 501 singles. Win two legs to take your point. Five points win the night.
 
+## Choose your throw
+
+Open **Player locker → Throw**. Choose **Oche** for a controller or fine touch aiming. In **2-Beat**, stop Line and Height on green. **3-Beat** adds a free first step called Focus. It costs no Flow.
+
+With **Flick**, pull down to TURN. Flick straight up and lift where you started. In a match or pace test, the guide stays still until you lift. Read your line and height afterwards. For live help, try **Free Throw**.
+
+In a regular match, **Instant** throws as soon as you pick a bed. Even the winning double can miss. Relaxed groups tighter, Pro spreads wider and Adaptive uses League spread. Choose Oche, 2-Beat or 3-Beat to spend Flow on Focus.
+
+**Adaptive** uses your saved pace. A fresh player starts timed singles near League. Aiming for trebles, doubles and the centre bull lets the game adjust your pace between visits. On a fresh player with local saving, choose **Oche → Adaptive** and look for **Find your pace**. Throw nine darts, then try three more before saving. Already have a pace? Start a local **Match Night** warm-up. Before the first dart, open **Setup → Recheck pace**. Finish any paused games first. Choose **Keep my pace** to leave your throw unchanged.
+
+Hitting doubles too easily? In **Player locker → Throw → Your timing**, try **Pro**. Compare five legs at the same pace. Changing Rival form affects your opponent.
+
 ## Hold your nerve
 
 [Try a pressure dart](https://lubbidev.github.io/chalk-and-glory-darts/?practice=flow) from 60 with two darts in hand. In **Player locker** or **Free Throw settings**, open **Touch, keys & controller → Try Flow**. This practice is free and keeps no score.
 
 Try **Match Night → 301** with a timed throw. Fresh timed singles in 301 and 501 start with 30 Flow. Aim for a bed, hit it, chain high trebles, count your visit or find a route to a double. A miss, a wasted finish or a bad sum can cost you Flow.
 
-At 50, keep it or tap **Focus** before drawing or starting beat one. Press **F** on a keyboard. You can undo until you start. The striped part of the meter shows the 50 you’ll spend on release. Focus widens the timing windows on one dart and steadies you under pressure. Your aim still matters. **Deep Breath** steadies one pressure dart per visit for free. Save it for a different dart.
+At 50, tap the gold **Focus −50** meter on your phone or press **F** on a keyboard. Do it before drawing or starting beat one. You can undo until you start. The striped part shows what you’ll spend on release. Focus steadies one dart and widens the Line and Height timing windows. A focused dart earns no Flow. You still have to aim.
+
+At 100 you can afford two uses. A wrong sum or a clearly wasted finish can cost 35, so decide whether to save the second one. **Deep Breath** clears the pressure on one dart per visit for free. It brings you back to your usual timing. Use it on a different dart from Focus.
+
+If you switch controls, one timed dart in a visit makes that visit’s score calls count towards match Flow. A visit of all Instant throws stays on personal Flow.
 
 In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Try the last dart three ways. Release unaided, take a **Free breath** or spend 50 on **Focus**. Watch how the green timing band changes. Press **S** for a breath, or use **X** (□) on a controller. Click the left stick for Focus. The rehearsal leaves your match untouched.
+
+## Check your average
+
+The three-dart average is points scored × 3 ÷ darts counted. A bust scores zero and counts as three darts, even if it came on dart one. A winning visit counts only the darts you needed. For example, scoring 60, busting on the first dart and taking out 40 in one gives 100 × 3 ÷ 7 = 42.86. Your throw history still shows the five darts you actually threw. Earlier saved totals keep their original figures.
 
 ## Play a season
 
@@ -99,18 +119,18 @@ Pair a standard controller with your device. Open [Throw controls](https://lubbi
 | --- | --- |
 | Left stick | Aim at a number |
 | D-pad | Left and right change the number. Up moves out a ring, down moves in. |
-| Right stick | Pull down to PUSH and push straight up. A faster push sends the dart higher. |
-| A / × | Press on green to set the line and release on green for height |
-| B / ○ | Reset |
+| Right stick | Aim first. Pull down to PUSH and push straight up. Faster goes higher. Return gently to centre to cancel. |
+| A / × | With a bed selected, press on green to set the line. Hold and trim with ← →. Release on green for height. |
+| B / ○ | Cancel your draw and keep the dart |
 | LB / RB | Move along the oche |
-| LT / RT | Change the flight |
-| X / □ | Steady a pressure dart |
-| Click the left stick (L3) | Choose or undo Focus in timed singles before you draw |
+| LT / RT | Change the flight while aiming, before drawing |
+| X / □ | Breathe once per visit on a pressure dart. Choose Breath or Focus on that dart. |
+| Click the left stick (L3) | With 50 Flow, choose or undo Focus before you draw |
 | Menu / Options | Open the phone in Free Throw |
 
 ## Try precision aiming on a phone
 
-[Warm up on the board](https://lubbidev.github.io/chalk-and-glory-darts/?practice=throw). Tap a big single. For a treble or double, hold a finger still on the board for a moment. The sight turns white. Slide it to the spot you want, then lift to set the gold aim mark. Sliding off the board cancels. Use the pad to throw. The mark shows your aim, and the tip shows where the dart actually landed.
+[Warm up on the board](https://lubbidev.github.io/chalk-and-glory-darts/?practice=throw). Use **Oche**. Tap a big single. For a treble or double, hold a finger still on the board for a moment. The sight turns white. Slide it to the spot you want, then lift to set the gold aim mark. Sliding off the board cancels. Use the pad to throw. The mark shows your aim, and the tip shows where the dart actually landed.
 
 To put the game on your home screen, open the site in your browser. On an iPhone or iPad use Safari’s Share menu and choose **Add to Home Screen**. In Chrome on Android use the browser menu and look for **Add to Home screen**. Use **Player locker → Saves → Offline play** to check the game is ready. Choose **Keep voices offline** to download the cast.
 
@@ -149,7 +169,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 267. The players and events are fictional.
+These are the files served to players for beta 268. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

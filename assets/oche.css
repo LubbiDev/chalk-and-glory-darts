@@ -4935,6 +4935,7 @@ dialog.mc-report{
 /* Throw order and actual chances, only on verified 501 scorecards. */
 .mc-report [data-split=nine]{border-top:2px solid #e6b45b91}
 .mc-report [data-split]{background:linear-gradient(90deg,transparent,#7bb59a0d,transparent)}
+.mc-report .mc-bust{font-size:13px;line-height:1.38;text-wrap:pretty;color:var(--cream,#f7f1df);margin:7px auto 12px;max-width:40ch}
 .mc-report .mc-key{margin-top:5px;border-top:1px solid var(--line)}
 .mc-report .mc-key summary{min-height:42px;line-height:1.25;padding:.9em 0;color:var(--gold);font-size:max(.9em,14px);cursor:pointer}
 .mc-report .mc-key summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -5471,6 +5472,7 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 @media(max-height:530px) and (min-width:540px){
   .fb-report .fb-pane{display:grid}
   .fb-report header{position:static;padding-block:8px}
+  .fb-report:has(.fb-tour[open]) header{position:sticky}
   .fb-report .fb-filter button{font-size:15px;min-height:37px;padding:4px}
   .fb-plot{display:block;padding:12px}
   .fb-plot svg{max-height:53dvh}
@@ -5517,6 +5519,26 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 @media(max-width:540px){
  #foyer .cl-help [data-room=stats]{padding-inline:1px}
 }
+
+/* Selected World Tour year, above the rolling singles book. */
+.fb-tour{padding:0 clamp(12px,2vw,24px);background:#0b302d;border-bottom:1px solid var(--line)}
+.fb-tour summary{display:flex;align-items:center;gap:12px;min-height:65px;padding:8px 0;cursor:pointer;list-style:none;touch-action:manipulation}
+.fb-tour summary::-webkit-details-marker{display:none}
+.fb-tour summary:focus-visible{outline:2px solid var(--gold)}
+.fb-tour summary span:first-child{margin-right:auto;font:700 clamp(16px,2vw,22px)/1.1 var(--club-face);text-transform:uppercase}
+.fb-tour summary small{display:block;font:700 clamp(11px,1vw,14px)/1.3 var(--club-text);color:#bedacf;letter-spacing:.02em}
+.fb-tour summary span+span{text-align:right}
+.fb-tour summary b{color:#8ef2cf;font:400 clamp(22px,2.3vw,30px)/1.15 Anton}
+.fb-tour summary:after{content:"";width:8px;height:8px;flex:none;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px}
+.fb-tour[open] summary:after{transform:rotate(225deg);margin-block:4px 0}
+.fb-tour[open]{padding-bottom:14px}
+.fb-tour table tbody tr:first-child{color:var(--gold);background:#061f21}
+.fb-report .fb-tour p{margin-top:8px;font-size:clamp(12px,1.05vw,15px)}
+.fb-report .fb-tour table td{font-size:clamp(13px,1.17vw,17px);padding-block:.4em}
+.fb-maths{display:flex;flex-wrap:wrap;gap:4px 36px;color:#bedacf;font:600 clamp(12px,1vw,15px)/1.4 var(--club-text);padding:4px 0 8px}
+.fb-maths b{color:#fff7e9;margin-left:.35em}
+.fb-report p.fb-scope{margin-top:6px;font-size:clamp(12px,1vw,15px);line-height:1.45}
+.fb-scope+.fb-pair{margin-top:9px}
 
 /* A still frame, shared with the board, and one playable decision. */
 #lie-lab{
@@ -12975,7 +12997,7 @@ body.in-lab:has(#lab-detail[open]) #sight{visibility:hidden}
   #throw-lab .lab-menu select[data-lab=aim]{appearance:auto;background-image:none;padding-right:1px}
 }
 .lab-menu strong{display:block;font:400 25px/.98 var(--club-face);text-transform:uppercase}
-:is(#throw-lab,#lab-detail) :is(button,select){flex-shrink:0;min-height:39px;cursor:pointer;border:1px solid #f5e1a754;color:#fff6dc;background:#112d28;border-radius:4px;font:700 14px/1 var(--club-text);padding:7px 13px}
+:is(#throw-lab,#lab-detail) :is(button,select):where(:not(.flow-control)){flex-shrink:0;min-height:39px;cursor:pointer;border:1px solid #f5e1a754;color:#fff6dc;background:#112d28;border-radius:4px;font:700 14px/1 var(--club-text);padding:7px 13px}
 :is(#throw-lab,#lab-detail) :is(button:hover,select:hover,button:focus-visible,select:focus-visible){border-color:var(--jade);color:white;background-color:#185d4f}
 :is(#throw-lab,#lab-detail) [aria-pressed=true]{color:var(--jade);border-color:#50ac96;background-color:#063932}
 :is(#throw-lab,#lab-detail) button:disabled{opacity:.48;cursor:default}
@@ -13335,20 +13357,80 @@ body.in-lab:is(.match-desk,.phone-landscape):not(:has(#replay[open],#lab-detail[
 #throw-lab[data-peak] [hidden]{display:none}
 #throw-lab[data-peak] .lab-menu label{grid-column:1/-1;order:1}
 #throw-lab[data-peak] .lab-menu select{width:100%}
-#throw-lab[data-peak] [data-lab=focus][aria-pressed=true]{background:var(--brass);color:#172e27}
+/* Keep the match bank as the only Focus target. Reserve a whole row in
+   side lanes so the price and the signed balance both fit. */
+#throw-lab[data-peak] .lab-bank{min-width:0;flex:1;grid-column:1/-1}
+@media(min-width:601px){#throw-lab[data-peak] .lab-bank{min-width:132px}}
+#throw-lab[data-peak] #move-line{grid-column:1/-1}
+body.in-lab #throw-lab[data-peak] .flow-control{
+  min-height:46px;font:700 16px/1 var(--club-face);padding:2px 2px 10px;opacity:1
+}
+#throw-lab[data-peak] .flow-control i{height:7px}
+#throw-lab[data-peak] .flow-control[data-state=active]{background:var(--ground);color:var(--ink)}
+#throw-lab[data-peak] .flow-head small{display:none}
+#throw-lab[data-peak] .flow-control[data-state=ready][data-charge="2"] strong{display:none}
+#throw-lab[data-peak] .flow-control[data-state=ready][data-charge="2"] .flow-head{
+  grid-row:1/-1;display:grid;grid-template-columns:auto auto;gap:1px 3px
+}
+#throw-lab[data-peak] .flow-control[data-state=ready][data-charge="2"] small{
+  display:block;grid-column:1/-1;font:700 15px/1 var(--club-face);color:var(--accent)
+}
+body.in-lab #throw-lab[data-peak] .lab-board{grid-template-columns:minmax(0,1fr)}
+body.in-lab.phone-landscape #throw-lab[data-peak] .lab-live{min-height:0}
+body.in-lab.phone-landscape #throw-lab[data-peak] .lab-live b{font-size:12px}
+body.in-lab.match-desk #throw-lab[data-peak] .flow-control{padding:4px 7px 15px;min-height:56px;font-size:18px}
+body.in-lab.match-desk #throw-lab[data-peak] .flow-control i{height:10px}
 #throw-lab[data-peak=break] [data-lab=retry-six][hidden]+[data-lab=again]{grid-column:1/-1}
 #throw-lab[data-peak=break] #move-line{display:none}
 #throw-lab[data-peak] .lab-live span{
   display:flex;align-items:baseline;gap:0 .55em;flex-wrap:wrap;
   font-size:clamp(12px,1.1vw,17px);letter-spacing:.02em
 }
-#throw-lab[data-peak] .lab-live span strong{font-weight:800;white-space:nowrap;color:var(--jade)}
 @media(orientation:portrait) and (max-width:600px){
   #throw-lab[data-peak] .lab-live span{justify-content:center}
 }
 #throw-lab[data-peak] .lab-live b{font-size:clamp(13px,1.2vw,18px);line-height:1.22}
 
 #lab-detail .lab-buttons:has(.lab-sim){margin-top:8px}
+
+/* A first visit to Adaptive. Same markers and timing as the match board. */
+#throw-lab.lab-fitting :is(.lab-menu label,.lab-menu small,.lab-menu [data-lab]:not([data-lab=exit]),.lab-acts){display:none!important}
+#throw-lab.lab-fitting .lab-board{min-width:0}
+#throw-lab.lab-fitting .lab-live{display:grid;gap:2px;min-width:0}
+#throw-lab.lab-fitting .lab-live span{color:#8df7cf;font-weight:800}
+#throw-lab.lab-fitting .lab-menu strong{font:700 clamp(17px,3.6vw,22px)/1 var(--club-face)}
+#recovery-dialog button[data-safe=fit][hidden]{display:none!important}
+body:is(.in-lobby,.in-lab)>dialog#fit-aim[open],dialog#fit-aim[open]{
+ display:block!important;visibility:visible!important;pointer-events:auto!important;
+ position:fixed;inset:0;margin:auto;padding:0;width:min(92vw,410px);max-height:94dvh;overflow:auto;
+ border:1px solid #d9b873;border-radius:15px;color:#fff7df;
+ background:linear-gradient(165deg,#17433b,#0a211f);box-shadow:0 18px 80px #000b;
+ font:600 16px/1.45 var(--club-text);text-align:left
+}
+#fit-aim::backdrop{background:#031110cf;backdrop-filter:blur(3px)}
+#fit-aim form{padding:clamp(15px,4vw,24px)}
+#fit-aim small{color:#ffdd93;letter-spacing:.12em;font-size:12px}
+#fit-aim h2{font:400 clamp(29px,7vw,39px)/1 var(--club-face);margin:8px 0 16px;text-transform:uppercase;color:#fff8e6}
+#fit-aim p{margin:10px 0 14px;font:inherit;line-height:1.36}
+#fit-aim .fit-beds{display:flex;justify-content:space-around;color:#92f2d1;font:400 29px/1.2 var(--club-face);background:#031c1988;padding:8px}
+#fit-aim .fit-beds span{color:#ddc695}
+#fit-aim footer{display:grid;gap:8px;margin-top:16px}
+#fit-aim button{font:700 16px/1.25 var(--club-text);padding:10px;cursor:pointer;border:1px solid #fff7da66;border-radius:7px;background:#16302d;color:#fff7da}
+#fit-aim button[value=go]{background:#ffd984;color:#0d2921}
+#fit-aim button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-height:480px){
+ #fit-aim form{padding:12px 18px}
+ #fit-aim footer{display:flex;flex-wrap:wrap;position:sticky;bottom:0;padding:4px 0;background:#0a211f}
+ #fit-aim button{flex:1;min-width:110px}
+}
+@media(max-height:480px) and (min-width:540px){
+ body:is(.in-lobby,.in-lab)>dialog#fit-aim[open],dialog#fit-aim[open]{width:min(94vw,590px);font-size:15px}
+ #fit-aim small{display:none}
+ #fit-aim form{padding:10px 16px}
+ #fit-aim h2{font-size:26px;margin:3px 0 6px}
+ #fit-aim .fit-beds{font-size:21px;padding:3px}
+ #fit-aim p,#fit-aim footer{margin:6px 0}
+}
 
 #academy [data-ac=review],#lesson-book [data-fresh]{color:#ffe4a1;border:1px solid #d89d53;background:linear-gradient(135deg,#64411e96,#1d221a);min-height:40px;padding:6px 12px;font-weight:700;border-radius:5px}
 #lesson-book [data-fresh]{margin-right:9px}
@@ -19460,6 +19542,35 @@ body[data-ground=home][data-split=cover].tiny-cover #throw-lab.home-board.with-r
 }
 body[data-ground=home][data-split] #lie-lab{padding:7px 10px}
 
+/* Keep both edges visible beside the finger and the moving line.
+   Paint inside the actual scoring windows without changing either size. */
+#aim-gauge-panel.oche-mode #aim-oche-pad:not(.paused,.closed,.on-line) .grip-gate {
+  background:#50e9ad40;
+  border-color:#70ddbc;
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused .release-gate {
+  background:#51dfaa66;
+  border-color:#7de6bf;
+  box-shadow:inset 8px 0 #afffdd,inset -8px 0 #afffdd;
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused.on-time .release-gate {
+  background:#6efdc7bf;
+  border-color:#d4ffec;
+  box-shadow:inset 8px 0 #fff,inset -8px 0 #fff;
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.paused::after {
+  left:8px;
+  right:8px;
+}
+/* Match Flick shows a fixed lane and starting height. Reuse the measured
+   widths and Focus marks. No live grade until the player lifts. */
+#aim-gauge-panel.oche-mode.flick-lane #aim-oche-pad:not(.paused,.closed,.on-line) .grip-gate,
+#aim-gauge-panel.oche-mode.flick-lane #aim-oche-pad .release-gate{
+  display:block;background:#bed6ef26;border-color:#bdd9e8;box-shadow:none
+}
+#aim-gauge-panel.oche-mode.flick-lane #aim-oche-pad .release-gate{top:24%}
+#aim-gauge-panel.oche-mode.flick-lane .aim-oche-arc-col{visibility:hidden}
+
 /* The same live feed appears in the analyst’s desk and the match.
    The match feed is passive. No pointer event ever reaches this layer. */
 #air-desk,#air-live{
@@ -20352,7 +20463,7 @@ body.match-desk .flow-control:enabled strong{grid-area:1/2/3/3;text-align:center
 body.match-desk:not(.input-touch) .flow-control:enabled strong:before{content:'[F] '}
 body.match-desk.using-pad .flow-control:enabled[data-oche=yes] strong:before{content:'[L3] '}
 body.match-desk .flow-control[data-state=spend] strong:after{
- content:'Wider timing';display:block;font:700 13px/1 var(--club-face);text-transform:none;letter-spacing:0
+ content:'Wider bands';display:block;font:700 13px/1 var(--club-face);text-transform:none;letter-spacing:0
 }
 /* Leave room for the two-line stage, lesson button and retarget action. */
 @media(orientation:portrait) and (max-width:338px){
@@ -20395,10 +20506,10 @@ body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=spend
  body:not(.match-desk) .flow-control[data-state=spend] strong:before{content:var(--activate)}
 }
 @container focus-offer (min-width:138px){
- body:not(.match-desk) .flow-control[data-state=spend] .flow-head:after{content:'· Wider timing';text-transform:none}
+ body:not(.match-desk) .flow-control[data-state=spend] .flow-head:after{content:'· Wider bands';text-transform:none}
 }
 @container(min-width:320px){
- body.match-desk .flow-control[data-state=spend] strong:after{content:'Wider timing · 1 dart'}
+ body.match-desk .flow-control[data-state=spend] strong:after{content:'Wider bands · 1 dart'}
 }
 
 /* One bar from 0 to 100. Earn a dart at 50. The fine brass line stays
@@ -20519,27 +20630,8 @@ body.match-desk .flow-control[data-charge="2"]:not([data-state=active]) .flow-he
 @keyframes bank-trail-a{0%,37%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(0)}}
 @keyframes bank-trail-b{0%,37%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(0)}}
 @keyframes bank-glint{from{background-position-x:150%}to{background-position-x:-50%}}
-.flow-control[data-charge="2"]:not([data-state=active]) i{overflow:visible;box-shadow:0 0 7px #ffaf4c94}
-.flow-control[data-charge="2"]:not([data-state=active]) i::before{
- border-radius:2px;transition:none;background:linear-gradient(to top,#d14a0b,#ff8d20 34%,#ffe158 79%,#fff6bf 99%)
-}
-@media(prefers-reduced-motion:no-preference){
- body:not(.aim-open,.numpad-open) .flow-control[data-cross=peak]:not([data-state=active]) i{
-   animation:bank-peak 1.25s ease-out both
- }
- /* Sustained, gentle glow only while the player can spend. No movement
-    during aiming or marking, and no new flame when undoing a choice. */
- body:not(.aim-open,.numpad-open) .flow-control[data-state=spend][data-charge="2"] i::before{
-   animation:bank-breathe 2.6s ease-in-out infinite
- }
-}
-@keyframes bank-breathe{0%,100%{opacity:1}50%{opacity:.78}}
-@keyframes bank-peak{
- 0%,100%{box-shadow:0 0 6px #ff812367}
- 40%{box-shadow:0 0 12px #ff7a07,0 -2px 5px #ffcf6e}
-}
 .flow-heat{
- position:absolute;pointer-events:none;right:0;bottom:0;width:min(42%,72px);height:min(157%,calc(100% + 8px));z-index:2
+ position:absolute;pointer-events:none;right:0;bottom:0;width:min(60%,104px);height:min(172%,calc(100% + 9px));z-index:2
 }
 .flow-control[data-marking=unknown] i{visibility:hidden}
 body.match-desk .flow-control[data-marking=held] .flow-head>span{display:inline}
@@ -20564,6 +20656,95 @@ body:not(.match-desk) .flow-control[data-state=building][data-debit=bust] .flow-
 body:not(.match-desk) .flow-control[data-state=building]:has(.flow-brief:not(:empty)) .flow-recent{display:none}
 body:not(.match-desk) .flow-control[data-state=building] .flow-brief:not(:empty){
  display:block;font:700 12px/1 var(--club-face);color:var(--move,#c5dfd8)
+}
+
+/* Two lit halves make a full bank legible at arm's length. Touch players
+   should never have to guess that the meter itself is the button. */
+body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=spend] strong::before{
+ content:'Tap '
+}
+body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=spend] strong{
+ font-size:13px;padding:0 2px;border-radius:2px;line-height:14px
+}
+body.match-desk.input-touch:not(.using-pad) .flow-control[data-state=spend] strong::before{content:'Tap '}
+body:not(.match-desk) .flow-control[data-state=spend] strong{letter-spacing:-.015em}
+.flow-control[data-marking=no][data-charge="2"]:not([data-state=active]){
+ --accent:#ffdf86;
+ background:radial-gradient(ellipse at 84% 114%,#de5106 0,#9b2a05 31%,transparent 70%),
+            linear-gradient(95deg,#3d1406,#641704 59%,#541200);
+ border-color:#ffd27a;
+ box-shadow:0 0 10px #fb661873,inset 0 0 8px #ff7b134d,inset 0 0 0 1px #ffae4938
+}
+.flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) .flow-head b{color:#fff5d1}
+.flow-control .flow-head .flow-fire{display:none}
+.flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) .flow-head .flow-fire{
+ display:block;flex:none;width:.9em;height:1.03em;margin-right:calc(.14em - .35em)
+}
+body:not(.match-desk) .flow-control .flow-head .flow-fire{margin-right:calc(.14em - 2px)}
+.flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) i{
+ overflow:visible;box-shadow:0 0 6px #fd813994
+}
+.flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) i::before{
+ border-radius:2px;transition:none;
+ background:linear-gradient(110deg,#fffbd500 29%,#fffab7d9 44%,#fffdf4 48%,#ffe99945 54%,#fff6e900 66%) 0 0/250% 100% no-repeat,
+            linear-gradient(to top,#f04f0c,#ff9021 36%,#ffdc54 77%,#fff3bf 100%);
+}
+.flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) i::after{z-index:3}
+.flow-control[data-step=loss] i>span{background:repeating-linear-gradient(-60deg,#e53d23 0 3px,#ff9260 3px 6px)}
+@media(prefers-reduced-motion:no-preference){
+ /* One sweep into peak. Two slow pulses per three seconds while spendable.
+    The moving detail stays on the HUD and stops as the hand draws back. */
+ .flow-control[data-marking=no][data-charge="2"][data-state=spend]{
+   animation:bank-ember 1.64s ease-in-out infinite
+ }
+ .flow-control[data-marking=no][data-charge="2"][data-state=spend] i::before{
+   animation:bank-current 1.64s cubic-bezier(.3,.6,.6,.99) infinite
+ }
+ .flow-control[data-marking=no][data-charge="2"][data-state=spend] .flow-heat{
+   transform-origin:bottom right;animation:bank-flame 1.64s ease-in-out infinite
+ }
+ .flow-control[data-marking=no][data-charge="2"][data-cross=peak]:not([data-state=active]) i{
+   animation:bank-peak 1s ease-out both
+ }
+ .flow-control[data-step=loss]:not([data-state=active]) i>span{animation-duration:1.15s}
+}
+@keyframes bank-ember{
+ 0%,100%{box-shadow:0 0 5px #eb540944,inset 0 0 6px #ff751158,inset 0 0 0 1px #ffae4940}
+ 43%{box-shadow:0 0 13px #ff781199,inset 0 -4px 13px #ff801e9c,inset 0 0 0 1px #ffc971cc}
+}
+@keyframes bank-current{0%{background-position:145% 0,0 0}75%,100%{background-position:-48% 0,0 0}}
+@keyframes bank-flame{0%,100%{transform:scale(.86,.82)}27%{transform:scale(.93,1.15)}52%{transform:scale(1,.92)}76%{transform:scale(.91,1.08)}}
+@keyframes bank-peak{
+ 0%,100%{box-shadow:0 0 6px #ff812367}
+ 42%{box-shadow:0 0 15px #ff7a07,0 -2px 6px #ffcf6e}
+}
+
+/* A phone's minimum font can enlarge the glyphs while 1em still
+   reports the authored size. Use the rendered line to fit the price
+   horizontally. Leave the meter, hit target and normal labels alone. */
+@media (orientation:portrait) {
+ body.input-touch:not(.using-pad):not(.match-desk) .flow-control:is([data-state=spend],[data-state=building]){
+   grid-template-columns:minmax(0,1fr)
+ }
+ body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=spend] strong{
+   line-height:1;
+   transform:scaleX(clamp(.7,tan(atan2(80px,5.6lh)),1))
+ }
+ body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=spend] .flow-head,
+ body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=building] .flow-brief{
+   transform:scaleX(clamp(.7,tan(atan2(80px,5lh)),1))
+ }
+}
+
+/* A signed drop is a result. The price below is a choice. Don't rely
+   on a red animation to distinguish them on the compact touch plate. */
+body.input-touch:not(.using-pad):not(.match-desk) .flow-control:is([data-state=spend],[data-state=ready])[data-debit=""][data-short^="−"] .flow-head>span{display:none}
+body.input-touch:not(.using-pad):not(.match-desk) .flow-control:is([data-state=spend],[data-state=ready])[data-debit=""][data-short^="−"] .flow-head::after{
+ content:var(--flow-drop) var(--flow-delta);color:#ffb39b;font-size:12px;letter-spacing:-.018em
+}
+
+body.input-touch:not(.using-pad):not(.match-desk) .flow-control:is([data-state=spend],[data-state=ready])[data-debit=""][data-short^="−"] .flow-head{
+ transform:scaleX(clamp(.64,tan(atan2(79px,max(6lh,8lh - 28px))),1))
 }
 
 #drawer-backdrop #drawer-flow-guide{
@@ -20914,4 +21095,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=208}
+:root{--game-layout:?v=211}
