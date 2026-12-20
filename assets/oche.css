@@ -17464,6 +17464,101 @@ body.left-handed .view-side{transform-box:fill-box;transform-origin:center;trans
   }
 }
 
+/* One doorway into Trev’s practice board on every screen. */
+#foyer .cl-help>.how-link:not([hidden]){
+  display:flex;align-items:center;justify-content:center;gap:.42em;color:#ffe5a2;
+}
+#foyer .cl-help>.how-link svg{
+  display:block;width:1.38em;height:1.38em;stroke:var(--club-gold);fill:none;
+  stroke-width:1.7;stroke-linejoin:round;
+}
+#foyer .cl-help:has(#foyer-loading:not([hidden]))>.how-link{display:none}
+#foyer #club-guide{
+  width:min(94vw,454px);max-height:93dvh;padding:0 18px 10px;border-radius:8px;
+  background:linear-gradient(139deg,#102f2b,#071e1b 78%);
+  border:1px solid #bfa267;
+}
+#club-guide header{
+  position:relative;isolation:isolate;overflow:hidden;margin:0 -18px 3px;min-height:118px;
+  padding:12px 10px 10px 19px;align-items:center;
+  background:linear-gradient(98deg,#0a1917 5%,#102521da 36%,#14232040 72%,#0c1717cc),url(matchroom/club.webp) 65% 44%/cover;
+}
+#club-guide header div{position:relative;z-index:1}
+#club-guide header em{
+  color:var(--club-gold);font:800 12px/1.35 var(--club-text);text-transform:uppercase;letter-spacing:.1em;
+}
+#club-guide header h2{font-size:clamp(31px,10vw,43px);line-height:1.14;margin-top:4px}
+#club-guide header img{
+  position:absolute;z-index:0;right:8%;top:-5%;height:165%;max-width:45%;object-fit:cover;object-position:50% 10%;
+  pointer-events:none;
+}
+#foyer #club-guide header button{position:relative;align-self:flex-start;background:#031310bf;border-radius:50%;line-height:1}
+#foyer #club-guide [data-room]{min-height:48px;padding:12px 18px 12px 0}
+#foyer #club-guide [data-room]:is([data-room=throwIntro],[data-room=readIntro]){
+  padding:17px 16px 17px clamp(38px,11vw,53px);font:800 clamp(18px,5vw,21px)/1.2 var(--club-text);
+}
+#foyer #club-guide [data-room] svg{
+  position:absolute;left:0;top:50%;transform:translateY(-50%);display:block;
+  width:clamp(26px,7vw,34px);height:auto;fill:none;stroke:var(--club-gold);
+  stroke-linejoin:round;stroke-linecap:round;stroke-width:1.75;
+}
+#club-guide p{
+  margin:0;padding:9px 0;color:#c0d7cd;border-top:1px solid #fff5d129;
+  font:600 13px/1.35 var(--club-text);
+}
+#foyer #club-guide [data-room]:is(:hover,:focus-visible){color:#ffdc8b;background-color:#ebbf610c}
+#foyer #club-guide [data-room]:focus-visible{outline:2px solid var(--club-gold);outline-offset:2px}
+#club-guide p+[data-room]{border-top:1px solid #fff5d129}
+@media(max-height:510px) and (orientation:landscape){
+  #foyer #club-guide{width:min(92vw,635px);padding:0 13px 4px}
+  #foyer #club-guide header{min-height:69px;padding:6px 10px 6px 16px;margin:0 -13px}
+  #club-guide header h2{font-size:26px;margin-top:0}
+  #club-guide header img{right:15%;top:-9%;height:195%}
+  #foyer #club-guide [data-room]{padding-block:6px;min-height:40px}
+  #foyer #club-guide [data-room]:is([data-room=throwIntro],[data-room=readIntro]){padding-block:6px;font-size:17px}
+  #club-guide p{padding:6px 0}
+  #club-guide :is([data-room=test],[data-room=lingo]) small{display:none}
+}
+
+/* Real visit numbers on a small example scoreboard. Keep it readable on
+   a phone where the cabinet slates and dart fan are out of shot. */
+body.tut-active[data-trev-step=cabinet] #tut-banner:has(.tp-score){
+  column-gap:16px;display:grid;grid-template-columns:minmax(145px,31%) 1fr;
+  grid-template-areas:"title title" "sample call" "sample actions";align-items:center;
+}
+body.tut-active #tut-banner:has(.tp-score) .tut-top{grid-area:title}
+body.tut-active #tut-banner:has(.tp-score) #tut-headline{grid-area:call}
+body.tut-active #tut-banner:has(.tp-score) #tut-foot{grid-area:actions}
+body.tut-active:has(.tp-score) #tut-pins{display:none!important}
+#tut-banner .tp-score{
+  display:grid;grid-area:sample;background:#092125;border-radius:4px;overflow:hidden;
+  color:#fff8e8;text-align:left;font:800 15px/1.15 var(--club-text);
+}
+.tp-score>div{display:flex;justify-content:space-between;align-items:center}
+.tp-score span{padding-inline:9px}
+.tp-score .tp-cap{font-size:11px;padding-block:4px;color:#e1bf78;text-transform:uppercase;letter-spacing:.02em}
+.tp-score .tp-cap strong{padding-right:11px}
+.tp-score .tp-you{background:#0a5a48;box-shadow:inset 3px 0 #79f1cc}
+.tp-score b{display:block;width:52px;text-align:center;background:#14363c;font:400 22px/1.3 Anton}
+.tp-score .tp-you b{background:#79f1cc;color:#08221f}
+.tp-score .tp-darts{gap:4px;padding:5px}
+.tp-darts i{flex:1;background:#153537;text-align:center;color:#aac3be;font:700 15px/1.35 var(--club-face)}
+.tp-darts .hit{color:#061c17;background:var(--club-gold)}
+body.tut-active:has(.tp-score) #tut-foot button{flex:1 0 auto;padding-inline:5px}
+@media(max-width:510px),(max-height:560px),(max-width:1080px) and (orientation:landscape){
+  body.tut-active[data-trev-step=cabinet] #tut-banner:has(.tp-score){
+    display:flex;flex-direction:column;align-items:stretch;gap:5px;
+  }
+  #tut-banner .tp-score{font-size:13px}
+  .tp-score .tp-cap{padding-block:2px}
+  .tp-score b{font-size:18px;line-height:1.22}
+  .tp-score .tp-darts{padding:3px}
+}
+@media(max-height:380px) and (orientation:landscape){
+  body.tut-active:has(.tp-score) #tut-foot button{font-size:12px;min-height:36px}
+  body.tut-active[data-trev-step=cabinet] #tut-banner:has(.tp-score){padding:5px 7px;gap:4px}
+}
+
 /* Mounted practice phone. Only the readout stays open during the throw. */
 body.in-lab[data-ground=home] #match-wall{display:none}
 #throw-lab.home-board.with-rival:not([data-phone-phase=ready])~#hand-darts{display:none}
@@ -20926,7 +21021,7 @@ body:not(.match-desk) .flow-control[data-state=active] .flow-head{gap:3px}
 }
 @container(max-width:258px){
  .flow-control[data-state=active] .flow-recent{display:none}
- .flow-control[data-state=active] strong{grid-column:3}
+ body:not([data-split=cover]) .flow-control[data-state=active] strong{grid-column:3}
 }
 .flow-control strong{font:inherit;color:var(--accent)}
 .flow-control[data-state=spend]{--accent:#ffdd8e;--line:#f5be65;cursor:pointer}
@@ -21319,6 +21414,35 @@ body.phone-landscape.numpad-open[data-cast=match] .flow-control :is(.flow-head,.
  body.phone-landscape.numpad-open[data-cast=match]:not([data-booth]) #tv-score[data-side=home] .tv-away,
  body.phone-landscape.numpad-open[data-cast=match]:not([data-booth]) #tv-score[data-side=away] .tv-home{display:none}
 }
+/* An inline-size container has no intrinsic width on the fold rail. */
+body[data-split][data-cast=match]:not([data-booth]) .hud-top .right-stack #flow-plate.with-focus{width:85px}
+body[data-split][data-cast=match]:has(.with-focus) #open-stages-btn{padding:1px 2px;gap:0;justify-content:center}
+body[data-split][data-cast=match]:has(.with-focus) #open-stages-btn .caret{display:none}
+body[data-split][data-cast=match]:has(.with-focus) #stage-label{white-space:normal;font-size:11px;line-height:1}
+/* On a cover, use the cue row opposite the coach, clear of the board and draw. */
+body[data-split=cover][data-cast=match]:not([data-booth]) .hud-top .right-stack #flow-plate.with-focus{
+ position:fixed;inset:auto auto calc(var(--coach-base) + 2px) var(--panel-left);z-index:30
+}
+body[data-split=cover][data-cast=match]:not(.left-handed) .hud-top .right-stack #flow-plate.with-focus{left:calc(var(--panel-left) + var(--pad-width) - 85px)}
+body[data-split=cover][data-cast=match]:has(.with-focus) #throw-rail{
+ width:calc(var(--pad-width) - 89px);display:block;align-content:center;
+ font:700 16px/1 var(--club-face);text-wrap:balance
+}
+body[data-split=cover][data-cast=match]:has(.with-focus) #throw-rail :is(b,span){font:inherit;letter-spacing:0}
+body[data-split=cover][data-cast=match]:has(.with-focus) #throw-rail b{padding-right:3px;margin-right:3px}
+body[data-split=cover][data-cast=match].left-handed:has(.with-focus) #throw-rail{left:calc(var(--panel-left) + 89px)}
+
+/* Fit enlarged labels inside the existing bank without changing its tap area. */
+body:is(.using-pad,[data-split]):not(.match-desk) .flow-control[data-state=spend]{grid-template-columns:minmax(0,1fr)}
+@container focus-offer (max-width:90px){
+ body.using-pad:not(.match-desk) .flow-control[data-state=spend][data-charge="2"] .flow-head{font-size:12px;gap:0}
+ body.using-pad:not(.match-desk) .flow-control[data-state=spend] .flow-head{
+   transform:scaleX(clamp(.68,tan(atan2(80px,6.1lh)),1))
+ }
+ body[data-split].input-touch:not(.using-pad) .flow-control[data-state=spend] strong{
+   line-height:1;transform:scaleX(clamp(.7,tan(atan2(80px,5.6lh)),1))
+ }
+}
 
 #drawer-backdrop #drawer-flow-guide{
   background:#123d34;border-color:#5dab94;color:#a7f4d7;text-wrap:balance
@@ -21668,4 +21792,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=225}
+:root{--game-layout:?v=226}
