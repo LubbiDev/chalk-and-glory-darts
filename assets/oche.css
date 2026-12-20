@@ -4078,7 +4078,7 @@ body.tut-active:not(.phone-landscape):is(.aim-open,.numpad-open) #trev-text {
   --club-text:Manrope,Arial,sans-serif;
   --club-metal:linear-gradient(112deg,#ffe5a4 0%,#edb761 51%,#ffdc91 90%,#fff0bf);
 }
-body:is(.in-lobby,.in-orders)>:not(#foyer,#input-desk,#club-screen,#air-desk,#academy,#lesson-book,#flow-guide,#bar-book,#trophy-case,#tour-calendar,.press-copy-sheet,#players-lounge,.pl-review,.rival-card,#tour-result,.fb-report,#skill-check,#throw-lab,#real-oche-backdrop,.finish-count,#recovery-dialog,#dart-case,#club-question,#interval,#stage-canvas,#orders,#touch-aim-pill){visibility:hidden!important;pointer-events:none!important}
+body:is(.in-lobby,.in-orders)>:not(#foyer,#input-desk,#club-screen,#pace-reader,#air-desk,#academy,#lesson-book,#flow-guide,#bar-book,#trophy-case,#tour-calendar,.press-copy-sheet,#players-lounge,.pl-review,.rival-card,#tour-result,.fb-report,#skill-check,#throw-lab,#real-oche-backdrop,.finish-count,#recovery-dialog,#dart-case,#club-question,#interval,#stage-canvas,#orders,#touch-aim-pill){visibility:hidden!important;pointer-events:none!important}
 body.in-lobby #stage-canvas{visibility:hidden}
 #foyer[hidden],#orders[hidden]{display:none}
 #foyer,#orders{position:fixed;inset:0;z-index:180;color:var(--club-ivory);font:600 15px var(--club-text);isolation:isolate}
@@ -4409,6 +4409,14 @@ body.phone-landscape #trev-theater .tmf-pages+.tmf-sub-row{min-width:0}
 .cl-form b{letter-spacing:.045em;justify-content:center;color:var(--club-gold)}
 #club-screen .cl-form select{flex:1;min-width:0;margin:0;cursor:pointer;padding:5px 8px;min-height:44px;letter-spacing:.025em;color:#ffdc94;background:#12372f;border:1px solid #93baa466;border-radius:3px;font:700 clamp(16px,1.32vw,24px)/1.1 var(--club-face);text-transform:uppercase}
 #club-screen .cl-form select:hover{border-color:var(--club-gold)}
+/* Give the two independent difficulty settings their own columns. */
+#club-screen .cl-match-form{align-items:end}
+#club-screen .cl-form.cl-match-form label{display:flex;flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:4px;line-height:1.1}
+#club-screen .cl-form.cl-match-form label:last-child{flex:1.13}
+#club-screen .cl-form.cl-match-form select{min-width:0;width:100%}
+@container match (max-width:344px){
+  #club-screen .cl-form.cl-match-form select{padding-inline:2px;font-size:14px}
+}
 .cl-choices{gap:7px;margin:7px 0}
 #club-screen .cl-choices button{flex:1;min-height:clamp(44px,6vh,61px);padding:3px;font-size:clamp(16px,1.3vw,24px)}
 #club-screen .cl-choices button[data-club=game301di]{flex:1.45}
@@ -5041,10 +5049,43 @@ dialog.mc-report{
 .cl-check [data-placement=start]{background:var(--club-metal);color:#172020}
 @media(max-height:420px){
  .cl-check{padding-block:5px 10px}
+ .cl-check:has([data-placement=warm])>button:not([data-placement=start]){display:inline-block;width:49%;vertical-align:middle;min-height:50px;font-size:16px}
+ .cl-check [data-placement=warm]{margin-right:2%}
  .cl-check h2{font-size:24px;margin:4px 0}
  .cl-check p{font-size:14px;margin-bottom:6px}
 }
 body:is(.in-lobby,.in-orders)>dialog#academy-placement[open]{visibility:visible!important;pointer-events:auto!important}
+
+/* Match Night · on-demand 501 check */
+#pace-reader{color:var(--club-ivory);font:600 15px/1.4 var(--club-text);text-align:left;width:min(420px,94vw);box-sizing:border-box;max-height:94dvh;padding:clamp(14px,3vw,26px);background:linear-gradient(145deg,#123d34,#071816 72%);border:1px solid #ae9360;border-radius:12px;box-shadow:0 16px 60px #0009;overscroll-behavior:contain}
+#pace-reader::backdrop{background:#000b}
+#pace-reader header,#pace-reader footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#pace-reader small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--club-gold)}
+#pace-reader h2{font:700 clamp(23px,5vw,31px)/1.15 var(--club-face);margin:4px 0 0}
+#pace-reader button{min-width:44px;min-height:44px;border:1px solid #facf88aa;border-radius:7px;color:var(--club-gold);background:#09221d;font:700 16px/1.05 var(--club-face);padding:4px 10px;cursor:pointer}
+#pace-reader button:focus-visible{outline:2px solid ivory;outline-offset:2px}
+#pace-reader header button{font-size:25px}
+#pace-reader footer{border-top:1px solid #ebca8a55;margin-top:14px;padding-top:12px;color:#d2e3dd;font-size:13px}
+#pace-reader footer button{background:var(--club-gold);color:#13221e;flex:none;max-width:110px}
+#pace-reader footer p{margin:0}
+.pc-note{text-align:left;padding-bottom:6px}
+.pc-line{font:600 14px/1.4 var(--club-text);margin-top:7px;color:#dae8e2}
+.pc-line b,.pc-numbers dd{color:var(--club-gold)}
+.pc-numbers{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:14px 0;font-variant-numeric:tabular-nums}
+.pc-numbers div{padding:10px 12px;background:#8eae9b19}
+.pc-numbers dt{font:700 13px/1.25 var(--club-text)}
+.pc-numbers dd{font:700 27px/1.15 var(--club-face);margin:1px 0 0}
+@media (max-height:410px) and (min-width:520px){
+  #pace-reader{width:min(610px,96vw);padding:10px 15px}
+  #pace-reader .pc-numbers{grid-template-columns:repeat(4,1fr);margin:6px 0}
+  #pace-reader .pc-numbers div{padding:5px 7px}
+  #pace-reader .pc-line{margin-top:4px}
+  #pace-reader footer{margin-top:6px;padding-top:6px}
+}
+@media(max-width:385px){
+  #club-screen .cl-top:has([data-club=paceCheck]) :is(.cl-back,.cl-switch){padding-inline:6px}
+  #club-screen .cl-top [data-club=paceCheck]{white-space:nowrap;padding-inline:6px;letter-spacing:.035em}
+}
 
 /* East End. One club, one scorebook, and a spare place by the oche. */
 #east-end {
@@ -5730,6 +5771,11 @@ body.using-pad #foyer:not([data-feature]) #foyer-call>span:after{
   color:#81edc4;border:1px solid #48695c;display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;gap:7px;padding:14px;border-radius:5px;min-width:0
 }
+#input-desk .desk-reading{display:flex;flex-direction:column;align-items:center;gap:inherit;max-width:100%}
+#input-desk .desk-stick [data-pushes]{
+  white-space:pre-line;font-weight:700;font-variant-numeric:tabular-nums;
+  color:#ffe09a;border-top:1px solid #48695c;padding-top:6px
+}
 .desk-picture .view-pair{width:min(100%,256px);margin:12px auto 16px}
 .desk-art{width:100%;height:auto;max-height:212px;font:700 16px var(--club-face);filter:drop-shadow(0 6px 9px #0005)}
 .desk-art .pressed circle{fill:#ffd075;stroke:#fff}
@@ -5767,6 +5813,17 @@ body.using-pad #foyer:not([data-feature]) #foyer-call>span:after{
   #input-desk .desk-picture{padding:9px;align-self:start;position:sticky;top:56px}
   .desk-picture .desk-art{max-height:33dvh}
   #input-desk .desk-picture p{font-size:13px}
+}
+/* Keep the controller result in view above its illustration on a short screen. */
+@media(max-height:700px){
+  #input-desk .desk-stick{align-self:start}
+}
+@media(max-height:420px){
+  #input-desk .desk-stick{padding:7px;gap:5px}
+  #input-desk .desk-stick small{display:none}
+  #input-desk .desk-stick .desk-reading{order:-1}
+  #input-desk .desk-stick p{line-height:1.25}
+  #input-desk .desk-stick .desk-art{max-height:clamp(58px,calc(100dvh - 244px),124px)}
 }
 
 /* The same analysis desk as the T20 practice. */
@@ -5988,6 +6045,7 @@ dialog.home-spot{--mint:#8cf2c9;--gap:clamp(14px,1.6vw,22px);width:min(884px,96v
 #lab-detail .fw-key span:last-child{margin-left:auto;color:#b3cfc3}
 #lab-detail .fw-sum{border-block:1px solid #e8d8b234;padding-block:.75em;justify-content:start;margin-bottom:1em}
 #lab-detail .fw-sum strong{color:#ffe4a7;white-space:nowrap;font:500 clamp(23px,3vw,35px)/1 var(--club-face)}
+#lab-detail .fw-sum .fw-call{white-space:pre-line;min-height:44px;min-width:min(12em,100%);color:#ffe4a7;font-size:1em;line-height:1.2}
 #lab-detail .fw-actions{display:flex;flex-wrap:wrap;gap:6px}
 #lab-detail .fw-actions button{flex:1 1 auto;min-height:44px;padding-inline:4px;font-size:1em;white-space:nowrap}
 #lab-detail .fw-cards b em{font-style:normal}
@@ -7896,6 +7954,8 @@ body:is(.in-lobby,.in-orders)>#g44-modal-backdrop[open]{visibility:visible!impor
 @media(max-width:610px),(max-height:600px){
   #g44-modal-backdrop .fc .fc-bar [data-fc=steps]{display:inline-flex;color:var(--mint);background:#123b30;border-color:#84d4ac85;padding-inline:11px}
   .fc .fc-page:has(.fc-chapter) .fc-bar{padding-block:3px;gap:5px}
+  #g44-modal-backdrop .fc .fc-bar [data-fc=steps][data-learn]{background:var(--club-metal);border-color:#ffe7b0;color:#0c241b;box-shadow:inset 0 -3px #a16d3f}
+  #g44-modal-backdrop .fc-page:has([data-learn]) .fc-foot [data-fc=lesson]{background:#195141;color:var(--mint);border-color:#8ef9c6;box-shadow:none}
 }
 @media(max-height:480px) and (min-width:501px){
   .fc .fc-chapter .fc-columns{min-height:calc(99dvh - 84px)}
@@ -11296,6 +11356,34 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
   }
 }
 
+/* The career switch floats beside a transformed title. Keep its whole hit area. */
+@media(orientation:landscape) and (max-height:500px){
+ #tour-calendar[data-scene=world] .md-fixture button.cg-career{position:relative;z-index:1}
+}
+@media(orientation:landscape) and (max-height:369px){
+ #tour-calendar[data-scene=world] .cg-opening>small:has(#wt-guide){max-width:100%;font-size:11px}
+ #tour-calendar[data-scene=world] .cg-warning:has(#wt-guide){max-width:88%}
+}
+@media(orientation:landscape) and (max-height:369px) and (min-width:560px){
+ #tour-calendar[data-section=choose] .cg-opening:has(#wt-guide){max-width:80%;text-shadow:0 1px 4px #030e16}
+ #tour-calendar[data-section=choose] .cg-opening:has(#wt-guide) .cg-level{font-size:12px;max-width:53%;align-items:center}
+}
+/* Preserve the bottom row on shallow phones without shrinking the controls. */
+@media(orientation:landscape) and (max-height:309px){
+ #tour-calendar[data-scene=world]:has(.md-fixture){row-gap:1px}
+ #tour-calendar[data-scene=world] .md-fixture>section .cg-title{margin:0}
+ #tour-calendar[data-scene=world] .md-progress{margin:2px 0}
+ #tour-calendar[data-scene=world] .md-fixture .md-stakes{padding-block:1px;gap:1px;margin-top:2px}
+ #tour-calendar[data-scene=world] .md-fixture .md-level+.cg-start{margin-top:3px}
+ #tour-calendar[data-section=careers] .cg-start:has(#wt-form) .cg-level{flex:1 0 15em}
+ #tour-calendar[data-section=careers] .cg-level #wt-form{min-width:8.7em}
+}
+
+/* WebKit can replace the native picker's minimum height with a 21px control. */
+@media(pointer:coarse){
+ #tour-calendar[data-scene=world] :is(#wt-form[aria-describedby="wt-guide"],#wt-difficulty){height:clamp(36px,10vh,44px)}
+}
+
 /* The players' lounge doubles as the form guide for the tournament draw. */
 #players-lounge{
   isolation:isolate;position:fixed;inset:0;margin:0;border:0;background:#051223;
@@ -12953,7 +13041,8 @@ body[data-venue-mood=ally_pally] #stage-cam .player-camera{background:linear-gra
 #club-screen .cl-act.walk-lesson.walk-ready>button{
   min-width:0;padding-inline:4px;gap:3px;justify-content:center;font-size:clamp(14px,1.36vw,24px)
 }
-#club-screen .cl-act.walk-lesson.walk-ready [data-club=visit]{
+#club-screen .cl-act.walk-lesson.walk-ready [data-club=fitPace],
+#club-screen .cl-act.walk-lesson.walk-ready:not(:has([data-club=fitPace])) [data-club=visit]{
   background:linear-gradient(107deg,#144a40f5,#0b382deb);color:#d8ffee;border-color:#83e9ba
 }
 #club-screen .cl-act.walk-ready [data-club=warmup]{color:#ffebce;border-color:#edcc8555;background:#0b1c1ad6}
@@ -13414,6 +13503,24 @@ body:is(.in-lobby,.in-lab)>dialog#fit-aim[open],dialog#fit-aim[open]{
 #fit-aim p{margin:10px 0 14px;font:inherit;line-height:1.36}
 #fit-aim .fit-beds{display:flex;justify-content:space-around;color:#92f2d1;font:400 29px/1.2 var(--club-face);background:#031c1988;padding:8px}
 #fit-aim .fit-beds span{color:#ddc695}
+#fit-aim .fit-results{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#fit-aim .fit-results span{display:flex;align-items:center;justify-content:space-evenly;gap:3px;background:#00171491;border-radius:5px;padding:6px 3px}
+#fit-aim .fit-results b{font:400 23px/1.2 var(--club-face);color:#9ff6d8}
+#fit-aim .fit-results em{font:700 16px/1 var(--club-text);font-variant-numeric:tabular-nums}
+#fit-aim .fit-chart{margin:16px 0 12px}
+#fit-aim .fit-range{position:relative;height:7px;margin:0 5px;border-radius:6px;background:#051815;box-shadow:0 1px 0 #a2fba333}
+#fit-aim .fit-range:before{content:"";display:block;width:var(--to);height:100%;background:linear-gradient(90deg,#378f76,#90edc8);border-radius:inherit}
+#fit-aim .fit-range i,#fit-aim .fit-range:after{position:absolute;top:50%;transform:translate(-50%,-50%)}
+#fit-aim .fit-range i{left:var(--from);height:15px;width:3px;background:#fff9ea;box-shadow:0 0 0 1px #09201e}
+#fit-aim .fit-range:after{content:"";left:var(--to);border-radius:100%;background:#ffda87;width:12px;height:12px;box-shadow:0 0 0 2px #0c302a,0 0 11px #fdd47080}
+#fit-aim .fit-numbers{display:flex;justify-content:space-between;margin-top:7px;color:#d4e7de;font-size:13px}
+#fit-aim .fit-change b:last-child{color:#ffda87}
+@media(max-height:480px){
+ #fit-aim .fit-chart{margin:10px 0 6px}
+ #fit-aim .fit-numbers{margin-top:4px}
+ #fit-aim .fit-results span{padding:2px}
+ #fit-aim .fit-results b{font-size:19px}
+}
 #fit-aim footer{display:grid;gap:8px;margin-top:16px}
 #fit-aim button{font:700 16px/1.25 var(--club-text);padding:10px;cursor:pointer;border:1px solid #fff7da66;border-radius:7px;background:#16302d;color:#fff7da}
 #fit-aim button[value=go]{background:#ffd984;color:#0d2921}
@@ -14365,6 +14472,7 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 #interval button{color:inherit;border:1px solid #88a8996b;border-radius:4px;background:#09211e;font:700 18px var(--club-face);letter-spacing:.035em;text-transform:uppercase;min-height:44px;min-width:44px;cursor:pointer}
 #interval button:focus-visible{outline:2px solid #84eccb;outline-offset:3px}
 #interval header button{border-radius:50%;font-size:26px}
+#interval header [data-leg=switch]{border-radius:4px;font-size:16px;color:#96f3ce}
 #interval article{padding:18px var(--pad);position:relative;isolation:isolate;background:linear-gradient(115deg,#002020f7,#00201c38),url(matchroom/club.webp) center/cover}
 #interval article img{position:absolute;height:88%;max-width:48%;object-fit:contain;object-position:bottom right;right:0;bottom:0;z-index:-1;mask-image:linear-gradient(#000 80%,transparent)}
 #interval h2{font:400 clamp(29px,7vw,39px)/1.1 Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;font-style:italic;margin:0;max-width:70%;text-shadow:2px 3px 9px #020908}
@@ -19571,6 +19679,24 @@ body[data-ground=home][data-split] #lie-lab{padding:7px 10px}
 #aim-gauge-panel.oche-mode.flick-lane #aim-oche-pad .release-gate{top:24%}
 #aim-gauge-panel.oche-mode.flick-lane .aim-oche-arc-col{visibility:hidden}
 
+/* At 280px tall a second full row for Snap can push CALL below the screen. */
+@media(max-height:317px){
+ body.phone-landscape[data-cast=match] #numpad-panel.visible:not(.chalkpad-active):has(#chalk-assist.visible){
+  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);padding:2px;gap:2px
+ }
+ body.phone-landscape[data-cast=match] #numpad-panel :is(.numpad-display,.numpad-grid){grid-column:1/-1;min-width:0}
+ body.phone-landscape[data-cast=match] #numpad-panel :is(.np-meta-btns,.numpad-meta){min-width:0}
+ body.phone-landscape[data-cast=match] #numpad-panel .np-key{
+  padding-block:1px;line-height:1;min-height:36px
+ }
+ body.phone-landscape[data-cast=match] #numpad-panel .numpad-display{
+  font-size:clamp(14px,2.4vw,17px);line-height:1.1;padding-block:1px
+ }
+ body.phone-landscape[data-cast=match] #numpad-panel :is(.np-meta-btns,#chalk-assist) button{
+  letter-spacing:0;font-size:12px;line-height:1;padding:1px;white-space:normal
+ }
+}
+
 /* The same live feed appears in the analyst’s desk and the match.
    The match feed is passive. No pointer event ever reaches this layer. */
 #air-desk,#air-live{
@@ -20431,7 +20557,7 @@ body.phone-landscape:not([data-cast-away],[data-booth]) .hud-top .right-stack #f
 }
 body.phone-landscape.left-handed:not([data-cast-away],[data-booth]) .hud-top .right-stack #flow-plate.with-focus{left:var(--score-x)}
 @media(orientation:landscape) and (max-width:714px){
- body.phone-landscape:not([data-cast-away],[data-booth]) .hud-top .right-stack #flow-plate.with-focus{
+ body.phone-landscape:not([data-cast-away],[data-booth],.numpad-open[data-cast=match]) .hud-top .right-stack #flow-plate.with-focus{
    left:var(--score-x);bottom:calc(var(--trim) + 48px);width:var(--lane-side)
  }
 }
@@ -20745,6 +20871,46 @@ body.input-touch:not(.using-pad):not(.match-desk) .flow-control:is([data-state=s
 
 body.input-touch:not(.using-pad):not(.match-desk) .flow-control:is([data-state=spend],[data-state=ready])[data-debit=""][data-short^="−"] .flow-head{
  transform:scaleX(clamp(.64,tan(atan2(79px,max(6lh,8lh - 28px))),1))
+}
+
+/* In landscape the marking plate shares a lane with the scoring task. */
+body.phone-landscape.numpad-open[data-cast=match] #bridge-tag{
+ max-width:100%;white-space:normal;text-wrap:balance;letter-spacing:0;font:700 12px/1 var(--club-face);padding:1px 3px
+}
+@media(max-height:340px){
+ body.phone-landscape.numpad-open[data-cast=match] .hud-top .prompt-main{gap:1px;padding-inline:1px}
+ body.phone-landscape.numpad-open[data-cast=match] .hud-top #score-big:not(:empty){font-size:17px}
+ body.phone-landscape.numpad-open[data-cast=match] #tv-score .tv-centre small{font:700 11px/1 var(--club-face);letter-spacing:0}
+ body.phone-landscape.numpad-open[data-cast=match] .hud-top .prompt-plate{gap:1px;padding-bottom:1px}
+ body.phone-landscape.numpad-open[data-cast=match] .hud-top #prompt-task{font:700 13px/1.1 var(--club-face)}
+}
+/* Allow a fully marked 100 in the space beside Trev. */
+body.phone-landscape.numpad-open[data-cast=match] .flow-control{
+ grid-template-columns:minmax(0,1fr)
+}
+body.phone-landscape.numpad-open[data-cast=match] .flow-control :is(.flow-head,.flow-recent){
+ overflow:visible;transform:scaleX(clamp(.60,tan(atan2(var(--lane-side) - 100px,4lh)),1))
+}
+
+/* During manual entry, keep the darts and the active score in view.
+   Restore the round label and the other player when marking ends. */
+@media(max-height:365px), (max-width:600px) {
+ body.phone-landscape.numpad-open[data-cast=match]:not([data-booth]) #tv-score .tv-centre small{
+   position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap
+ }
+ body.phone-landscape.numpad-open[data-cast=match]:not([data-booth]) #tv-score .tv-centre div{
+   display:flex;flex:1;justify-content:space-evenly
+ }
+ body.phone-landscape.numpad-open[data-cast=match]:not([data-booth]) #tv-score :is(.tv-home,.tv-away){
+   min-height:22px;padding-block:0
+ }
+ body.phone-landscape.numpad-open[data-cast=match]:not([data-booth]) #tv-score b{
+   font-size:17px;line-height:1
+ }
+}
+@media(max-height:310px) and (max-width:548px) {
+ body.phone-landscape.numpad-open[data-cast=match]:not([data-booth]) #tv-score[data-side=home] .tv-away,
+ body.phone-landscape.numpad-open[data-cast=match]:not([data-booth]) #tv-score[data-side=away] .tv-home{display:none}
 }
 
 #drawer-backdrop #drawer-flow-guide{
@@ -21095,4 +21261,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=214}
+:root{--game-layout:?v=221}
