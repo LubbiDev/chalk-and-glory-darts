@@ -11908,6 +11908,29 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  #tour-calendar[data-section=choose] .cg-opening:has(#wt-pace) .cg-start{margin-top:4px;gap:4px}
 }
 
+/* Shared Tour match card. Keep both native controls in one row on phones. */
+#tour-calendar .md-level[data-pad-sequence]{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:3px 9px;
+ line-height:1.2;align-items:end
+}
+#tour-calendar .md-level[data-pad-sequence] label{max-width:none;font-size:14px;letter-spacing:0}
+#tour-calendar .md-level label[for=wt-live-pace]{grid-area:1/2}
+#tour-calendar .md-level :is(#wt-difficulty,#wt-live-pace){
+ width:100%;min-width:0;padding:4px 6px;min-height:40px;height:44px;
+ font-size:15px;letter-spacing:0;text-transform:none
+}
+#tour-calendar .md-level #wt-live-pace{color:#ffdf93}
+#tour-calendar .md-level #wt-live-pace:disabled{opacity:.83}
+#tour-calendar .md-level #wt-adjust{grid-column:1/-1;font-size:14px;line-height:1.25}
+#tour-calendar .md-level .md-rank-note{font-size:inherit}
+@media(max-width:960px),(max-height:540px){
+ #tour-calendar .md-level[data-pad-sequence]{gap:2px 6px}
+ #tour-calendar .md-level[data-pad-sequence] label{font-size:13px}
+ #tour-calendar .md-level :is(#wt-difficulty,#wt-live-pace){font-size:14px;min-height:36px;height:clamp(36px,10vh,44px)}
+ #tour-calendar .md-level #wt-adjust{font-size:12px}
+ #tour-calendar .md-level .md-rank-note{display:none}
+}
+
 /* The players' lounge doubles as the form guide for the tournament draw. */
 #players-lounge{
   isolation:isolate;position:fixed;inset:0;margin:0;border:0;background:#051223;
@@ -18148,6 +18171,33 @@ body.tut-active:has(.tp-score) #tut-foot button{flex:1 0 auto;padding-inline:5px
 /* A compositor can keep the old button highlight over the new sheet. */
 #home-start[data-room="journey"]{-webkit-tap-highlight-color:transparent}
 
+/* Read-only edition mark in the foyer and pause menu. No in-play overlay. */
+.game-edition{
+  display:inline-block;flex:none;white-space:nowrap;color:#ffdc95;background:#081b19ed;
+  border:1px solid #eac06d80;border-radius:4px;padding:4px 8px;
+  font:750 clamp(14px,1.06vw,18px)/1.1 var(--club-text);letter-spacing:.015em;
+  text-transform:none;font-variant-numeric:tabular-nums
+}
+.game-edition b{color:#fff7e0;font-weight:850}
+#foyer .club-head>.game-edition{margin-left:clamp(8px,1.4vw,24px)}
+#drawer-backdrop .pause-heading:has(.game-edition){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center
+}
+#drawer-backdrop .game-edition{grid-column:2;grid-row:1/3}
+#recovery-dialog .setting-row .edition-tip{flex-basis:100%;margin:0;text-wrap:pretty}
+@media(max-width:720px){
+  #foyer .club-head>.game-edition{margin-left:5px;text-align:center;font-size:12px;line-height:1;padding:3px 4px}
+  #foyer .game-edition b{display:block;font-size:15px;margin-top:1px}
+}
+@media(max-width:420px){
+  #foyer .club-head:has(>.game-edition) .club-name:has(#club-enamel:empty){display:none}
+  #foyer .club-head>.game-edition{margin-left:0}
+}
+@media(max-width:530px){
+  #drawer-backdrop .pause-heading:has(.game-edition){display:block}
+  #drawer-backdrop .game-edition{display:block;width:fit-content;background:none;border:0;padding:0;margin-top:3px;font-size:13px}
+}
+
 /* Mounted practice phone. Only the readout stays open during the throw. */
 body.in-lab[data-ground=home] #match-wall{display:none}
 #throw-lab.home-board.with-rival:not([data-phone-phase=ready])~#hand-darts{display:none}
@@ -21855,13 +21905,6 @@ body.match-desk .flow-control[data-state=spend] strong{font-size:min(5.4cqi,18px
 @container(max-width:310px){
  body.match-desk .flow-control:is([data-state=spend],[data-state=active]) .flow-head>span{display:none}
 }
-.flow-control[data-marking=no][data-charge="2"]:not([data-state=active]){
- --accent:#ffdf86;
- background:radial-gradient(ellipse at 84% 114%,#de5106 0,#9b2a05 31%,transparent 70%),
-            linear-gradient(95deg,#3d1406,#641704 59%,#541200);
- border-color:#ffd27a;
- box-shadow:0 0 10px #fb661873,inset 0 0 8px #ff7b134d,inset 0 0 0 1px #ffae4938
-}
 .flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) .flow-head b{color:#fff5d1}
 .flow-control .flow-head .flow-fire{display:none}
 .flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) .flow-head .flow-fire{
@@ -21871,41 +21914,12 @@ body:not(.match-desk) .flow-control .flow-head .flow-fire{margin-right:calc(.14e
 .flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) i{
  overflow:visible;box-shadow:0 0 6px #fd813994
 }
-.flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) i::before{
- border-radius:2px;transition:none;
- background:linear-gradient(110deg,#fffbd500 29%,#fffab7d9 44%,#fffdf4 48%,#ffe99945 54%,#fff6e900 66%) 0 0/250% 100% no-repeat,
-            linear-gradient(to top,#f04f0c,#ff9021 36%,#ffdc54 77%,#fff3bf 100%);
-}
+.flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) i::before{transition:none}
 .flow-control[data-charge="2"][data-marking=no]:not([data-state=active]) i::after{z-index:3}
 .flow-control[data-step=loss] i>span{background:repeating-linear-gradient(-60deg,#e53d23 0 3px,#ff9260 3px 6px)}
 @media(prefers-reduced-motion:no-preference){
- /* One sweep into peak. Two slow pulses per three seconds while spendable.
-    The moving detail stays on the HUD and stops as the hand draws back. */
- .flow-control[data-marking=no][data-charge="2"][data-state=spend]{
-   animation:bank-ember 1.64s ease-in-out infinite
- }
- .flow-control[data-marking=no][data-charge="2"][data-state=spend] i::before{
-   animation:bank-current 1.64s cubic-bezier(.3,.6,.6,.99) infinite
- }
- .flow-control[data-marking=no][data-charge="2"][data-state=spend] .flow-heat{
-   transform-origin:bottom right;animation:bank-flame 1.64s ease-in-out infinite
- }
- .flow-control[data-marking=no][data-charge="2"][data-cross=peak]:not([data-state=active]) i{
-   animation:bank-peak 1s ease-out both
- }
  .flow-control[data-step=loss]:not([data-state=active]) i>span{animation-duration:1.15s}
 }
-@keyframes bank-ember{
- 0%,100%{box-shadow:0 0 5px #eb540944,inset 0 0 6px #ff751158,inset 0 0 0 1px #ffae4940}
- 43%{box-shadow:0 0 13px #ff781199,inset 0 -4px 13px #ff801e9c,inset 0 0 0 1px #ffc971cc}
-}
-@keyframes bank-current{0%{background-position:145% 0,0 0}75%,100%{background-position:-48% 0,0 0}}
-@keyframes bank-flame{0%,100%{transform:scale(.86,.82)}27%{transform:scale(.93,1.15)}52%{transform:scale(1,.92)}76%{transform:scale(.91,1.08)}}
-@keyframes bank-peak{
- 0%,100%{box-shadow:0 0 6px #ff812367}
- 42%{box-shadow:0 0 15px #ff7a07,0 -2px 6px #ffcf6e}
-}
-
 /* A phone's minimum font can enlarge the glyphs while 1em still
    reports the authored size. Use the rendered line to fit the price
    horizontally. Leave the meter, hit target and normal labels alone. */
@@ -22000,6 +22014,241 @@ body:is(.using-pad,[data-split]):not(.match-desk) .flow-control[data-state=spend
  body.using-pad:not(.match-desk) .flow-control[data-state=spend] strong,
  body[data-split].input-touch:not(.using-pad) .flow-control[data-state=spend] strong{
    line-height:1;transform:scaleX(clamp(.57,tan(atan2(76px,6.5lh)),1))
+ }
+}
+
+/* The flame is decorative. The two whole darts, the lock and the time
+   to select one must remain legible without motion, sound or colour. */
+.flow-control .flow-window{display:none}
+#flow-plate.with-focus .flow-control[data-marking=no][data-charge="2"]:is([data-state=spend],[data-state=ready]) .flow-head .flow-name{
+ display:inline-flex;align-items:center;justify-content:center;line-height:1;
+ font-size:.84em;letter-spacing:.04em;border-radius:2px;
+ padding:.08em .22em;background:#ffdc76;color:#351301;flex:none
+}
+.flow-control[data-marking=no][data-state=ready]{
+ border-color:#96b1ad;box-shadow:none;--accent:#c7ddd7;
+ background:linear-gradient(112deg,#163132,#112222)
+}
+#flow-plate .flow-control[data-state=ready][data-charge="2"]{
+ border-color:#af9766;box-shadow:none;background:linear-gradient(112deg,#302a1e,#162021)
+}
+#flow-plate .flow-control[data-state=ready] .flow-head .flow-fire{display:none}
+#flow-plate .flow-control[data-state=ready] strong{color:#d4e4dd}
+body.match-desk #flow-plate .flow-control[data-state=spend] strong::after{
+ content:attr(data-timing);white-space:pre;line-height:1.06
+}
+body:not(.match-desk) #flow-plate .flow-control{min-height:45px}
+body:not(.match-desk) #flow-plate .flow-control[data-state=spend]{
+ grid-template-columns:minmax(0,1fr);grid-template-rows:13px 13px 11px;
+ gap:0;padding:0 1px 6px;font-size:14px;min-height:45px;align-items:center
+}
+body:not(.match-desk) #flow-plate .flow-control[data-state=spend] strong{
+ font-size:14px;line-height:13px;max-width:100%;padding:0 3px;letter-spacing:.02em
+}
+body:not(.match-desk) #flow-plate .flow-control[data-state=spend] .flow-head{
+ gap:3px;line-height:13px;justify-self:center
+}
+body:not(.match-desk) #flow-plate .flow-control[data-state=spend] .flow-window{
+ display:block;font:700 11px/11px var(--club-face);letter-spacing:.06em;
+ color:#fff5d2;text-transform:uppercase
+}
+body:not(.match-desk) #flow-plate .flow-control[data-state=spend] i{height:4px}
+@container focus-offer (max-width:112px){
+ body:not(.match-desk) #flow-plate .flow-control[data-state=spend] .flow-head .flow-fire{display:none}
+ body:not(.match-desk) #flow-plate .flow-control[data-state=spend] .flow-head{gap:2px;font-size:13px}
+ body:not(.match-desk) #flow-plate .flow-control[data-state=spend] strong{font-size:13px;padding:0 2px}
+}
+/* A separate colour and a diagonal reservation mark keep arming distinct from spending. */
+#flow-plate.with-focus .flow-control[data-marking=no]{
+ --gain:#67d9ba;--tip:#b1f6d9;
+ background:linear-gradient(112deg,#133533,#081e20);
+ border-color:#4b7873;box-shadow:none
+}
+#flow-plate.with-focus .flow-control[data-marking=no][data-state=spend]{
+ --gain:#eeb556;--tip:#ffdf90;
+ background:linear-gradient(106deg,#163936,#0a2120);
+ border-color:#cca358;color:#fff6dd
+}
+#flow-plate.with-focus .flow-control[data-state=spend] strong{
+ color:#201b11;background:linear-gradient(110deg,#ffe8a9,#f7c66f);
+ border-radius:1px;letter-spacing:0
+}
+#flow-plate.with-focus .flow-control[data-marking=no][data-state=active]{
+ background:linear-gradient(105deg,#0b503f,#0b2927);border-color:#7ce2bb
+}
+#flow-plate.with-focus .flow-control[data-state=ready]{
+ --gain:#9fb8ad;--tip:#d1dfd1;box-shadow:none;border-color:#66807a
+}
+/* Two brass inlays. A fixed cut at the cost line separates the slots.
+   Keep the existing diagonal reservation pattern and debit trail. */
+#flow-plate.with-focus .flow-control i{
+ border-radius:0;transform:skewX(-16deg);box-shadow:inset 0 0 0 1px #94c9b633
+}
+#flow-plate.with-focus .flow-control:not([data-state=active]) i{background:#254644}
+#flow-plate.with-focus .flow-control i::before{
+ border-radius:0;background:linear-gradient(var(--tip) 0 18%,var(--gain) 26% 100%)
+}
+#flow-plate.with-focus .flow-control i::after{
+ z-index:3;background:linear-gradient(90deg,transparent calc(var(--flow-price) - 2px),#071a1b calc(var(--flow-price) - 2px) calc(var(--flow-price) + 2px),transparent calc(var(--flow-price) + 2px))
+}
+/* Light the rail only when both darts are available now. */
+#flow-plate.with-focus .flow-control[data-cross=ready]::after{content:none}
+#flow-plate.with-focus .flow-control[data-charge="2"][data-state=spend]{
+ --gain:#ff922c;--tip:#ffe08c;border-color:#ffbf61;
+ background:linear-gradient(105deg,#382915,#112624 80%)
+}
+#flow-plate.with-focus .flow-control[data-charge="2"][data-state=spend] i{
+ box-shadow:0 0 6px #ff963074
+}
+#flow-plate.with-focus .flow-control .flow-heat{width:min(48%,80px);height:145%}
+/* Earned fire flares once. Pulse only the two loaded segments while the
+   player can still use them. Stop on aim, lock, chalk, or reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+ body:not(.aim-open,.numpad-open) #flow-plate.with-focus .flow-control[data-state=spend][data-charge="2"] i{
+   animation:focus-brass 1.9s ease-in-out infinite
+ }
+ body:not(.aim-open,.numpad-open) #flow-plate.with-focus .flow-control[data-state=spend][data-charge="2"]{
+   animation:bank-ember 1.9s ease-in-out infinite
+ }
+}
+@keyframes focus-brass{50%{box-shadow:0 0 10px #ff8a2cb3,inset 0 0 0 1px #fff7bd}}
+@keyframes bank-ember{50%{box-shadow:0 0 12px #f87a255e,inset 0 0 0 1px #ffed9f;border-color:#fff7d3}}
+/* Size from the actual score column, including compact sidebars. */
+body.match-desk #flow-plate.with-focus .flow-control[data-state=spend],
+body.match-desk #flow-plate.with-focus .flow-control[data-state=active]{
+ grid-template-columns:minmax(0,44fr) minmax(0,56fr);grid-template-rows:auto auto;
+ padding-inline:8px;column-gap:5px
+}
+body.match-desk #flow-plate.with-focus .flow-control[data-state=active]{
+ grid-template-columns:minmax(0,54fr) minmax(0,46fr)
+}
+body.match-desk #flow-plate.with-focus .flow-control:is([data-state=spend],[data-state=active]) .flow-head{
+ grid-area:1/1;gap:3px;font-size:clamp(13px,5.65cqi,20px);letter-spacing:0
+}
+body.match-desk #flow-plate.with-focus .flow-control:is([data-state=spend],[data-state=active]) .flow-head b{font-size:1em}
+body.match-desk #flow-plate.with-focus .flow-control:is([data-state=spend],[data-state=active]) .flow-recent{grid-area:2/1}
+body.match-desk #flow-plate.with-focus .flow-control:is([data-state=spend],[data-state=active]) strong{
+ grid-area:1/2/3/3;text-align:center;font-size:clamp(12px,5.25cqi,18px);padding-inline:3px;letter-spacing:0
+}
+body.match-desk #flow-plate.with-focus .flow-control[data-state=spend] strong::after{
+ font-size:.87em;line-height:1.06
+}
+body.match-desk #flow-plate.with-focus .flow-control[data-state=active] .flow-head>.flow-name{display:none}
+@container(max-width:269px){
+ body.match-desk #flow-plate.with-focus .flow-control[data-state=spend] .flow-head .flow-fire{display:none}
+}
+/* The complete action is 6.2 em in Barlow. Centre its intrinsic width
+   before fitting enlarged text. Keep the full-size button target. */
+body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] strong{
+ justify-self:center;width:max-content;max-width:none;letter-spacing:0;
+ font-size:clamp(12px,14.7cqi,14px);line-height:1;padding:0 2px;
+ transform:scaleX(clamp(.5,tan(atan2(94cqi,6.3lh)),1))
+}
+body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-window{
+ color:#fff4db;letter-spacing:.04em
+}
+body:not(.match-desk) #flow-plate.with-focus .flow-control i{inset:auto 4px 1px}
+
+/* A single brass face when one dart can be reserved. Leave the
+   armed, locked, chalking, keyboard and controller states alone. */
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend]{
+ grid-template-columns:38px minmax(0,1fr);
+ grid-template-rows:11px 14px 12px;
+ background:linear-gradient(to top,#0a211f 6px,transparent 6px),
+            linear-gradient(110deg,#ffe8ae,#f6c471);
+ color:#392613;border-color:#ffdb91
+}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head{
+ grid-area:1/1/2/-1;line-height:1;font-size:12px;gap:4px;
+ color:#4c3114;text-transform:none
+}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head b,
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head::after{
+ color:inherit
+}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head .flow-name{
+ color:inherit;background:none;padding:0;border-radius:0;font-size:1em;letter-spacing:0
+}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-fire{display:none}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] strong{
+ grid-area:2/1/3/-1;background:none;color:#111e19;padding:0;
+ font-size:13px;line-height:1;letter-spacing:0
+}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-window{
+ grid-area:3/1/4/-1;color:#3e2912;font-size:12px;line-height:1;letter-spacing:0;text-transform:none
+}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend][data-charge="2"]{
+ background:linear-gradient(to top,#381705 6px,transparent 6px),linear-gradient(115deg,#ffaf50,#ffdf95 70%);
+ border-color:#ffb04a
+}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend][data-charge="2"] .flow-head .flow-name{
+ background:#752800;color:#fff0c1;padding:0 .16em;font-size:.92em;border-radius:2px
+}
+/* Let the control's measured width choose the layout. A 122px button
+   leaves 118px for a 38px balance and an 80px action. */
+@container focus-offer (min-width:114px){
+ body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head{
+   grid-area:1/1/4/2;align-self:center;justify-self:stretch;
+   flex-direction:column;gap:1px;font-size:12px;line-height:1.04;
+   border-right:1px solid #57370e69;min-height:27px;justify-content:center;
+   transform:scaleX(clamp(.65,tan(atan2(36px,2.8lh)),1))
+ }
+ body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] strong{
+   grid-area:1/2/3/3;align-self:center;
+   font-size:clamp(12px,10.5cqi,15px);line-height:1;letter-spacing:0;
+   transform:scaleX(clamp(.55,tan(atan2(100cqi - 42px,6.25lh)),1))
+ }
+ body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-window{
+   grid-area:3/2/4/3;align-self:start;transform:translateY(-5px)
+ }
+}
+
+/* A browser minimum font can be taller than the three allocated lines.
+   Grow the button with the used line height, without moving the rail or
+   shrinking the hit target. Keep the ordinary 45px layout at 14px. */
+body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend]{
+ --extra-line:max(0px,1lh - 14px);
+ grid-template-rows:calc(13px + var(--extra-line)) calc(13px + var(--extra-line)) calc(11px + var(--extra-line))
+}
+body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend]{
+ grid-template-rows:calc(11px + var(--extra-line)) calc(14px + var(--extra-line)) calc(12px + var(--extra-line))
+}
+body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=ready]{
+ container:focus-offer / inline-size;grid-template-columns:minmax(0,1fr)
+}
+/* On compact scores the flame on the rail already signals a full bank.
+   Give its duplicate's space to the shortcut and dart count. */
+@container focus-offer (width < 8lh){
+ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head .flow-fire{display:none}
+ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head{gap:1px}
+}
+@container focus-offer (width < 5.7lh) or ((width >= 114px) and (width < 7lh)){
+ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head{
+  text-transform:none;letter-spacing:0;line-height:1
+ }
+ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend][data-charge="2"] .flow-name{
+  padding:0 .15em;letter-spacing:0
+ }
+ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-window{
+  text-transform:none;letter-spacing:0;line-height:1
+ }
+}
+@container focus-offer (width < 5.7lh){
+ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=ready] .flow-head,
+ body:not(.input-touch,.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head,
+ body.using-pad:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head{
+  transform:scaleX(clamp(.65,tan(atan2(98cqi,5.65lh)),1))
+ }
+ body.using-pad:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-head{
+  transform:scaleX(clamp(.62,tan(atan2(98cqi,6.25lh)),1))
+ }
+ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=spend] .flow-window{
+  transform:scaleX(clamp(.7,tan(atan2(96cqi,4.9lh)),1))
+ }
+}
+@container focus-offer (min-width:114px) and (width < 7lh){
+ body.input-touch:not(.match-desk,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend] .flow-window{
+  transform:translateY(-5px) scaleX(clamp(.7,tan(atan2(100cqi - 40px,4.9lh)),1))
  }
 }
 
@@ -22351,4 +22600,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=244}
+:root{--game-layout:?v=245}
