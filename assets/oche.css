@@ -5646,6 +5646,16 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 .fb-group>div{display:grid;grid-template-columns:1fr 1fr;margin-top:5px}
 .fb-group small{display:block;color:#c3d7d0;font-size:13px}
 
+.mc-report .fb-release{background:#123334;border:1px solid #36605b;border-radius:8px;padding:0 10px}
+.mc-report .fb-release summary{min-height:44px;color:#ffe4a8}
+.mc-report .fb-release p{color:#e0ede9}
+.mc-report .fb-release p b{color:#9ddece}
+
+/* Leave room for the leg's timing notes on a short phone. */
+@media(max-height:400px) and (max-width:900px){
+ .fb-report .fb-pane[data-view=leg]:has(.mc-board .mc-key){display:block}
+}
+
 /* A still frame, shared with the board, and one playable decision. */
 #lie-lab{
  --metal:#ffcf77;--ink:#09151a;--chalk:#fff6df;--line:#dbead337;--mint:#93f5d4;
@@ -11452,6 +11462,19 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  #tour-calendar[data-scene=world] :is(#wt-form[aria-describedby="wt-guide"],#wt-difficulty){height:clamp(36px,10vh,44px)}
 }
 
+/* Year-one entry keeps the rival and Start controls in their own row. */
+#tour-calendar .cg-first{display:flex;align-items:center;flex-wrap:wrap;gap:0 .9em}
+#tour-calendar .cg-first label{font:700 var(--small) var(--club-text);color:var(--ice);white-space:nowrap}
+#tour-calendar #wt-pace{font:700 max(14px,var(--small)) var(--club-text);height:clamp(38px,10vh,48px);min-height:0;color:white;letter-spacing:normal;padding:.15em .45em;text-transform:none}
+
+/* Large text should extend the Tour page below its navigation, never over it. */
+#tour-calendar[data-scene=world][data-section=choose]:has(#wt-pace){grid-template-rows:auto minmax(min-content,1fr)}
+@media(orientation:portrait) and (max-width:369px){
+ #tour-calendar[data-section=choose] .cg-opening:has(#wt-pace) .cg-level{flex:1 0 100%;flex-direction:row;align-items:center;gap:.6em}
+ #tour-calendar[data-section=choose] .cg-level #wt-form{flex:1}
+ #tour-calendar[data-section=choose] .cg-opening:has(#wt-pace) .cg-start{margin-top:4px;gap:4px}
+}
+
 /* The players' lounge doubles as the form guide for the tournament draw. */
 #players-lounge{
   isolation:isolate;position:fixed;inset:0;margin:0;border:0;background:#051223;
@@ -13187,9 +13210,15 @@ body.in-lab:has(#lab-detail[open]) #sight{visibility:hidden}
 #lab-detail .lab-pair button{white-space:normal;line-height:1.24;min-width:0}
 #lab-detail .lab-pair :is([data-fit-label],.lab-sim){display:block;font-size:13px;color:var(--jade);margin-top:4px;font-weight:600}
 body.oche-pulling.in-lab :is(.lab-menu,.lab-acts){opacity:.25;pointer-events:none}
+body[data-split] #throw-lab .lab-menu [data-point]::after{
+ display:block;content:attr(data-point);font-size:11px;line-height:1;color:var(--brass)
+}
 @media(max-width:780px),(max-height:500px){
  #throw-lab{top:max(4px,env(safe-area-inset-top))}
  #throw-lab .lab-menu>div,#throw-lab .lab-menu label span{display:none}
+ body #throw-lab .lab-menu [data-point]::after{
+   display:block;content:attr(data-point);font-size:11px;line-height:1;color:var(--brass)
+ }
  .lab-menu,.lab-board{padding:5px}
  .lab-menu,.lab-acts{gap:4px}
  #throw-lab :is(button,select){min-height:36px;padding:5px 8px;font-size:13px}
@@ -13552,9 +13581,25 @@ body.in-lab.match-desk #throw-lab[data-peak] .flow-control i{height:10px}
 
 #lab-detail .lab-buttons:has(.lab-sim){margin-top:8px}
 
+#lab-detail .lab-trials{margin-bottom:8px}
+/* Keep both trials in sight on a short, wide board. */
+@media(min-width:500px) and (max-height:410px){
+ #lab-detail:has(.lab-trials [data-lab=release-i])>h2{font-size:26px;margin-bottom:6px}
+ #lab-detail .lab-trials:has([data-lab=release-i]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7px}
+ #lab-detail .lab-trials h3{display:none}
+ #lab-detail .lab-trials .lab-buttons{margin-top:0}
+ #lab-detail .lab-trials p{grid-column:1/-1;margin:5px 0 0;font-size:13px}
+ #lab-detail:has(.lab-lengths) .trace-tip{margin:0;font-size:13px}
+}
+
 /* A first visit to Adaptive. Same markers and timing as the match board. */
 #throw-lab.lab-fitting :is(.lab-menu label,.lab-menu small,.lab-menu [data-lab]:not([data-lab=exit]),.lab-acts){display:none!important}
 #throw-lab.lab-fitting .lab-board{min-width:0}
+#lab-detail .lab-release button{min-height:44px}
+#lab-detail .lab-release button.lab-go{color:#18241f}
+#lab-detail:has(.lab-release){padding-block:13px}
+#lab-detail .lab-release h2{font-size:clamp(25px,7vw,34px)}
+#lab-detail .lab-release dl{margin:12px 0}
 #throw-lab.lab-fitting .lab-live{display:grid;gap:2px;min-width:0}
 #throw-lab.lab-fitting .lab-live span{color:#8df7cf;font-weight:800}
 #throw-lab.lab-fitting .lab-menu strong{font:700 clamp(17px,3.6vw,22px)/1 var(--club-face)}
@@ -13607,6 +13652,41 @@ body:is(.in-lobby,.in-lab)>dialog#fit-aim[open],dialog#fit-aim[open]{
  #fit-aim h2{font-size:26px;margin:3px 0 6px}
  #fit-aim .fit-beds{font-size:21px;padding:3px}
  #fit-aim p,#fit-aim footer{margin:6px 0}
+}
+
+#lab-detail .lab-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+.lab-points>div{background:#051613;border-radius:5px;padding:8px 4px;font-size:13px}
+.lab-points strong{font:400 26px/1 var(--club-face)}
+.lab-points canvas{display:block;width:min(94%,155px);margin:6px auto;border-radius:4px}
+.lab-points b{display:block;color:var(--jade)}
+#lab-detail .lab-points button{display:block;margin:7px auto 0;width:94%;padding:6px}
+@media(orientation:landscape) and (max-height:510px){
+ #lab-detail[open]:has(.lab-points){width:min(760px,97vw);padding:10px;display:grid;grid-template-columns:1fr 1.14fr;column-gap:12px;align-items:center}
+ #lab-detail:has(.lab-points) .lab-points{grid-area:1/2/7/3}
+ #lab-detail:has(.lab-points) p{font-size:13px;margin:4px 0}
+ #lab-detail:has(.lab-points) button{padding-inline:6px}
+ .lab-points canvas{width:min(93%,36dvh)}
+}
+
+@media(max-width:430px) and (max-height:670px){
+ #lab-detail[open]:has(.lab-points){padding:10px}
+ #lab-detail:has(.lab-points) p{font-size:13px;margin:5px 0}
+ #lab-detail:has(.lab-points) button{padding-inline:5px}
+ .lab-points canvas{width:min(94%,17dvh)}
+}
+/* Equal scale, equal barrels. Only the exposed point changes length. */
+#lab-detail .lab-lengths{gap:10px;margin:12px 0}
+#lab-detail .lab-lengths button{background:linear-gradient(160deg,#164338,#0b241f);padding:14px 6px}
+#lab-detail .lab-lengths button:is(:focus-visible,:hover){border-color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade)}
+#lab-detail .lab-lengths strong{font:400 26px/1 var(--club-face)}
+.lab-nose{display:block;width:min(100%,176px);margin:0 auto 6px;filter:drop-shadow(0 2px 2px #0008)}
+@media (max-height:450px){
+ #lab-detail[open]:has(.lab-lengths){padding:9px 14px}
+ #lab-detail:has(.lab-lengths) :is(h2,p,.lab-lengths){margin-block:4px}
+ #lab-detail:has(.lab-lengths) h2{font-size:28px}
+ #lab-detail:has(.lab-lengths) p{font-size:13px}
+ #lab-detail .lab-lengths button{padding-block:5px}
+ .lab-nose{max-width:132px;margin-bottom:3px}
 }
 
 #academy [data-ac=review],#lesson-book [data-fresh]{color:#ffe4a1;border:1px solid #d89d53;background:linear-gradient(135deg,#64411e96,#1d221a);min-height:40px;padding:6px 12px;font-weight:700;border-radius:5px}
@@ -17566,7 +17646,7 @@ body.home-arrival :is(#throw-lab,#aim-gauge-panel,#optic,#hand-darts,#feedback-s
 @media(prefers-reduced-motion:no-preference){
  body.in-lab[data-ground=home] :is(#throw-lab,#aim-gauge-panel,#optic,#hand-darts){transition:opacity .24s ease-out}
 }
-#throw-lab.home-board [hidden],#throw-lab [data-home][hidden]{display:none!important}
+#throw-lab.home-board [hidden],#throw-lab [data-home][hidden],#throw-lab .home-ledger[hidden]{display:none!important}
 #throw-lab.home-board,body.in-lab.match-desk #throw-lab.home-board{
  --screen:#061a1b;--key:#e3b870;
  background:linear-gradient(145deg,#183e3c,#092422 26%,#041615 90%);
@@ -20232,6 +20312,25 @@ body[data-split=book]:not(.tut-active,.throw-lane,.in-lab) :is(#aim-gauge-panel,
 #air-live[data-tight=yes]{font-size:13px;line-height:1.23}
 #air-live[data-tight=yes] .air-report{padding:6px 8px}
 #air-live[data-tight=yes] b{display:inline;margin-right:.5em}
+/* The scorer signs the same rail as the booth. One still line, no camera. */
+#air-live[data-call]{
+  max-width:fit-content;border-color:#84dfed;
+  background:linear-gradient(106deg,#10293b,#051522);line-height:1.08;
+}
+#air-live[data-call] .air-report{padding:6px 10px}
+#air-live[data-call] .air-strip{display:flex;align-items:center;gap:12px}
+#air-live[data-call] b.air-name{margin:0;color:#9ae6ef;font-size:12px;letter-spacing:.06em}
+#air-live[data-call] q{font:800 24px/1 var(--club-face);border-left:1px solid #ffffff38;padding-left:10px}
+@media(prefers-reduced-motion:no-preference){
+  #air-live[data-call=require]{animation:ray-return 90ms ease-in}
+  @keyframes ray-return{from{opacity:0}to{opacity:1}}
+}
+#air-live[data-call=require] q{font:700 16px/1.15 var(--club-text)}
+#air-live[data-call=require][data-tight=yes] .air-strip{display:grid;gap:3px}
+#air-live[data-call=require][data-tight=yes] q{padding:0;border:0;font-size:14px}
+#air-live[data-call=max]{background:linear-gradient(98deg,#ffe6a4,#e7ad50);border-color:#fff4c9}
+#air-live[data-call=max] :is(b.air-name,q){color:#12283b;border-color:#18334654}
+#air-live[data-call=max] q{font-size:30px;letter-spacing:.02em}
 body.hold-finish #air-live,body[data-on-air=turn] :is(#trev-dock,#hand-darts){visibility:hidden}
 body[data-on-air=reply] #stage-cam footer{visibility:hidden}
 body:has(#pub-call:not([hidden]),dialog[open],#drawer-backdrop.open) #air-live{display:none!important}
@@ -21792,4 +21891,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=227}
+:root{--game-layout:?v=228}
