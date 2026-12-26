@@ -53,6 +53,10 @@ Hit the pair in two darts and throw your third at that same double. A second hit
 
 In **Darts Academy**, try **Learn to throw** in the opening lessons. Already know the basics? Choose **Quick test · skip ahead**. Four untimed calls can take you to Level 4. Get all four right to keep testing up to Level 9. You can still play earlier lessons.
 
+In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. The Quick test still checks these before the later lessons. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A slow correct answer earns full credit.
+
+Once you know the 43 calls, try **Finishing → The Golden 44 → Leave a double**. With two darts left, work out what the first must score to leave the double Trev asks for. Then name the bed. Try a different double on the same total and see how your first dart changes.
+
 [Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front.
 
 ## Trev needs a sixth player
@@ -73,6 +77,8 @@ In a regular match, **Instant** throws as soon as you pick a bed. Even the winni
 
 Hitting doubles too easily? In **Player locker → Throw → Your timing**, try **Pro**. Compare five legs at the same pace. Changing Rival form affects your opponent.
 
+For a tighter timed Oche throw on **Pro**, turn Flick off and choose **Options → Throw → Pro lift → Quick lift**. Pick your line as usual. The height marker travels faster on trebles, doubles and red bull. Standard keeps the original timing. You can switch back between visits.
+
 ## Hold your nerve
 
 [Try a pressure dart](https://lubbidev.github.io/chalk-and-glory-darts/?practice=flow) from 60 with two darts in hand. In **Player locker** or **Free Throw settings**, open **Touch, keys & controller → Try Flow**. This practice is free and keeps no score.
@@ -90,6 +96,10 @@ In a timed singles leg, open **Menu → How Flow works**. With 60 left and two d
 ## Check your average
 
 The three-dart average is points scored × 3 ÷ darts counted. A bust scores zero and counts as three darts, even if it came on dart one. A winning visit counts only the darts you needed. For example, scoring 60, busting on the first dart and taking out 40 in one gives 100 × 3 ÷ 7 = 42.86. Your throw history still shows the five darts you actually threw. Earlier saved totals keep their original figures.
+
+After a straight-in 501 World Tour singles leg, open **Analysis → Scorecard → Last leg**. Tap **Touch timing** to compare how often both markers were green with how often you hit the bed. It needs six unaided touch throws at trebles, doubles or red bull on one timed Oche setting. Check before leaving the result. An interrupted leg may have no reading.
+
+In a first-to-six World Tour 501 singles match, keep Rival form on Masters or World throughout. Win with a 100+ checkout for **Ton for the match** or win 6–0 for **Six without reply**. For **Six from six**, win 6–0 and take out every leg at your first attempt at the finishing double or bull.
 
 ## Play a season
 
@@ -169,7 +179,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 284. The players and events are fictional.
+These are the files served to players for beta 285. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
