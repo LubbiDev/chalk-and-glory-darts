@@ -5767,7 +5767,7 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 }
 #east-end .sx-trial p{margin:0 0 .5em;font-size:clamp(14px,1.15vw,19px)}
 
-#east-end .sx-trial :is([data-six=trial-preview],[data-six=county-preview]){
+#east-end .sx-trial :is([data-six=trial-preview],[data-six=county-preview],[data-six=semi-preview]){
  width:100%;min-height:44px;white-space:normal;line-height:1.2;margin:.4em 0;
  color:var(--gold);border-color:var(--gold);font-size:clamp(15px,1.4vw,21px)
 }
@@ -5776,6 +5776,14 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
    The team results table right-aligns its second column against the score. */
 #east-end[data-view=trial] .sx-gold section+section td:nth-child(2){text-align:left}
 #east-end[data-view=trial] .sx-gold table :is(th,td)+:is(th,td){padding-left:.55em}
+
+/* Club-only loan. Keep both controls in reach on a short screen. */
+#east-end .sx-tin{margin:auto;width:min(100%,34em);padding:16px 0;display:grid;gap:.7em}
+#east-end .sx-tin h1{font-size:clamp(28px,7vw,56px)}
+#east-end .sx-tin [role=status]{background:#102e2a;border:var(--line);border-radius:12px;padding:.85em 1em}
+#east-end .sx-tin svg{display:block;width:min(100%,25em);margin:.6em auto}
+#east-end .sx-tin-controls{display:flex;flex-wrap:wrap;gap:8px}
+#east-end .sx-tin-controls button{flex:auto;padding:9px}
 
 /* The end-of-leg desk. A common dial for different chosen marks. */
 .fb-report [hidden]{display:none!important}
@@ -6948,6 +6956,82 @@ body:is(.in-lobby,.in-orders)>dialog#my-grip[open]{visibility:visible!important;
 @media(forced-colors:active){
   #my-grip [aria-pressed=true]{outline:3px solid Highlight}
   #my-grip [data-fit=tone] button span{forced-color-adjust:none}
+}
+
+/* Free Throw uses the space normally reserved for Move. The same views
+   stay available inside Adjust. */
+#setup-panel[hidden],#setup-panel [hidden],#setup-switch[hidden],
+#throw-lab .lab-acts:has(#setup-switch:not([hidden])) #move-line{display:none!important}
+#throw-lab .lab-acts #setup-switch{
+  color:#ffdf9c;background:#0e302e;border:1px solid #dbb774b8;
+  padding-inline:.33em;letter-spacing:0;transition:none;white-space:nowrap;touch-action:manipulation
+}
+#throw-lab .lab-acts #setup-switch:is([data-adjusted],[aria-expanded=true]){
+  background:#ffda93;color:#142221;border-color:#ffe6b6
+}
+#setup-panel{
+  --set-edge:max(10px,env(safe-area-inset-right));--set-top:max(65px,10vh);
+  position:fixed;z-index:126;box-sizing:border-box;inline-size:min(311px,96vw);
+  max-height:calc(100dvh - var(--set-top) - 9px - env(safe-area-inset-bottom));overflow:auto;
+  top:var(--set-top);right:var(--set-edge);padding:9px;display:grid;gap:5px;
+  overscroll-behavior:contain;scrollbar-width:thin;
+  color:#f9f4e2;background:linear-gradient(122deg,#14373a,#061b1e 68%);
+  border:1px solid #89b3a775;border-top:3px solid #f0c478;border-radius:4px;
+  box-shadow:0 8px 30px #0009;font:650 14px/1.2 var(--club-text);pointer-events:auto
+}
+body.left-handed #setup-panel{
+  right:auto;left:max(10px,env(safe-area-inset-left))
+}
+#setup-panel [role=group]{
+  display:grid;align-items:center;grid-template-columns:45px repeat(3,minmax(0,1fr));gap:4px
+}
+#setup-panel .setup-scope{grid-template-columns:1fr 1fr;margin-bottom:2px}
+#setup-panel .setup-entryStyle{grid-template-columns:45px 1.45fr .78fr 1fr 1fr}
+#setup-panel .setup-actions{grid-template-columns:1.62fr 1fr 1fr;margin-top:2px}
+#setup-panel .setup-actions:has([hidden]){grid-template-columns:1fr 1fr}
+#setup-panel b{color:#efd6a5}
+/* The rendered hand may be hidden by the player's preference or by a small viewport. */
+body:not(.grip-camera) #setup-panel .setup-position b::after{
+  content:"hidden";display:block;font:600 10px/1.1 var(--club-text);color:#c1ddda
+}
+#setup-panel button{
+  position:relative;min-width:0;min-height:44px;padding:4px 2px;box-sizing:border-box;
+  font:inherit;text-align:center;background:#123637;color:#f4f4e7;
+  border:1px solid #568680;border-radius:3px;cursor:pointer;touch-action:manipulation
+}
+#setup-panel button:disabled{color:#92ada8;border-color:#3e5b59;background:transparent;cursor:default}
+#setup-panel button[aria-pressed=true]{background:#b6f3dc;border-color:#c3ffe5;color:#042623}
+#setup-panel [data-adjusted]::after{
+  content:"";position:absolute;bottom:3px;left:35%;width:30%;height:2px;background:currentColor
+}
+#setup-panel [data-adjust=close]{background:var(--club-metal,#ffda93);color:#211a0e;border-color:#ffda93}
+#setup-panel button:focus-visible,#setup-switch:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#setup-panel .setup-note{color:#c1ddda;text-align:center;font-size:13px}
+@media(hover:hover){#setup-panel button:enabled:hover{border-color:#ffe8a6}}
+@media(forced-colors:active){#setup-panel [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}
+@media(orientation:portrait){
+  #setup-panel,body.left-handed #setup-panel{
+    top:auto;bottom:max(6px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%)
+  }
+}
+@media(orientation:landscape) and (max-width:1020px),(orientation:landscape) and (max-height:500px){
+  #setup-panel,body.left-handed #setup-panel{
+    --set-top:0px;top:50%;transform:translateY(-50%);
+    width:clamp(239px,34vw,287px);max-height:calc(100dvh - 8px - env(safe-area-inset-bottom));
+    padding:6px;gap:4px;font:650 15px/1.06 var(--club-face)
+  }
+  #setup-panel [role=group]{grid-template-columns:33px repeat(3,minmax(0,1fr));gap:3px}
+  #setup-panel .setup-scope{grid-template-columns:1fr 1fr}
+  #setup-panel .setup-entryStyle{grid-template-columns:33px 1.16fr .75fr 1fr 1.08fr}
+  #setup-panel .setup-actions{grid-template-columns:1.6fr 1fr 1fr}
+  #setup-panel .setup-note{font:600 13px/1.15 var(--club-text);text-wrap:balance}
+}
+@media(max-height:330px){
+  #setup-panel .setup-note{font-size:12.5px}
+  #setup-panel button{min-height:42px}
+}
+@media(max-height:282px){
+  #setup-panel button{min-height:36px}
 }
 
 /* The numeric scorer, visit controls and Flow meter stay in place. */
@@ -12054,6 +12138,31 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  }
 }
 
+/* Short Tour phones. Keep both pace selectors and the action together.
+   Let longer fixture details wrap and grow, including expanded rules. */
+@media (orientation:landscape) and (min-width:560px) and (max-height:375px){
+ #tour-calendar[data-scene=world]:has(.md-fixture #wt-live-pace){row-gap:1px}
+ #tour-calendar[data-scene=world] .md-fixture:has(#wt-live-pace)>section .cg-title{margin:0}
+ #tour-calendar[data-scene=world] .md-fixture:has(#wt-live-pace) .md-progress{margin:2px 0}
+ #tour-calendar[data-scene=world] .md-fixture:has(#wt-live-pace) .md-stakes{
+   display:flex;flex-wrap:wrap;align-items:baseline;gap:1px .5em;padding:1px 0 1px .5em;margin-top:2px
+ }
+ #tour-calendar[data-scene=world] .md-fixture .md-level+.cg-start{margin-top:3px}
+}
+@media (orientation:landscape) and (min-width:560px) and (max-height:345px){
+ #tour-calendar[data-scene=world] .md-fixture>section:has(>.wt-tag:first-child+.cg-title:not(.long)):has(#wt-live-pace){
+   display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-content:center;
+ }
+ #tour-calendar[data-scene=world] .md-fixture>section:has(>.wt-tag:first-child+.cg-title:not(.long)):has(#wt-live-pace)>*{grid-column:1/-1}
+ #tour-calendar[data-scene=world] .md-fixture>section:has(>.wt-tag:first-child+.cg-title:not(.long)):has(#wt-live-pace)>:is(.wt-tag:first-child,.cg-title){grid-column:1}
+ #tour-calendar[data-scene=world] .md-fixture>section:has(>.wt-tag:first-child+.cg-title:not(.long)):has(#wt-live-pace)>.cg-title+strong{
+   grid-column:2;grid-row:1/3;align-self:center;text-align:right;text-wrap:balance;line-height:1.12
+ }
+ #tour-calendar[data-scene=world] .md-fixture:has(#wt-live-pace) .md-stakes :is(b,span){
+   font:700 13.5px/1.15 var(--club-face);letter-spacing:0
+ }
+}
+
 /* The players' lounge doubles as the form guide for the tournament draw. */
 #players-lounge{
   isolation:isolate;position:fixed;inset:0;margin:0;border:0;background:#051223;
@@ -15478,6 +15587,70 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
   #recovery-dialog .slot-edit .slot-preview{font-size:13px}
 }
 
+/* Trial review is available only from the home locker. */
+body:is(.in-lobby,.in-orders)>dialog#trusted-setup[open]{visibility:visible!important;pointer-events:auto!important}
+#trusted-setup{
+  margin:auto;width:min(94vw,460px);max-width:none;max-height:94dvh;box-sizing:border-box;
+  padding:clamp(12px,3vw,20px);border:1px solid #d4b67a;border-radius:9px;
+  background:linear-gradient(140deg,#173733,#061915 65%);color:#fff8e4;
+  font:600 14px/1.35 var(--club-text);box-shadow:0 16px 70px #000b;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+#trusted-setup::backdrop{background:#010b0aca}
+#trusted-setup :is(header,footer,[role=group]){display:flex;align-items:center;gap:7px}
+#trusted-setup header{justify-content:space-between}
+#trusted-setup small{font:750 13px/1.2 var(--club-text);color:#ffdb91}
+#trusted-setup h2{font:650 clamp(22px,5vw,31px)/1.16 var(--club-face);text-transform:uppercase;margin:3px 0 0}
+#trusted-setup button{
+  min-width:44px;min-height:44px;cursor:pointer;touch-action:manipulation;
+  padding:6px 8px;color:#f7f1df;border:1px solid #95bcb078;border-radius:4px;background:#0e2c29;
+  font:700 16px/1.15 var(--club-face);text-transform:uppercase;letter-spacing:.025em
+}
+#trusted-setup button:focus-visible{outline:2px solid #aeffe3;outline-offset:2px}
+#trusted-setup [role=group]{margin-top:14px;flex-wrap:wrap}
+#trusted-setup [role=group] button{min-width:78px}
+#trusted-setup [aria-pressed=true]{background:#215246;box-shadow:inset 0 -3px #98f6d7}
+#trusted-setup footer{margin-top:14px}
+#trusted-setup :is(footer,[role=group]) button{flex:1 1 0}
+#trusted-setup .trusted-main{background:var(--club-metal,#ffe19e);border-color:#efc170;color:#161507}
+#trusted-setup table{margin:13px 0 8px;width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
+#trusted-setup :is(th,td){padding:8px 5px;overflow-wrap:anywhere;border-bottom:1px solid #b9ddd329}
+#trusted-setup th{font-weight:650;color:#bfd3c8}
+#trusted-setup td[data-changed]{background:#163c32;border-left:2px solid #8ceccc;color:#a0ffdd}
+#trusted-setup thead th{color:#ffda91;font-weight:750}
+#trusted-setup p{margin:12px 0;color:#d6e2d5}
+#trusted-setup :is(p,footer):empty{display:none}
+#trusted-setup [role=status]{color:#ffda91}
+@media(max-height:430px) and (orientation:landscape){
+  #trusted-setup{max-height:96dvh;width:min(95vw,710px);padding:10px 14px}
+  #trusted-setup h2{font-size:23px}
+  #trusted-setup :is(td,th){padding-block:4px}
+  #trusted-setup article:has(table){display:grid;grid-template-columns:58% 1fr;gap:8px 14px;align-items:start}
+  #trusted-setup table{grid-column:1;grid-row:1/4;margin:4px 0}
+  #trusted-setup article:has(table)>:is(p,div){grid-column:2;margin:5px 0}
+  #trusted-setup footer{margin-top:6px}
+}
+@media(max-width:370px),(max-height:370px){
+  #trusted-setup{padding:8px 10px}
+  #trusted-setup :is(td,th){padding:3px}
+  #trusted-setup table{margin:5px 0}
+  #trusted-setup :is(footer,[role=group]){margin-top:6px;gap:5px}
+  #trusted-setup button{padding-inline:5px}
+  #trusted-setup p{margin:6px 0}
+}
+@media(max-width:370px){
+  #recovery-dialog [data-safe=trusted]{padding-inline:7px;gap:4px}
+  #trusted-setup h2{font-size:21px}
+  #trusted-setup [role=group] button{min-width:40%}
+}
+@media(max-height:370px) and (orientation:landscape){
+  #trusted-setup{font-size:13px;line-height:1.25}
+  #trusted-setup header div{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  #trusted-setup article:has(table){grid-template-columns:minmax(0,56%) minmax(0,1fr);gap:4px 10px}
+  #trusted-setup article:has(table)>:is(p,div){margin:3px 0}
+}
+@media(forced-colors:active){#trusted-setup [aria-pressed=true]{border-width:3px}}
+
 /* Six rooms. Keep reading order, tab order and visual order the same. */
 #foyer{--edge:clamp(24px,5.2vw,168px);padding-bottom:0}
 #foyer .tour-tiles{
@@ -18240,7 +18413,7 @@ body.tut-active:has(.tp-score) #tut-foot button{flex:1 0 auto;padding-inline:5px
   body.tut-active[data-trev-step=cabinet] #tut-banner:has(.tp-score){padding:5px 7px;gap:4px}
 }
 /* A fresh Career keeps its league diary separate from the player's other modes. */
-#foyer[data-journey] :is(.tour-tiles,.cup-link,#trophy-watch,[data-room=test]){display:none!important}
+#foyer[data-journey] :is(.tour-tiles,#trophy-watch,[data-room=test]){display:none!important}
 #foyer[data-journey] .save-link>span{color:var(--club-gold)}
 #career-diary{flex:0 0 auto;margin:.4dvh 0 1.6dvh;border-top:1px solid #badaca4d;text-align:left;color:#fffcf5}
 #career-diary header{display:flex;align-items:baseline;gap:.6em;justify-content:space-between;padding:1.25dvh 0}
@@ -18652,6 +18825,37 @@ body:not(.oche-pulling) #delivery[data-pace]::after{
  #lab-detail .pace-result .pace-side canvas{max-width:96px}
  #lab-detail .pace-result p{margin:4px 0}
  .pace-result .pace-key{line-height:1.2;margin:2px 0}
+}
+/* Keep the two answers to a completed Four marks card on one row. */
+#lab-detail .hp-face:has(> [data-home=run-four].hp-go) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:8px;
+}
+#lab-detail .hp-face:has(> [data-home=run-four].hp-go)>* { grid-column:1 / -1 }
+#lab-detail .hp-face:has(> [data-home=run-four].hp-go)>:is([data-home=run-four],[data-home=stop-four]) {
+  grid-column:auto;min-height:44px;margin:5px 0 10px;padding:10px 6px;
+}
+#lab-detail .hp-face:has(> [data-home=run-four].hp-go)>p {margin:4px 0;line-height:1.32}
+#lab-detail .hp-face:has(> [data-home=run-four].hp-go)>.hp-count {padding-block:6px}
+
+#lab-detail .hp-four{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px 0;
+  text-align:center;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums;
+}
+#lab-detail .hp-four span{
+  border-radius:6px;background:#1c3c39;padding:6px 1px;color:#e2eee7;
+  box-shadow:inset 0 -3px 0 #68c4ab;
+}
+#lab-detail .hp-four b{display:block;color:#f8f3de;font-size:18px}
+#lab-detail .hp-four [data-made="0"]{box-shadow:inset 0 -3px 0 #a8a9a4;background:#253633}
+#lab-detail .hp-four [data-made="3"]{box-shadow:inset 0 -3px 0 #f0c87d}
+#lab-detail .hp-four [data-made="3"] b{color:#ffda91}
+#lab-detail .hp-face .hp-four-read p{margin:0}
+@media (min-width:540px) and (max-height:460px){
+  #lab-detail .hp-four-read{display:grid;grid-template-columns:1fr 1.2fr;gap:5px}
+  #lab-detail .hp-four span{padding:5px 1px 7px}
+  #lab-detail .hp-four b{display:inline;font-size:15px;margin-left:3px}
 }
 
 /* A practice library on the score phone. Keep the six common games
@@ -23032,9 +23236,13 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall[data-state=review] p{font-size:13px;line-height:1.25}
 }
 @media(max-width:390px) and (max-height:620px),(min-width:510px) and (max-height:360px){
-  #treble-recall[data-state=review]{--space:8px}
-  #treble-recall[data-state=review] .tr-body section{gap:5px}
-  #treble-recall .tr-personal :is(th,td){padding-block:.23em}
+  /* Keep seven report rows and the three worked prompts above the controls. */
+  #treble-recall:is([data-state=review],[data-state=examples]){--space:7px}
+  #treble-recall:is([data-state=review],[data-state=examples]) .tr-body section{gap:4px}
+  #treble-recall .tr-personal :is(th,td){padding-block:.12em;line-height:1.18}
+  #treble-recall[data-state=review] .tr-actions button{padding-inline:3px}
+  #treble-recall[data-state=examples] p{font-size:13px;line-height:1.25}
+  #treble-recall #tr-list p+p{margin-top:6px}
 }
 
 /* The final worked answer can summarise skills without listing earlier prompts. */
@@ -23084,4 +23292,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=251}
+:root{--game-layout:?v=252}

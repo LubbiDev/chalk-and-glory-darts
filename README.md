@@ -16,6 +16,10 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 
 Pick a miss. Open **Coach → Slow motion → 3D Replay**, or **3D Replay** on a wide screen. Check **Wire Cam** to see how close you came. If the throw was on line and spread took the dart out, you may have done very little wrong.
 
+**How forgiving is your throw?** In solo [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use timed Oche with Flick off and Match spread on. Open Scores at the start of a visit, pick Automatic and choose **Four marks**. Throw three each at T20, T19, D16 and red bull. Stop at the result. How many darts hit the mark when one or both timing bars missed green? Repeat on the same setup to earn a personal target. These 12 darts measure your throwing only. Competitive scores still need your call.
+
+**Try a change to your setup.** From Home open **Player locker → Throw → Compare setups → Try in Free Throw**. Select **Adjust** before drawing or use G or the right stick button. Try a grip position, tail angle or step for a dart or a visit. Throw once, then return to Setup before reloading. Choose **Set as usual** to keep a trial. Use **Previous** to swap back. Finish any held leg before saving a change.
+
 ## Practise with Kev
 
 On a real board, try [My board](https://lubbidev.github.io/chalk-and-glory-darts/?practice=film) → **Just practise** → **Doubles**. Pick a double or red bull. Play **Five to Ten** and enter your hits after each visit. You can undo the last visit, even at the end. Keeping a target or result on this device is optional.
@@ -55,15 +59,23 @@ In **Darts Academy**, try **Learn to throw** in the opening lessons. Already kno
 
 In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. The Quick test still checks these before the later lessons. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A slow correct answer earns full credit.
 
+**My calls** remembers the last three scheduled returns in each direction as they happen. A correct answer today can sit alongside an older miss. **Name again** is optional practice after a difficult call. Using it starts another full day of rest for that treble and One finish. It gives no extra marks.
+
 Once you know the 43 calls, try **Finishing → The Golden 44 → Leave a double**. With two darts left, work out what the first must score to leave the double Trev asks for. Then name the bed. Try a different double on the same total and see how your first dart changes.
 
 [Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front.
+
+Before a new Level 7, call all 44 two-dart finishes from memory. The map offers up to five unfinished scores at a time. Any legal pair ending on a double or the bull counts. If you miss or ask for help, try three other scores before coming back. Already open lessons stay open.
 
 ## Trev needs a sixth player
 
 Earn at least one star at all twelve Academy stations, including chalking 301 and 501. Trev will invite you to East End. If you skipped ahead on the quick test, select the **cleared** count and choose **Placed · Trial for stars** to go straight to a missed trial. Already finished or asked him to wait? Open **Club Nights**.
 
 Pick Trev, Bev, Kev, Mags or Nev as your partner. You share one score in 701. The rest of the team play seven games before you step up for 501 singles. Win two legs to take your point. Five points win the night.
+
+Playing **Full Career**? Try **Bev’s tin** after the first team night. See how a spare set changes the space around a dart. It’s a demonstration, and you keep your own kit.
+
+Play all three County singles in August and win at least two to enter the regional semi-pro league. See your five fixtures and the table from your County result or your diary. First to six legs wins two points. Leg difference and then legs won split ties. Exact final ties use a simulated shoot-out. The top two places are shown for next season. A place doesn’t yet start another season or change your Tour save.
 
 ## Choose your throw
 
@@ -105,13 +117,13 @@ In a first-to-six World Tour 501 singles match, keep Rival form on Masters or Wo
 
 New players start a **Seeded Tour** with a fresh card and no ranking points. Meet the other players in the lounge. Their opening points expire over two seasons. Your results decide where you stand.
 
-On **Match day**, check the format and previous meetings before the bull. Open **Draw** to see your route through the event. Look for **Ranking change** after the result. Win a title to see **Trophy & points**.
+On **Match day**, check your throw setting, format and previous meetings before the bull. Rival form changes the opponent. Your pace sets your timing. Pro 100 gives you access to Quick lift. Open **Draw** to see your route through the event. Look for **Ranking change** after the result. Win a title to see **Trophy & points**.
 
 Already started a second Tour? Choose **Switch Tour** to return to your other season. Each keeps its own calendar, opponents and paused leg on this device. Pub Challenge stays separate.
 
 On Tour with **Oche**, your chosen bed stays selected when the dart lands. Throw again on that line, tap another bed to switch or use **Step back**. Each dart needs its own throw. Use **Cue** if you want help with the route.
 
-**World Tour** has 51 dates. Who qualifies depends on results. League matches are first to six legs. The World Grand Prix needs a double or bull to start and finish. The World Championship final is first to seven sets, with three legs to win a set and an extension in the decider.
+An earlier **World Tour** has 51 dates. In Seeded Tour, check the calendar to see where you qualify. League matches are first to six legs. The World Grand Prix needs a double or bull to start and finish. The World Championship final is first to seven sets, with three legs to win a set and an extension in the decider.
 
 - New singles matches begin with a bull-off. Red beats green, green beats outside. Ties reverse the order for another round. If you win, take the throw or give it away.
 - Coming back to an older season? In **Match day → Use longer matches**, read what will change. **Switch lengths** keeps your results and any event already in progress.
@@ -179,7 +191,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 285. The players and events are fictional.
+These are the files served to players for beta 286. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
