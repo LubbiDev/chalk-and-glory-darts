@@ -12052,25 +12052,35 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  #tour-calendar[data-section=choose] .cg-first{margin-block:5px}
  #tour-calendar[data-section=choose] .cg-first+#wt-guide{max-width:72ch;margin-top:.32em}
 }
-/* Shared Tour match card. Keep both native controls in one row on phones. */
+/* Shared Tour match card. Keep native controls together. */
 #tour-calendar .md-level[data-pad-sequence]{
  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:3px 9px;
  line-height:1.2;align-items:end
 }
 #tour-calendar .md-level[data-pad-sequence] label{max-width:none;font-size:14px;letter-spacing:0}
 #tour-calendar .md-level label[for=wt-live-pace]{grid-area:1/2}
-#tour-calendar .md-level :is(#wt-difficulty,#wt-live-pace){
+#tour-calendar .md-level :is(#wt-difficulty,#wt-live-pace,#wt-live-lift){
  width:100%;min-width:0;padding:4px 6px;min-height:40px;height:44px;
  font-size:15px;letter-spacing:0;text-transform:none
 }
 #tour-calendar .md-level #wt-live-pace{color:#ffdf93}
-#tour-calendar .md-level #wt-live-pace:disabled{opacity:.83}
+#tour-calendar .md-level :is(#wt-live-pace,#wt-live-lift):disabled{opacity:.83}
+#tour-calendar .md-level[data-pad-sequence]:has(#wt-live-lift){
+ grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) clamp(90px,9vw,126px)
+}
+#tour-calendar .md-level label[for=wt-live-lift]{grid-area:1/3}
+#tour-calendar .md-level #wt-live-lift{color:#ffdf93;padding-inline:3px}
+@media(max-width:660px){
+ #tour-calendar .md-level[data-pad-sequence]:has(#wt-live-lift){column-gap:4px}
+ #tour-calendar .md-level:has(#wt-live-lift) :is(#wt-live-pace,#wt-difficulty){padding-inline:2px}
+ #tour-calendar .md-level:has(#wt-live-lift) label[for=wt-live-pace]{font-size:12px}
+}
 #tour-calendar .md-level #wt-adjust{grid-column:1/-1;font-size:14px;line-height:1.25}
 #tour-calendar .md-level .md-rank-note{font-size:inherit}
 @media(max-width:960px),(max-height:540px){
  #tour-calendar .md-level[data-pad-sequence]{gap:2px 6px}
  #tour-calendar .md-level[data-pad-sequence] label{font-size:13px}
- #tour-calendar .md-level :is(#wt-difficulty,#wt-live-pace){font-size:14px;min-height:36px;height:clamp(36px,10vh,44px)}
+ #tour-calendar .md-level :is(#wt-difficulty,#wt-live-pace,#wt-live-lift){font-size:14px;min-height:36px;height:clamp(36px,10vh,44px)}
  #tour-calendar .md-level #wt-adjust{font-size:12px}
  #tour-calendar .md-level .md-rank-note{display:none}
 }
@@ -15651,6 +15661,10 @@ body:is(.in-lobby,.in-orders)>dialog#trusted-setup[open]{visibility:visible!impo
 }
 @media(forced-colors:active){#trusted-setup [aria-pressed=true]{border-width:3px}}
 
+#recovery-dialog #locker-pro-lift{margin-top:12px;padding-top:8px;border-top:1px solid #d4ba876e}
+#recovery-dialog #locker-pro-lift .choice-note{font:600 13px/1.35 var(--club-text);color:#cfdbce;margin:4px 0}
+#recovery-dialog #locker-pro-lift button{padding-inline:2px;letter-spacing:0;font-size:16px;min-width:44px}
+
 /* Six rooms. Keep reading order, tab order and visual order the same. */
 #foyer{--edge:clamp(24px,5.2vw,168px);padding-bottom:0}
 #foyer .tour-tiles{
@@ -16859,6 +16873,12 @@ body #trev-theater.ae-active .theater-main{
   #drawer-body [data-settings-page] .setting-row{padding:7px 9px;gap:6px 10px}
   #drawer-body .settings-switch{box-shadow:none}
 }
+
+/* Keep all lift choices on the same line and above the longer input guide. */
+#drawer-body [data-settings-page] #options-pro-lift>.seg-group{flex:1 0 240px;max-width:100%;flex-wrap:nowrap}
+#drawer-body #options-pro-lift .seg-btn{padding-inline:3px;letter-spacing:0;flex:1 1 0}
+#drawer-body #options-pro-lift>#pro-lift-note{flex:1 0 100%;min-width:0;margin:0}
+#drawer-body #options-pro-lift b{color:#efffe9}
 
 /* An inspectable dart case, shared by the locker and the match menu. */
 #drawer-backdrop #cl-browse.new-match{
@@ -18851,11 +18871,28 @@ body:not(.oche-pulling) #delivery[data-pace]::after{
 #lab-detail .hp-four [data-made="0"]{box-shadow:inset 0 -3px 0 #a8a9a4;background:#253633}
 #lab-detail .hp-four [data-made="3"]{box-shadow:inset 0 -3px 0 #f0c87d}
 #lab-detail .hp-four [data-made="3"] b{color:#ffda91}
-#lab-detail .hp-face .hp-four-read p{margin:0}
+#lab-detail .hp-face .hp-four-read {
+  display:grid;gap:6px;padding:7px 0;border-bottom:1px solid var(--edge);
+  font-variant-numeric:tabular-nums
+}
+#lab-detail .hp-face .hp-four-read p{margin:0;line-height:1.32}
+#lab-detail .hp-face .hp-four-read p:first-child b{color:var(--key)}
+#lab-detail .hp-face .hp-four-read p:last-child{grid-column:1/-1;color:#a9c4bc}
+#lab-detail .hp-face .hp-four-read p:nth-child(2){border-left:3px solid #78dbbf;padding-left:8px}
+#lab-detail .hp-face .hp-four-read p:nth-child(2) b{color:#fde3a2}
 @media (min-width:540px) and (max-height:460px){
-  #lab-detail .hp-four-read{display:grid;grid-template-columns:1fr 1.2fr;gap:5px}
+  #lab-detail .hp-four-read{grid-template-columns:1fr 1fr;column-gap:6px}
   #lab-detail .hp-four span{padding:5px 1px 7px}
   #lab-detail .hp-four b{display:inline;font-size:15px;margin-left:3px}
+}
+@media (min-width:540px) and (max-height:350px){
+  #lab-detail .hp-face:has(.hp-four-read){padding-top:3px}
+  #lab-detail .hp-face:has(.hp-four-read) header{margin-block:0}
+  #lab-detail .hp-face:has(> [data-home=run-four].hp-go):has(.hp-four-read)>p{margin:1px 0}
+  #lab-detail .hp-face:has(> [data-home=run-four].hp-go):has(.hp-four-read)>.hp-count{padding-block:2px}
+  #lab-detail .hp-face .hp-four-read{padding-block:1px;row-gap:1px}
+  #lab-detail .hp-face .hp-four-read p{line-height:1.26}
+  #lab-detail .hp-face:has(.hp-four-read) .hp-four{margin:3px 0}
 }
 
 /* A practice library on the score phone. Keep the six common games
@@ -23253,6 +23290,14 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall #tr-round{font-size:13px;line-height:1.3}
 }
 
+/* Keep both return counts and the desk controls together on short phones. */
+@media(max-width:390px) and (max-height:620px),(min-width:510px) and (max-height:360px){
+  #treble-recall[data-state=desk] .tr-body .tr-panel{gap:4px;padding-block:7px}
+  #treble-recall[data-state=desk] .tr-panel p{line-height:1.25}
+  #treble-recall[data-state=desk] .tr-total{gap:3px}
+  #treble-recall[data-state=desk] .tr-panel button.tr-go{font-size:19px;padding-block:3px}
+}
+
 /* Pick your route shares the Academy slate, keypad and progress rail. */
 #treble-recall [data-tr=routes]{width:100%;color:var(--gold)}
 #treble-recall .of-rings{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:5px}
@@ -23292,4 +23337,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=252}
+:root{--game-layout:?v=253}
