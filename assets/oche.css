@@ -21276,6 +21276,30 @@ body[data-split=book]:not(.tut-active,.throw-lane,.in-lab) :is(#aim-gauge-panel,
   background-color:#88ffce;border-color:white
 }
 
+/* Only present when an optional Draw reading is on the pad. */
+body.oche-pulling #aim-gauge-panel #draw-card[data-depth] {
+  padding-inline:24px 4px;gap:6px;box-sizing:border-box;
+}
+#aim-gauge-panel #draw-card[data-depth] #draw-cue {
+  display:block;padding-right:6px;font:700 clamp(13px,5cqw,17px)/1 var(--club-face);
+}
+#aim-gauge-panel #draw-card[data-depth]::before {
+  content:"";position:absolute;left:6px;top:4px;bottom:4px;width:11px;border-radius:2px;
+  background:linear-gradient(#375055 33.333%,#69f2bd 33.333% 66.667%,#375055 66.667%);
+  box-shadow:0 0 0 1px #041d1c;
+}
+#aim-gauge-panel #draw-card[data-depth]::after {
+  content:"";position:absolute;left:3px;top:var(--draw-y);width:17px;height:3px;
+  transform:translateY(-50%);background:white;box-shadow:0 0 0 1px #051817;
+}
+
+#draw-test-results,.draw-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#draw-test-results section{padding:8px;border-radius:10px;background:#163d36;font-size:13px;line-height:1.38}
+#draw-test-results strong{display:block;color:#94efcb;font-size:17px}
+#lab-detail .draw-actions button{padding:8px 3px;min-height:44px}
+#throw-lab #draw-test-receipt{white-space:normal;overflow-wrap:anywhere}
+body.oche-pulling #throw-lab #draw-test-receipt{visibility:hidden}
+
 /* The same live feed appears in the analyst’s desk and the match.
    The match feed is passive. No pointer event ever reaches this layer. */
 #air-desk,#air-live{
@@ -23235,6 +23259,7 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
 #treble-recall .tr-notes{border-top:1px solid var(--edge);padding-top:12px;width:100%;font-size:15px;text-align:left}
 #treble-recall .tr-notes b{color:var(--gold);margin-right:4px}
 #treble-recall #tr-list b{display:block}
+#treble-recall #tr-list button{width:100%;text-align:left;padding:4px 8px;font-size:14px}
 #treble-recall #tr-list p+p{margin-top:8px}
 #treble-recall .tr-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
 #treble-recall .tr-total b{color:var(--mint);font:700 22px/1 var(--club-face)}
@@ -23361,4 +23386,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=254}
+:root{--game-layout:?v=255}

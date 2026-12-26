@@ -18,6 +18,8 @@ Pick a miss. Open **Coach → Slow motion → 3D Replay**, or **3D Replay** on a
 
 **How forgiving is your throw?** In solo [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use timed Oche with Flick off and Match spread on. Open Scores at the start of a visit, pick Automatic and choose **Four marks**. Throw three each at T20, T19, D16 and red bull. Stop at the result. Compare **Line green**, **Lift green** and **Both green** on the same scale. If you hit each green ten times but both together only eight times, work on putting the two movements together. **Hits outside green** shows how often you still hit your mark when either bar missed green. Repeat on the same setup to earn a personal target. These 12 darts measure your throwing only. Competitive scores still need your call.
 
+**Try two draws on a phone.** In the same solo Free Throw setup, open **Scores → Try two draws**. Aim three at T20 and three at D16. Repeat with Hold. Can you keep the white notch in green while timing your lift? Stop at **Your 12 darts** to compare. This trial uses Pro Straight for six darts and adds draw depth for six. It leaves your match controls and progress alone.
+
 **Try a change to your setup.** From Home open **Player locker → Throw → Compare setups → Try in Free Throw**. Select **Adjust** before drawing or use G or the right stick button. Try a grip position, tail angle or step for a dart or a visit. Throw once, then tap **‹ Compare** before reloading. Choose **Set as usual** to keep a trial. Use **Previous** to swap back. Finish any held leg before saving a change.
 
 ## Practise with Kev
@@ -57,7 +59,9 @@ Hit the pair in two darts and throw your third at that same double. A second hit
 
 In **Darts Academy**, try **Learn to throw** in the opening lessons. Already know the basics? Choose **Quick test · skip ahead**. Four untimed calls can take you to Level 4. Get all four right to keep testing up to Level 9. You can still play earlier lessons.
 
-In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. The Quick test still checks these before the later lessons. Early rounds mix 39, 48 and 57 with other calls. If you’ve just seen the answer, Trev tries other numbers first. See if you can recognise those same values in a checkout later. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A slow correct answer earns full credit. For an extra challenge, try **Leave a double**. On 77 you need 39 to leave double 19. Can you name that treble, then find a different one to leave double 10?
+In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. In a new round of 43 you call the points to leave the double, then name the treble. You can change the points before sending both answers. Rounds started on earlier betas keep their original questions. The Quick test still checks these before the later lessons. Early rounds mix 39, 48 and 57 with other calls. If you’ve just seen the answer, Trev tries other numbers first. See if you can recognise those same values in a checkout later. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A slow correct answer earns full credit. For an extra challenge, try **Leave a double**. On 77 you need 39 to leave double 19. Can you name that treble, then find a different one to leave double 10?
+
+When **Treble recall due** appears above a lesson, try it before looking at worked examples. You’ll return to the same lesson. Use **My calls → See examples** and choose a slower call to practise without changing your marks. Shown calls wait a day before the next memory check.
 
 **My calls** remembers the last three scheduled returns in each direction as they happen. A correct answer today can sit alongside an older miss. **Name again** is optional practice after a difficult call. Using it rests that treble for a day. You may still get a fresh finish if none of its winning pairs uses what you’ve just seen. It gives no extra marks. **My calls** shows how many trebles you named unaided on all three recent checks. When your return checks are done, **Tricky calls** offers extra work on missed or slower answers when available. You can also **End round** or **Keep practising**.
 
@@ -199,7 +203,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 288. The players and events are fictional.
+These are the files served to players for beta 289. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
