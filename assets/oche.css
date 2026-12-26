@@ -19004,6 +19004,11 @@ body:not(.oche-pulling) #delivery[data-pace]::after{
   #lab-detail .hp-face:has(>.wire-guide) header{margin:0}
 }
 
+#lab-detail .hp-face .gap-guide button{min-height:44px;margin:0;white-space:normal}
+#lab-detail .gap-guide p{margin:6px 0;line-height:1.3}
+#lab-detail .gap-guide .draw-actions{display:flex;flex-wrap:wrap;margin-block:6px}
+#lab-detail .gap-guide .draw-actions button{flex:1 0 104px}
+
 /* A practice library on the score phone. Keep the six common games
    within one menu of the board, and the longer rule sheets inside it. */
 #lab-detail .hp-face [hidden]{display:none!important}
@@ -23471,4 +23476,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=257}
+:root{--game-layout:?v=258}
