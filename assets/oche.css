@@ -11954,6 +11954,61 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  #tour-calendar .md-level .md-rank-note{display:none}
 }
 
+/* A pace trial is optional. Keep the two secondary actions together. */
+#tour-calendar[data-section=choose][data-scene=world] .cg-opening .cg-link{
+ display:inline-flex;vertical-align:middle;justify-content:center;
+ width:auto;max-width:100%;padding:6px .8em;margin:.4em .3em 0 0;
+ min-height:44px;font-size:max(14px,var(--small));color:var(--ice);
+ background:#071c2bea;border:1px solid #859fa9
+}
+#tour-calendar[data-section=choose] #wt-fit .cg-link{
+ color:#ffe4a1;background:#302410ed;border-color:#d9ae63
+}
+#tour-calendar[data-section=choose] .cg-opening #wt-guide{
+ font-size:max(12px,var(--small));line-height:1.3
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:460px){
+ #tour-calendar[data-section=choose] .cg-opening:has(#wt-pace){
+  max-width:clamp(430px,68vw,670px)
+ }
+ #tour-calendar[data-section=choose] .cg-opening .cg-first{
+  grid-template-columns:minmax(0,1.18fr) minmax(0,1fr) minmax(0,1fr)
+ }
+ #tour-calendar[data-section=choose] .cg-opening:has(#wt-guide) .cg-first .cg-level{
+  max-width:none
+ }
+ #tour-calendar[data-section=choose] .cg-opening .cg-first :is(#wt-pace,#wt-form,button){min-height:44px}
+ #tour-calendar[data-section=choose] .cg-opening .cg-first button{
+  grid-column:auto;font-size:16px;gap:.4em
+ }
+}
+#tour-calendar[data-section=choose] .cg-opening>small.cg-pitch{
+ font-size:max(12px,var(--small));margin-top:.4em
+}
+@media(min-height:500px){
+ #tour-calendar[data-section=choose] .cg-opening #wt-guide{
+  font-size:max(14px,var(--small));max-width:40em
+ }
+}
+@media(orientation:landscape) and (max-width:900px){
+ #tour-calendar[data-scene=world][data-section=choose]:before{
+  background:linear-gradient(90deg,#020d18f5,#03101ac4 58%,#030d160a 87%),
+   linear-gradient(#020d17a6,transparent 24%,transparent 70%,#020c15bd),var(--venue) 66% center/cover
+ }
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:345px){
+ #tour-calendar[data-section=choose] .cg-opening>.wt-tag{float:right;margin:.6em .8em 0 0;text-shadow:0 1px 4px #000}
+ #tour-calendar[data-section=choose] .cg-opening p.cg-pitch{font-size:13px;line-height:1.2;margin:.2em 0}
+ #tour-calendar[data-section=choose] .cg-opening #wt-guide{line-height:1.2}
+ #tour-calendar[data-section=choose] .cg-opening #wt-guide b{display:inline}
+ #tour-calendar[data-section=choose] .cg-opening .cg-first{margin-block:3px}
+}
+@media(max-width:360px){
+ #tour-calendar[data-section=choose][data-scene=world] .cg-opening .cg-link{
+  font-size:13px;padding-inline:.42em;margin-right:0
+ }
+}
+
 /* The players' lounge doubles as the form guide for the tournament draw. */
 #players-lounge{
   isolation:isolate;position:fixed;inset:0;margin:0;border:0;background:#051223;
@@ -22767,6 +22822,9 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
 }
 
 /* Academy · One dart, both ways */
+/* A mobile tap on the launcher should not leave a blue block on the next question. */
+:is([data-club=trebleRecall],[data-club=placedTrial],[data-placement=start]){-webkit-tap-highlight-color:transparent}
+:is([data-club=trebleRecall],[data-club=placedTrial],[data-placement=start]):active{filter:brightness(1.15)}
 #treble-recall{
   --gold:#ffdb91;--mint:#9bf4ca;--edge:#8bc5ae4d;
   --space:clamp(18px,3vw,32px);--key:clamp(48px,8dvh,66px);--gap:8px;
@@ -22778,7 +22836,7 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
 #treble-recall::backdrop{background:#02090bd9;backdrop-filter:blur(8px)}
 #treble-recall :is(h2,h3,p,button){margin:0}
 #treble-recall button{
-  appearance:none;cursor:pointer;touch-action:manipulation;
+  appearance:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   -webkit-user-select:none;user-select:none;min-height:44px;min-width:44px;
   padding:6px 12px;border:1px solid #80b19c66;border-radius:5px;
   color:inherit;font:750 16px/1.1 var(--club-text);background:linear-gradient(175deg,#245444,#153a30);
@@ -22845,6 +22903,8 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
 #treble-recall .tr-panel p{font-size:14px}
 #treble-recall .tr-actions{display:flex;gap:8px}
 #treble-recall .tr-actions button{flex:1}
+#treble-recall .tr-body section:first-child>.tr-actions{width:100%;max-width:390px}
+#treble-recall .tr-actions:has([data-tr=fresh]) button{padding-inline:4px}
 #treble-recall:is([data-state=answer],[data-state=error]) .tr-body{min-height:min(340px,62dvh)}
 @media(min-width:620px){
   body.left-handed #treble-recall .tr-body{grid-template-columns:1fr 1.14fr}
@@ -22886,6 +22946,31 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .tr-read label{font-size:16px}
 }
 
+/* Post-check practice compares each direction separately. */
+#treble-recall .tr-personal{width:100%;border-collapse:collapse;line-height:1.25}
+#treble-recall .tr-personal :is(th,td){padding:.36em .18em;text-align:center;border-bottom:1px solid var(--edge)}
+#treble-recall .tr-personal th:first-child{text-align:left}
+#treble-recall .tr-personal thead{color:var(--gold)}
+#treble-recall .tr-personal [data-stat=retained]{color:var(--mint)}
+#treble-recall[data-state=review] p{font-size:14px}
+@media(max-width:390px),(max-height:420px){
+  #treble-recall .tr-personal{font-size:14px}
+  #treble-recall[data-state=review] p{font-size:13px;line-height:1.25}
+}
+@media(max-width:390px) and (max-height:620px){
+  #treble-recall[data-state=review]{--space:8px}
+  #treble-recall[data-state=review] .tr-body section{gap:5px}
+  #treble-recall .tr-personal :is(th,td){padding-block:.23em}
+}
+
+/* The final worked answer can summarise skills without listing earlier prompts. */
+#treble-recall #tr-round{border-top:1px solid var(--edge);padding-top:6px;font-size:14px}
+#treble-recall #tr-round span{display:block}
+#treble-recall #tr-round b{color:var(--mint);margin-right:5px}
+@media(max-height:420px),(max-width:390px){
+  #treble-recall #tr-round{font-size:13px;line-height:1.3}
+}
+
 /* Pick your route shares the Academy slate, keypad and progress rail. */
 #treble-recall [data-tr=routes]{width:100%;color:var(--gold)}
 #treble-recall .of-rings{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:5px}
@@ -22925,4 +23010,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=248}
+:root{--game-layout:?v=249}
