@@ -15684,6 +15684,25 @@ body:is(.in-lobby,.in-orders)>dialog#trusted-setup[open]{visibility:visible!impo
 #recovery-dialog #locker-pro-lift .choice-note{font:600 13px/1.35 var(--club-text);color:#cfdbce;margin:4px 0}
 #recovery-dialog #locker-pro-lift button{padding-inline:2px;letter-spacing:0;font-size:16px;min-width:44px}
 
+/* Shared read-only throw selector guide in the locker and match settings. */
+.throw-guidebook{background:#071c18;border:1px solid #86cbb74d;border-radius:6px;margin:8px 0 12px;font:600 14px/1.37 var(--club-text,system-ui);color:#d2dfd6;text-align:left}
+.throw-guidebook summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:6px 12px;min-height:44px;color:#abefd4;cursor:pointer;font:700 17px/1.15 var(--club-face,system-ui);letter-spacing:.02em}
+.throw-guidebook summary::-webkit-details-marker{display:none}
+.throw-guidebook summary:after{content:"＋";font:700 17px/1 system-ui}
+.throw-guidebook[open] summary:after{content:"−"}
+.throw-guidebook summary:focus-visible{outline:2px solid #90ffdc;outline-offset:1px}
+.throw-guidebook dl,.throw-guidebook dt,.throw-guidebook dd{margin:0;padding:0}
+.throw-guidebook [data-throw-guide],.throw-guide-foot{border-top:1px solid #c5ddc429;padding:9px 12px}
+.throw-guidebook [aria-current]{box-shadow:inset 3px 0 #f5cf91;background:linear-gradient(95deg,#94673735,transparent)}
+.throw-guidebook dt{font:700 17px/1.2 var(--club-face,system-ui);color:#ffdf9f;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin-bottom:2px}
+.throw-guidebook dt em{color:#ffdf9f;font:800 11px/1.25 var(--club-text,system-ui);letter-spacing:.08em;text-transform:uppercase}
+.throw-guidebook b{color:#fff5df}
+.throw-guide-foot{font-size:13px;color:#bed5c9}
+@media(min-width:720px){
+  .throw-guidebook [data-throw-guide]{display:grid;grid-template-columns:minmax(106px,30%) auto;gap:10px}
+  .throw-guidebook dt{align-content:start}
+}
+
 /* Six rooms. Keep reading order, tab order and visual order the same. */
 #foyer{--edge:clamp(24px,5.2vw,168px);padding-bottom:0}
 #foyer .tour-tiles{
@@ -18940,6 +18959,49 @@ body:not(.oche-pulling) #delivery[data-pace]::after{
   #lab-detail .hp-face .hp-four-read{padding-block:1px;row-gap:1px}
   #lab-detail .hp-face .hp-four-read p{line-height:1.26}
   #lab-detail .hp-face:has(.hp-four-read) .hp-four{margin:3px 0}
+}
+
+/* Disposable Wire practice surface inside the existing touch target. */
+#aim-gauge-panel .wire-face { display:none }
+#aim-gauge-panel #aim-oche-pad[data-wire] > :not(.wire-face,#aim-oche-hint),
+#aim-gauge-panel #aim-oche-pad[data-wire] + .aim-oche-arc-col { visibility:hidden }
+#aim-gauge-panel #aim-oche-pad[data-wire]::after { display:none }
+#aim-gauge-panel #aim-oche-pad[data-wire] .wire-face {
+  display:block; position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  background:radial-gradient(ellipse at 50% -15%,#194a46,#061d20);
+}
+#aim-gauge-panel #aim-oche-pad[data-wire] .wire-face > * { position:absolute;display:block }
+#aim-gauge-panel #aim-oche-pad[data-wire] .wire-face i {
+  left:9%; right:9%; height:calc(2 * var(--draw-half)); top:calc(var(--aim-y) - var(--draw-half));
+  border-block:1px solid #8ee4b8; background:#1d6956;
+}
+#aim-gauge-panel #aim-oche-pad[data-wire] .wire-face b {
+  left:13%; right:13%; top:var(--draw-y); height:3px; transform:translateY(-50%);
+  background:#fffbea; box-shadow:0 0 0 1px #021915; border-radius:2px;
+}
+#aim-gauge-panel #aim-oche-pad[data-wire=line] .wire-face i {
+  top:30%; height:2px; background:#95b4ab; border:none;
+}
+#aim-gauge-panel #aim-oche-pad[data-wire=line] .wire-face b {
+  top:13%; height:36%; left:calc(50% - 3px); width:6px; background:#83fdc4;
+  border:0; border-radius:1px; box-shadow:none; transform:none;
+}
+#aim-gauge-panel #aim-oche-pad[data-wire=line] .wire-face em {
+  left:var(--line-x); top:30%; transform:translate(-50%,-50%); width:14px; height:14px;
+  border:3px solid #fff5d9; box-shadow:0 0 0 2px #051a1c; border-radius:50%; background:#0c282940;
+}
+#aim-gauge-panel #aim-oche-pad[data-wire=line] #aim-oche-hint {
+  z-index:2; display:block; position:absolute; bottom:8%; color:#fff9e8; text-align:center;
+  white-space:nowrap; font-size:clamp(12px,1.9vh,16px); line-height:1.1;
+}
+
+#lab-detail #wire-open,#lab-detail .wire-guide button{min-height:44px}
+#lab-detail .wire-guide p,#lab-detail #wire-brief{margin:6px 0;line-height:1.3}
+#lab-detail .wire-guide .draw-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-block:8px}
+#lab-detail .wire-guide button{white-space:normal;overflow-wrap:anywhere}
+@media (max-height:390px) and (orientation:landscape){
+  #lab-detail .hp-face:has(>.wire-guide) :is(.hp-glass,.hp-bar){display:none}
+  #lab-detail .hp-face:has(>.wire-guide) header{margin:0}
 }
 
 /* A practice library on the score phone. Keep the six common games
@@ -23409,4 +23471,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=256}
+:root{--game-layout:?v=257}
