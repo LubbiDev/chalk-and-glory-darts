@@ -1,6 +1,6 @@
 # Chalk & Glory Darts
 
-[**Play Beta 298 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 299 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
 Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
@@ -77,6 +77,8 @@ Once you know the 43 calls, try **Finishing → The Golden 44 → Leave a double
 
 [Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front. After the last pair, choose **Continue to Level 7** or try **Four calls**. On 153, T19 scores 57. Take off 100, then add back 43. You’re on 96. Which two darts finish it?
 
+When **Four calls** or **Read the board** shows a full three-dart finish, **First Pint** gives that score a day’s rest. You can still practise it. Your next chance to earn recall credit comes after the rest.
+
 In **Spot the leave**, try five different finishes. First work out what the opening treble leaves. Then enter any legal finish. For example, T19 scores 57. From 143, take off 100 and add back 43. That leaves 86. Can you get there from 140 with a different treble? Pick the 86 tile to work on it twice. A hint makes that visit practice.
 
 Before a new Level 7, call all 44 two-dart finishes from memory. The map offers up to five unfinished scores at a time. Any legal pair ending on a double or the bull counts. If you miss or ask for help, try three other scores before coming back. Already open lessons stay open.
@@ -100,6 +102,8 @@ Play all three County singles in August and win at least two to enter the region
 Open **Player locker → Throw**. Choose **Oche** for a controller or fine touch aiming. In **2-Beat**, stop Line and Height on green. **3-Beat** adds a free first step called Focus. It costs no Flow.
 
 With **Flick**, pull down to TURN. Flick straight up and lift where you started. In a match or pace test, the guide stays still until you lift. Read your line and height afterwards. For live help, try **Free Throw**.
+
+**Switching to a keyboard with Flick selected?** If the line is hidden, tap Space to reveal it. Release the key, then hold Space on green. Touch and mouse still use Flick.
 
 In a regular match, **Instant** throws as soon as you pick a bed. Even the winning double can miss. Relaxed groups tighter, Pro spreads wider and Adaptive uses League spread. Choose Oche, 2-Beat or 3-Beat to spend Flow on Focus.
 
@@ -225,7 +229,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 298. The players and events are fictional.
+These are the files served to players for beta 299. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
