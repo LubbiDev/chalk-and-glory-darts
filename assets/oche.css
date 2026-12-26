@@ -22600,4 +22600,123 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   }
 }
 
-:root{--game-layout:?v=245}
+/* Fold the fixture comparison into the existing ticket. The start button
+   stays the first match action and the score sheet is read only. */
+.mu {
+  --mint:#7ee5d5; --amber:#ffda83; --mist:#b9cccb; --space:clamp(8px,1vw,16px);
+  display:block; border:1px solid #f2e6bc3d; border-radius:5px; box-sizing:border-box;
+  background:#091d25f5; margin:.7em 0; width:100%; min-width:0; color:#fdf7e6;
+  font:650 clamp(13px,min(1.1vw,2.12vh),17px)/1.27 var(--club-face,Arial,sans-serif);
+  letter-spacing:normal; text-transform:none; font-variant-numeric:tabular-nums; text-align:start;
+  container-type:inline-size; isolation:isolate; box-shadow:0 6px 18px #0002;
+}
+.mu *{box-sizing:border-box}
+.mu>summary {
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:6px;
+  align-items:center; list-style:none; padding:8px var(--space); position:relative;
+  background:linear-gradient(105deg,#22606580,transparent 47%,transparent 54%,#48341b73);
+  cursor:pointer; min-height:48px; margin:0; user-select:none; touch-action:manipulation;
+  box-shadow:inset 3px 0 var(--mint),inset -3px 0 var(--amber);
+}
+.mu>summary::-webkit-details-marker{display:none}
+.mu>summary:focus-visible{outline:3px solid #fff2b2;outline-offset:-3px}
+.mu[open]>summary,.mu>summary:hover{background-color:#10313b}
+.mu .mu-side{display:grid; gap:4px; min-width:0; color:var(--mint)}
+.mu .mu-away{color:var(--amber);text-align:right;justify-items:end}
+.mu .mu-name,.mu .mu-foot,.mu .mu-open{display:flex;align-items:center;gap:.6em;max-width:100%;min-width:0}
+.mu .mu-name>span:first-child,.mu .mu-kit{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%}
+.mu .mu-name{font-weight:860}
+.mu .mu-hand{font-weight:600;color:#c2d5d8;font-size:.9em;white-space:nowrap}
+.mu .mu-foot{font-weight:700;color:#ffffff;gap:6px}
+.mu .mu-open{flex-direction:column;gap:4px;font-size:.84em;text-transform:uppercase;letter-spacing:.065em;color:#f2dbac;font-weight:800;white-space:nowrap}
+.mu .mu-toggle{display:block;width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
+.mu[open] .mu-toggle{transform:translateY(4px) rotate(225deg)}
+.mu .mu-run{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
+.mu .mu-run>span{display:inline-grid;place-items:center;min-width:1.44em;height:1.44em;font:900 1em/1 var(--club-face,Arial,sans-serif);border-radius:2px}
+.mu .mu-W{color:#092627;background:#8ce4c3}
+.mu .mu-L{color:#ffdfcf;background:#5d3735}
+.mu .mu-foot:has(.mu-kit)::before{content:"";width:13px;height:11px;flex:none;background:var(--flight);border:1px solid #ffffff7d;clip-path:polygon(0 0,60% 0,100% 50%,60% 100%,0 100%,15% 50%)}
+.mu .mu-away .mu-foot:has(.mu-kit)::before{order:1;transform:scaleX(-1)}
+.mu .mu-sheet{padding:0 var(--space) .7em;max-height:min(46vh,450px,var(--room,450px));overflow:auto;scrollbar-color:#e6d9b970 transparent;scrollbar-width:thin}
+.mu .mu-row{display:grid;grid-template-columns:minmax(0,1fr) 31% minmax(0,1fr);gap:.4em;align-items:center;padding:.38em 0;border-top:1px solid #fbf9f417}
+.mu .mu-row>span{min-width:0;overflow-wrap:anywhere}
+.mu .mu-row>span:first-child{color:#dcfffa}
+.mu .mu-row>span:nth-child(2){color:#bfd1d3;font-weight:600;font-size:.92em;text-align:center}
+.mu .mu-row>span:last-child{color:#fff1d9;text-align:right}
+.mu .mu-section{text-transform:uppercase;letter-spacing:.09em;font-size:.85em;font-weight:820;color:#f4cd84;padding:1em 0 .5em}
+.mu .mu-note{font-size:.94em;font-weight:540;color:#bcced2;padding:.34em 0;line-height:1.36}
+.mu .mu-own{padding:0 0 .2em;font-weight:730}
+@container (max-width:420px){
+  .mu .mu-hand{display:none}
+  .mu .mu-row{grid-template-columns:minmax(0,1fr) 30% minmax(0,1fr)}
+  .mu .mu-run{gap:2px}
+  .mu .mu-run>span{font-size:12px;min-width:1.28em}
+  .mu .mu-open{font-size:10px;letter-spacing:.025em}
+}
+@container (max-width:315px){
+  .mu .mu-foot:has(.mu-kit)::before{display:none}
+  .mu .mu-run>span{font-size:11px}
+}
+@media(max-height:540px),(max-width:500px){
+ .mu{font-size:13px; margin:.44em 0}
+ .mu>summary{min-height:44px;padding-block:5px}
+ .mu .mu-side{gap:2px}
+}
+
+.mu .mu-story{font-weight:750;line-height:1.4;padding:.25em 0 .65em;color:#fff6db}
+.mu .mu-sheet:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+#east-end .sx-sheet .mu,#east-end .sx-rules .mu{grid-column:1/-1}
+#east-end .mu{flex-shrink:0}
+#club-screen[data-page=walk] .walk-poster:has(.mu){min-width:0}
+@media (orientation:landscape){
+  #club-screen[data-page=walk] .walk-poster:has(.mu){align-self:safe center}
+}
+@container (max-width:370px){
+  .mu .mu-recent{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .mu .mu-recent>span:nth-child(2){grid-column:1/-1;grid-row:1}
+}
+@container (max-width:235px){
+  .mu .mu-run{gap:1px}
+  .mu .mu-run>span{font-size:10px}
+}
+
+.mu .mu-note bdi{overflow-wrap:anywhere}
+.mu .mu-kit,.mu .mu-name>span:first-child{line-height:1.3}
+.mu .mu-run{flex-wrap:wrap;max-width:100%}
+.mu .mu-away .mu-run,.mu .mu-row>span:last-child .mu-run{justify-content:flex-end}
+@container (max-width:370px){
+  .mu>summary:has(.mu-run){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mu>summary:has(.mu-run) .mu-open{grid-column:1/-1;grid-row:1;flex-direction:row;justify-content:center;gap:1em}
+}
+
+/* Keep the arrow outside the rows, including at the bottom of the record. */
+.mu[open]:is([data-scroll=down],[data-scroll=up]) .mu-toggle{
+  width:auto;height:auto;transform:none;border:0;line-height:1;letter-spacing:normal;text-transform:none;
+}
+.mu[open][data-scroll=down] .mu-toggle::after{content:"Scroll ↓"}
+.mu[open][data-scroll=up] .mu-toggle::after{content:"Scroll ↑"}
+#lab-detail .hp-config label:has([data-pref=form]){min-width:104px}
+#lab-detail .hp-config select[data-pref]{padding-inline:6px}
+#club-screen .tour-brief:has(.mu[open] .mu-none) .tb-history[data-unplayed],
+#east-end .sx-sheet .mu .mu-first{display:none}
+#club-screen .walk-poster:has(.mu) [data-club=throw],
+#lab-detail .hp-face:has(.mu) [data-home=begin],
+#east-end .sx-rules:has(.mu) .sx-go{scroll-margin-block:8px}
+
+/* The ordinary programme stays unchanged. Keep the target and format
+   together on short boards, with natural wrapping at larger text sizes. */
+@media(orientation:landscape) and (max-height:465px){
+  .tour-brief:has(.mu[open]) :is(.tb-scoring,.tb-draw){
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:.15em .9em;
+  }
+}
+@media(orientation:landscape) and (max-height:370px){
+  .tour-brief:has(.mu[open]){display:flex;flex-direction:column}
+  .tour-brief:has(.mu[open]) .tb-bill{order:-2}
+  .tour-brief:has(.mu[open]) :is(.tb-draw,.tb-history){order:-1}
+}
+@media(max-width:355px){
+  #lab-detail .hp-config:has([data-pref=form]){display:grid;grid-template-columns:minmax(0,1fr)}
+}
+
+:root{--game-layout:?v=246}
