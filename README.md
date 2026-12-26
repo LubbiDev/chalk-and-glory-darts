@@ -1,6 +1,6 @@
 # Chalk & Glory Darts
 
-[**Play Beta 297 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 298 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
 Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
@@ -10,7 +10,7 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 
 [See the controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls). On a phone, turn sideways to put the controls beside the board. Turn upright to put them below. In Oche mode, Timed lift and Flick are for touch or mouse. Either setting lets you use a controller. Aim with the left stick and change rings with the D-pad. Pull the right stick down, then push straight up. Prefer timing? Hold A / × on green, then release on green.
 
-**Which throw feels right?** Pick **Oche** in Player locker → Throw. With touch or mouse, open **Home → Tutorials → How to throw** and throw one dart. Choose **Try Flick** or **Try timed**. Timed asks you to lift on green. Flick asks you to trace the return with your hand. Pick the one you can repeat. Your saved throw only changes if you set it in the locker.
+**Which throw feels right?** Pick **Oche** in Player locker → Throw. With touch or mouse, open **Home → Tutorials → How to throw** and throw one dart. Choose **Try Flick** or **Try timed**. Timed asks you to lift on green. Flick asks you to trace the return with your hand. Pick the one you can repeat. Trying both in this lesson leaves your usual throw alone. In a regular Oche game, switch **Timed ⇄ Flick** before you draw to save a different release. Float, Classic and Drive change the flight.
 
 ## Try one visit
 
@@ -127,6 +127,12 @@ Both sections full? You have two separate uses. A mistake can cost you the secon
 
 If you switch controls, one timed dart in a visit makes that visit’s score calls count towards match Flow. A visit of all Instant throws stays on personal Flow.
 
+**Can you answer Dave?** Try **Match Night → 501 → Big Dave → Single leg** with **League** and **I’ll score**. Use a timed throw, start first and turn on **Answer the rival** at the walk-on. It starts off each time.
+
+Pick a fresh target for every dart. If you call a visit of 26 or more correctly but get the subtraction wrong, fix it next try with over 170 left. Watch Dave. On your next visit, hit all three targets, score at least 100 and match or beat his visit. If you come into finishing range, leave a possible finish. Get both calls right first time.
+
+One strong reply can restore a missed first Focus dart. It never pays more than a clean count. There’s no extra penalty for falling short. Play straight through without Repeat, relocking, hints, Breath or Focus. A bust or reload ends the chance. This friendly leaves your ranking alone.
+
 In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Try the last dart three ways. Release unaided, take a **Free breath** or spend one section on **Focus**. Watch how the green timing band changes. Press **S** for a breath, or use **X** (□) on a controller. Click the left stick for Focus. The rehearsal leaves your match untouched.
 
 ## Check your average
@@ -169,10 +175,10 @@ Pair a standard controller with your device. Open [Throw controls](https://lubbi
 | --- | --- |
 | Left stick | Aim at a number |
 | D-pad | Left and right change the number. Up moves out a ring, down moves in. |
-| Right stick | Aim first. Pull down to PUSH and push straight up. Faster goes higher. Return gently to centre to cancel. |
-| A / × | With a bed selected, press on green to set the line. Hold and trim with ← →. Release on green for height. |
+| Right stick | Aim first. Pull down until PUSH. Keep your thumb on the stick and push up through centre in one stroke. The dart leaves just past halfway to the top. Faster goes higher. |
+| A / × | With no target, pick a bed. Once aimed, press on green, hold and trim with ← →. Release on green for height. Free Throw can start already aimed. |
 | B / ○ | Cancel your draw and keep the dart |
-| LB / RB | Move along the oche |
+| LB / RB | After aiming and before the draw, step sideways to see past a flight. A step resets rhythm. |
 | LT / RT | Change the flight while aiming, before drawing |
 | X / □ | Breathe once per visit on a pressure dart. Choose Breath or Focus on that dart. |
 | Click the left stick (L3) | With a full section, choose or undo Focus before you draw or start beat one |
@@ -219,7 +225,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 297. The players and events are fictional.
+These are the files served to players for beta 298. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
