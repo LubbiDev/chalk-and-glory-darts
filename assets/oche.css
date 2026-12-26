@@ -11895,19 +11895,35 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  #tour-calendar[data-scene=world] :is(#wt-form[aria-describedby="wt-guide"],#wt-difficulty){height:clamp(36px,10vh,44px)}
 }
 
-/* Year-one entry keeps the rival and Start controls in their own row. */
-#tour-calendar .cg-first{display:flex;align-items:center;flex-wrap:wrap;gap:0 .9em}
-#tour-calendar .cg-first label{font:700 var(--small) var(--club-text);color:var(--ice);white-space:nowrap}
-#tour-calendar #wt-pace{font:700 max(14px,var(--small)) var(--club-text);height:clamp(38px,10vh,48px);min-height:0;color:white;letter-spacing:normal;padding:.15em .45em;text-transform:none}
-
-/* Large text should extend the Tour page below its navigation, never over it. */
+/* Keep the human timing control next to opponent strength. On a short
+   phone, the whole decision still fits above the optional calendar. */
 #tour-calendar[data-scene=world][data-section=choose]:has(#wt-pace){grid-template-rows:auto minmax(min-content,1fr)}
-@media(orientation:portrait) and (max-width:369px){
- #tour-calendar[data-section=choose] .cg-opening:has(#wt-pace) .cg-level{flex:1 0 100%;flex-direction:row;align-items:center;gap:.6em}
- #tour-calendar[data-section=choose] .cg-level #wt-form{flex:1}
- #tour-calendar[data-section=choose] .cg-opening:has(#wt-pace) .cg-start{margin-top:4px;gap:4px}
+#tour-calendar[data-section=choose] .cg-first{
+ display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr) auto;
+ align-items:end;gap:clamp(6px,1vw,13px);max-width:37em
 }
-
+#tour-calendar[data-section=choose] .cg-first .cg-level{
+ display:grid;grid-template-rows:auto 1fr;gap:4px;min-width:0;
+ font:700 max(12px,var(--small)) var(--club-text);color:var(--ice)
+}
+#tour-calendar[data-section=choose] .cg-first :is(#wt-pace,#wt-form,button){
+ width:100%;min-width:0;min-height:clamp(40px,10vh,48px);height:auto;
+ padding-inline:.5em;letter-spacing:normal
+}
+#tour-calendar[data-section=choose] .cg-first :is(#wt-form,#wt-pace){
+ font:700 max(14px,var(--small)) var(--club-text);padding-block:.2em;
+ color:white;text-transform:none
+}
+#tour-calendar .cg-first+#wt-guide{line-height:1.35;text-wrap:pretty;margin-top:.48em}
+#tour-calendar .cg-first+#wt-guide b{display:block;color:var(--gold);max-width:none;text-wrap:balance;margin-bottom:.2em}
+@media(max-width:749px),(orientation:portrait) and (max-width:860px){
+ #tour-calendar[data-section=choose] .cg-first{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+ #tour-calendar[data-section=choose] .cg-first button{grid-column:1/-1}
+}
+@media(max-height:450px) and (orientation:landscape){
+ #tour-calendar[data-section=choose] .cg-first{margin-block:5px}
+ #tour-calendar[data-section=choose] .cg-first+#wt-guide{max-width:72ch;margin-top:.32em}
+}
 /* Shared Tour match card. Keep both native controls in one row on phones. */
 #tour-calendar .md-level[data-pad-sequence]{
  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:3px 9px;
@@ -20838,6 +20854,30 @@ body[data-split=book]:not(.tut-active,.throw-lane,.in-lab) :is(#aim-gauge-panel,
   }
 }
 
+/* Gold shows the approach, never an extra green frame. The cut-out
+   follows the real gate, including Focus and a restricted line. */
+#aim-oche-pad .timing-approach{display:none;pointer-events:none;position:absolute}
+#aim-oche-pad.tight-timing:not(.closed,.overheld) .timing-approach{
+  display:block;left:50%;top:0;transform:translateX(-50%);
+  height:var(--grip-h,64%);width:var(--approach-w);
+  background:linear-gradient(90deg,#ffd17b52 0,transparent 35%,transparent 65%,#ffd17b52 100%);
+  border-inline:1px solid #ffd78b9c
+}
+#aim-oche-pad.tight-timing.paused:not(.closed,.overheld) .timing-approach{
+  left:0;top:45%;transform:translateY(-50%);
+  width:100%;height:var(--approach-h);
+  background:linear-gradient(#fabc5452 0,transparent 35%,transparent 65%,#fabc5452 100%);
+  border:0;border-block:1px solid #ffd78b80
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.tight-timing:not(.closed,.overheld,.paused) .grip-gate,
+#aim-gauge-panel.oche-mode #aim-oche-pad.tight-timing.paused:not(.closed,.overheld) .release-gate{
+  background-color:#177355;border-color:#94ffd7
+}
+#aim-gauge-panel.oche-mode #aim-oche-pad.tight-timing.on-line .grip-gate,
+#aim-gauge-panel.oche-mode #aim-oche-pad.tight-timing.paused.on-time .release-gate{
+  background-color:#88ffce;border-color:white
+}
+
 /* The same live feed appears in the analyst’s desk and the match.
    The match feed is passive. No pointer event ever reaches this layer. */
 #air-desk,#air-live{
@@ -22719,4 +22759,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #lab-detail .hp-config:has([data-pref=form]){display:grid;grid-template-columns:minmax(0,1fr)}
 }
 
-:root{--game-layout:?v=246}
+:root{--game-layout:?v=247}
