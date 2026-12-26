@@ -16,7 +16,7 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 
 Pick a miss. Open **Coach → Slow motion → 3D Replay**, or **3D Replay** on a wide screen. Check **Wire Cam** to see how close you came. If the throw was on line and spread took the dart out, you may have done very little wrong.
 
-**How forgiving is your throw?** In solo [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use timed Oche with Flick off and Match spread on. Open Scores at the start of a visit, pick Automatic and choose **Four marks**. Throw three each at T20, T19, D16 and red bull. Stop at the result. Compare **Line green** and **Lift green**. The lower count tells you which to practise. **Hits outside green** shows how often you still hit your mark when either bar missed green. Repeat on the same setup to earn a personal target. These 12 darts measure your throwing only. Competitive scores still need your call.
+**How forgiving is your throw?** In solo [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use timed Oche with Flick off and Match spread on. Open Scores at the start of a visit, pick Automatic and choose **Four marks**. Throw three each at T20, T19, D16 and red bull. Stop at the result. Compare **Line green**, **Lift green** and **Both green** on the same scale. If you hit each green ten times but both together only eight times, work on putting the two movements together. **Hits outside green** shows how often you still hit your mark when either bar missed green. Repeat on the same setup to earn a personal target. These 12 darts measure your throwing only. Competitive scores still need your call.
 
 **Try a change to your setup.** From Home open **Player locker → Throw → Compare setups → Try in Free Throw**. Select **Adjust** before drawing or use G or the right stick button. Try a grip position, tail angle or step for a dart or a visit. Throw once, then tap **‹ Compare** before reloading. Choose **Set as usual** to keep a trial. Use **Previous** to swap back. Finish any held leg before saving a change.
 
@@ -57,9 +57,9 @@ Hit the pair in two darts and throw your third at that same double. A second hit
 
 In **Darts Academy**, try **Learn to throw** in the opening lessons. Already know the basics? Choose **Quick test · skip ahead**. Four untimed calls can take you to Level 4. Get all four right to keep testing up to Level 9. You can still play earlier lessons.
 
-In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. The Quick test still checks these before the later lessons. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A slow correct answer earns full credit. For an extra challenge, try **Leave a double**. On 77 you need 39 to leave double 19. Can you name that treble, then find a different one to leave double 10?
+In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. The Quick test still checks these before the later lessons. Early rounds mix 39, 48 and 57 with other calls. If you’ve just seen the answer, Trev tries other numbers first. See if you can recognise those same values in a checkout later. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A slow correct answer earns full credit. For an extra challenge, try **Leave a double**. On 77 you need 39 to leave double 19. Can you name that treble, then find a different one to leave double 10?
 
-**My calls** remembers the last three scheduled returns in each direction as they happen. A correct answer today can sit alongside an older miss. **Name again** is optional practice after a difficult call. Using it starts another full day of rest for that treble and One finish. It gives no extra marks. **My calls** shows how many trebles you named unaided on all three recent checks. Choose **End round** when nothing else is due or **Keep practising** to carry on.
+**My calls** remembers the last three scheduled returns in each direction as they happen. A correct answer today can sit alongside an older miss. **Name again** is optional practice after a difficult call. Using it rests that treble for a day. You may still get a fresh finish if none of its winning pairs uses what you’ve just seen. It gives no extra marks. **My calls** shows how many trebles you named unaided on all three recent checks. When your return checks are done, **Tricky calls** offers extra work on missed or slower answers when available. You can also **End round** or **Keep practising**.
 
 When **One finish** comes up before a return round, pick any winning pair. Both beds go in before Trev responds. A first-try win counts, even on a finish with only one legal route. The report counts a treble choice only when you had another opening bed available.
 
@@ -93,7 +93,7 @@ Hitting doubles too easily? In **Player locker → Throw → Your timing**, try 
 
 For a tighter timed Oche throw on **Pro**, turn Flick off and choose **Options → Throw → Pro lift → Quick lift**. Pick your line as usual. The height marker travels faster on trebles, doubles and red bull. Standard keeps the original timing. You can switch back between visits.
 
-**Straight** gives you control over the line on touch. Use the same settings as Quick lift, then pick **Straight**. Press as the line crosses the middle. Pull down to PAUSE to halve the sway. If the line is still off, slide sideways to correct it and lift on either green pass. Cancelling a pull keeps the same line for that dart. Compare 12 darts on **Four marks** with the same phone, grip and orientation on Quick and Straight.
+**Straight** adds sideways control on touch to the timing of Quick lift. Use the same settings as Quick lift, then pick **Straight**. Press as the line crosses the middle. Pull down to PAUSE to halve the sway. If the line is still off, slide sideways to correct it and lift on either green pass. Cancelling a pull keeps the same line for that dart. Compare 12 darts on **Four marks** with the same phone, grip and orientation on Quick and Straight.
 
 These lifts apply to timed, straight-in 301 and 501 singles and ordinary Free Throw, including Four marks. The bull-off keeps its usual throw. With Straight selected, other timed inputs use Quick. Stick throws keep their own controls.
 
@@ -114,6 +114,8 @@ In a timed singles leg, open **Menu → How Flow works**. With 60 left and two d
 ## Check your average
 
 The three-dart average is points scored × 3 ÷ darts counted. A bust scores zero and counts as three darts, even if it came on dart one. A winning visit counts only the darts you needed. For example, scoring 60, busting on the first dart and taking out 40 in one gives 100 × 3 ÷ 7 = 42.86. Your throw history still shows the five darts you actually threw. Earlier saved totals keep their original figures.
+
+At full time in a Seeded Tour 501 singles match, **Scorecard → Match** gives the number of legs behind the average. Look just below it for the running beta, the rival setting and your pace in the last leg. The last leg can have a very different average.
 
 After a straight-in 501 World Tour singles leg, open **Analysis → Scorecard → Last leg**. Tap **Touch timing** to compare how often both markers were green with how often you hit the bed. It needs six unaided touch throws at trebles, doubles or red bull on one timed Oche setting. Check before leaving the result. An interrupted leg may have no reading.
 
@@ -197,7 +199,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 287. The players and events are fictional.
+These are the files served to players for beta 288. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

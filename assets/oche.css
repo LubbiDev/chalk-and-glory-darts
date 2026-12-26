@@ -5787,6 +5787,10 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 
 /* The end-of-leg desk. A common dial for different chosen marks. */
 .fb-report [hidden]{display:none!important}
+.fb-report .mc-board .fb-last-setup{
+  margin:0 0 6px;text-align:center;text-wrap:balance;white-space:pre-line;
+  font:700 13px/1.25 var(--club-text);color:#cce0d8;
+}
 .fb-report button{touch-action:manipulation;cursor:pointer}
 .fb-report button:focus-visible{outline:2px solid #fff4d8;outline-offset:-3px}
 .fb-report :is(.fb-tabs,.fb-filter){display:flex;align-items:stretch;background:#041b1e;border-bottom:1px solid var(--line)}
@@ -18872,16 +18876,36 @@ body:not(.oche-pulling) #delivery[data-pace]::after{
 #lab-detail .hp-four [data-made="3"]{box-shadow:inset 0 -3px 0 #f0c87d}
 #lab-detail .hp-four [data-made="3"] b{color:#ffda91}
 #lab-detail .hp-face .hp-four-read {
-  display:grid;gap:6px;padding:7px 0;border-bottom:1px solid var(--edge);
-  font-variant-numeric:tabular-nums
+  display:grid;gap:7px 14px;padding:8px 0;border-bottom:1px solid var(--edge);
+  grid-template-areas:"cue" "timing" "context" "controls";font-variant-numeric:tabular-nums
 }
 #lab-detail .hp-face .hp-four-read p{margin:0;line-height:1.32}
-#lab-detail .hp-face .hp-four-read p:first-child b{color:var(--key)}
-#lab-detail .hp-face .hp-four-read p:last-child{grid-column:1/-1;color:#a9c4bc}
-#lab-detail .hp-face .hp-four-read p:nth-child(2){border-left:3px solid #78dbbf;padding-left:8px}
-#lab-detail .hp-face .hp-four-read p:nth-child(2) b{color:#fde3a2}
+#lab-detail .hp-four-read .hp-adjust{
+  grid-area:cue;border-left:3px solid #f3be64;padding:4px 0 4px 8px;
+  background:linear-gradient(90deg,#f3be6417,transparent)
+}
+#lab-detail .hp-four-read .hp-adjust b{color:#ffde9d}
+#lab-detail .hp-four-read .hp-timing{grid-area:timing;display:grid;row-gap:2px}
+#lab-detail .hp-four-read .hp-context{grid-area:context}
+#lab-detail .hp-face .hp-four-read .hp-controls{grid-area:controls;color:#a9c4bc;font-size:13px}
+#lab-detail .hp-split {
+  display:grid;grid-template-columns:6em 1fr 3em;align-items:center;column-gap:7px;
+  --ink:var(--key)
+}
+#lab-detail .hp-split[data-focus]{--ink:#ffda91;color:var(--ink);font-weight:800}
+#lab-detail .hp-split i{
+  height:7px;background:linear-gradient(to right,var(--ink) calc(100% * var(--made) / 12),#35534e 0);
+  mask:linear-gradient(to right,#000 calc(100% - 1.5px),transparent 0) left / calc(100% / 12) 100% repeat-x;
+}
+#lab-detail .hp-face .hp-split b{text-align:right;color:var(--ink)}
 @media (min-width:540px) and (max-height:460px){
-  #lab-detail .hp-four-read{grid-template-columns:1fr 1fr;column-gap:6px}
+  #lab-detail .hp-face .hp-four-read{
+    grid-template-columns:1fr 1fr;grid-template-areas:"timing cue" "timing context" "controls context";
+    column-gap:12px;row-gap:0;align-items:start
+  }
+  #lab-detail .hp-four-read .hp-adjust{padding-block:0}
+  #lab-detail .hp-four-read .hp-timing{row-gap:0}
+  #lab-detail .hp-four-read .hp-context{padding-left:11px}
   #lab-detail .hp-four span{padding:5px 1px 7px}
   #lab-detail .hp-four b{display:inline;font-size:15px;margin-left:3px}
 }
@@ -23337,4 +23361,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=253}
+:root{--game-layout:?v=254}
