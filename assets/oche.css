@@ -12177,6 +12177,21 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  }
 }
 
+/* Short portrait Match day. Keep the card status beside Home and Diary
+   to leave space for the live Pro lift confirmation and the start button. */
+@media(orientation:portrait) and (max-height:622px){
+ #tour-calendar[data-scene=world]:has(.md-fixture #wt-live-lift){row-gap:2px}
+ #tour-calendar[data-scene=world]:has(.md-fixture #wt-live-lift)>header{padding-bottom:2px}
+ #tour-calendar[data-scene=world]:has(.md-fixture #wt-live-lift)>header>button{padding-inline:.42em}
+ #tour-calendar[data-scene=world]:has(.md-fixture #wt-live-lift)>header .wt-position{
+  gap:4px;flex:1 1 0;min-width:0;justify-content:flex-end
+ }
+ #tour-calendar[data-scene=world]:has(.md-fixture #wt-live-lift)>header .wt-position b{font-size:18px}
+ #tour-calendar[data-scene=world] .md-fixture:has(#wt-live-lift)>section .cg-title{margin-block:2px}
+ #tour-calendar[data-scene=world] .md-fixture:has(#wt-live-lift) .md-progress{margin-block:2px}
+ #tour-calendar[data-scene=world] .md-fixture:has(#wt-live-lift) .cg-start{margin-top:4px}
+}
+
 /* The players' lounge doubles as the form guide for the tournament draw. */
 #players-lounge{
   isolation:isolate;position:fixed;inset:0;margin:0;border:0;background:#051223;
@@ -16883,6 +16898,14 @@ body #trev-theater.ae-active .theater-main{
 #drawer-body #options-pro-lift .seg-btn{padding-inline:3px;letter-spacing:0;flex:1 1 0}
 #drawer-body #options-pro-lift>#pro-lift-note{flex:1 0 100%;min-width:0;margin:0}
 #drawer-body #options-pro-lift b{color:#efffe9}
+#drawer-body [data-settings-page] #options-pro-lift>.seg-group:has([data-pro-lift="hold"]){flex-basis:324px}
+@media(max-width:430px){
+  #drawer-body #options-pro-lift>.seg-group:has([data-pro-lift="hold"]),
+  #recovery-dialog #locker-pro-lift>.seg-group:has([data-pro-lift="hold"]){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  #recovery-dialog #locker-pro-lift button{min-height:44px}
+}
 
 /* An inspectable dart case, shared by the locker and the match menu. */
 #drawer-backdrop #cl-browse.new-match{
@@ -23386,4 +23409,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=255}
+:root{--game-layout:?v=256}
