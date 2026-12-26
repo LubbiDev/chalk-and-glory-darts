@@ -4078,7 +4078,7 @@ body.tut-active:not(.phone-landscape):is(.aim-open,.numpad-open) #trev-text {
   --club-text:Manrope,Arial,sans-serif;
   --club-metal:linear-gradient(112deg,#ffe5a4 0%,#edb761 51%,#ffdc91 90%,#fff0bf);
 }
-body:is(.in-lobby,.in-orders)>:not(#foyer,#input-desk,#club-screen,#pace-reader,#air-desk,#academy,#cricket-school,#lesson-book,#flow-guide,#bar-book,#trophy-case,#tour-calendar,.press-copy-sheet,#players-lounge,.pl-review,.rival-card,#tour-result,.fb-report,#skill-check,#throw-lab,#real-oche-backdrop,.finish-count,#recovery-dialog,#dart-case,#club-question,#interval,#stage-canvas,#orders,#touch-aim-pill){visibility:hidden!important;pointer-events:none!important}
+body:is(.in-lobby,.in-orders)>:not(#foyer,#input-desk,#club-screen,#pace-reader,#air-desk,#academy,#treble-recall,#cricket-school,#lesson-book,#flow-guide,#bar-book,#trophy-case,#tour-calendar,.press-copy-sheet,#players-lounge,.pl-review,.rival-card,#tour-result,.fb-report,#skill-check,#throw-lab,#real-oche-backdrop,.finish-count,#recovery-dialog,#dart-case,#club-question,#interval,#stage-canvas,#orders,#touch-aim-pill){visibility:hidden!important;pointer-events:none!important}
 body.in-lobby #stage-canvas{visibility:hidden}
 #foyer[hidden],#orders[hidden]{display:none}
 #foyer,#orders{position:fixed;inset:0;z-index:180;color:var(--club-ivory);font:600 15px var(--club-text);isolation:isolate}
@@ -11449,6 +11449,13 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  .md-stakes{margin-top:.56em;padding:.16em 0 .16em .8em;gap:1px}
  .md-stakes b{font-size:1.18em}
 }
+/* Keep the opening action fully on screen in a short landscape phone.
+   A longer qualification line wraps as usual. */
+@media(orientation:landscape) and (min-width:680px) and (max-height:375px){
+ #tour-calendar .md-fixture .md-stakes{
+   display:flex;align-items:baseline;flex-wrap:wrap;gap:1px .8em;margin-top:.36em;
+ }
+}
 @media(orientation:portrait) and (max-height:780px){
  .md-fixture aside button>span.md-lineup:last-child{display:block;font:700 1em/1.18 var(--club-face)}
  .md-fixture aside button:has(.md-lineup)>span:first-child{display:none}
@@ -11903,7 +11910,7 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
  align-items:end;gap:clamp(6px,1vw,13px);max-width:37em
 }
 #tour-calendar[data-section=choose] .cg-first .cg-level{
- display:grid;grid-template-rows:auto 1fr;gap:4px;min-width:0;
+ display:grid;grid-template-rows:auto 1fr;gap:4px;min-width:0;justify-self:stretch;
  font:700 max(12px,var(--small)) var(--club-text);color:var(--ice)
 }
 #tour-calendar[data-section=choose] .cg-first :is(#wt-pace,#wt-form,button){
@@ -22759,4 +22766,163 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #lab-detail .hp-config:has([data-pref=form]){display:grid;grid-template-columns:minmax(0,1fr)}
 }
 
-:root{--game-layout:?v=247}
+/* Academy · One dart, both ways */
+#treble-recall{
+  --gold:#ffdb91;--mint:#9bf4ca;--edge:#8bc5ae4d;
+  --space:clamp(18px,3vw,32px);--key:clamp(48px,8dvh,66px);--gap:8px;
+  margin:auto;padding:0;width:min(880px,96vw,calc(100vw - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right)) - 8px));
+  max-width:none;max-height:96dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  background:#0b261f;border:1px solid #dbbd80;border-radius:7px;box-shadow:0 32px 96px #000c;
+  color:#fffbef;font:600 16px/1.4 var(--club-text);font-variant-numeric:tabular-nums;
+}
+#treble-recall::backdrop{background:#02090bd9;backdrop-filter:blur(8px)}
+#treble-recall :is(h2,h3,p,button){margin:0}
+#treble-recall button{
+  appearance:none;cursor:pointer;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;min-height:44px;min-width:44px;
+  padding:6px 12px;border:1px solid #80b19c66;border-radius:5px;
+  color:inherit;font:750 16px/1.1 var(--club-text);background:linear-gradient(175deg,#245444,#153a30);
+  box-shadow:inset 0 1px #fff2,inset 0 -2px #0003;
+}
+#treble-recall button:disabled{opacity:.62;cursor:default}
+#treble-recall button:not(:disabled):active{box-shadow:inset 0 2px 4px #0006;transform:translateY(1px)}
+@media(hover:hover){#treble-recall button:not(:disabled):hover{filter:brightness(1.22);border-color:var(--gold)}}
+#treble-recall button:is(:focus-visible,.pad-focus){outline:3px solid var(--mint);outline-offset:2px}
+#treble-recall :is(h3,output):focus{outline:none}
+#treble-recall button.tr-go{
+  background:var(--club-metal);border-color:#ffd168;color:#141c12;
+  box-shadow:inset 0 -3px #92550d64;font:700 23px/1.05 var(--club-face);text-transform:uppercase;
+}
+#treble-recall header{
+  display:flex;align-items:center;gap:12px;padding:9px var(--space);
+  background:linear-gradient(110deg,#185847,#103d33 63%,#0e342e)
+}
+#treble-recall h2{
+  margin-right:auto;text-transform:uppercase;transform:skew(-5deg);
+  font:400 clamp(21px,2.5vw,29px)/1.1 Anton,Impact,sans-serif;letter-spacing:.02em;
+}
+#treble-recall header span{font:700 18px var(--club-face);color:var(--gold)}
+#treble-recall [data-tr=close]{background:none;box-shadow:none;border-color:transparent;font:400 30px/.9 Arial}
+#treble-recall .tr-track{display:flex;gap:3px;background:#031913}
+#treble-recall .tr-track i{height:5px;flex:1;background:#47665b}
+#treble-recall .tr-track .now{background:var(--gold)}
+#treble-recall .tr-track .clean{background:var(--mint)}
+#treble-recall .tr-track .practice{background:#a2bade}
+#treble-recall .tr-body{display:grid;grid-template-columns:1.14fr 1fr}
+#treble-recall .tr-body section{
+  display:flex;flex-direction:column;justify-content:center;gap:16px;padding:var(--space);min-width:0
+}
+#treble-recall .tr-slate{
+  text-align:center;align-items:center;border:1px solid var(--edge);
+  background:radial-gradient(ellipse at 50% 32%,#23594788,transparent 73%),#102f27;
+  box-shadow:inset 0 0 40px #020c0844;
+}
+#treble-recall small,#treble-recall label{
+  font:700 18px/1.1 var(--club-face);letter-spacing:.08em;color:var(--gold);text-transform:uppercase;
+}
+#treble-recall h3{font:700 clamp(26px,3.2vw,36px)/1.08 var(--club-face);text-wrap:balance}
+#treble-recall h3 strong{
+  display:block;margin-bottom:16px;font:400 clamp(46px,7.5vw,76px)/1.16 Anton,Impact,sans-serif;
+  color:#fff5db;text-shadow:0 3px 0 #031b14;
+}
+#treble-recall p{color:#d6e8dd;text-wrap:pretty}
+#treble-recall .tr-method{color:var(--mint);font-size:15px}
+#treble-recall .tr-method:empty{display:none}
+#treble-recall .tr-read{display:flex;align-items:center;justify-content:space-between}
+#treble-recall output{display:block;color:var(--mint);font:700 40px/1.05 var(--club-face)}
+#treble-recall .tr-rim::before{content:"T"}
+#treble-recall .tr-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+#treble-recall .tr-pad button{height:var(--key);font:700 26px/1 var(--club-face);padding:3px}
+#treble-recall .tr-pad [data-tr=erase]{font:600 21px/1 Arial}
+#treble-recall .tr-trev{display:flex;gap:14px;align-items:center;text-align:left}
+#treble-recall .tr-trev img{width:78px;height:78px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);background:#09251e}
+#treble-recall .tr-demo{color:var(--mint);font:700 clamp(26px,3.4vw,36px)/1.2 var(--club-face)}
+#treble-recall .tr-notes{border-top:1px solid var(--edge);padding-top:12px;width:100%;font-size:15px;text-align:left}
+#treble-recall .tr-notes b{color:var(--gold);margin-right:4px}
+#treble-recall .tr-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+#treble-recall .tr-total b{color:var(--mint);font:700 22px/1 var(--club-face)}
+#treble-recall .tr-total i{grid-column:1/-1;height:5px;background:linear-gradient(to right,var(--mint) var(--tr-fill),#38584e var(--tr-fill))}
+#treble-recall .tr-panel p{font-size:14px}
+#treble-recall .tr-actions{display:flex;gap:8px}
+#treble-recall .tr-actions button{flex:1}
+#treble-recall:is([data-state=answer],[data-state=error]) .tr-body{min-height:min(340px,62dvh)}
+@media(min-width:620px){
+  body.left-handed #treble-recall .tr-body{grid-template-columns:1fr 1.14fr}
+  body.left-handed #treble-recall .tr-panel{order:-1}
+}
+@media(max-width:619px){
+  #treble-recall{--space:16px;--key:clamp(44px,7.3dvh,58px);--gap:6px;width:min(96vw,460px)}
+  #treble-recall .tr-body{grid-template-columns:1fr}
+  #treble-recall .tr-body section{gap:10px}
+  #treble-recall header{padding-block:3px}
+  #treble-recall h3 strong{margin-bottom:6px;font-size:52px}
+  #treble-recall .tr-trev img{height:58px;width:58px}
+  #treble-recall output{font-size:32px}
+}
+@media(max-height:680px){
+  #treble-recall{--space:12px;--key:44px;--gap:5px;font-size:14px}
+  #treble-recall header{padding-block:0}
+  #treble-recall .tr-body section{gap:8px}
+  #treble-recall h3 strong{font-size:40px;margin-bottom:5px}
+  #treble-recall output{font-size:26px}
+  #treble-recall .tr-notes{font-size:14px;padding-top:6px}
+  #treble-recall .tr-trev img{width:48px;height:48px}
+  #treble-recall .tr-panel p{font-size:13px}
+  #treble-recall .tr-method{font-size:14px}
+}
+@media(max-height:420px) and (min-width:510px){
+  #treble-recall{--space:8px;--gap:4px;max-height:99dvh}
+  #treble-recall .tr-body{grid-template-columns:1fr 1fr}
+  /* The portrait cap leaves less than five full ring keys in landscape. */
+  #treble-recall{width:min(880px,96vw,calc(100vw - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right)) - 8px))}
+  #treble-recall[data-state=plan] .tr-body{grid-template-columns:1fr minmax(256px,1fr)}
+  body.left-handed #treble-recall .tr-panel{order:-1}
+  body.left-handed #treble-recall[data-state=plan] .tr-body{grid-template-columns:minmax(256px,1fr) 1fr}
+  #treble-recall .tr-body section{gap:5px}
+  #treble-recall .tr-total{gap:3px}
+  #treble-recall .tr-read>div{display:flex;align-items:center;gap:8px}
+  #treble-recall .tr-pad button{font-size:22px}
+  #treble-recall .tr-panel button{padding-inline:6px}
+  #treble-recall .tr-read label{font-size:16px}
+}
+
+/* Pick your route shares the Academy slate, keypad and progress rail. */
+#treble-recall [data-tr=routes]{width:100%;color:var(--gold)}
+#treble-recall .of-rings{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:5px}
+#treble-recall .of-rings button{
+  padding:3px;font:700 21px/1 var(--club-face);color:var(--gold)
+}
+#treble-recall .of-rings [aria-pressed=true]{
+  border-color:var(--mint);background:var(--mint);color:#09251e;
+}
+#treble-recall .of-beds{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:330px
+}
+#treble-recall .of-beds>*{
+  display:flex;justify-content:center;align-items:center;gap:7px;
+  border-radius:5px;font:700 18px/1.1 var(--club-face);color:#e4f4e9;
+}
+#treble-recall .of-beds div,#treble-recall .of-beds button:disabled{
+  border:1px solid var(--edge);background:#081f1a;opacity:1;box-shadow:none
+}
+#treble-recall .of-beds button:enabled{text-decoration:underline;text-underline-offset:3px}
+#treble-recall .of-beds b{font-size:22px;color:var(--mint)}
+#treble-recall .of-prompt{color:var(--gold)}
+#treble-recall [data-of=erase]{font:600 21px/1 Arial}
+#treble-recall:is([data-state=plan-miss],[data-state=plan-result]) .tr-body{min-height:min(340px,68dvh)}
+#treble-recall .tr-notes .of-example{white-space:nowrap}
+#treble-recall .tr-notes .of-example+.of-example::before{content:' · '}
+@media(max-height:680px){
+  #treble-recall .tr-body:has([data-tr=routes]) section{gap:6px;padding:8px}
+  #treble-recall .tr-body:has([data-tr=routes]) .tr-notes{line-height:1.25}
+  #treble-recall[data-state=plan] .tr-body section{gap:6px;padding:8px}
+}
+@media(max-width:360px),(max-height:420px){
+  #treble-recall .tr-notes .of-example:nth-of-type(3){display:none}
+  #treble-recall .tr-notes b{margin-right:1px}
+  #treble-recall[data-state=plan] .tr-body section{gap:5px}
+  #treble-recall .of-beds button{padding-inline:3px}
+  #treble-recall .of-rings button{padding-inline:2px}
+}
+
+:root{--game-layout:?v=248}
