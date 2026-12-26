@@ -5741,6 +5741,42 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
   #east-end .sx-ticket:has([data-six=table-open]) .sx-tally{padding-block:1px}
 }
 
+#east-end .sx-gold{grid-template-columns:repeat(2,minmax(0,1fr))}
+#east-end .sx-gold section{display:grid;min-width:0;gap:.7em;overflow-wrap:anywhere}
+#east-end .sx-gold :is(table,.sx-cap,.sx-small){margin:0}
+#east-end .sx-gold details:not(.mu)>summary{min-height:44px;line-height:1.35;padding-block:11px;border-top:var(--line);cursor:pointer;color:var(--gold)}
+#east-end .sx-gold details p+p{margin-top:.45em}
+#east-end .sx-gold table :is(th,td){text-align:left;white-space:normal}
+#east-end .sx-gold table td{font-variant-numeric:tabular-nums}
+#east-end .sx-gold .sx-tally{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#east-end .sx-gold footer{padding-top:0}
+@media(max-width:460px),(max-height:460px){
+  #east-end:is([data-view=district],[data-view=trial]){--g:4.5vw;font-size:14px}
+  #east-end .sx-gold{padding-top:14px}
+  #east-end .sx-gold section{gap:8px}
+  #east-end .sx-gold h1{font-size:29px}
+  #east-end .sx-gold h2{font-size:23px}
+  #east-end .sx-gold footer button{padding-inline:12px}
+}
+
+/* Gold trial on the team sheet and in the local singles diary. */
+#east-end .sx-trial{min-width:0;grid-column:1/-1;line-height:1.35;overflow-wrap:anywhere}
+#east-end .sx-trial summary{
+ min-height:44px;padding-block:11px;border-top:var(--line);cursor:pointer;
+ color:var(--gold);font-weight:700;scroll-margin-block:70px
+}
+#east-end .sx-trial p{margin:0 0 .5em;font-size:clamp(14px,1.15vw,19px)}
+
+#east-end .sx-trial :is([data-six=trial-preview],[data-six=county-preview]){
+ width:100%;min-height:44px;white-space:normal;line-height:1.2;margin:.4em 0;
+ color:var(--gold);border-color:var(--gold);font-size:clamp(15px,1.4vw,21px)
+}
+
+/* Keep the opponent beneath its own heading on a selection card.
+   The team results table right-aligns its second column against the score. */
+#east-end[data-view=trial] .sx-gold section+section td:nth-child(2){text-align:left}
+#east-end[data-view=trial] .sx-gold table :is(th,td)+:is(th,td){padding-left:.55em}
+
 /* The end-of-leg desk. A common dial for different chosen marks. */
 .fb-report [hidden]{display:none!important}
 .fb-report button{touch-action:manipulation;cursor:pointer}
@@ -11374,6 +11410,7 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
 .md-stakes span{font-size:.93em;color:#d4e2e8}
 .md-level{display:flex;align-items:center;gap:.7em;margin-top:.75em;font-weight:700}
 .md-level span{font-size:.88em;font-weight:400;color:#d4e2e8}
+#wt-pace-note{font:inherit}
 #tour-calendar #wt-difficulty{font-size:1.05em;min-height:44px;padding:4px .55em;letter-spacing:.02em;text-transform:none;color:#92f6d4}
 @media(max-width:850px),(max-height:590px){
  .md-level{font-size:13px;gap:7px;margin-top:6px;line-height:1.15}
@@ -11996,6 +12033,14 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
    linear-gradient(#020d17a6,transparent 24%,transparent 70%,#020c15bd),var(--venue) 66% center/cover
  }
 }
+/* On short phones the opening fixtures sit on the raised trophy. Keep
+   the highlight above the text without covering the header or controls. */
+@media(orientation:portrait) and (max-height:735px){
+ #tour-calendar[data-scene=world][data-section=choose]:before{
+  background:linear-gradient(#030e1666,#030e1638 12%,#030e16cc 24%,#030e16eb 47%,#030e16 70%),
+   linear-gradient(90deg,#040a13c5,transparent 74%),var(--venue) 86% 0/auto 64% no-repeat,#030e16
+ }
+}
 @media(orientation:landscape) and (min-width:560px) and (max-height:345px){
  #tour-calendar[data-section=choose] .cg-opening>.wt-tag{float:right;margin:.6em .8em 0 0;text-shadow:0 1px 4px #000}
  #tour-calendar[data-section=choose] .cg-opening p.cg-pitch{font-size:13px;line-height:1.2;margin:.2em 0}
@@ -12410,6 +12455,11 @@ dialog.pl-review{
 }
 .pl-camera[data-actor=dino]{top:0}
 .pl-camera[data-actor=dot]{height:122%}
+/* Keep Del’s watch above the meeting ribbon as he looks up. */
+.pl-camera[data-actor=del]{
+  height:117%;top:-21%;
+  mask-image:linear-gradient(#000 81%,transparent 98%)
+}
 .pl-camera:is([data-actor=marge],[data-actor=vera],[data-actor=reg]){top:-7%}
 .pl-camera:is([data-actor=remy],[data-actor=gauge],[data-actor=basil],[data-actor=raf]){top:-17%}
 /* Leave room for Graham’s agenda above the head-to-head strip,
@@ -15418,6 +15468,15 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 #recovery-dialog .slot-paths [aria-pressed=true]{background:#153831;color:#a5ffdc;border:2px solid #77f0c3}
 #recovery-dialog .slot-paths [aria-pressed=true] strong:before{content:'✓  '}
 @media(max-width:460px){#recovery-dialog .slot-paths{flex-direction:column}}
+#recovery-dialog .slot-calendar-note,#recovery-dialog .slot-preview{grid-column:1/-1}
+#recovery-dialog .slot-calendar-note{margin-top:4px;font-size:14px;letter-spacing:.06em}
+#recovery-dialog .slot-calendars{flex-direction:row}
+#recovery-dialog .slot-calendars button{justify-content:center;align-items:center;text-align:center;padding:5px}
+#recovery-dialog .slot-edit .slot-preview{margin:0 0 3px;text-wrap:pretty}
+@media(max-width:380px){
+  #recovery-dialog .slot-calendars button{font-size:15px;letter-spacing:0}
+  #recovery-dialog .slot-edit .slot-preview{font-size:13px}
+}
 
 /* Six rooms. Keep reading order, tab order and visual order the same. */
 #foyer{--edge:clamp(24px,5.2vw,168px);padding-bottom:0}
@@ -16611,6 +16670,7 @@ body #trev-theater.ae-active .theater-main{
 #drawer-body .choice-note{margin-top:3px;font:600 13px/1.38 var(--club-text);color:#c3d4cc}
 #drawer-body [data-settings-page] .seg-group{gap:4px;flex:1 1 auto;min-width:0}
 #drawer-body [data-settings-page] .seg-btn{flex:1 0 auto;min-height:42px;max-width:100%;min-width:0}
+#drawer-body #options-pro-lift .seg-btn{min-height:44px;min-width:44px}
 #drawer-body [data-settings-page] .seg-btn[aria-pressed=true]{background:#1b4a3c;color:#e1ffed;border-color:#92eaca88;box-shadow:inset 0 -2px #92eaca}
 #drawer-body [data-settings-page] .setting-row>span:first-child{font:700 15px/1.34 var(--club-text)}
 @media(max-width:550px),(max-height:490px){
@@ -18275,6 +18335,14 @@ body.tut-active:has(.tp-score) #tut-foot button{flex:1 0 auto;padding-inline:5px
   #drawer-backdrop .pause-heading:has(.game-edition){display:block}
   #drawer-backdrop .game-edition{display:block;width:fit-content;background:none;border:0;padding:0;margin-top:3px;font-size:13px}
 }
+
+#career-diary header:has([data-room=district]){align-items:center;padding-block:4px}
+#career-diary [data-room=district]{
+  min-height:44px;max-width:46%;padding:5px 12px;border:1px solid #ffce779a;border-radius:5px;
+  font:700 clamp(14px,1.1vw,22px)/1.18 var(--club-text);color:var(--club-gold);
+  background:#282414c9;cursor:pointer;white-space:normal
+}
+#career-diary [data-room=district]:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* Mounted practice phone. Only the readout stays open during the throw. */
 body.in-lab[data-ground=home] #match-wall{display:none}
@@ -22897,6 +22965,8 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
 #treble-recall .tr-demo{color:var(--mint);font:700 clamp(26px,3.4vw,36px)/1.2 var(--club-face)}
 #treble-recall .tr-notes{border-top:1px solid var(--edge);padding-top:12px;width:100%;font-size:15px;text-align:left}
 #treble-recall .tr-notes b{color:var(--gold);margin-right:4px}
+#treble-recall #tr-list b{display:block}
+#treble-recall #tr-list p+p{margin-top:8px}
 #treble-recall .tr-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
 #treble-recall .tr-total b{color:var(--mint);font:700 22px/1 var(--club-face)}
 #treble-recall .tr-total i{grid-column:1/-1;height:5px;background:linear-gradient(to right,var(--mint) var(--tr-fill),#38584e var(--tr-fill))}
@@ -23010,4 +23080,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=249}
+:root{--game-layout:?v=250}
