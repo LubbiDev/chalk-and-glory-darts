@@ -15399,6 +15399,8 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 #recovery-dialog p{font:600 14px/1.4 var(--club-text);color:#cfdbce;margin:9px 0 14px}
 #recovery-dialog [role=status]{color:#ffcb8d}
 #recovery-dialog p:empty{display:none}
+#recovery-dialog .locker-stick{display:block;margin-top:6px}
+#recovery-dialog .locker-stick b{color:var(--club-gold)}
 #recovery-dialog article [data-safe]{font-size:19px;width:100%;margin-top:9px;min-height:48px}
 #recovery-dialog article button[hidden]{display:none}
 #recovery-dialog article .primary{color:#0a1814;background:var(--club-metal)}
@@ -19699,6 +19701,11 @@ body.throw-lane #optic.optic-pass canvas{width:100%}
 #move-card.compare button[aria-pressed=true] small{color:#114947}
 #move-card.compare button[aria-pressed=true]:not([data-sight=open]) small{color:#812a14}
 #move-card button:is(:hover,:focus-visible){border-color:#fff4ae}
+/* In landscape the comparison takes the place of the throwing pad.
+   Keep the pad footprint stable while the player chooses a side. */
+body.phone-landscape.in-lab:has(#move-card.compare:not([hidden])) #aim-gauge-panel.oche-mode > *{
+  visibility:hidden
+}
 body.phone-landscape #move-card.compare button{
   grid-template-columns:min(43%,54px) 1fr;gap:0 2px;padding:2px 2px;
   font-size:clamp(13px,2vw,16px);align-content:center
@@ -23613,4 +23620,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=261}
+:root{--game-layout:?v=262}

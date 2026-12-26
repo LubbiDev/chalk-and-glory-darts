@@ -1,6 +1,6 @@
 # Chalk & Glory Darts
 
-[**Play Beta 295 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 296 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
 Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
@@ -8,11 +8,11 @@ Coming back to **World Tour**? Finish your leg, close older game tabs and reopen
 
 Use a recent browser with WebGL 2. If a chat app has trouble displaying the board, open the link in your main browser. Turn sound on or off with the speaker at the top of the club.
 
-[See the controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls). On a phone, turn sideways to put the controls beside the board. Turn upright to put them below. In Oche mode you can also try a standard controller. Use the left stick to aim and the D-pad to change rings. Pull the right stick back and push it through, or hold the bottom button on green and release on green.
+[See the controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls). On a phone, turn sideways to put the controls beside the board. Turn upright to put them below. In Oche mode, Timed lift and Flick are for touch or mouse. Either setting lets you use a controller. Aim with the left stick and change rings with the D-pad. Pull the right stick down, then push straight up. Prefer timing? Hold A / × on green, then release on green.
 
 ## Try one visit
 
-**Is that flight blocking you?** In [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use Timed lift with Spread on and Automatic scoring. Before dart one, open **Scores → Find the gap → Blocked T20**. Aim at the gold dot from the centre. Step sideways and try the same bed. Compare the two views. A clear line still needs a timed release.
+**Is that flight blocking you?** In [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use Timed lift with Spread on and Automatic scoring. Before dart one, open **Scores → Find the gap → Blocked T20**. Throw from Centre with the gold dot hidden. Before the second throw, open **Move** or press a bumper to step sideways. Can you see the dot? Try the same bed again. A clear line still needs a timed release.
 
 To see what happens at the board, open **Compare points → See example → Clear view, close barrels**. Both points score in T20. Look at the side view to see which barrel needs to tilt.
 
@@ -73,7 +73,7 @@ When **One finish** comes up before a return round, pick any winning pair. Both 
 
 Once you know the 43 calls, try **Finishing → The Golden 44 → Leave a double**. With two darts left, work out what the first must score to leave the double Trev asks for. Then name the bed. Try a different double on the same total and see how your first dart changes.
 
-[Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front.
+[Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front. After the last pair, choose **Continue to Level 7** or try **Four calls**. On 153, T19 scores 57. Take off 100, then add back 43. You’re on 96. Which two darts finish it?
 
 In **Spot the leave**, try five different finishes. First work out what the opening treble leaves. Then enter any legal finish. For example, T19 scores 57. From 143, take off 100 and add back 43. That leaves 86. Can you get there from 140 with a different treble? Pick the 86 tile to work on it twice. A hint makes that visit practice.
 
@@ -87,7 +87,7 @@ Choose **One team night** to play in Club Nights. Choose **Start a Career** for 
 
 Pick Trev, Bev, Kev, Mags or Nev as your partner. You share one score in 701. The rest of the team play seven games before you step up for 501 singles. Win two legs to take your point. Five points win the night.
 
-In **Full Career**, play all four pub nights and win at least three singles, or win a Gold or Regional title. Both paths let you book the July Super League trial. Play all three singles. Win at least two to make County in August. If you want an early shot, Vault Gold starts on 6 January.
+In **Full Career**, play all four pub nights and win at least three singles, or win a Gold or Regional title. Both paths let you book the July Super League trial. Play all three singles. Win at least two to make County in August. If you want an early shot, Vault Gold starts on 6 January. Open **Super League trial** to see exactly what you still need after a win or loss.
 
 Try **Bev’s tin** after the first team night. See how a spare set changes the space around a dart. It’s a demonstration, and you keep your own kit.
 
@@ -217,7 +217,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 295. The players and events are fictional.
+These are the files served to players for beta 296. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
