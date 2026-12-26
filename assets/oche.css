@@ -8159,6 +8159,9 @@ body:is(.in-lobby,.in-orders)>#g44-modal-backdrop[open]{visibility:visible!impor
 #g44-modal-backdrop .fc .fc-keys button{padding:5px 1px;min-height:clamp(45px,6.2dvh,55px);font-size:clamp(20px,2.1vw,26px)}
 .fc-call .fc-choice{gap:clamp(9px,1.5vh,15px)}
 .fc-call .fc-story{gap:12px}
+.fc .fc-call .fc-build-score{flex-shrink:0;min-height:88px}
+.fc .fc-build-score small{display:block;line-height:1.35}
+.fc .fc-build-score strong{line-height:1.16}
 .fc-call .fc-story canvas{max-width:85%;width:clamp(162px,20vw,244px)}
 .fc-correct,.fc-warning{background:#342c1a;padding:9px 12px;border-left:3px solid var(--gold)}
 .fc-entry output{flex:1;text-align:center;font:700 44px/1.25 var(--club-face);color:var(--gold);background:#041510;border-bottom:2px solid}
@@ -8288,6 +8291,7 @@ body:is(.in-lobby,.in-orders)>#g44-modal-backdrop[open]{visibility:visible!impor
   .fc-page:has(.fc-game) .fc-bar small{font-size:10px}
   .fc .fc-call .fc-choice{gap:6px;padding:8px}
   .fc .fc-call .fc-story{min-height:0;gap:12px;padding:5px}
+  .fc .fc-call .fc-build-score{min-height:84px}
   .fc .fc-call .fc-story canvas{width:27vw;max-width:102px}
   .fc-call .fc-story strong{font-size:39px;line-height:1.03}
   .fc-call .fc-story .fc-rack{margin-top:3px;gap:4px}
@@ -19055,6 +19059,29 @@ body:not(.oche-pulling) #delivery[data-pace]::after{
 #lab-detail .gap-guide p{margin:6px 0;line-height:1.3}
 #lab-detail .gap-guide .draw-actions{display:flex;flex-wrap:wrap;margin-block:6px}
 #lab-detail .gap-guide .draw-actions button{flex:1 0 104px}
+/* The two drawings belong inside the phone. On short landscape displays
+   keep the release advice beside them and both buttons within thumb reach. */
+#lab-detail.practice-phone[open]:has(#marker-result){display:block;padding:0}
+#marker-result .lab-points>div{border:1px solid var(--edge);border-radius:12px;color:#c4dbd6}
+#marker-result .lab-points strong{color:var(--paper)}
+#marker-result .lab-points b{font-size:14px;color:var(--key)}
+#marker-result .lab-points .mark-hidden{color:#ffcd87}
+#marker-result p:first-of-type{color:var(--paper);font-size:16px;font-weight:750;line-height:1.25}
+#marker-result p:last-of-type{color:#cadfd8}
+@media (min-width:540px) and (orientation:landscape){
+ #lab-detail.practice-phone[open]:has(#marker-result){width:min(758px,95vw);border-radius:21px}
+ #lab-detail:has(#marker-result) .hp-face{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);
+   column-gap:clamp(10px,2.5vw,24px);padding:clamp(8px,2dvh,18px) clamp(12px,2.5vw,20px)}
+ #lab-detail:has(#marker-result) .hp-face :is(.hp-bar,.hp-glass){display:none}
+ #lab-detail:has(#marker-result) .hp-face header{margin:0 0 5px;grid-area:1/1}
+ #lab-detail .gap-guide:has(#marker-result),#marker-result{display:contents}
+ #lab-detail .gap-guide:has(#marker-result) .draw-actions{grid-area:4/1;flex-wrap:nowrap;margin-bottom:0}
+ #lab-detail .gap-guide:has(#marker-result) .draw-actions button{flex:1 1 0;padding-inline:5px}
+ #lab-detail #marker-result .lab-points{grid-area:1/2/5/3}
+ #lab-detail #marker-result p:first-of-type{grid-area:2/1}
+ #lab-detail #marker-result p:last-of-type{grid-area:3/1}
+ #lab-detail #marker-result canvas{width:min(95%,40dvh);max-width:180px}
+}
 
 /* A practice library on the score phone. Keep the six common games
    within one menu of the board, and the longer rule sheets inside it. */
@@ -22346,7 +22373,7 @@ body.match-desk .flow-control:enabled .flow-head{grid-area:1/1}
 body.match-desk .flow-control:enabled .flow-recent{grid-area:2/1;display:block}
 body.match-desk .flow-control:enabled strong{grid-area:1/2/3/3;text-align:center;padding-block:0}
 body.match-desk:not(.input-touch) .flow-control:enabled strong:before{content:'[F] '}
-body.match-desk.using-pad .flow-control:enabled[data-oche=yes] strong:before{content:'[L3] '}
+body.match-desk.using-pad .flow-control:enabled[data-oche] strong:before{content:'[L3] '}
 body.match-desk .flow-control[data-state=spend] strong:after{
  content:'Wider bands';display:block;font:700 13px/1 var(--club-face);text-transform:none;letter-spacing:0
 }
@@ -22377,7 +22404,7 @@ body.match-desk .flow-control[data-state=spend] strong:after{
 body:not(.match-desk) .flow-control[data-state=spend]{container:focus-offer / inline-size}
 body:not(.match-desk) .flow-control:is([data-state=spend],[data-state=ready],[data-state=active]) .flow-head>span{display:none}
 body:not(.match-desk) .flow-control[data-state=spend] .flow-head::before{content:'[F] '}
-body.using-pad:not(.match-desk) .flow-control[data-state=spend][data-oche=yes] .flow-head::before{content:'[L3] '}
+body.using-pad:not(.match-desk) .flow-control[data-state=spend][data-oche] .flow-head::before{content:'[L3] '}
 body.input-touch:not(.using-pad):not(.match-desk) .flow-control[data-state=spend] .flow-head::before{content:none}
 body:not(.match-desk) .flow-control[data-state=active] .flow-head:has(em:not([hidden])) b{display:none}
 body:not(.match-desk) .flow-control[data-state=spend] strong{
@@ -22600,6 +22627,19 @@ body[data-split=cover][data-cast=match]:has(.with-focus) #throw-rail{
 body[data-split=cover][data-cast=match]:has(.with-focus) #throw-rail :is(b,span){font:inherit;letter-spacing:0}
 body[data-split=cover][data-cast=match]:has(.with-focus) #throw-rail b{padding-right:3px;margin-right:3px}
 body[data-split=cover][data-cast=match].left-handed:has(.with-focus) #throw-rail{left:calc(var(--panel-left) + 89px)}
+
+/* On a cover display the coach and the landing share a 44px strip.
+   Keep the hit on line one, above the coach's two lines. */
+body[data-split=cover][data-cast=match]:has(.with-focus):has(#pub-call:not([hidden])) #throw-rail.landed{
+ display:flex;align-content:start
+}
+body[data-split=cover][data-cast=match]:has(.with-focus):has(#pub-call:not([hidden])) #throw-rail.landed span{
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0
+}
+/* A late release warning may need three lines opposite the Focus control. */
+body[data-split=cover][data-cast=match]:has(.with-focus) #throw-rail.warn:not(.landed){
+ font-size:13px;line-height:13px
+}
 
 /* Fit enlarged labels inside the existing bank without changing its tap area. */
 body:is(.using-pad,[data-split]):not(.match-desk) .flow-control[data-state=spend]{grid-template-columns:minmax(0,1fr)}
@@ -23536,4 +23576,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=259}
+:root{--game-layout:?v=260}
