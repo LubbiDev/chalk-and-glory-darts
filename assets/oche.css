@@ -5530,6 +5530,7 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 }
 /* The date, named partner and booking choice must be readable together.
    On very small screens keep actions in flow, so they never cover the rules. */
+#east-end[data-view=door] .sx-roster img{width:100%;margin:5% 0 -5%}
 #east-end[data-view=door] footer{position:static;background:transparent;box-shadow:none}
 #east-end[data-view=door] .sx-lineup .sx-rules p{line-height:1.35}
 #east-end[data-view=door] .sx-rules p b{margin-bottom:3px}
@@ -5566,6 +5567,23 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
  #east-end[data-view=door] .sx-rules p{font-size:clamp(14px,1.85vw,17px)}
  #east-end[data-view=door] footer{padding:5px 0 max(5px,env(safe-area-inset-bottom))}
 }
+@media(max-height:360px) and (min-aspect-ratio:3/2){
+ #east-end[data-view=door] .sx-lineup{padding-block:5px}
+ #east-end[data-view=door] .sx-rules{gap:4px}
+ #east-end[data-view=door] .sx-rules .sx-cap{margin:0}
+ #east-end[data-view=door] .sx-lineup .sx-rules p{line-height:1.21}
+}
+#east-end .sx-request footer:has([data-six=new-career]) div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#east-end .sx-request footer:has([data-six=new-career]) button{padding:9px 4px;font:700 clamp(15px,2vw,22px)/1.15 var(--club-face);text-transform:uppercase}
+#east-end .sx-request [data-six=new-career]{border-color:var(--gold);color:var(--gold)}
+/* Keep both paths visible below the invitation on short phones. */
+@media(max-height:420px) and (min-aspect-ratio:3/2){
+ #east-end[data-view=invite] .sx-invite{grid-template-columns:62% 38%;padding:2px 0}
+ #east-end[data-view=invite] .sx-request h1{font-size:clamp(25px,4.6vw,33px)}
+ #east-end[data-view=invite] .sx-convo{padding:6px 0;font-size:14px;line-height:1.2}
+ #east-end[data-view=invite] .sx-small{line-height:1.32}
+ #east-end[data-view=invite] footer{padding-top:7px}
+}
 /* League table in the independent January preview. */
 #east-end .sx-league{display:grid;align-items:center;flex:1;grid-template-columns:1fr 1fr;gap:var(--g);padding:clamp(14px,4vh,60px) 0 12px}
 #east-end .sx-league table{width:100%;font-size:clamp(14px,1.35vw,22px);border-spacing:0;border-collapse:collapse;line-height:1.23;margin:1em 0;font-variant-numeric:tabular-nums}
@@ -5593,7 +5611,7 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
 #east-end .sx-sheet footer:has([data-six=league]) button{padding-inline:10px}
 @media (max-width:450px){
  #east-end .sx-sheet footer:has([data-six=league]) div{display:grid;grid-template-columns:1fr 1fr}
- #east-end .sx-sheet footer:has([data-six=league]):has([data-six=play]) .sx-go{grid-column:1/-1}
+ #east-end .sx-sheet footer:has([data-six=league]):has([data-six=exit]) .sx-go{grid-column:1/-1}
  #east-end .sx-sheet footer:has([data-six=league]){position:static}
 }
 #east-end .sx-cup h1{color:var(--gold);text-shadow:0 2px 18px #f6ae3a31}
@@ -5794,6 +5812,14 @@ body:is(.in-lobby,.in-orders)>dialog#east-end[open]{visibility:visible!important
   margin:0 0 6px;text-align:center;text-wrap:balance;white-space:pre-line;
   font:700 13px/1.25 var(--club-text);color:#cce0d8;
 }
+.fb-report .fb-first .fb-tape-key{margin-top:10px}
+.fb-report .fb-first dl{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;
+  margin:0 0 .7em;border-bottom:1px solid var(--line);font-size:max(14px,.94em);line-height:1.35
+}
+.fb-report .fb-first :is(dt,dd){margin:0;border-top:1px solid var(--line);padding-block:.29em}
+.fb-report .fb-first dt{padding-right:.75em}
+.fb-report .fb-first dd{color:var(--ivory);font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .fb-report button{touch-action:manipulation;cursor:pointer}
 .fb-report button:focus-visible{outline:2px solid #fff4d8;outline-offset:-3px}
 .fb-report :is(.fb-tabs,.fb-filter){display:flex;align-items:stretch;background:#041b1e;border-bottom:1px solid var(--line)}
@@ -15623,6 +15649,17 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
   #recovery-dialog .slot-edit .slot-preview{font-size:13px}
 }
 
+/* A graduate can open only the named Career form from the invitation. */
+#recovery-dialog[open]:has(.invite-save){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#recovery-dialog:has(.invite-save) header{grid-area:1/1;padding:6px var(--pad)}
+#recovery-dialog .invite-save{grid-area:2/1;padding:0 var(--pad) 10px}
+#recovery-dialog .invite-save .local-players{padding:8px;margin:5px 0}
+#recovery-dialog .invite-save [data-slot-commit]{padding-inline:5px}
+@media(max-width:380px){
+ #recovery-dialog:has(.invite-save){--pad:9px}
+ #recovery-dialog .invite-save .slot-edit{gap:5px}
+ #recovery-dialog .invite-save button{font-size:15px;padding:5px 7px}
+}
 /* Trial review is available only from the home locker. */
 body:is(.in-lobby,.in-orders)>dialog#trusted-setup[open]{visibility:visible!important;pointer-events:auto!important}
 #trusted-setup{
@@ -23576,4 +23613,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=260}
+:root{--game-layout:?v=261}

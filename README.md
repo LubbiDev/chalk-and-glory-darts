@@ -1,6 +1,6 @@
 # Chalk & Glory Darts
 
-[**Play the beta in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 295 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
 Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
@@ -11,6 +11,10 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 [See the controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls). On a phone, turn sideways to put the controls beside the board. Turn upright to put them below. In Oche mode you can also try a standard controller. Use the left stick to aim and the D-pad to change rings. Pull the right stick back and push it through, or hold the bottom button on green and release on green.
 
 ## Try one visit
+
+**Is that flight blocking you?** In [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use Timed lift with Spread on and Automatic scoring. Before dart one, open **Scores → Find the gap → Blocked T20**. Aim at the gold dot from the centre. Step sideways and try the same bed. Compare the two views. A clear line still needs a timed release.
+
+To see what happens at the board, open **Compare points → See example → Clear view, close barrels**. Both points score in T20. Look at the side view to see which barrel needs to tilt.
 
 [Open Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free) and aim three darts at treble 20. Try it again with the phone turned sideways. Watch how the next dart comes up. Left-handed? Set your throwing hand in [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip).
 
@@ -71,15 +75,21 @@ Once you know the 43 calls, try **Finishing → The Golden 44 → Leave a double
 
 [Learn the Golden 44](https://lubbidev.github.io/chalk-and-glory-darts/?practice=learn44). Start with the easy squares. Practise the rules of 25, 30 and 35, then tackle the five triangles. Recall the two-dart finishes before adding a treble to the front.
 
+In **Spot the leave**, try five different finishes. First work out what the opening treble leaves. Then enter any legal finish. For example, T19 scores 57. From 143, take off 100 and add back 43. That leaves 86. Can you get there from 140 with a different treble? Pick the 86 tile to work on it twice. A hint makes that visit practice.
+
 Before a new Level 7, call all 44 two-dart finishes from memory. The map offers up to five unfinished scores at a time. Any legal pair ending on a double or the bull counts. If you miss or ask for help, try three other scores before coming back. Already open lessons stay open.
 
 ## Trev needs a sixth player
 
 Earn at least one star at all twelve Academy stations, including chalking 301 and 501. Trev will invite you to East End. If you skipped ahead on the quick test, select the **cleared** count and choose **Placed · Trial for stars** to go straight to a missed trial. Already finished or asked him to wait? Open **Club Nights**.
 
+Choose **One team night** to play in Club Nights. Choose **Start a Career** for four league nights in a new save. Your stars and banked Bevs stay in the Academy. To resume an existing season, go to **Home → Player** and choose its name.
+
 Pick Trev, Bev, Kev, Mags or Nev as your partner. You share one score in 701. The rest of the team play seven games before you step up for 501 singles. Win two legs to take your point. Five points win the night.
 
-Playing **Full Career**? Try **Bev’s tin** after the first team night. See how a spare set changes the space around a dart. It’s a demonstration, and you keep your own kit.
+In **Full Career**, play all four pub nights and win at least three singles, or win a Gold or Regional title. Both paths let you book the July Super League trial. Play all three singles. Win at least two to make County in August. If you want an early shot, Vault Gold starts on 6 January.
+
+Try **Bev’s tin** after the first team night. See how a spare set changes the space around a dart. It’s a demonstration, and you keep your own kit.
 
 Play all three County singles in August and win at least two to enter the regional semi-pro league. See your five fixtures and the table from your County result or your diary. First to six legs wins two points. Leg difference and then legs won split ties. Exact final ties use a simulated shoot-out. The top two places are shown for next season. A place doesn’t yet start another season or change your Tour save.
 
@@ -105,17 +115,21 @@ These lifts apply to timed, straight-in 301 and 501 singles and ordinary Free Th
 
 [Try a pressure dart](https://lubbidev.github.io/chalk-and-glory-darts/?practice=flow) from 60 with two darts in hand. In **Player locker** or **Free Throw settings**, open **Touch, keys & controller → Try Flow**. This practice is free and keeps no score.
 
-Try **Match Night → 301** with a timed throw. Fresh timed singles in 301 and 501 start with 30 Flow. Aim for a bed, hit it, chain high trebles, count your visit or find a route to a double. A miss, a wasted finish or a bad sum can cost you Flow.
+Try **Match Night → 301** with a timed throw. Hit the beds you pick and count the visit yourself. Misses, wasted finishes and a wrong first answer can take Flow away.
 
-At 50, tap the gold **Focus −50** meter on your phone or press **F** on a keyboard. Do it before drawing or starting beat one. You can undo until you start. The striped part shows what you’ll spend on release. Focus steadies one dart and widens the Line and Height timing windows. A focused dart earns no Flow. You still have to aim.
+**One full section gives you one Focus dart.** If a section fills during a visit, you can use it on the next dart. You also see what you spend. Smaller changes wait until you finish counting so the bar cannot tell you which route to take.
 
-At 100 you can afford two uses. A wrong sum or a clearly wasted finish can cost 35, so decide whether to save the second one. **Deep Breath** clears the pressure on one dart per visit for free. It brings you back to your usual timing. Use it on a different dart from Focus.
+Tap **Focus this dart**, press **F** or click the left stick before you draw or start beat one. Repeat to undo. Release to spend the striped section. Focus widens the Line and Height windows for one dart. You still need to time it. A focused dart earns no Flow.
+
+Both sections full? You have two separate uses. A mistake can cost you the second. **Free breath** clears pressure for one dart per visit and keeps your Focus. Use it on a different dart.
 
 If you switch controls, one timed dart in a visit makes that visit’s score calls count towards match Flow. A visit of all Instant throws stays on personal Flow.
 
-In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Try the last dart three ways. Release unaided, take a **Free breath** or spend 50 on **Focus**. Watch how the green timing band changes. Press **S** for a breath, or use **X** (□) on a controller. Click the left stick for Focus. The rehearsal leaves your match untouched.
+In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Try the last dart three ways. Release unaided, take a **Free breath** or spend one section on **Focus**. Watch how the green timing band changes. Press **S** for a breath, or use **X** (□) on a controller. Click the left stick for Focus. The rehearsal leaves your match untouched.
 
 ## Check your average
+
+After a straight-in singles leg, open **Your totals and leaves** in the leg report when available. Compare first calls made without help, calls after help and leaves after a corrected total. Overall first calls can include other questions, such as marking a rival. On the Chalks, a good shift grade can include automatic cues. Check how many calls you got right first time before help or warnings.
 
 The three-dart average is points scored × 3 ÷ darts counted. A bust scores zero and counts as three darts, even if it came on dart one. A winning visit counts only the darts you needed. For example, scoring 60, busting on the first dart and taking out 40 in one gives 100 × 3 ÷ 7 = 42.86. Your throw history still shows the five darts you actually threw. Earlier saved totals keep their original figures.
 
@@ -159,7 +173,7 @@ Pair a standard controller with your device. Open [Throw controls](https://lubbi
 | LB / RB | Move along the oche |
 | LT / RT | Change the flight while aiming, before drawing |
 | X / □ | Breathe once per visit on a pressure dart. Choose Breath or Focus on that dart. |
-| Click the left stick (L3) | With 50 Flow, choose or undo Focus before you draw |
+| Click the left stick (L3) | With a full section, choose or undo Focus before you draw or start beat one |
 | Menu / Options | Open the phone in Free Throw |
 
 ## Try precision aiming on a phone
@@ -203,7 +217,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 294. The players and events are fictional.
+These are the files served to players for beta 295. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
