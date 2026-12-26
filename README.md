@@ -1,6 +1,6 @@
 # Chalk & Glory Darts
 
-[**Play Beta 296 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 297 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
 Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
@@ -10,9 +10,11 @@ Use a recent browser with WebGL 2. If a chat app has trouble displaying the boar
 
 [See the controls](https://lubbidev.github.io/chalk-and-glory-darts/?practice=controls). On a phone, turn sideways to put the controls beside the board. Turn upright to put them below. In Oche mode, Timed lift and Flick are for touch or mouse. Either setting lets you use a controller. Aim with the left stick and change rings with the D-pad. Pull the right stick down, then push straight up. Prefer timing? Hold A / × on green, then release on green.
 
+**Which throw feels right?** Pick **Oche** in Player locker → Throw. With touch or mouse, open **Home → Tutorials → How to throw** and throw one dart. Choose **Try Flick** or **Try timed**. Timed asks you to lift on green. Flick asks you to trace the return with your hand. Pick the one you can repeat. Your saved throw only changes if you set it in the locker.
+
 ## Try one visit
 
-**Is that flight blocking you?** In [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use Timed lift with Spread on and Automatic scoring. Before dart one, open **Scores → Find the gap → Blocked T20**. Throw from Centre with the gold dot hidden. Before the second throw, open **Move** or press a bumper to step sideways. Can you see the dot? Try the same bed again. A clear line still needs a timed release.
+**Is that flight blocking you?** In [Free Throw](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free), use Timed lift with Spread on and Automatic scoring. Before dart one, open **Scores → Find the gap → Blocked T20**. Throw from Centre with the gold dot hidden. Before the second throw, open **Move** or press a bumper to step sideways. Can you see the dot? Try the same bed again. A clear line still needs a timed release. After two throws, tap **What hides the dot?** to see how the tail can block your view even with the point in the same spot. Choose **Your throws** to return.
 
 To see what happens at the board, open **Compare points → See example → Clear view, close barrels**. Both points score in T20. Look at the side view to see which barrel needs to tilt.
 
@@ -217,7 +219,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 296. The players and events are fictional.
+These are the files served to players for beta 297. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
