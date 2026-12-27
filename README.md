@@ -1,8 +1,22 @@
 # Chalk & Glory Darts
 
-[**Play Beta 304 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 305 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 304 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 305 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
+
+Try six darts on a phone. Watch the gold dot as the first two darts land. Either hand works.
+
+1. In solo Free Throw use **Timed lift**, **Spread** on and **Automatic** scoring. Before dart one, open **Scores → Find the gap → Your darts**.
+2. Aim at T19. Compare the dot before darts 1, 3 and 6. If it disappears, try **Move** or follow the arrow. Press on green, pull past PAUSE and lift on green.
+3. Stop at the six-dart results. This optional drill gives no marks and leaves your match alone. Changes you make in Setup can carry over.
+
+**What changed in your view after two darts, if anything?**
+
+In a match, switching from a held controller draw to touch or Space lowers the dart. Press again to throw. When marking, Tab and Shift+Tab move between controls. Use **J** or select the helper to see working when it’s offered.
+
+## Practise the count
+
+[**Beta 305 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
 No darts needed. This optional practice gives no marks and leaves your match and save alone.
 
@@ -243,7 +257,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 304. The players and events are fictional.
+These are the files served to players for beta 305. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
