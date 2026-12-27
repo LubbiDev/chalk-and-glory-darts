@@ -9977,6 +9977,15 @@ body.phone-landscape #stage-cam{left:auto;right:2vw;bottom:16vh}
 .lb-check button,.finish-count button{flex:1}
 #lesson-book .lb-check p{color:#b8ffd8;margin:9px 0 0;font-size:14px}
 #lesson-book .lb-check p:empty{display:none}
+/* Stack the Academy exits when the lesson text outgrows a paired row. */
+#lesson-book section:has([data-fresh]){container:lesson / inline-size}
+@container lesson (width < 18em){
+  #lesson-book section:has([data-fresh]) button.lb-back{width:100%;margin-right:0}
+  #lesson-book section .lb-check :is([role=status],[data-working]){scroll-margin-bottom:7em}
+}
+/* Keep the next action and the way back in view when the method appears. */
+#lesson-book .lb-check :is([role=status],[data-working]){scroll-margin-bottom:84px}
+#lesson-book .lb-check [data-working]{margin-top:6px;padding-inline:14px;background:#0c2b27;color:#ffe4aa;border-color:#d4b77a}
 #lesson-book .lb-back{width:100%;background:linear-gradient(115deg,#ffe4aa,#ffca67);color:#0c221e;text-transform:uppercase;margin-top:14px}
 .finish-count{width:min(470px,94vw);padding:22px}
 .finish-count h2{font-size:28px}
@@ -10002,6 +10011,9 @@ body.phone-landscape #stage-cam{left:auto;right:2vw;bottom:16vh}
   #lesson-book nav button{font-size:11px;padding:5px}
   .lb-check{padding:10px}
   #lesson-book .lb-back{margin-top:9px}
+}
+@media(max-width:360px){
+  #lesson-book section{padding-inline:10px}
 }
 @media(orientation:landscape) and (max-height:500px){
   #lesson-book .lb-art{position:sticky;top:0;height:91dvh;gap:9px}
@@ -10038,7 +10050,11 @@ body.phone-landscape #prompt-task{min-width:0}
   #lesson-book[open]{grid-template-columns:34% 1fr}
   #lesson-book section{padding:9px 15px}
   #lesson-book header{float:right}
-  #lesson-book header small,#lesson-book .lb-check small{display:none}
+  #lesson-book header small{display:none}
+  #lesson-book .lb-check{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+  #lesson-book .lb-check>:is(small,b,div){width:100%}
+  #lesson-book .lb-check p{flex:1 1 150px}
+  #lesson-book .lb-check [data-working]{flex:none}
   #lesson-book h2{font-size:23px;margin:4px 0}
   #lesson-book p{margin:3px 0 7px}
   #lesson-book button{min-height:32px}
@@ -10057,6 +10073,14 @@ body.phone-landscape #prompt-task{min-width:0}
 @media(max-width:950px){#lesson-help:not([hidden]){min-width:30px;min-height:30px}}
 body.phone-landscape #delivery button{min-height:30px}
 @media(orientation:landscape) and (max-height:500px){#lesson-book button{min-height:36px}#lesson-book .lb-back{margin-top:5px}}
+/* Give live rules room for a full fixture label and an unbroken title. */
+@media(max-width:680px) and (orientation:portrait){
+  #lesson-book:has(.lb-method) .lb-art{grid-template-columns:min(36vw,16dvh) minmax(0,1fr)}
+  #lesson-book:has(.lb-method) .lb-face{grid-area:1/1/3}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #lesson-book:has(.lb-method) .lb-art{height:auto;min-height:91dvh;align-self:start;gap:5px;padding:6px 12px}
+}
 #lesson-book .lb-progress{margin:0;max-width:32ch;color:#fff1c9;text-align:center;font-size:14px;text-shadow:0 1px 4px #12100d}
 @media(max-width:680px) and (orientation:portrait){
   #lesson-book .lb-art{display:grid;grid-template-columns:1fr min(40vw,19dvh) 1fr;gap:8px;justify-items:center}
@@ -15289,6 +15313,24 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 #real-oche-backdrop .roc-lookup .roc-controls-bar button{padding-inline:7px}
 #real-oche-backdrop .roc-notes{margin-top:7px}
 #real-oche-backdrop .roc-notes summary{min-height:36px;padding:8px 10px;font-size:13px}
+/* The linked count has the same keys as the scorer. Leave the working
+   on the slate, clear of the player's fingers in either orientation. */
+#real-oche-backdrop[data-count] .roc-head .roc-tab-group{display:none}
+#real-oche-backdrop #real-oche-close{min-width:38px;min-height:36px}
+#real-oche-backdrop[data-count] .roc-head-title>span{display:block}
+#real-oche-backdrop[data-count] .roc-count-intro{min-width:0;display:grid;gap:10px;border-left:3px solid #edc177;background:linear-gradient(135deg,#085846,#06342c);padding:16px;border-radius:5px}
+#real-oche-backdrop[data-count] h2{font:400 clamp(28px,4.2vw,40px)/1 var(--club-face);margin:0;color:#fff8dc}
+#real-oche-backdrop[data-count] .roc-count-sum{font:400 clamp(30px,5.8vw,52px)/1 var(--club-face);color:#ffe096;white-space:nowrap}
+#real-oche-backdrop[data-count] p,#real-oche-backdrop[data-count] .roc-count-guide strong{font:500 16px/1.38 var(--club-text);margin:0}
+#real-oche-backdrop[data-count] .roc-count-guide{gap:14px;align-self:center}
+#real-oche-backdrop[data-count] .roc-count-guide strong{font-weight:750;color:#ffda91}
+#real-oche-backdrop[data-count] .roc-count-guide button{min-height:44px}
+#real-oche-backdrop[data-count] [data-rocshow]{min-height:38px}
+@media(max-width:600px),(max-height:450px){
+ #real-oche-backdrop[data-count] .roc-count-intro{gap:6px;padding:10px}
+ #real-oche-backdrop[data-count] .roc-count-guide{gap:9px}
+ #real-oche-backdrop[data-count] p,#real-oche-backdrop[data-count] .roc-count-guide strong{font-size:14px}
+}
 #real-oche-backdrop .roc-run-head .dqa-btn{flex:0 0 auto}
 #real-oche-backdrop .roc-run+.roc-input .roc-cur-darts{grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}
 #real-oche-backdrop .roc-lookup .roc-controls-bar .seg-btn{white-space:nowrap;flex:0 0 auto}
@@ -15320,7 +15362,7 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
  #real-oche-backdrop .roc-lookup-pad .roc-numpad{gap:4px}
 }
 @media(max-height:620px) and (orientation:portrait){
- .roc-lookup{--roc-height:126px}
+ .roc-lookup{--roc-height:142px}
  #real-oche-backdrop #real-oche-body.roc-live:has(.roc-run){gap:4px;padding-block:4px}
  #real-oche-backdrop .roc-run .roc-bed-pill{font-size:13px;padding:4px 6px}
  #real-oche-backdrop .roc-run .roc-advice-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 7px}
@@ -15332,6 +15374,34 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
  #real-oche-backdrop .roc-lookup-score-bar{padding:3px 6px}
  #real-oche-backdrop .roc-lookup-score-bar .roc-big-score{font-size:32px}
  #real-oche-backdrop .roc-lookup .roc-adv-top{display:none}
+}
+
+/* Keep each estimate with its model tier. Reserve a full card while
+   the first two digits are still being entered. */
+#real-oche-backdrop .roc-lookup .roc-controls-bar .seg-btn,
+#real-oche-backdrop .roc-lookup-pad .seg-btn{min-width:36px}
+#real-oche-backdrop .roc-lookup .roc-advice-card:has(>.pro-active){gap:4px;padding:6px 8px}
+#real-oche-backdrop .roc-lookup .roc-advice-card:has(>.pro-active) .roc-adv-top{display:flex}
+#real-oche-backdrop .roc-lookup .roc-advice-card:has(>.pro-active) .roc-route-row{margin:0}
+#real-oche-backdrop .roc-lookup .pro-active{margin:0;padding:5px 7px}
+#real-oche-backdrop .roc-lookup .pro-active :is(.roc-ev-head,.roc-ev-why){font-size:12px}
+@media(max-width:780px) and (orientation:portrait),(max-height:540px) and (orientation:landscape){
+ #real-oche-body:has([data-rocrouting=pro_ev].active) .roc-lookup{--roc-height:222px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #real-oche-backdrop .roc-lookup-score-bar{padding:3px 6px}
+ #real-oche-backdrop .roc-lookup-score-bar .roc-big-score{font-size:32px}
+ #real-oche-backdrop:has([data-rocrouting=pro_ev].active) .real-oche-modal{height:96dvh}
+}
+@media(max-height:740px) and (orientation:portrait),(max-height:540px) and (orientation:landscape){
+ #real-oche-backdrop .roc-lookup:has(.pro-active) .roc-lookup-score-bar{position:sticky;top:-6px;z-index:1;flex-shrink:0}
+ #real-oche-body:has(.roc-lookup .pro-active){scroll-padding-top:90px}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #real-oche-backdrop:has(.roc-lookup) .roc-head-title>span{display:none}
+}
+@media(max-width:360px){
+ #real-oche-backdrop .roc-lookup-pad .seg-btn{padding-inline:3px}
 }
 
 #cricket-school{
@@ -23668,4 +23738,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=267}
+:root{--game-layout:?v=268}

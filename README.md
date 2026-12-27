@@ -1,8 +1,12 @@
 # Chalk & Glory Darts
 
-[**Play Beta 301 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 302 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 301 · Three visits**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=visits) · Can you turn a treble into a finish? Start three visits, fill each box and lock each visit. Finish on a double or bull. Stop after visit three. If a call needs work, try again or choose **Show worked visits**. This optional practice gives no marks and leaves matches alone. Your player remembers worked answers for a day. **Which step took the most thought?**
+[**Beta 302 · One visit at the real board**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+
+Take 140 off 301 in your head. Choose **Start the count**. Try a wrong answer first and press **Check**. Try again or choose **Show working**, then enter your answer. Stop at **Visit chalked**.
+
+This optional practice gives no marks and leaves your match and save alone. **Could you try again without seeing the answer?**
 
 Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
@@ -66,6 +70,8 @@ Hit the pair in two darts and throw your third at that same double. A second hit
 - **Challenges** includes the films and Exhibition Cup in Showtime, plus Last Orders for quick finishes.
 
 In **Darts Academy**, try **Learn to throw** in the opening lessons. Already know the basics? Choose **Quick test · skip ahead**. Four untimed calls can take you to Level 4. Get all four right to keep testing up to Level 9. You can still play earlier lessons.
+
+[**Three visits**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=visits) lets you practise turning a treble into a finish. Fill each box and lock each visit. Finish on a double or bull. After visit three, try again or choose **Show worked visits**. The exercise gives no marks and leaves matches alone. Your player remembers worked answers for a day.
 
 In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. In a new round of 43 you call the points to leave the double, then name the treble. You can change the points before sending both answers. Rounds started on earlier betas keep their original questions. The Quick test still checks these before the later lessons. Early rounds mix 39, 48 and 57 with other calls. If you’ve just seen the answer, Trev tries other numbers first. See if you can recognise those same values in a checkout later. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A slow correct answer earns full credit. For an extra challenge, try **Leave a double**. On 77 you need 39 to leave double 19. Can you name that treble, then find a different one to leave double 10?
 
@@ -233,7 +239,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 301. The players and events are fictional.
+These are the files served to players for beta 302. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
