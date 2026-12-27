@@ -13061,6 +13061,8 @@ dialog.pl-review{
 .pr-final .pr-options button[data-result=wrong]{background:#502529;color:#ffd4b4;opacity:1}
 .pr-final .pr-proof{min-height:3em;padding:1em 0 0;font-size:.95em}
 .pr-final .pr-proof b{color:#92efc6}
+.pr-final .pr-response:not([hidden]){display:flex;align-items:baseline;gap:.45em;flex-shrink:0}
+.pr-final .pr-response [data-answer=help]{color:var(--ice);padding-inline:.56em}
 .pr-final .pr-ask [data-answer=next]{background:#ffdb91;color:#061d1b;margin:1em 0 0 auto}
 @media(orientation:portrait){
  .pl-review.pr-final .pr-controls nav button{flex:1;letter-spacing:.02em;padding-inline:1px;font-size:clamp(12px,3.25vw,18px)}
@@ -13120,7 +13122,6 @@ dialog.pl-review{
 .pr-live-count{display:flex;align-items:center;gap:1em;font:700 .87em/1.25 var(--club-text);color:#c2e2db;margin:2.1em 0 .9em}
 .pr-live-count b{font:400 1.35em/1.25 Anton,sans-serif;letter-spacing:.055em;text-transform:uppercase;color:#9aeccb}
 .pr-final.asking .pr-ask-top button{padding-inline:10px;white-space:nowrap}
-.pr-final.asking .pr-ask>button{flex-shrink:0}
 @media (orientation:portrait){
  .pr-final.asking{--call-size:min(53dvh,445px)}
  .pr-final.asking .pr-screen{width:100%;height:calc(100% - var(--call-size))}
@@ -15067,7 +15068,7 @@ body.kev-demo-practice #kev-demo-banner :is(#kev-demo-replay,#kev-demo-done){gri
 #pub-mode-backdrop:has(.pm-slate) .pm-modal{max-height:calc(100dvh - 12px)}
 #pub-mode-backdrop:has(.pm-slate) .roc-head{padding:4px 10px}
 #pub-mode-backdrop:has(.pm-slate) #pub-mode-title{font:700 17px/1.1 var(--club-face);letter-spacing:.03em}
-#pub-mode-backdrop:has(.pm-slate) #pub-mode-close{height:44px;min-height:44px;width:44px;flex:none}
+#pub-mode-backdrop #pub-mode-close{height:44px;min-height:44px;width:44px;flex:none}
 #pub-mode-body .pm-slate :is(button,summary){touch-action:manipulation}
 #pub-mode-body .pm-method,#pub-mode-body .pm-problem{min-width:0;display:flex;flex-direction:column;gap:10px}
 #pub-mode-body .pm-method :is(h3,p){margin:0}
@@ -15076,7 +15077,8 @@ body.kev-demo-practice #kev-demo-banner :is(#kev-demo-replay,#kev-demo-done){gri
 #pub-mode-body .pm-problem .pm-fb.kind-cue{display:none}
 #pub-mode-body .pm-problem .pm-blank-eq{letter-spacing:.01em}
 #pub-mode-body .pm-blank-card{order:-1}
-#pub-mode-body #pm-skip-btn{min-height:44px;padding:6px 13px;font:700 16px/1 var(--club-face);text-transform:uppercase}
+#pub-mode-body .pm-slate .pm-foot{gap:6px}
+#pub-mode-body :is(#pm-skip-btn,#pm-show){min-height:44px;padding:6px 13px;font:700 16px/1 var(--club-face);text-transform:uppercase}
 #pub-mode-body .pm-problem :is(#pm-next,#pm-continue-btn){min-height:44px}
 #pub-mode-body .pm-slate .pm-choice-btn{min-height:48px;font-size:20px}
 #pub-mode-body .pm-slate .pm-mantra,#pub-mode-body .pm-slate .pm-fb{font-size:14px;line-height:1.35}
@@ -22455,6 +22457,10 @@ body:has(#chalker-hud-strip.visible) #flow-plate #streak-num{white-space:nowrap}
 }
 body.phone-landscape #numpad-panel[data-entry] :is([data-k="BACK"],[data-k="ENTER"],#cp-call-btn){font-size:13px}
 /* The complete calculation belongs in the slip review, even at 320px. */
+#chalker-modal-body .chk-review{margin:8px 0 12px;color:#fff0cd;font-size:15px;line-height:1.45}
+#chalker-modal-body #chk-work-btn{min-height:44px;max-width:100%;white-space:normal;line-height:1.2}
+#chalker-modal-body #chk-work-btn[hidden]{display:none}
+#chalker-modal-body #chk-work-output:not(:empty){padding:8px 12px;border-left:3px solid #e0b76a;background:#182621;text-align:left}
 #chalker-modal-body .dsc-shot-row{align-items:baseline;font-size:13px;line-height:1.35}
 #chalker-modal-body .dsc-shot-tag{width:6.5em}
 #chalker-modal-body .dsc-shot-lbl{white-space:normal;overflow-wrap:anywhere;color:#eee4cd}
@@ -23786,4 +23792,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=271}
+:root{--game-layout:?v=272}
