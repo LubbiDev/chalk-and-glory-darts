@@ -22456,6 +22456,12 @@ body:has(#chalker-hud-strip.visible) #flow-plate #streak-num{white-space:nowrap}
   padding-inline:2px;line-height:1.1
 }
 body.phone-landscape #numpad-panel[data-entry] :is([data-k="BACK"],[data-k="ENTER"],#cp-call-btn){font-size:13px}
+#chalker-modal-backdrop:has(#chk-exit-btn) #chalker-modal-close {
+  flex:0 0 44px;min-height:44px;
+}
+#chalker-modal-body .dsc-actions .chip-btn {
+  flex:1 1 160px;min-height:44px;max-width:100%;white-space:normal;line-height:1.2;
+}
 /* The complete calculation belongs in the slip review, even at 320px. */
 #chalker-modal-body .chk-review{margin:8px 0 12px;color:#fff0cd;font-size:15px;line-height:1.45}
 #chalker-modal-body #chk-work-btn{min-height:44px;max-width:100%;white-space:normal;line-height:1.2}
@@ -23792,4 +23798,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=272}
+:root{--game-layout:?v=273}

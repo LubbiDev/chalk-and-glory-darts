@@ -1,8 +1,8 @@
 # Chalk & Glory Darts
 
-[**Play Beta 306 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 307 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 306 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
+[**Beta 307 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
 
 Try six darts on a phone. Watch the gold dot as the first two darts land. Either hand works.
 
@@ -26,7 +26,7 @@ Your earlier marks stay with you. Use the latest beta when restoring a backup, e
 
 ## Practise the count
 
-[**Beta 306 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 307 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
 No darts needed. This optional practice gives no marks and leaves your match and save alone.
 
@@ -267,7 +267,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 306. The players and events are fictional.
+These are the files served to players for beta 307. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
