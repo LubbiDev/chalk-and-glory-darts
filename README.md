@@ -1,6 +1,8 @@
 # Chalk & Glory Darts
 
-[**Play Beta 300 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 301 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+
+[**Beta 301 · Three visits**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=visits) · Can you turn a treble into a finish? Start three visits, fill each box and lock each visit. Finish on a double or bull. Stop after visit three. If a call needs work, try again or choose **Show worked visits**. This optional practice gives no marks and leaves matches alone. Your player remembers worked answers for a day. **Which step took the most thought?**
 
 Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
@@ -112,6 +114,8 @@ In a regular match, **Instant** throws as soon as you pick a bed. Even the winni
 Hitting doubles too easily? In **Player locker → Throw → Your timing**, try **Pro**. Compare five legs at the same pace. Changing Rival form affects your opponent.
 
 For a tighter timed Oche throw on **Pro**, turn Flick off and choose **Options → Throw → Pro lift → Quick lift**. Pick your line as usual. The height marker travels faster on trebles, doubles and red bull. Standard keeps the original timing. You can switch back between visits.
+
+On a phone with Pro Quick lift and Spread on, open **Free Throw → Setup → Compare pulls** before dart one. Follow the pad through 12 darts at T20. Stop at **Your 12 darts** to compare your first press with your final press. This optional exercise leaves settings, scores and progress alone.
 
 **Straight** adds sideways control on touch to the timing of Quick lift. Use the same settings as Quick lift, then pick **Straight**. Press as the line crosses the middle. Pull down to PAUSE to halve the sway. If the line is still off, slide sideways to correct it and lift on either green pass. Cancelling a pull keeps the same line for that dart. Compare 12 darts on **Four marks** with the same phone, grip and orientation on Quick and Straight.
 
@@ -229,7 +233,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 300. The players and events are fictional.
+These are the files served to players for beta 301. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
