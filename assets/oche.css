@@ -4166,6 +4166,7 @@ body.in-lobby #stage-canvas{visibility:hidden}
 .order-instruction{flex:1;min-width:0}
 .order-instruction h2{font:400 clamp(34px,5.3vh,63px)/1.2 Anton,Impact,sans-serif;text-transform:uppercase;margin:4px 0;letter-spacing:.022em}
 .order-instruction p{font:600 clamp(13px,1.66vh,17px)/1.35 var(--club-text);margin:0;color:#e4e4d8}
+#orders [data-room=working]{min-height:38px}
 .order-instruction output{color:#ffd480}
 .order-instruction.made h2{color:#89e4bf}.order-instruction.lost h2{color:#ffab91}
 .order-keys{display:grid;gap:6px;grid-template-columns:repeat(3,clamp(62px,6.1vw,88px))}
@@ -5106,6 +5107,34 @@ body:is(.in-lobby,.in-orders)>dialog#academy-placement[open]{visibility:visible!
   #club-screen .cl-hero .cl-trev-visit{width:auto;min-height:40px}
   #club-screen .cl-trev-visit img{height:40px}
   #club-screen .cl-trev-visit small{display:none}
+}
+/* Academy stations keep Throw with Trev and the recall link in view. */
+@media(min-aspect-ratio:6/5) and (min-height:561px) and (max-height:800px){
+  #club-screen[data-page=career][open]{gap:1.5vh;padding-block:max(3vh,env(safe-area-inset-top)) max(3vh,env(safe-area-inset-bottom))}
+}
+@media(max-height:700px) and (orientation:portrait){
+  #club-screen[data-page=career] .cl-hero{margin-block:1vh 0}
+  #club-screen[data-page=career] .cl-star-rule:has(+.cl-requirement){flex:1 1 100px}
+}
+@media(max-height:610px) and (orientation:portrait){
+  #club-screen[data-page=career][open]{gap:4px;padding-block:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom))}
+  #club-screen[data-page=career] .cl-top :is(.cl-back,.cl-switch){padding-inline:4px}
+  #club-screen[data-page=career] .cl-hero{margin:0}
+  #club-screen[data-page=career] .cl-detail{margin-block:3px}
+  #club-screen[data-page=career] .cl-trev-visit{margin:0 0 4px}
+  #club-screen[data-page=career] .cl-trev-visit img{height:44px}
+  #club-screen[data-page=career] .cl-trev-visit span{padding-block:2px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #club-screen[data-page=career] .cl-hero .cl-trev-visit{float:right;margin:0 0 0 8px;padding-right:6px;gap:4px}
+  #club-screen[data-page=career] .cl-hero h1{max-width:calc(100% - 188px)}
+  #club-screen[data-page=career] .cl-trev-visit img{width:38px}
+  #club-screen[data-page=career] .cl-trev-visit span{font-size:15px}
+}
+@media(max-height:345px) and (orientation:landscape){
+  #club-screen[data-page=career] .cl-caption{letter-spacing:.08em}
+  #club-screen[data-page=career] .cl-detail.has-mini:has([data-club=trebleRecall]){flex-wrap:nowrap;gap:6px}
+  #club-screen[data-page=career] .cl-detail.has-mini:has([data-club=trebleRecall]) .cl-star-rule{min-width:105px}
 }
 /* A single maths problem at a time, including narrow landscape phones. */
 body:has(#levelup-banner.show[data-pint]) :is(.hud-layer,#callout-layer,#trev-dock,#throw-rail,#hand-darts,#touch-aim-pill){visibility:hidden!important}
@@ -14680,6 +14709,7 @@ body:is(.in-lobby,.in-lab)>dialog#fit-aim[open],dialog#fit-aim[open]{
  #real-oche-backdrop .roc-session,#real-oche-backdrop .roc-input{gap:4px}
  #real-oche-backdrop .roc-live :is(.seg-btn,.dqa-btn,.roc-np-key,.roc-dart-btn,.roc-chip,.roc-entry-val,.roc-submit-btn){padding:4px 7px}
  #real-oche-backdrop .roc-live :is(.roc-dart-grid,.roc-numpad){gap:3px}
+ #real-oche-backdrop .roc-session:has([data-rocshow]) .roc-controls-bar{order:1}
  #real-oche-backdrop .roc-dart-visit-bar{gap:3px}
  #real-oche-backdrop .roc-dart-slot{padding:1px 4px}
  #real-oche-backdrop .roc-entry-lbl{font-size:10px}
@@ -23738,4 +23768,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=268}
+:root{--game-layout:?v=269}

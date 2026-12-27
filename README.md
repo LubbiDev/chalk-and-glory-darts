@@ -1,12 +1,14 @@
 # Chalk & Glory Darts
 
-[**Play Beta 302 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 303 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 302 · One visit at the real board**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 303 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
-Take 140 off 301 in your head. Choose **Start the count**. Try a wrong answer first and press **Check**. Try again or choose **Show working**, then enter your answer. Stop at **Visit chalked**.
+No darts needed. This optional practice gives no marks and leaves your match and save alone.
 
-This optional practice gives no marks and leaves your match and save alone. **Could you try again without seeing the answer?**
+Take 140 off 301 in your head. Choose **Start the count**. Try a wrong answer first and press **Check**. Try again on your own or choose **Show working**. Enter your answer and press **Check**. Stop at **Visit chalked**.
+
+**Could you try again without seeing the answer?**
 
 Coming back to **World Tour**? Finish your leg, close older game tabs and reopen the beta here. You can keep playing your original season. Choose **Match day → New Pro Tour → Start Year 1** to try the new field alongside it.
 
@@ -239,7 +241,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 302. The players and events are fictional.
+These are the files served to players for beta 303. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
