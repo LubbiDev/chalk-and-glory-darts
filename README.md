@@ -1,8 +1,8 @@
 # Chalk & Glory Darts
 
-[**Play Beta 303 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 304 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 303 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 304 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
 No darts needed. This optional practice gives no marks and leaves your match and save alone.
 
@@ -91,7 +91,9 @@ When **Four calls** or **Read the board** shows a full three-dart finish, **Firs
 
 In **Spot the leave**, try five different finishes. First work out what the opening treble leaves. Then enter any legal finish. For example, T19 scores 57. From 143, take off 100 and add back 43. That leaves 86. Can you get there from 140 with a different treble? Pick the 86 tile to work on it twice. A hint makes that visit practice.
 
-Before a new Level 7, call all 44 two-dart finishes from memory. The map offers up to five unfinished scores at a time. Any legal pair ending on a double or the bull counts. If you miss or ask for help, try three other scores before coming back. Already open lessons stay open.
+Before a new Level 7, call all 44 two-dart finishes from memory. The map offers up to five unfinished scores at a time. Any legal pair ending on a double or the bull counts. After a miss or a worked example, finish three other scores unaided or give that finish 24 hours. If you run out of fresh scores, you can keep practising. Already open lessons stay open.
+
+The **Golden 44 exam** shows practice separately. A finish you’ve just seen or tried can come back for practice for 24 hours. Only fresh answers count towards the five stamps. You need 13 in Quick 15 or 38 in the full exam. For a personal best, take the whole test on fresh questions.
 
 ## Trev needs a sixth player
 
@@ -241,7 +243,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 303. The players and events are fictional.
+These are the files served to players for beta 304. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
