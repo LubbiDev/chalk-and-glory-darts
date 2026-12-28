@@ -1,8 +1,8 @@
 # Chalk & Glory Darts
 
-[**Play Beta 309 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 310 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 309 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
+[**Beta 310 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
 
 Try six darts on a phone. Watch the gold dot as the first two darts land. Either hand works.
 
@@ -22,11 +22,17 @@ If a guide tells you a finish is possible, you can still earn a mark for finding
 
 In **Showtime → Call along**, pick an answer before the next dart. After a miss, try the method. Choose **Show working** for the calculation or **Continue** to watch the throw.
 
-Your earlier marks stay with you. Use the latest beta when restoring a backup, especially if you’ve just studied a finish.
+Seen the value of a treble? Naming the bed from that same score is practice too. **First Pint** looks for fresh cards first. In **Six calls**, you might get a different question, like how to leave a double.
+
+In [Blocked!](https://lubbidev.github.io/chalk-and-glory-darts/?practice=cover), choose where to throw, count the first pair and add dart three. **Hint** gives a method. **Show answer** works it out. In the wire game, use **Show score** after your call to check the value of the bed.
+
+In **Pro EV Masterclass**, choose your opening dart before comparing the two routes. Help makes that card practice. The next one is worth points again.
+
+Your earlier marks stay with you. When you return with an older save, some doubles and trebles may count as practice for a day. Use the latest beta when restoring a backup.
 
 ## Practise the count
 
-[**Beta 309 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 310 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
 No darts needed. This optional practice gives no marks and leaves your match and save alone.
 
@@ -267,7 +273,7 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 309. The players and events are fictional.
+These are the files served to players for beta 310. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0

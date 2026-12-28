@@ -9448,7 +9448,7 @@ body:is(.in-lobby,.in-orders)>dialog#chalk-duel[open]{visibility:visible!importa
   #chalk-duel .cd-actions{gap:3px;padding-inline:4px}
   #chalk-duel .cd-actions button{font-size:15px;padding-inline:2px;letter-spacing:.02em}
 }
-@media(max-height:706px){
+@media(max-height:760px){
   #chalk-duel header{padding-block:7px}
   #chalk-duel #cd-task{padding-block:6px}
   #chalk-duel .cd-tail{min-height:0;padding-block:9px}
@@ -23798,4 +23798,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=275}
+:root{--game-layout:?v=276}
