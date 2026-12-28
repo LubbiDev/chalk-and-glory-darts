@@ -4710,6 +4710,7 @@ body.phone-landscape #levelup-banner{padding:9px 14px;gap:7px}
 body.phone-landscape .tv-head img,body.phone-landscape .tv-head svg{width:45px;height:45px}
 body.phone-landscape .tv-head strong{font-size:24px}
 body.phone-landscape #levelup-actions .chip-btn,body.phone-landscape .tv-more{font-size:14px;min-height:36px;padding:6px}
+#levelup-banner[data-save-retry] #levelup-actions .chip-btn{min-height:44px;min-width:44px}
 @media(prefers-reduced-motion:no-preference){
   .tv-centre i.hit,.levelup-banner.show{animation:walkIn .26s ease-out both}
 }
@@ -7057,6 +7058,121 @@ body:is(.in-lobby,.in-orders)>dialog#my-grip[open]{visibility:visible!important;
 @media(forced-colors:active){
   #my-grip [aria-pressed=true]{outline:3px solid Highlight}
   #my-grip [data-fit=tone] button span{forced-color-adjust:none}
+}
+
+/* Fitting room. The chart uses the same physical scale for both profiles. */
+#my-grip:not([data-page=barrels]) :is(.fit-compare,.fit-in-hand,.fit-compare-note,[data-do=kitDone],[data-do=kitView]),
+#my-grip[data-page=barrels] :is(.fit-refs,.fit-set,.fit-still,.fit-pages,.fit-foot,[data-do=save],[data-do=begin],.fit-sample),
+#my-grip[data-page=sample] :is(.fit-refs,.fit-set,.fit-pages,.fit-tools){display:none}
+#my-grip[data-page=sample] article{grid-template-areas:"view details";grid-template-rows:auto;align-items:center}
+#my-grip .fit-sample{grid-area:details;gap:var(--gap);font-size:17px;line-height:1.4}
+#my-grip .fit-sample strong{font:700 clamp(25px,3vw,37px)/1 var(--club-face);letter-spacing:.012em}
+#my-grip .fit-sample b{color:var(--gold)}
+#my-grip .fit-sample p:last-child{border-left:2px solid var(--mint);padding-left:10px;color:var(--mint)}
+#my-grip [data-do=begin]{flex:none;min-height:44px;padding-inline:16px;color:#082923;background:var(--mint)}
+#my-grip[data-sample] .fit-browse{grid-template-columns:64px minmax(0,1fr) 64px}
+#my-grip[data-sample] .fit-browse button{font:700 17px/1 var(--club-face)}
+#my-grip .fit-set [data-do=compare]{flex:none;color:var(--gold);border-color:#edbe6680}
+#my-grip .fit-compare{grid-area:details;min-width:0;gap:10px;justify-content:center}
+#my-grip .fit-in-hand{padding:5px 9px;border-radius:5px;position:absolute;inset:auto auto 8px 9px;
+  color:var(--ivory);background:#031917df;font-size:13px;pointer-events:none;z-index:2}
+#my-grip .fit-model:has([data-do=pins][aria-pressed=true]) .fit-in-hand{display:none}
+#my-grip .fit-browse{display:grid;align-items:center;grid-template-columns:44px 1fr 44px;gap:8px;text-align:center}
+#my-grip .fit-browse button{font:500 28px/1 var(--club-text);padding:0}
+#my-grip .fit-browse strong{display:block;margin-top:5px;font:700 23px/1.08 var(--club-face);letter-spacing:.02em}
+#my-grip [data-do=kitView]{flex:none;min-height:44px;color:var(--gold)}
+#my-grip [data-do=kitDone]{flex:none;min-height:44px;color:#082923;background:var(--mint)}
+#my-grip .fit-contact{border-top:1px solid #b3ceb64d;padding-top:10px;font-size:14px}
+#my-grip .fit-contact>div{display:flex;justify-content:space-between;font:650 13px/1.2 var(--club-text);color:var(--ivory)}
+#my-grip .fit-contact figure{margin:10px 0}
+#my-grip .fit-contact figcaption{line-height:1.16}
+#my-grip .fit-contact figcaption small{margin-bottom:2px}
+#my-grip .fit-contact figcaption span{color:#c8ddd4}
+#my-grip .fit-contact figcaption strong{margin-right:.7em}
+#my-grip .fit-contact figure svg{display:block;margin-top:3px}
+#my-grip .fit-contact p,#my-grip .fit-wait{font-size:14px;color:#c8ddd4;line-height:1.36}
+#my-grip [data-do=kitView]:disabled{opacity:.65}
+#my-grip[data-page=barrels] .fit-tools{flex-wrap:wrap}
+#my-grip[data-page=barrels] .fit-tools button{min-width:min-content}
+#my-grip:is([data-page=barrels],[data-page=sample]) :is(.fit-kit,.fit-browse>div){overflow-wrap:anywhere}
+#my-grip:is([data-page=barrels],[data-page=sample]) :is([data-do=kitView],[data-do=begin],[data-do=kitDone]){
+  min-width:min-content;flex-shrink:1}
+#my-grip .fit-contact>div span{white-space:nowrap}
+#my-grip[data-page=barrels] article{grid-template-areas:"view details";grid-template-rows:auto}
+#my-grip[data-page=barrels] .fit-model{justify-content:center}
+@media(orientation:portrait) and (max-width:744px),(max-width:555px),(max-height:540px){
+  #my-grip[data-page=sample] article{grid-template-areas:"view" "details"}
+  #my-grip[data-sample] .fit-browse{grid-template-columns:minmax(min-content,53px) minmax(0,1fr) minmax(min-content,53px);gap:8px}
+  #my-grip[data-sample] .fit-browse strong{font-size:17px;letter-spacing:.005em}
+  #my-grip .fit-sample{font-size:15px;line-height:1.26}
+  #my-grip[data-page=sample] .fit-kit b{font-size:16px;max-width:13ch}
+  #my-grip[data-page=sample] h2{font-size:28px}
+  #my-grip[data-page=sample] header>div:first-child{flex-shrink:0}
+  #my-grip[data-page=sample] header small{display:block;font-size:12px}
+  #my-grip [data-do=begin]{padding-inline:7px}
+  #my-grip .fit-set [data-do=compare]{display:none}
+  #my-grip .fit-pages button{padding-inline:2px;font-size:16px;min-height:44px}
+  #my-grip .fit-browse strong{font-size:20px}
+  #my-grip .fit-compare{gap:7px}
+  #my-grip .fit-in-hand{font-size:12px;inset:auto auto 5px 5px}
+  #my-grip .fit-contact{--slot:clamp(124px,42%,152px);padding-top:5px;font-size:13px}
+  #my-grip .fit-contact>div{margin-left:auto;min-width:max-content;width:calc(100% - var(--slot) - 5px);gap:.6em}
+  #my-grip .fit-contact figure{display:grid;grid-template-columns:var(--slot) minmax(0,1fr);align-items:center;
+    gap:5px;margin:6px 0}
+  #my-grip .fit-contact figcaption :is(small,span,strong){display:block;margin:0}
+  #my-grip .fit-contact figcaption strong{font:700 16px/1 var(--club-face);letter-spacing:.015em}
+  #my-grip .fit-contact figure svg{margin:0}
+  #my-grip .fit-contact p{font-size:13px;line-height:1.22}
+  #my-grip[data-page=barrels] header>div:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #my-grip[data-page=barrels] .fit-kit{margin:0 auto 0 0;text-align:left}
+  #my-grip[data-page=barrels] .fit-kit b{max-width:none}
+  #my-grip[data-page=barrels] .fit-kit small{display:block}
+  #my-grip[data-page=barrels] [data-do=cancel]{flex-basis:44px;min-height:44px}
+  #my-grip[data-page=barrels] [data-do=kitView]{padding-inline:5px}
+  #my-grip[data-page=barrels] article{grid-template-areas:"view" "details"}
+  #my-grip[data-page=barrels] .fit-compare-note{font-size:13px}
+}
+@media(max-width:555px) and (max-height:700px){
+  #my-grip .fit-sample{font-size:14px}
+  #my-grip[data-page=sample] header{gap:5px}
+  #my-grip[data-page=sample] h2{font-size:25px}
+  #my-grip[data-page=barrels] :is(header,footer){gap:6px;padding-block:4px}
+  #my-grip[data-page=barrels] .fit-stage{min-height:130px;max-height:25dvh}
+  #my-grip .fit-contact figure{margin:4px 0}
+  #my-grip .fit-contact figcaption{letter-spacing:-.012em}
+  #my-grip :is([data-do=kitView],[data-do=kitDone]){font-size:16px}
+}
+@media(max-height:540px) and (min-width:556px){
+  #my-grip[data-page=sample] article{grid-template-areas:"view details";grid-template-columns:minmax(0,1fr) minmax(271px,1fr)}
+  #my-grip[data-page=sample] .fit-stage{max-height:56dvh}
+  #my-grip[data-page=barrels] [data-do=pins]{flex-grow:1.24}
+  #my-grip[data-page=barrels] .fit-tools{gap:5px}
+  #my-grip[data-page=barrels] article{grid-template-areas:"view details";grid-template-columns:minmax(0,1fr) minmax(270px,.95fr);column-gap:10px}
+  #my-grip .fit-compare{gap:5px}
+  #my-grip .fit-browse strong{font-size:18px;margin-top:1px}
+}
+@media(max-height:375px) and (min-width:556px){
+  #my-grip .fit-sample{font-size:14px;line-height:1.2}
+  #my-grip[data-page=sample] [data-do=cancel]{flex-basis:44px;min-height:44px}
+  #my-grip[data-page=barrels] .fit-tools button{font-size:15px;letter-spacing:.015em}
+  #my-grip[data-page=barrels] :is(header,footer){padding-block:2px}
+  #my-grip[data-page=barrels] article{padding-block:3px}
+  #my-grip .fit-compare{gap:3px}
+  #my-grip .fit-contact{padding-top:3px}
+  #my-grip .fit-contact figure{margin:3px 0}
+  #my-grip .fit-contact figcaption{letter-spacing:-.015em}
+  #my-grip .fit-contact p{line-height:1.12}
+}
+@media(max-width:555px) and (max-height:670px),(min-width:556px) and (max-height:375px){
+  /* The full names are already in the equipped and preview headers. */
+  #my-grip .fit-contact figcaption strong{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  #my-grip .fit-contact figcaption{line-height:1.24}
+}
+@media(forced-colors:active){
+  #my-grip .fit-contact svg path{stroke:CanvasText;fill:Canvas}
+  #my-grip .fit-contact svg rect{fill:Highlight}
+  #my-grip .fit-contact .fit-shadow{stroke:Canvas}
+  #my-grip .fit-contact .fit-anchor{stroke:CanvasText}
 }
 
 /* Free Throw uses the space normally reserved for Move. The same views
@@ -14633,6 +14749,12 @@ body:is(.in-lobby,.in-lab)>dialog#fit-aim[open],dialog#fit-aim[open]{
 
 #lesson-book section:has([data-fresh]) .lb-back{display:inline-flex;align-items:center;justify-content:center;width:calc(50% - 5px);min-height:42px;font-size:13px;padding:6px 4px;vertical-align:middle}
 #lesson-book [data-fresh]{margin-right:6px}
+#lesson-book [data-fresh][aria-disabled=true]{cursor:progress}
+#skill-check:has(.sc-opening) button{min-height:44px}
+@media(orientation:landscape) and (max-height:340px){
+ #skill-check:has(.sc-opening){padding-block:5px}
+ #skill-check:has(.sc-opening) header{margin-bottom:4px;padding-bottom:3px}
+}
 
 
 #academy [data-ac=board]{margin-top:10px;min-height:39px;width:100%;color:#8af1cf;border-color:#48aa8e}
@@ -22116,6 +22238,7 @@ body[data-scorer].phone-landscape #numpad-panel #numpad-display.delta #np-val{fo
 body[data-scorer].phone-landscape #numpad-panel #numpad-display.delta #np-eq{font-size:14px}
 
 @media(max-width:780px){
+ body.numpad-open:not(.phone-landscape):has(#feedback-strip.show) #scorer-note[data-lesson]:not(:empty),
  body[data-scorer]:not(.phone-landscape):has(#feedback-strip.show) #scorer-note:not(:empty){
    display:block;grid-column:1/-1;color:#ffe1a4;padding:2px 4px;
    text-align:center;text-wrap:balance;font:700 13px/1.2 var(--club-text);
@@ -22392,10 +22515,16 @@ body:has(#chalker-hud-strip.visible) #trev-stage{box-sizing:border-box}
 }
 @media(max-height:595px) and (orientation:portrait){
   body:not(.phone-landscape):has(#chalker-hud-strip.visible) #numpad-panel{height:266px;padding:4px;gap:3px}
-  body:not(.phone-landscape):has(#chalker-hud-strip.visible) #numpad-panel .numpad-grid{gap:2px}
+  /* The extra judgement row must clear the fourth keypad row, even at its 36px minimum. */
+  body:not(.phone-landscape):has(#chalker-hud-strip.visible) #numpad-panel:not(.chalkpad-active):has(#np-chalker-row.visible){padding-block:2px}
+  body:not(.phone-landscape):has(#chalker-hud-strip.visible) #numpad-panel:not(.chalkpad-active):has(#np-chalker-row.visible) .numpad-grid{row-gap:2px}
   body:not(.phone-landscape):has(#chalker-hud-strip.visible) #numpad-panel :is(#chalk-assist-btn,#np-chalkpad-btn,#np-autocall-btn){min-height:36px}
   body:not(.phone-landscape):has(#chalker-hud-strip.visible) #numpad-panel:not(.chalkpad-active) #numpad-display{min-height:24px;font-size:16px}
   body.numpad-open:not(.phone-landscape):has(#chalker-hud-strip.visible) #trev-dock #trev-bubble:not(.hidden){max-height:calc(100dvh - 448px);overflow:auto;padding:4px 6px}
+  /* Leave the answer pad in place. Fit the coach, method and working request in the gap. */
+  body.numpad-open:has(#chalker-hud-strip.visible) #trev-dock #trev-bubble:not(.hidden):has(.marker-work){padding:2px 6px}
+  body:has(#chalker-hud-strip.visible) #trev-dock #trev-bubble:has(.marker-work) .trev-bubble-head{padding-bottom:0;margin-bottom:1px}
+  body:has(#chalker-hud-strip.visible) #trev-dock #trev-bubble #trev-acts:has(.marker-work){margin-top:1px}
 }
 @media(max-height:355px){
   body.phone-landscape:has(#chalker-hud-strip.visible) .hud-top .prompt-plate{padding:4px;gap:3px}
@@ -23798,4 +23927,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=276}
+:root{--game-layout:?v=277}

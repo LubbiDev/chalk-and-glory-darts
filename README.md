@@ -1,8 +1,19 @@
 # Chalk & Glory Darts
 
-[**Play Beta 310 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 311 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 310 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
+[**Beta 311 · Try two grips**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=barrels)
+
+Could you find the same spot on the barrel twice? This optional preview uses your current dart and a different shape. You won’t throw a dart, unlock a set or change your save.
+
+1. Choose **Start at front**. Look at the vertical line on both barrels. It shows your thumb position. Choose **Show my dart** to see your own set in the hand.
+2. Choose **Rear**. Compare the line on both barrels again. Stop at **Finish**.
+
+**Which barrel, if either, has a spot you could find again by feel?**
+
+For another pair, open [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip) and choose **Barrels** or **Compare barrels**. Use the arrows to browse. Small blocks show where the model thumb meets the metal. When the edges are too close to call, the blocks stay hidden. This view can’t measure grip pressure. Previewing a set leaves your kit equipped.
+
+[**Beta 311 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
 
 Try six darts on a phone. Watch the gold dot as the first two darts land. Either hand works.
 
@@ -15,6 +26,12 @@ Try six darts on a phone. Watch the gold dot as the first two darts land. Either
 In a match, switching from a held controller draw to touch or Space lowers the dart. Press again to throw. When marking, Tab and Shift+Tab move between controls. Use **J** or select the helper to see working when it’s offered.
 
 ## Your next Academy visit
+
+In **Double In**, check whether you were already in at the start of the visit. If you were, count every hit. Otherwise count from the first double or centre bull, including that dart. If you never open, call zero.
+
+For **Bust calls**, enter the score that belongs on the slate. A bust takes you back to your score at the start of that visit. A winning double or centre bull leaves zero. If you ask to see the working, the same decision stays in practice for a day.
+
+If a match has just shown you a bust or a missed opening double, the Academy can give you a different problem for the next day. You can still count those darts yourself when the starting score or the opening rule changes.
 
 Already looked up a finish? You can still practise it. The Academy keeps worked examples separate from first attempts. When you miss a call, try the method first. Choose **Show working** or **Reveal** if you want to see the answer. If you lose the chalks during a count, you can ask for the last calculation on the report.
 
@@ -32,7 +49,7 @@ Your earlier marks stay with you. When you return with an older save, some doubl
 
 ## Practise the count
 
-[**Beta 310 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 311 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
 No darts needed. This optional practice gives no marks and leaves your match and save alone.
 
@@ -273,8 +290,9 @@ If the game recovers an earlier copy of a damaged save, export it. If autosave p
 
 ## Credits
 
-These are the files served to players for beta 310. The players and events are fictional.
+These are the files served to players for beta 311. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
+- The model thumb comparison adapts a distance weighting from Astra Hand (`petergpt/astra-hand` 7be9beca, `versions/06/pressure.h`), MIT. See `assets/matchroom/Astra-Hand-LICENSE.txt`.
 - [Human Base Meshes](https://www.blender.org/download/demo-files/#assets) from Blender Studio and community contributors including Julien Kaspar and Dan Ulrich, CC0
 - Board and crowd sounds from aidansamuel, bsumusictech and Philipp Feit (itmightgetloud) on [Freesound](https://freesound.org/), CC0
