@@ -1,8 +1,8 @@
 # Chalk & Glory Darts
 
-[**Play Beta 311 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 312 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 311 · Try two grips**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=barrels)
+[**Beta 312 · Try two grips**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=barrels)
 
 Could you find the same spot on the barrel twice? This optional preview uses your current dart and a different shape. You won’t throw a dart, unlock a set or change your save.
 
@@ -13,7 +13,7 @@ Could you find the same spot on the barrel twice? This optional preview uses you
 
 For another pair, open [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip) and choose **Barrels** or **Compare barrels**. Use the arrows to browse. Small blocks show where the model thumb meets the metal. When the edges are too close to call, the blocks stay hidden. This view can’t measure grip pressure. Previewing a set leaves your kit equipped.
 
-[**Beta 311 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
+[**Beta 312 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
 
 Try six darts on a phone. Watch the gold dot as the first two darts land. Either hand works.
 
@@ -47,9 +47,13 @@ In **Pro EV Masterclass**, choose your opening dart before comparing the two rou
 
 Your earlier marks stay with you. When you return with an older save, some doubles and trebles may count as practice for a day. Use the latest beta when restoring a backup.
 
+A match can show you an answer too. If you see a rival finish on double nine, for example, the Academy can offer you a different double. The one you just saw counts as practice for a day. When you mark a rival’s visit yourself, you can still earn credit for adding the darts. The scoreboard does the subtraction.
+
+In the ledger, **On pace** means at least two correct calls in a row and a best time within the target for your current difficulty. Changing pace can change that label. Your earlier calls stay on record.
+
 ## Practise the count
 
-[**Beta 311 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 312 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
 No darts needed. This optional practice gives no marks and leaves your match and save alone.
 
@@ -288,9 +292,13 @@ Progress lives in this browser on this device. In **Player locker → Saves**, e
 
 If the game recovers an earlier copy of a damaged save, export it. If autosave pauses, check **Previous restore point** when available. Otherwise import a known good copy before playing on.
 
+If **Replace saved leg?** appears, choose **Back** to keep the old leg. Choose **Replace leg** only if you’re happy to start over.
+
+If the game can’t check your save, a match may pause. **Export this tab** keeps a copy of your training. It leaves the unfinished leg out of the file. If you see **Visit not saved**, check your browser’s storage, then choose **Retry save** to continue the same turn.
+
 ## Credits
 
-These are the files served to players for beta 311. The players and events are fictional.
+These are the files served to players for beta 312. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - The model thumb comparison adapts a distance weighting from Astra Hand (`petergpt/astra-hand` 7be9beca, `versions/06/pressure.h`), MIT. See `assets/matchroom/Astra-Hand-LICENSE.txt`.

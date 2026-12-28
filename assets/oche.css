@@ -1809,8 +1809,19 @@
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 10px;
   }
   .ledger-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width, 56px)), 1fr));
     gap: 5px;
+  }
+  .ledger-grid.cards { --card-width: 66px; }
+  .ledger-grid.visits { --card-width: 130px; }
+  @media (forced-colors: active) {
+    .ledger-grid:not(.visits) { --card-width: 84px; }
+    /* The group already names its status for screen readers. */
+    .l-cell::after {
+      content: attr(aria-label) / "";
+      display: block; margin-top: 3px;
+      font: bold 13px/1.25 var(--club-text);
+    }
   }
   .l-cell {
     padding: 5px 4px; border-radius: 4px; text-align: center;
@@ -23927,4 +23938,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=277}
+:root{--game-layout:?v=278}
