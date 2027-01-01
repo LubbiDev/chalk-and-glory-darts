@@ -1,8 +1,8 @@
 # Chalk & Glory Darts
 
-[**Play Beta 313 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 314 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 313 · Try two grips**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=barrels)
+[**Beta 314 · Try two grips**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=barrels)
 
 Could you find the same spot on the barrel twice? This optional preview uses your current dart and a different shape. You won’t throw a dart, unlock a set or change your save.
 
@@ -13,7 +13,7 @@ Could you find the same spot on the barrel twice? This optional preview uses you
 
 For another pair, open [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip) and choose **Barrels** or **Compare barrels**. Use the arrows to browse. Small blocks show where the model thumb meets the metal. When the edges are too close to call, the blocks stay hidden. This view can’t measure grip pressure. Previewing a set leaves your kit equipped.
 
-[**Beta 313 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
+[**Beta 314 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
 
 Try six darts on a phone. Watch the gold dot as the first two darts land. Either hand works.
 
@@ -63,7 +63,7 @@ In the ledger, **On pace** means at least two correct calls in a row and a best 
 
 ## Practise the count
 
-[**Beta 313 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 314 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
 No darts needed. This optional practice gives no marks and leaves your match alone. If you choose **Show working** or correct a wrong answer, the game saves that example as practice. Use the updated game for this save afterwards.
 
@@ -320,7 +320,7 @@ If the game can’t check your save, a match may pause. **Export this tab** keep
 
 ## Credits
 
-These are the files served to players for beta 313. The players and events are fictional.
+These are the files served to players for beta 314. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - The model thumb comparison adapts a distance weighting from Astra Hand (`petergpt/astra-hand` 7be9beca, `versions/06/pressure.h`), MIT. See `assets/matchroom/Astra-Hand-LICENSE.txt`.
