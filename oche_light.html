@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow" />
 <meta name="referrer" content="no-referrer" />
 <meta name="application-name" content="Chalk &amp; Glory Darts" />
-<meta name="game-beta" content="312" />
+<meta name="game-beta" content="313" />
 <meta property="og:url" content="https://lubbidev.github.io/chalk-and-glory-darts/" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://lubbidev.github.io/chalk-and-glory-darts/play.jpg" />
 <link rel="preload" as="image" href="./assets/matchroom/flight.webp" />
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/matchroom/anton.woff2" />
-  <link rel="stylesheet" href="./assets/oche.css?v=278" />
+  <link rel="stylesheet" href="./assets/oche.css?v=305" />
 
 
 
@@ -108,7 +108,6 @@
 <main id="foyer" aria-label="Chalk and Glory Darts main menu">
   <div class="foyer-scene" aria-hidden="true"></div>
   <div id="club-venue" aria-hidden="true"></div>
-  <div class="foyer-sparks" aria-hidden="true"></div>
   <header class="club-head">
     <div class="club-name">
       <span id="club-enamel"></span>
@@ -168,7 +167,7 @@
       <div class="game-pair" role="group" aria-labelledby="group-match">
         <span id="group-match" class="pair-title">Play</span>
         <button data-room="match" disabled>
-          <span class="tile-tag">Head to head</span><img src="./assets/rivals/big_dave.webp?v=278" alt="">
+          <span class="tile-tag">Head to head</span><img src="./assets/rivals/big_dave.webp?v=305" alt="">
           <strong>Match Night</strong><small>301 · 501 · Double In</small>
         </button>
         <button data-room="board" title="Score on your own dartboard" disabled>
@@ -180,7 +179,7 @@
         <span id="group-events" class="pair-title">Compete</span>
         <button data-room="events" disabled>
           <span class="tile-tag">Local circuit</span>
-          <strong>Club Nights</strong><small>Pub league & more</small>
+          <strong>Club Nights</strong><small>Pub league &amp; Open</small>
         </button>
         <button data-room="season" disabled>
           <span class="tile-tag">Pro season</span>
@@ -190,11 +189,11 @@
       <div class="game-pair" role="group" aria-labelledby="group-show">
         <span id="group-show" class="pair-title">Challenges</span>
         <button data-room="show" disabled>
-          <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=278" alt="">
+          <span class="tile-tag">Exhibitions</span><img src="./assets/exhibition/kit.webp?v=305" alt="">
           <strong>Showtime</strong><small id="home-cup">Films &amp; Cup</small>
         </button>
         <button data-room="play" disabled>
-          <span class="tile-tag">Checkout race</span><img src="./assets/rivals/big_dave.webp?v=278" alt="">
+          <span class="tile-tag">Checkout race</span><img src="./assets/rivals/big_dave.webp?v=305" alt="">
           <strong>Last Orders</strong><small id="club-record">Two-dart finishes</small>
         </button>
       </div>
@@ -211,7 +210,7 @@
       <dialog id="club-guide" aria-labelledby="guide-heading" closedby="any">
         <header>
           <div><em>With Coach Trev</em><h2 id="guide-heading">Tutorials</h2></div>
-          <img src="./assets/cast/trev_proud.webp?v=278" alt="">
+          <img src="./assets/cast/trev_proud.webp?v=305" alt="">
           <button type="button" aria-label="Close tutorials">×</button>
         </header>
         <button data-room="throwIntro" disabled>
@@ -265,7 +264,7 @@
     <div id="brand-plate" class="plate brand-plate">
       <div class="brand-row">
         <span class="medal-display"></span><div class="brand-title">Chalk &amp; Glory</div>
-        <span id="ghost-pill" class="ghost-pill">Demo</span>
+        <button type="button" id="ghost-pill" class="ghost-pill" disabled>Demo</button>
       </div>
       <button id="open-stages-btn" class="stage-btn" title="Choose level, Match Night, Challenges or Options">
         <span id="stage-label">Level 1 · Doubles Mastery</span>
@@ -360,6 +359,7 @@
 
     <div class="right-stack">
       <div id="controls-row" class="controls-row">
+        <button id="audit-no-out" class="hud-btn" hidden type="button" aria-label="No finish in two darts">No out<span class="audit-pad"> X / □</span></button>
         <button id="hint-btn" class="hud-btn" title="Show formula or visual link on board (H)">💡<span class="m-hide-lbl"> Cue</span><span class="kb-hint"> [H]</span></button>
         <button id="m-sound-btn" class="hud-btn m-sound-btn" type="button" aria-label="Toggle game sound" title="Menu → Options → Sound">🔇</button>
         <button id="menu-btn" class="hud-btn menu-btn" title="Pub Menu — Academy, Match Night, Challenges, Rules, Ledger &amp; Options">☰<span class="m-hide-lbl"> Menu</span></button>
@@ -406,10 +406,10 @@
   <div id="trev-bubble" class="trev-bubble">
     <div class="trev-bubble-head">
       <span id="trev-speaker-name">TREV · COACH</span>
-      <div class="trev-family-tabs" title="Chat with Trev, Bev or Kev anytime!">
-        <button class="fam-tab active" data-char="trev" aria-label="Trev" type="button" title="Coach Trev (East End Oche)">T</button>
-        <button class="fam-tab locked" data-char="kev" aria-label="Watch Kev’s example" type="button" title="Watch Kev’s example">K</button>
-        <button class="fam-tab locked" data-char="bev" aria-label="Bev" type="button" title="Bev (Finishing & Composure Coach)">B</button>
+      <div class="trev-family-tabs" role="group" aria-label="Coaches">
+        <button class="fam-tab active" data-char="trev" aria-label="Trev" type="button" title="Ask Trev for advice">Trev</button>
+        <button class="fam-tab locked" data-char="kev" aria-label="Watch Kev’s example" type="button" title="Watch Kev’s example"><span class="fam-action">Watch&nbsp;</span>Kev</button>
+        <button class="fam-tab locked" data-char="bev" aria-label="Bev" type="button" title="A pep talk from Bev">Bev</button>
       </div>
       <div class="trev-head-btns">
         <button id="trev-muted-chip" class="trev-muted-chip" type="button" title="Spoken voices are muted — click to turn voices back ON">🔇 Voices Off</button>
@@ -987,6 +987,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 },{once:true});
 })();
 </script>
-<script type="module" src="./src/main.mjs?v=278"></script>
+<script type="module" src="./src/main.mjs?v=305"></script>
 </body>
 </html>

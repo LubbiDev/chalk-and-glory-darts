@@ -82,7 +82,10 @@
     transition: all 0.22s ease;
   }
   .ghost-pill.visible { display: inline-flex; align-items: center; }
-  .ghost-pill:hover { filter: brightness(1.18); }
+  .ghost-pill:disabled { cursor: default; opacity: 1; }
+  .ghost-pill:enabled { min-height: 28px; }
+  .ghost-pill:enabled:hover { filter: brightness(1.18); }
+  .ghost-pill:focus-visible { outline: 2px solid var(--brass-foil); outline-offset: 2px; }
   .ghost-pill.active-player {
     border-color: rgba(242, 210, 139, 0.72);
     color: var(--brass-foil); background: linear-gradient(180deg, rgba(132, 92, 30, 0.62), rgba(78, 52, 16, 0.72));
@@ -129,6 +132,10 @@
     animation: trialBeacon 1.35s ease-in-out infinite;
   }
   .trial-cta:hover { filter: brightness(1.16); }
+  @media (prefers-reduced-motion: reduce) {
+    /* Also stop the narrow stamped layout overriding animation-name. */
+    #trial-btn { animation: none !important; }
+  }
   @keyframes trialPulse {
     0%, 100% { box-shadow: 0 0 0 rgba(242,210,139,0.2); }
     50% { box-shadow: 0 0 13px rgba(242,210,139,0.65); }
@@ -358,13 +365,12 @@
   .armory-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--brass-foil); }
   .armory-sub { font-size: 10.5px; color: var(--chalk-dim); line-height: 1.3; }
   .arcade-card {
-    padding: 10px 11px; border-radius: 7px; cursor: pointer;
-    background: linear-gradient(180deg, rgba(32, 22, 15, 0.9), rgba(18, 12, 8, 0.94));
-    border: 1px solid rgba(207, 162, 85, 0.42);
-    display: flex; flex-direction: column; gap: 4px; transition: all 0.15s; text-align: left;
+    padding: 10px 11px; border-radius: 5px; cursor: pointer; background: transparent;
+    border: 1px solid transparent; min-height: 44px;
+    display: flex; flex-direction: column; gap: 4px; text-align: left;
   }
-  .arcade-card:hover { border-color: var(--brass-bright); transform: translateY(-1px); }
-  .arcade-card.active { border-color: #8ee5ae; box-shadow: 0 0 14px rgba(126, 224, 160, 0.2); }
+  .arcade-card:hover { border-color: var(--brass-bright); }
+  .arcade-rule { margin: 4px 10px; color: var(--chalk-dim); font: 13px/1.35 var(--club-text); }
 
   /* Right Controls — Brushed Brass Switches */
   .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -1031,9 +1037,10 @@
     font-family: var(--font-mono); font-size: 10.5px;
     transition: border-color 0.25s, box-shadow 0.25s;
   }
-  .flow-plate.hot {
-    border-color: rgba(248, 214, 132, 0.88);
-    box-shadow: 0 0 20px rgba(240, 188, 88, 0.42), inset 0 1px 0 rgba(255, 242, 204, 0.28);
+  .flow-plate.hot { border-color: var(--brass-bright); }
+  /* Reserve the same space so the board stays still as a streak starts. */
+  #flow-plate.mode-streak.no-streak:not(.hot,.with-focus,:has(.bev-bank-pill.ready:not([hidden]))) {
+    visibility: hidden;
   }
   .flow-plate.zone {
     border-color: rgba(126, 236, 168, 0.92);
@@ -1088,22 +1095,14 @@
   .bev-bank-pill.pop { animation: multPop 0.38s cubic-bezier(0.22, 1.35, 0.36, 1); }
   .flow-val { color: var(--brass-bright); font-weight: 700; font-size: 13px; }
   .mult-pill {
-    display: none; padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 800;
-    background: linear-gradient(135deg, rgba(224,162,56,0.48), rgba(168,84,24,0.58));
-    border: 1px solid #f7d996; color: #fff6db; letter-spacing: 0.4px;
-    animation: multPop 0.32s cubic-bezier(0.22, 1.35, 0.36, 1);
+    display: none; padding: 1px 4px; border-radius: 4px; font-size: 10px; font-weight: 800;
+    color: var(--brass-foil); letter-spacing: 0.4px;
   }
   .mult-pill.show { display: inline-block; }
-  .mult-pill.fire { background: linear-gradient(135deg, rgba(224,94,42,0.62), rgba(168,36,28,0.72)); border-color: #ffbe8a; }
   @keyframes multPop {
     0% { transform: scale(0.5); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
   }
-  .prompt-plate.on-fire {
-    border-color: rgba(248, 214, 132, 0.88);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.72), 0 0 26px rgba(240, 188, 88, 0.36);
-  }
-
   /* 3D-Projected Floating Gilded Pub-Mirror Callouts */
   .callout-layer {
     position: fixed; inset: 0; z-index: 24; pointer-events: none; overflow: hidden;
@@ -1694,12 +1693,11 @@
   .dqa-btn.on { border-color: rgba(126, 224, 160, 0.65); color: #d6f9e2; background: rgba(20, 56, 36, 0.72); }
   .combo-drill-picker {
     padding: 10px 12px; margin-bottom: 8px; border-radius: 6px;
-    border: 1px solid rgba(207, 162, 85, 0.32);
-    background: linear-gradient(180deg, rgba(24, 38, 28, 0.45), rgba(16, 11, 8, 0.62));
+    color: var(--chalk);
     display: flex; flex-direction: column; gap: 7px;
   }
   .combo-drill-picker .cdp-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     font-size: 12px; font-weight: 700; color: var(--brass-foil);
   }
   .combo-drill-picker .cdp-pills {
@@ -2011,7 +2009,7 @@
     border-radius: 10px; padding: 10px 13px 11px;
     color: var(--ink-dark); font-size: 12px; line-height: 1.4;
     transform-origin: 28px bottom;
-    transition: opacity 0.22s ease, transform 0.22s ease;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
   }
   #trev-text {
     max-height: 176px; overflow-y: auto;
@@ -2019,7 +2017,7 @@
   }
   #trev-text::-webkit-scrollbar { width: 4px; }
   #trev-text::-webkit-scrollbar-thumb { background: rgba(142, 46, 36, 0.42); border-radius: 99px; }
-  .trev-bubble.hidden { opacity: 0; transform: translateY(8px) scale(0.95); pointer-events: none; }
+  .trev-bubble.hidden { visibility: hidden; opacity: 0; transform: translateY(8px) scale(0.95); pointer-events: none; }
   .trev-bubble::after {
     content: ''; position: absolute; left: 32px; bottom: -8px;
     width: 14px; height: 14px; background: #ebd9b4;
@@ -2040,14 +2038,22 @@
   }
   .trev-dock.char-kev .trev-bubble::after { background: #e3edd9; border-color: #6ab586; }
   .trev-family-tabs {
-    display: inline-flex; gap: 2px; align-items: center; margin-right: auto; margin-left: 4px;
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px;
+    min-width: 0; max-width: 100%; margin-right: auto;
   }
   .fam-tab {
-    padding: 1px 4px; border-radius: 3px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 32px; min-height: 24px; padding: 2px 5px; border-radius: 4px; cursor: pointer;
     border: 1px solid rgba(112, 74, 30, 0.32); background: rgba(255, 250, 238, 0.45);
-    color: #5b3c1b; font-family: var(--font-mono); font-size: 8.5px; font-weight: 800;
-    line-height: 1.3; transition: all 0.14s;
+    color: #5b3c1b; font: 700 15px/1.12 var(--club-face, Arial, sans-serif);
+    letter-spacing: normal; text-transform: none; white-space: nowrap; transition: all 0.14s;
   }
+  /* Keep the names at every width. The scorer already prints its own labels. */
+  .fam-tab .fam-action { display: none; }
+  @container coach-labels (min-width: 232px) {
+    body:not([data-scorer]) .fam-tab .fam-action { display: inline; }
+  }
+  .fam-tab:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
   .fam-tab:hover { background: rgba(212, 162, 68, 0.35); }
   .fam-tab.active { background: #7b3620; color: #fff6df; border-color: #532012; }
   .fam-tab.active[data-char="kev"] { background: #216842; border-color: #16482d; }
@@ -2080,9 +2086,9 @@
   }
   .sc-pill:hover { border-color: var(--brass-hi); color: var(--chalk); }
   .sc-pill.active {
-    background: linear-gradient(180deg, #d7a64d, #a57322);
-    color: #1a1107; border-color: #f3d28b;
-    box-shadow: 0 0 8px rgba(243, 210, 139, 0.42);
+    background: var(--pub-green-hi);
+    color: var(--brass-foil); border-color: var(--brass-bright);
+    text-decoration: underline; text-underline-offset: 3px;
   }
   .sc-throw-row { display: none; gap: 4px; align-items: center; }
   .sc-throw-row.visible { display: flex; }
@@ -2102,6 +2108,7 @@
     border-color: #7ae09f; color: #f6fff8;
   }
   .trev-bubble-head {
+    container: coach-labels / inline-size;
     display: flex; align-items: center; justify-content: space-between; gap: 4px;
     flex-wrap: wrap; row-gap: 3px;
     margin-bottom: 5px; padding-bottom: 3px;
@@ -2109,7 +2116,7 @@
     font-family: var(--font-mono); font-weight: 800;
     font-size: 9px; letter-spacing: 0.3px; text-transform: uppercase; color: #7c241b;
   }
-  .trev-head-btns { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .trev-head-btns { display: flex; align-items: center; justify-content: flex-end; gap: 3px; flex-wrap: wrap; max-width: 100%; margin-left: auto; }
   .trev-muted-chip {
     display: none; align-items: center; gap: 2px;
     padding: 1px 5px; border-radius: 99px; cursor: pointer;
@@ -2611,7 +2618,7 @@
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72), inset 0 0 0 2px #f4e8cd, inset 0 0 0 3px rgba(142, 46, 36, 0.5);
     }
     .trev-bubble-head { font-size: 11px; gap: 5px; }
-    .fam-tab { min-width: 28px; min-height: 28px; padding: 2px 6px; font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center; }
+    .fam-tab { min-width: 36px; min-height: 28px; padding: 2px 6px; font-size: 16px; }
     .trev-muted-chip { min-height: 28px; padding: 2px 8px; font-size: 11px; }
     .trev-mini-btn { min-width: 28px; min-height: 28px; padding: 2px 7px; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; }
     #trev-text { max-height: 120px; }
@@ -2864,7 +2871,7 @@
     flex-wrap: wrap; row-gap: 3px; white-space: normal;
   }
   body.phone-landscape .trev-head-btns { flex-wrap: wrap; gap: 3px; max-width: 100%; }
-  body.phone-landscape .fam-tab { min-width: 22px; min-height: 22px; padding: 1px 5px; font-size: 10px; }
+  body.phone-landscape .fam-tab { min-width: 32px; min-height: 24px; padding: 1px 4px; font-size: 15px; }
   body.phone-landscape .trev-muted-chip { font-size: 9px; padding: 1px 5px; min-height: 20px; }
   body.phone-landscape .trev-mini-btn { min-width: 22px; min-height: 22px; font-size: 11px; }
   body.phone-landscape .trev-bubble::after { display: none; }
@@ -3066,10 +3073,6 @@
     background: rgba(124, 72, 18, 0.68) !important;
     box-shadow: 0 0 10px rgba(245, 200, 92, 0.35);
   }
-  .arcade-card.locked {
-    opacity: 0.72; border-style: dashed; border-color: rgba(212, 174, 102, 0.32);
-  }
-  .arcade-card.locked:hover { opacity: 0.92; }
   .drawer-subtabs { grid-template-columns: repeat(4, 1fr); }
   .dsub-btn { font-size: 11px; padding: 6px 4px; }
 
@@ -3315,11 +3318,6 @@
   .pip-dot.daily-green { background: #7ae09f; border-color: #aef7c8; box-shadow: 0 0 7px rgba(122,224,159,0.65); }
   .pip-dot.daily-amber { background: #f3cc7d; border-color: #ffe6a8; box-shadow: 0 0 7px rgba(243,204,125,0.55); }
   .pip-dot.daily-red   { background: #e8685e; border-color: #fca59f; box-shadow: 0 0 6px rgba(232,104,94,0.55); }
-  .daily-hero-card {
-    border-color: rgba(245, 205, 112, 0.56) !important;
-    background: linear-gradient(135deg, rgba(58, 38, 18, 0.94) 0%, rgba(24, 17, 12, 0.98) 100%) !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 224, 146, 0.16);
-  }
   .daily-hero-tiles { display: flex; gap: 4px; margin-top: 6px; align-items: center; flex-wrap: wrap; }
   .daily-mini-tile {
     width: 18px; height: 18px; border-radius: 4px;
@@ -3416,7 +3414,7 @@
   .flow-plate.mode-streak .flow-meter-wrap,
   .flow-plate.mode-streak .bev-bank-pill { display: none !important; }
   .flow-plate.mode-streak .streak-mode-wrap { display: inline-flex; }
-  .flow-plate.mode-streak.hot .streak-num { color: #ffe7a4; text-shadow: 0 0 8px rgba(243, 204, 125, 0.55); }
+  .flow-plate.mode-streak.hot .streak-num { color: var(--brass-foil); }
 
   /* ---------- "On the Chalks" (Pub Chalker Mode) HUD Strip, Numpad Controls & Modal ---------- */
   .chalker-hud-strip {
@@ -4076,6 +4074,11 @@ body.tut-active:not(.phone-landscape):is(.aim-open,.numpad-open) #trev-text {
   }
 }
 
+/* The declaration is available on every two-dart decision, regardless
+   of whether the score can go. Other HUD rules give buttons a display. */
+#audit-no-out[hidden],body:not([data-drill="board_audit"]) #audit-no-out { display:none!important; }
+#audit-no-out { min-height:40px; color:var(--brass-foil); white-space:nowrap; }
+
 /* Oche Light • East End Darts Club */
 @font-face{font-family:Anton;src:url(matchroom/anton.woff2);font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(matchroom/barlow-condensed.woff2);font-weight:700;font-display:swap}
@@ -4097,11 +4100,9 @@ body.in-lobby #stage-canvas{visibility:hidden}
 #foyer button:focus-visible,#orders button:focus-visible{outline:3px solid #99ffe1;outline-offset:3px}
 #foyer button:disabled{cursor:wait}
 #foyer{--edge:clamp(32px,6.4vw,144px);background:#05100d;display:flex;align-items:center;padding:0 var(--edge);overflow:hidden}
-.foyer-scene,.foyer-sparks,#foyer:before{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.foyer-scene,#foyer:before{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .foyer-scene{background:url(matchroom/flight.webp) center 46%/cover no-repeat;z-index:-3}
 #foyer:before{content:"";z-index:-2;background:linear-gradient(90deg,#020b09f2 0%,#020b09a3 23%,transparent 55%),linear-gradient(0deg,#030e0cbd,transparent 28%,transparent 80%,#0003)}
-.foyer-sparks{inset:25% 0 -10% 40%;opacity:.55;background:radial-gradient(ellipse 1.6px 1.8px at 20% 20%,#ffdc99,transparent),radial-gradient(ellipse 1.1px 1.2px at 80% 80%,#ffe399,transparent),radial-gradient(ellipse 2px 2px at 50% 60%,#ffd68d99,transparent);background-size:217px 341px,171px 302px,359px 274px;mask-image:radial-gradient(ellipse,#000,transparent 72%);animation:motes 22s linear infinite}
-@keyframes motes{to{background-position:0 -341px,0 -604px,0 -274px}}
 .club-head{position:absolute;top:max(5vh,env(safe-area-inset-top));left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between}
 .club-name{display:flex;align-items:center;gap:12px;color:var(--club-gold);font:700 14px/1.12 var(--club-face);text-transform:uppercase;letter-spacing:.25em}
 .club-name b{color:#fff4d8;font-size:16px;letter-spacing:.17em}
@@ -4223,13 +4224,11 @@ body.in-lobby #stage-canvas{visibility:hidden}
   #orders .order-rings button{flex:1 0 40%}
 }
 @media(prefers-reduced-motion:no-preference){
-  .foyer-main{animation:walkIn .55s both cubic-bezier(.2,.72,.3,1)}
   #orders:not([hidden]){animation:lightsUp .3s both}
   .order-instruction:is(.made,.lost) h2{animation:walkIn .29s both}
   @keyframes lightsUp{from{background-color:#080f0e}}
   @keyframes walkIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 }
-@media(prefers-reduced-motion:reduce){.foyer-sparks{animation:none}}
 @media (max-aspect-ratio:6/5) {
   .foyer-scene{background-size:cover;background-position:85% center;top:6vh;bottom:38vh;mask-image:linear-gradient(transparent,#000 15%,#000 68%,transparent)}
   .foyer-main h1{font-size:min(21vw,12vh)}
@@ -4285,8 +4284,14 @@ body{font-family:var(--club-text);font-weight:550}
 .drawer .sc-title{font-size:18px;line-height:1.1}.drawer .dtab,.drawer .dsub-btn{font-size:14px}
 .drawer .chapter-head{font-size:16px}.drawer .chapter-head .ch-sub{text-transform:none;letter-spacing:0;font-family:var(--club-text)}
 .drawer .sc-desc{color:#d3d6c7;font-family:var(--club-text)}
-.drawer .stage-card,.drawer .arcade-card,.drawer .setting-row,.drawer .rival-wall-card,.howto-card{background:#041310ad;border-color:#d8c58b3b;border-radius:5px}
-.drawer .stage-card.selected,.drawer .arcade-card.active,.drawer .rival-wall-card.selected{background:linear-gradient(110deg,#1c483a,#0f2923);border:1px solid #dfba71;box-shadow:inset 4px 0 0 #fad38d}
+.drawer .stage-card,.drawer .setting-row,.drawer .rival-wall-card,.howto-card{background:#041310ad;border-color:#d8c58b3b;border-radius:5px}
+.drawer .arcade-card{border-radius:0;border-bottom:1px solid #d8c58b3b}
+.drawer .arcade-card.active{background:var(--pub-green-hi);border-left:3px solid var(--brass-bright)}
+.drawer .arcade-card .sc-top{flex-wrap:wrap}
+.drawer .arcade-card .sc-tag{background:none;border:none;padding:0;color:var(--chalk-dim);font-size:12px}
+.drawer .arcade-card.locked .sc-title{color:var(--chalk-dim)}
+.drawer .arcade-card.locked .sc-desc{color:var(--chalk-dim)}
+.drawer .stage-card.selected,.drawer .rival-wall-card.selected{background:linear-gradient(110deg,#1c483a,#0f2923);border:1px solid #dfba71;box-shadow:inset 4px 0 0 #fad38d}
 .drawer .stage-card.locked{opacity:.72}
 @media (min-width:781px){
   body:not(.phone-landscape) #trev-theater .theater-card{width:min(1040px,96vw);grid-template-columns:27% 1fr;gap:3%;padding:clamp(18px,2.45vw,38px)}
@@ -4462,8 +4467,8 @@ body.phone-landscape #trev-theater .tmf-pages+.tmf-sub-row{min-width:0}
 .cl-walk h2{font:700 clamp(24px,2.8vw,40px) var(--club-face);text-transform:uppercase;letter-spacing:.05em;margin:0}
 @media(prefers-reduced-motion:no-preference){
   #club-screen[open]:before{animation:cl-dolly .85s both ease-out}
-  #club-screen[data-arriving] :is(.cl-hero,.cl-config,.cl-poster img,.cl-ladder),.cl-face,.cl-walk .cl-act{animation:walkIn .32s both ease-out}
-  #club-screen[data-arriving] .cl-poster img,.cl-walk .cl-act{animation-delay:.09s}
+  #club-screen[data-arriving] .cl-poster img,.cl-face{animation:walkIn .32s both ease-out}
+  #club-screen[data-arriving] .cl-poster img{animation-delay:.09s}
   @keyframes cl-dolly{from{opacity:.4;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
 }
 @media (orientation:portrait),(max-aspect-ratio:6/5) and (height>560px){
@@ -4709,6 +4714,7 @@ body:has(#levelup-banner.show .clinic-recap) #throw-rail{visibility:hidden}
   #tv-results small{font-size:9px;letter-spacing:.02em}
   #levelup-actions .chip-btn,.tv-more{font-size:14px;min-height:39px;padding:7px}
   .tv-more{max-width:78px}
+  #tv-results>.tv-more{min-width:max-content}
   body:has(#levelup-banner.show) .toast-stack{bottom:max(10px,env(safe-area-inset-bottom))}
 }
 body.phone-landscape:is([data-cast=match],[data-cast=countdown]) .hud-top .prompt-plate{width:100%;max-width:none}
@@ -4721,6 +4727,13 @@ body.phone-landscape #levelup-banner{padding:9px 14px;gap:7px}
 body.phone-landscape .tv-head img,body.phone-landscape .tv-head svg{width:45px;height:45px}
 body.phone-landscape .tv-head strong{font-size:24px}
 body.phone-landscape #levelup-actions .chip-btn,body.phone-landscape .tv-more{font-size:14px;min-height:36px;padding:6px}
+@media(max-height:600px){
+  #levelup-banner[data-style=award]:has([data-setup-practice]){max-height:94dvh}
+}
+@media(min-width:520px) and (max-height:440px){
+  body.phone-landscape #levelup-actions:has([data-setup-practice])>:first-child{flex-basis:62%;min-height:44px}
+  #levelup-actions [data-setup-practice]{flex:1 0 122px}
+}
 #levelup-banner[data-save-retry] #levelup-actions .chip-btn{min-height:44px;min-width:44px}
 @media(prefers-reduced-motion:no-preference){
   .tv-centre i.hit,.levelup-banner.show{animation:walkIn .26s ease-out both}
@@ -5047,7 +5060,6 @@ dialog.mc-report{
 /* First lessons keep the optional throwing practice and test together. */
 #club-screen .cl-begin{gap:5px;max-width:100%}
 #club-screen .cl-begin .cl-guide{padding-inline:6px;min-height:42px}
-#club-screen .cl-begin [data-club=test]{background:#43351e;border:1px solid #b09052;border-radius:4px}
 @media(max-width:440px){
   #club-screen .cl-detail.has-mini .cl-begin .cl-guide{white-space:normal;flex-shrink:1;text-wrap:balance;padding-inline:4px}
 }
@@ -5102,23 +5114,31 @@ body:is(.in-lobby,.in-orders)>dialog#academy-placement[open]{visibility:visible!
   #club-screen .cl-top:has([data-club=paceCheck]) :is(.cl-back,.cl-switch){padding-inline:6px}
   #club-screen .cl-top [data-club=paceCheck]{white-space:nowrap;padding-inline:6px;letter-spacing:.035em}
 }
-/* An optional visit alongside the Academy, available at every stage. */
-#club-screen .cl-hero .cl-trev-visit{display:flex;align-items:center;gap:12px;margin:0 0 clamp(10px,1.7vh,26px);padding:0 17px 0 3px;border:1px solid #efcc8380;border-radius:6px;min-height:55px;width:min(100%,356px);text-align:left;color:#fff3de;background:linear-gradient(101deg,#0e352ed9,#14241cde 72%,#463825df);box-shadow:0 4px 23px #040d0c55;overflow:hidden;text-transform:none}
-#club-screen .cl-trev-visit img{display:block;flex:none;width:62px;height:58px;object-fit:cover;object-position:50% 15%;align-self:flex-end}
-#club-screen .cl-trev-visit span{font:400 20px/1.2 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:6px 0}
-#club-screen .cl-trev-visit small{display:block;font:600 13px/1.2 var(--club-text);color:#f3dca9;letter-spacing:0;text-transform:none}
-#club-screen .cl-trev-visit b{font:600 28px/1 var(--club-face);color:var(--club-gold);margin-left:auto}
-#club-screen .cl-trev-visit:hover,#club-screen .cl-trev-visit:focus-visible{background:#19463c;border-color:#f7df93}
-@media(max-width:500px),(max-height:600px){
-  #club-screen .cl-hero .cl-trev-visit{gap:8px;min-height:46px;margin:4px 0 8px;padding-right:11px}
-  #club-screen .cl-trev-visit img{height:50px;width:48px}
-  #club-screen .cl-trev-visit span{font-size:17px}
-  #club-screen .cl-trev-visit small{font-size:12px}
-}
-@media(max-height:490px) and (orientation:landscape){
-  #club-screen .cl-hero .cl-trev-visit{width:auto;min-height:40px}
-  #club-screen .cl-trev-visit img{height:40px}
-  #club-screen .cl-trev-visit small{display:none}
+/* One coach introduces the selected skill. Throw with Trev is a separate
+   activity, so browsing the map never starts a visit or shows a result. */
+#club-screen .cl-coach{display:flex;align-items:center;gap:14px;margin:6px 0 0;max-width:60ch}
+#club-screen .cl-coach img{flex:none;object-fit:cover;object-position:50% 16%;height:clamp(70px,8vw,106px);width:clamp(64px,7vw,98px)}
+#club-screen .cl-coach p{font-size:clamp(16px,1.38vw,22px);line-height:1.35;max-width:42ch;color:#fff7e4}
+#club-screen .cl-coach b{color:var(--club-gold);padding-right:.32em}
+#club-screen button.cl-show{min-height:40px;padding:0;font:750 clamp(14px,1.25vw,18px)/1.24 var(--club-text);background:none;box-shadow:none;border:none;letter-spacing:0;color:#9debd5;text-transform:none}
+#club-screen button.cl-show:hover{text-decoration:underline;color:var(--club-gold)}
+#club-screen[data-page=career] .cl-hero h1{margin-block:0 9px;font-size:clamp(38px,min(6.4vw,10vh),108px)}
+#club-screen[data-page=career] .cl-detail{margin-block:10px 16px;flex-wrap:wrap;gap:5px 14px}
+#club-screen[data-page=career] .cl-helps{max-width:100%}
+#club-screen[data-page=career] .cl-hero .cl-guide{background:none;box-shadow:none;border:0;text-transform:none;color:#b6ebd9}
+#club-screen[data-page=career] .cl-go{box-shadow:none;background:var(--club-gold)}
+#club-screen[data-page=career] .cl-outline{box-shadow:none;background:#0a211ba3;border-color:#cbe9d94f}
+#club-screen[data-page=career] .cl-stop button{box-shadow:none;background:#0c211dcc;border-color:#cbe9d943}
+#club-screen[data-page=career] .cl-stop button[aria-pressed=true]{background:#164439;border-color:#9bedd1}
+#club-screen[data-page=career] .cl-stop button.cl-review{background:#3b301d;border-color:#e5b85a}
+#club-screen[data-page=career] .cl-hero .cl-practice{font-size:clamp(14px,1.2vw,19px)}
+@media(max-width:760px),(max-height:600px){
+  #club-screen[data-page=career] .cl-hero h1{font-size:clamp(30px,9vw,42px);margin-bottom:6px}
+  #club-screen[data-page=career] .cl-detail{margin-block:5px 8px;gap:3px 7px}
+  #club-screen .cl-coach{gap:9px}
+  #club-screen .cl-coach p{font-size:15px;line-height:1.24}
+  #club-screen .cl-coach img{width:55px;height:64px}
+  #club-screen button.cl-show{min-height:36px}
 }
 /* Academy stations keep Throw with Trev and the recall link in view. */
 @media(min-aspect-ratio:6/5) and (min-height:561px) and (max-height:800px){
@@ -5132,24 +5152,37 @@ body:is(.in-lobby,.in-orders)>dialog#academy-placement[open]{visibility:visible!
   #club-screen[data-page=career][open]{gap:4px;padding-block:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom))}
   #club-screen[data-page=career] .cl-top :is(.cl-back,.cl-switch){padding-inline:4px}
   #club-screen[data-page=career] .cl-hero{margin:0}
-  #club-screen[data-page=career] .cl-detail{margin-block:3px}
-  #club-screen[data-page=career] .cl-trev-visit{margin:0 0 4px}
-  #club-screen[data-page=career] .cl-trev-visit img{height:44px}
-  #club-screen[data-page=career] .cl-trev-visit span{padding-block:2px}
+  #club-screen[data-page=career] .cl-hero h1{margin-bottom:0}
+  #club-screen[data-page=career] .cl-coach img{display:none}
+  #club-screen[data-page=career] .cl-coach{margin:0}
+  #club-screen[data-page=career] .cl-coach p{line-height:1.15}
+  #club-screen[data-page=career] .cl-detail{margin:0 0 3px}
 }
 @media(max-height:490px) and (orientation:landscape){
-  #club-screen[data-page=career] .cl-hero .cl-trev-visit{float:right;margin:0 0 0 8px;padding-right:6px;gap:4px}
-  #club-screen[data-page=career] .cl-hero h1{max-width:calc(100% - 188px)}
-  #club-screen[data-page=career] .cl-trev-visit img{width:38px}
-  #club-screen[data-page=career] .cl-trev-visit span{font-size:15px}
+  #club-screen[data-page=career] .cl-hero{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:12px;align-items:center}
+  #club-screen[data-page=career] .cl-hero h1{font-size:clamp(24px,4.7vw,32px);margin:0}
+  #club-screen[data-page=career] .cl-coach{grid-column:1;grid-row:2/span 2;gap:5px;margin:0}
+  #club-screen[data-page=career] .cl-coach p{font-size:14px}
+  #club-screen[data-page=career] .cl-coach img{display:none}
+  #club-screen[data-page=career] .cl-hero :is(.cl-act,.cl-detail,.cl-practice,.cl-wire){grid-column:2}
+  #club-screen[data-page=career] .cl-detail{margin:0}
+  #club-screen[data-page=career] .cl-act{gap:4px}
 }
 @media(max-height:345px) and (orientation:landscape){
   #club-screen[data-page=career] .cl-caption{letter-spacing:.08em}
-  #club-screen[data-page=career] .cl-detail.has-mini:has([data-club=trebleRecall]){flex-wrap:nowrap;gap:6px}
-  #club-screen[data-page=career] .cl-detail.has-mini:has([data-club=trebleRecall]) .cl-star-rule{min-width:105px}
+  #club-screen[data-page=career] .cl-hero .cl-act:has(.cl-mini) button{flex:1 1 0;font-size:14px;gap:0;padding-inline:2px}
+  #club-screen[data-page=career] .cl-hero .cl-act:has(.cl-mini) .cl-go b{display:none}
+  #club-screen[data-page=career] .cl-detail.has-mini:has([data-club=trebleRecall]){row-gap:0}
+  #club-screen[data-page=career] .cl-detail.has-mini:has([data-club=trebleRecall]) .cl-star-rule{flex:1 1 105px}
 }
 /* A single maths problem at a time, including narrow landscape phones. */
+/* The waiting question and its entry controls belong to the next turn. */
+body:has(#trev-theater.open.ae-active,#pub-mode-backdrop.open) :is(.hud-layer,#numpad-panel,#trev-dock,#callout-layer,#throw-rail,#hand-darts,#touch-aim-pill),
 body:has(#levelup-banner.show[data-pint]) :is(.hud-layer,#callout-layer,#trev-dock,#throw-rail,#hand-darts,#touch-aim-pill){visibility:hidden!important}
+/* Don't interpolate inherited visibility into the first frame of study. */
+body:has(#pub-mode-backdrop.open) :is(#hint-btn,#menu-btn,#sound-pill,#m-sound-btn){
+  visibility:hidden!important;transition:none!important;
+}
 body:has(#levelup-banner.show[data-pint]) .toast-stack{
   inset:0;width:100%;max-width:none;transform:none;pointer-events:auto;
   justify-content:center;padding:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
@@ -5184,6 +5217,16 @@ body:has(#levelup-banner.show[data-pint]) .toast-stack{
   #levelup-banner[data-pint] .pint-reward{font-size:20px;padding-top:5px}
   #levelup-banner[data-pint] #levelup-actions button{font-size:14px;padding-inline:8px}
 }
+
+/* The award’s first view hides Details. Keep the missed finish readable above the title. */
+#levelup-banner[data-placement-review] #tv-results .tv-head{max-width:100%}
+#levelup-banner[data-placement-review] #tv-results .tv-head small{
+  display:block;font-size:max(14px, .875rem);line-height:1.2;letter-spacing:normal;text-transform:none
+}
+/* Allow two rows of full-size actions under the placement reminder. */
+#levelup-banner[data-placement-review] :is(#levelup-actions button,#levelup-close){min-width:44px;min-height:44px}
+#levelup-banner[data-placement-review] .tv-more{min-height:44px}
+body.phone-landscape #levelup-banner[data-placement-review]{max-height:90dvh}
 
 /* East End. One club, one scorebook, and a spare place by the oche. */
 #east-end {
@@ -8721,6 +8764,152 @@ body:is(.in-lobby,.in-orders)>#g44-modal-backdrop[open]{visibility:visible!impor
   .fc .fc-map{gap:7px;padding-block:7px}
 }
 
+/* Count the landing · the recorded beds belong beside the player's calls. */
+.land{--gap:clamp(6px,1.15vw,12px);--inset:clamp(10px,2.1vw,24px)}
+.land #land-prompt{outline:none;overflow-wrap:anywhere}
+.land-top,.land-extra,.land-keys,.land-move,.land-commit,.land-decision,.land-fields,.land-desk,.land-pad,.land-page{display:grid;min-width:0;gap:var(--gap)}
+.land-entry{display:grid;gap:2px;min-width:0;align-items:center;color:var(--gold);overflow-wrap:anywhere;text-align:center}
+.land-entry span{font:650 13px/1.15 var(--club-text)}
+.land-entry b{font:700 22px/1 var(--club-face)}
+.land-top{grid-template-columns:auto minmax(0,1fr) minmax(78px,15%);align-items:center;padding:6px var(--inset);background:#071c18f7;border-bottom:1px solid var(--line)}
+#g44-modal-backdrop .land-top button,
+#g44-modal-backdrop:has(.land) #g44-modal-close{min-height:44px;min-width:44px}
+#g44-modal-backdrop .land-top h3{text-align:center;font-size:clamp(21px,3vw,34px);line-height:1.1;color:var(--gold)}
+#g44-modal-backdrop .land small{color:var(--mint);letter-spacing:.08em}
+/* Keep the observed hits in view as the last entry moves below the fold.
+   Make room for the same heading when a field gets keyboard focus. */
+@media(min-height:280px) and (min-width:300px){
+  .land-top{position:sticky;top:0;z-index:1;background:#071c18;box-shadow:0 3px 8px #00120e66}
+  #g44-modal-body:has(.land-top){scroll-padding-block-start:84px}
+}
+.land-desk{grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);gap:0}
+.land-page,.land-pad{padding:var(--inset);align-content:start}
+.land-page{background:linear-gradient(#83dab40a 1px,transparent 1px),linear-gradient(90deg,#83dab40a 1px,transparent 1px),#001b1761;background-size:19px 19px}
+.land-pad{background:linear-gradient(120deg,#184337a1,#08272027);border-left:1px solid var(--line)}
+.land-question{font-weight:bold;color:var(--cream)}
+.land-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.land-fields button:only-child{grid-column:1/-1}
+#g44-modal-backdrop .land .land-fields button{display:grid;justify-items:start;justify-content:stretch;gap:4px;text-align:left;padding:8px 11px;background:#0016127d;border:1px solid var(--line);min-height:62px}
+#g44-modal-backdrop .land-fields button span{font:650 14px/1.15 var(--club-text);color:var(--cool)}
+#g44-modal-backdrop .land-fields button b{font:700 clamp(23px,2.4vw,30px)/1 var(--club-face);color:var(--cream)}
+#g44-modal-backdrop .land-fields button[aria-pressed=true]{box-shadow:inset 3px 0 var(--gold);border-color:#f8d789b8;background:linear-gradient(90deg,#eeac4a21,#ffda8909)}
+#g44-modal-backdrop .land-fields button[aria-pressed=true] :is(b,span){color:var(--gold)}
+.land-keys{grid-template-columns:repeat(5,minmax(0,1fr))}
+.land-move{grid-template-columns:1fr 1fr 1.65fr}
+.land-commit{grid-template-columns:1fr 2fr}
+.land[data-landing^="finish-"] .land-commit{grid-template-columns:2fr 3fr}
+.land[data-landing^="finish-"] .land-fields button:last-child:nth-child(odd){grid-column:1/-1}
+.land-decision{grid-template-columns:repeat(2,minmax(0,1fr))}
+#g44-modal-backdrop .land .land-pad button{padding:4px;min-height:clamp(44px,6.4dvh,60px)}
+#g44-modal-backdrop .land .land-keys button{font-size:clamp(19px,2.1vw,25px)}
+#g44-modal-backdrop .land-keys :is([data-val=S],[data-val=D],[data-val=T],[data-val="25"],[data-val=BULL]){background:linear-gradient(#384937,#1f342a);color:var(--gold);border-color:#e9be756b}
+#g44-modal-backdrop .land .land-legend{font-size:14px;line-height:1.28;color:var(--cool);text-align:center}
+.land-extra{grid-template-columns:1fr 1.5fr;padding:8px var(--inset);border-top:1px solid var(--line)}
+#g44-modal-backdrop .fc.land .fc-tools button{min-height:44px}
+#g44-modal-backdrop .land .land-extra button{background:transparent;color:var(--mint)}
+#g44-modal-backdrop .land .land-extra button[aria-pressed=true]{background:#195141}
+.land-tip,#land-warning{padding:8px 12px;background:#081a16;border-left:3px solid var(--mint)}
+#g44-modal-backdrop #land-warning{color:var(--gold);border-left-color:currentColor}
+.land-paper{display:grid;gap:6px 18px;align-items:baseline;grid-template-columns:max-content minmax(0,1fr);padding:var(--inset);border:1px solid var(--line);background:#06181380}
+#g44-modal-backdrop .land-paper h4{color:var(--mint);font:700 20px/1.2 var(--club-face)}
+#g44-modal-backdrop .land-paper p{font-size:clamp(16px,1.5vw,20px);margin-bottom:6px;color:var(--cream);overflow-wrap:anywhere}
+@media(min-width:560px){
+  .left-handed .land-page{grid-area:1/2}
+  .left-handed .land-pad{grid-area:1/1;border-left:0;border-right:1px solid var(--line)}
+}
+@media(max-width:760px),(max-height:560px){
+  .land{--inset:8px;--gap:5px}
+  #g44-modal-backdrop .land-top h3{font-size:21px}
+  #g44-modal-backdrop .land-top button,#g44-modal-backdrop .land-extra button{padding:5px 8px}
+  .land-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .land:is([data-landing=plan],[data-landing=finish-both]) .land-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .land[data-landing^="finish-"] .land-fields button:last-child:nth-child(5){grid-column:span 2}
+  #g44-modal-backdrop .land .land-fields button{gap:3px;padding:5px 7px;min-height:45px}
+  #g44-modal-backdrop .land-fields button span{font-size:13px}
+  #g44-modal-backdrop .land-fields button b{font-size:20px}
+  #g44-modal-backdrop .land .land-keys button{font-size:19px}
+  #g44-modal-backdrop .land-desk p{line-height:1.3}
+}
+@media(max-width:559px){
+  .land-top{grid-template-columns:auto minmax(0,1fr) 72px;padding-block:4px}
+  #g44-modal-backdrop .land-top h3{font-size:clamp(18px,5.6vw,21px)}
+  .land-entry b{font-size:20px}
+  .land-desk{grid-template-columns:minmax(0,1fr)}
+  .land-pad{border:none;padding-top:5px}
+  .land-paper{grid-template-columns:minmax(0,1fr)}
+  .land-extra{padding-block:4px}
+  .land .land-pad{padding-block:4px}
+  .land-page{padding-block:6px}
+  #g44-modal-backdrop .land .land-extra button{min-height:44px}
+  .left-handed .land-commit,.left-handed .land-move,.left-handed .land-extra{direction:rtl}
+  #g44-modal-backdrop .left-handed .land button,.left-handed #g44-modal-backdrop .land button{direction:ltr}
+}
+@media(max-width:360px) and (max-height:600px),(min-width:560px) and (max-height:360px){
+  /* Keep the submit row within reach without shrinking the keypad. */
+  .land[data-landing^="finish-"]{--gap:4px}
+  #g44-modal-backdrop .land[data-landing^="finish-"] .land-fields button{padding-block:3px;gap:2px}
+  .land[data-landing^="finish-"] .land-page{padding-block:4px}
+  .land[data-landing^="finish-"] .land-pad{padding-block:4px}
+  .land[data-landing^="finish-"] .land-top{padding-block:3px}
+  #g44-modal-backdrop .land[data-landing^="finish-"] .land-desk p{line-height:1.2}
+}
+/* The current question follows the two landed darts while the pad scrolls. */
+#g44-modal-backdrop .land-top .land-question{
+  grid-column:1/-1;text-align:center;line-height:1.2
+}
+@media(min-width:560px){
+  .land-top:has(.land-question){row-gap:2px}
+  .land-top:has(.land-question) :is(button,.land-entry){grid-row:1/3}
+  .land-top:has(.land-question) .land-entry{grid-column:3}
+  #g44-modal-backdrop .land-top .land-question{grid-area:2/2}
+  .land-top:has(.land-question) + .land-desk{
+    grid-template-rows:max-content 1fr;align-items:start
+  }
+  .land-desk:has(> .land-commit) .land-pad{grid-area:1/2/3/3}
+  .left-handed .land-desk:has(> .land-commit) .land-pad{grid-column:1}
+  .land-desk > .land-commit{grid-area:2/1;padding:0 var(--inset) 5px}
+  .left-handed .land-desk > .land-commit{grid-column:2}
+  .land-desk > .land-tip{grid-column:1/-1}
+}
+#g44-modal-backdrop .land-desk > .land-commit button{padding:4px;min-height:44px}
+@media(max-width:559px){
+  .land-desk > .land-commit{padding:0 var(--inset) var(--inset)}
+}
+@media(min-width:560px) and (max-height:360px){
+  .land-desk:has(> .land-commit) .land-pad{--gap:3px;padding-block:2px}
+  /* Keep both rows of digits above the open Method on short phones. */
+  .land-desk:has(> .land-tip) .land-pad:not(:has(.land-legend)){align-self:end}
+  .land-desk:not(:has(.land-legend)) > .land-tip{padding-block:4px}
+  #g44-modal-backdrop .land-desk:has(> .land-commit) .land-legend{line-height:1.1}
+  .land-desk > .land-pad .land-legend span{position:absolute;clip-path:inset(50%)}
+}
+/* A row of five leaves room for Lock call below the bed keys. */
+@media(min-width:320px) and (max-width:559px) and (max-height:720px){
+  .land[data-landing=finish-recover] .land-fields{
+    grid-template-columns:minmax(62px,1.25fr) repeat(3,minmax(44px,1fr)) minmax(68px,1.4fr)
+  }
+  .land[data-landing=finish-recover] .land-fields button:last-child:nth-child(5){grid-column:auto}
+  #g44-modal-backdrop .land[data-landing=finish-recover] .land-fields button{
+    padding-inline:2px;justify-items:center
+  }
+  .land[data-landing=finish-recover]:has(.land-tip){--gap:2px}
+  .land[data-landing=finish-recover]:has(.land-tip) :is(.land-top,.land-page,.land-pad,.land-commit){padding-block:1px}
+}
+/* Scroll the title out with Method, keeping the hits and question above the keys. */
+@media(min-width:320px) and (max-width:559px) and (max-height:720px),(min-width:560px) and (max-height:390px){
+  #g44-modal-backdrop:has(.land-desk > .land-tip){overflow:auto;max-height:99dvh}
+  #g44-modal-body:has(.land-desk > .land-tip){overflow:visible;flex-shrink:0}
+  .land[data-landing=finish-recover]:has(.land-tip){
+    display:grid;grid-template-rows:auto 1fr;min-height:calc(99dvh - 2px)
+  }
+  .land-desk > .land-tip{align-self:end}
+  .land-desk:has(.land-legend) > .land-tip{padding-block:2px}
+}
+@media(forced-colors:active){
+  #g44-modal-backdrop .land button[aria-pressed=true]{border:3px double Highlight}
+  #g44-modal-backdrop .land button:focus-visible{outline:2px solid Highlight}
+}
+
 /* Academy · Call the Trebles */
 #treble-table{
   --tt-gold:#ffda8c;--tt-mint:#95f5c8;--tt-edge:#cbdec12e;
@@ -9427,6 +9616,41 @@ dialog.pm-dialog{
 .pm-dialog button,.pm-dialog canvas{-webkit-tap-highlight-color:transparent}
 .pm-dialog button:enabled:active{border-color:var(--pm-mint);filter:brightness(1.1)}
 
+/* One optional, ungraded round from The good miss. */
+.pm-dialog[data-phase=done] .pm-total:has(.pm-extra){display:flex;justify-content:space-between;gap:4px}
+.pm-dialog[data-phase=done] .pm-pick button.pm-extra{display:inline-flex;font-size:16px;letter-spacing:0;min-height:44px}
+body:is(.in-lobby,.in-orders)>dialog#good-miss[open]{visibility:visible!important;pointer-events:auto!important}
+#good-miss{box-sizing:border-box;width:min(100vw,32em);max-width:100vw;max-height:100dvh;overflow:auto;
+  background:#0a201e;color:#fff4dc;border:1px solid #e5be727a;border-radius:12px;padding:.8em;
+  color-scheme:dark;font:600 18px/1.36 Manrope,Arial,sans-serif;overscroll-behavior:contain}
+#good-miss::backdrop{background:#02110fef}
+#good-miss [hidden]{display:none!important}
+#good-miss header,#good-miss nav,#good-miss label{display:flex;gap:.4em;align-items:center;justify-content:space-between}
+#good-miss header{color:#ffd27f;padding-bottom:.3em;border-bottom:1px solid #678677}
+#good-miss h2{font-size:1.3em;margin:.34em 0}
+#good-miss :is(p,label,nav){margin:.36em 0}
+#good-miss nav{flex-wrap:wrap}
+#good-miss :is(button,input){box-sizing:border-box;min-height:46px;border:1px solid #789b8a;border-radius:7px;
+  color:inherit;background:#163934;padding:.3em .25em;font:inherit;touch-action:manipulation}
+#good-miss input{width:3.4em;text-align:center}
+#good-miss button{cursor:pointer;flex:1}
+#good-miss header button{flex:0 0 auto;padding-inline:.55em}
+#good-miss button:disabled{opacity:.65}
+#good-miss :is([aria-pressed=true],[type=submit]){background:#eac071;color:#112526}
+#good-miss :is(input,button):focus-visible{outline:3px solid #95f2ce;outline-offset:2px}
+#good-miss [role=status]{color:#ffda93}
+@media(max-height:440px) and (min-width:520px){
+  #good-miss{padding:.35em .7em;width:min(100vw,38em)}
+  #good-miss section{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);column-gap:.7em}
+  #good-miss :is(h2,p){grid-column:1;margin:.22em 0}
+  #good-miss form{grid-column:2;grid-row:1/5}
+  #good-miss h2{font-size:1.14em}
+  #good-miss :is(h2,p){line-height:1.21}
+  #good-miss label{margin:.24em 0}
+  #good-miss [data-gm=none]{width:100%}
+  #good-miss nav[data-gm=reset]{grid-column:2;grid-row:1/3}
+}
+
 /* The Academy and orders sheets can both launch the native scorecard. */
 body:is(.in-lobby,.in-orders)>dialog#chalk-duel[open]{visibility:visible!important;pointer-events:auto!important}
 #chalk-duel{
@@ -10130,8 +10354,10 @@ body.phone-landscape #stage-cam{left:auto;right:2vw;bottom:16vh}
 .lb-art{background:radial-gradient(ellipse at 50% 45%,#67534390,#100f10b3),url(matchroom/club.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:23px;padding:16px}
 .lb-face{width:100%;position:relative;aspect-ratio:1}
 .lb-face canvas{width:100%;display:block;border-radius:50%;box-shadow:0 0 0 2px #f7d28a,0 7px 26px #000}
-.lb-spot{position:absolute;width:6%;aspect-ratio:1;transform:translate(-50%,-50%);background:#fff5ad;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #141b18,0 0 0 7px #ffe09794,0 0 24px 9px #ffb844a3}
-@media(prefers-reduced-motion:no-preference){.lb-spot{transition:top .4s ease,left .4s ease}}
+/* The caption names the landing immediately. The marker must never travel
+   through other scoring beds while the new caption is on screen. */
+.lb-spot{position:absolute;width:4.5%;min-width:10px;aspect-ratio:1;transform:translate(-50%,-50%);background:transparent;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #141b18,inset 0 0 0 1px #141b18}
+.lb-spot:after{content:"";position:absolute;inset:38%;border-radius:50%;background:var(--club-gold);box-shadow:0 0 0 1px #141b18}
 .lb-score{font:400 23px Anton;letter-spacing:.08em;color:#ffdb86}
 .lb-check{background:#030f0e9c;padding:14px 16px;border:1px solid #f6e5b930;border-radius:5px}
 .lb-check>div{margin-top:9px}
@@ -10450,6 +10676,73 @@ body.oche-pulling .aim-top #aim-flow-pill{opacity:.3}
   #club-screen .act-copy .cl-act button{font-size:11px;letter-spacing:0}
 }
 
+/* The Academy map and its worked example occupy the same window, one at
+   a time. Keep the board still while the coach points out each landing. */
+#lesson-book[data-coach]{
+  width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:clamp(14px,4vh,52px) clamp(18px,6vw,102px);
+  border:0;border-radius:0;box-shadow:none;overflow:auto;
+  background:linear-gradient(90deg,#081712a6,#071a16f7 54%),url(matchroom/club.webp) center/cover;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,6vw,108px);align-items:center
+}
+#lesson-book[data-coach] .lb-art{position:static;display:flex;flex-direction:column;min-width:0;gap:16px;height:auto;padding:0;background:none}
+#lesson-book[data-coach] .lb-face{width:min(100%,58dvh,640px)}
+#lesson-book[data-coach] canvas{box-shadow:none}
+#lesson-book[data-coach] .lb-score{max-width:none;min-height:1.35em;font-size:clamp(24px,2.2vw,36px);text-shadow:0 1px 4px #000}
+#lesson-book[data-coach] section{min-width:0;padding:0}
+#lesson-book[data-coach] header{gap:14px;justify-content:flex-start}
+#lesson-book[data-coach] header img{object-fit:cover;object-position:center 15%;flex:none}
+#lesson-book[data-coach] h2{font-size:clamp(32px,3.6vw,64px);line-height:1.08;margin:4px 0 0}
+#lesson-book[data-coach] header button{margin-left:auto;font-size:28px;background:none;border:none;align-self:start}
+#lesson-book[data-coach] :is(section>p,.lb-check){font-size:clamp(16px,1.25vw,22px);line-height:1.4}
+#lesson-book[data-coach] section>p{margin:14px 0 18px}
+#lesson-book[data-coach] .lb-note{min-height:5.9em;margin-block:14px 0}
+#lesson-book[data-coach] .lb-note b{font:700 1.3em/1.2 var(--club-face);color:var(--club-gold);margin:0 0 5px}
+#lesson-book[data-coach] button{min-height:44px;min-width:44px;font-size:clamp(14px,1.14vw,20px);border-radius:4px;background:transparent;color:#faf3df}
+#lesson-book[data-coach] button:focus-visible{outline:3px solid #a9efd3;outline-offset:2px}
+#lesson-book[data-coach] nav{gap:6px}
+#lesson-book[data-coach] [data-beat]{padding-inline:clamp(8px,1.2vw,20px);border-color:transparent}
+#lesson-book[data-coach] [data-beat][aria-pressed=true]{color:#9fe6d4;border-bottom-color:currentColor;border-radius:0}
+#lesson-book[data-coach] .lb-check{border:0;border-top:1px solid #a4c3b34d;padding:12px 0 0;background:none;border-radius:0}
+#lesson-book[data-coach] .lb-check>div{display:flex;gap:10px}
+#lesson-book[data-coach] [data-pick][data-result=right]{border-color:#9fe6d4;color:#9fe6d4}
+#lesson-book[data-coach] button.lb-back{min-width:0;border:1px solid #92cbb883;color:#b5ead7;margin:18px 0 0;width:calc(50% - 6px)}
+#lesson-book[data-coach] [data-fresh]{margin-right:8px}
+#lesson-book[data-coach]:not([data-step="2"]) .lb-next,
+#lesson-book[data-coach][data-step="2"] :is([data-play],[data-fresh]:not(:has(+[data-play]))){
+  background:var(--club-gold);color:#121f16;border-color:transparent
+}
+#lesson-book[data-coach] button:not(:disabled):hover{border-color:var(--club-gold)}
+@media(max-aspect-ratio:1/1){
+  #lesson-book[data-coach]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:safe center;gap:16px;
+    padding:max(14px,env(safe-area-inset-top)) max(16px,6vw,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));
+    background:linear-gradient(#081712a3,#071a16fa 42%),url(matchroom/club.webp) center/cover}
+  #lesson-book[data-coach] .lb-art{display:grid;grid-template-columns:min(42vw,28dvh) minmax(0,1fr);grid-template-rows:auto auto;gap:5px 16px;align-items:end;justify-items:start}
+  #lesson-book[data-coach] .lb-face{grid-row:1/3;width:100%}
+  #lesson-book[data-coach] .lb-score{text-align:left;font-size:clamp(20px,5vw,30px);letter-spacing:.015em}
+  #lesson-book[data-coach] .lb-progress{grid-column:auto;align-self:start;text-align:left;font-size:14px}
+}
+@media(max-width:530px),(max-height:610px){
+  #lesson-book[data-coach]{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));gap:10px}
+  #lesson-book[data-coach] :is(section>p,.lb-check){font-size:15px;line-height:1.3}
+  #lesson-book[data-coach] h2{font-size:clamp(24px,6.6vw,30px)}
+  #lesson-book[data-coach] header img{width:48px;height:54px}
+  #lesson-book[data-coach] header{gap:8px}
+  #lesson-book[data-coach] section>p{margin:8px 0}
+  #lesson-book[data-coach] .lb-note{margin-block:9px;min-height:4.8em}
+  #lesson-book[data-coach] .lb-check{padding-top:7px}
+  #lesson-book[data-coach] .lb-check small{letter-spacing:.04em}
+  #lesson-book[data-coach] nav{gap:2px}
+  #lesson-book[data-coach] [data-beat]{padding-inline:4px}
+  #lesson-book[data-coach] .lb-next{padding-inline:7px}
+  #lesson-book[data-coach] button.lb-back{margin-top:10px;padding-inline:6px}
+}
+@media(max-height:610px) and (orientation:landscape){
+  #lesson-book[data-coach]{grid-template-columns:minmax(0,.67fr) minmax(0,1fr);padding-block:12px;align-items:start;column-gap:22px}
+  #lesson-book[data-coach] .lb-art{position:sticky;top:0;gap:6px}
+  #lesson-book[data-coach] .lb-face{width:min(100%,56dvh)}
+  #lesson-book[data-coach] .lb-progress{font-size:13px}
+}
+
 /* Club nights • one scoreboard, three paths into competitive play */
 #foyer .club-head{z-index:3;pointer-events:none}
 #foyer .club-head button{pointer-events:auto}
@@ -10566,7 +10859,7 @@ body.oche-pulling .aim-top #aim-flow-pill{opacity:.3}
  .ev-debut .cl-act .cl-go{flex:0 1 auto}
 }
 @media(prefers-reduced-motion:no-preference){
- .ev-art,.ev-entry,.ev-debut,.walk-poster{animation:walkIn .38s ease-out both}
+ .ev-art,.walk-poster{animation:walkIn .38s ease-out both}
 }
 
 /* At the bar. Commentary occupies a safe strip independent of the cue. */
@@ -10600,6 +10893,14 @@ body.in-lobby #pub-call,body:has(#drawer-backdrop.open) #pub-call{display:none}
 .bar-inner footer{margin:20px 0}
 #bar-book aside button{background:#03120b80;font-size:13px;flex-grow:1}
 #bar-book aside button[aria-pressed=true]{color:#7ce9c6;border-color:#7ce9c66e}
+#bar-book nav b:empty{display:none}
+@media(orientation:landscape) and (max-height:680px){
+ .bar-inner{max-height:calc(94dvh - 2px);grid-template-rows:auto minmax(0,1fr)}
+ .bar-inner nav,.bar-inner article{min-height:0;overflow:auto;overscroll-behavior:contain}
+ .bar-inner article{align-self:stretch;padding:12px 16px}
+ .bar-inner h2{font-size:clamp(24px,4vw,34px)}
+ #bar-book nav button{min-height:44px}
+}
 .bar-inner small{display:block;color:#b0c0b9;font-size:13px;padding-top:8px}
 @media(max-width:980px) and (orientation:landscape){
  #pub-call:not([hidden]){font-size:13px;max-width:27vw;gap:7px;padding:6px;bottom:10px;left:10px}
@@ -10683,6 +10984,16 @@ body.in-lobby #pub-call,body:has(#drawer-backdrop.open) #pub-call{display:none}
   #club-screen[data-competition=night] > .ev-soft-practice{display:flex;align-items:center;gap:12px}
   #club-screen[data-page=events][data-competition=night] .ev-stage p{margin-block:2px}
   #club-screen[data-competition=night] #ev-soft-tip{flex:1;min-width:0}
+}
+/* Keep the decider above the opponent buttons on shorter desktop screens. */
+@media (orientation:landscape) and (min-height:541px) {
+  #club-screen[data-page=events][data-competition=night] {
+    grid-template-rows:auto auto minmax(min-content,1fr) auto auto;
+  }
+  #club-screen[data-competition=night] .ev-debut {padding-block:0}
+  #club-screen .ev-debut h1 {font-size:clamp(40px,min(6.6vw,12vh),149px)}
+  #club-screen[data-competition=night] > .ev-soft-practice {display:flex;align-items:center;gap:12px}
+  #club-screen[data-competition=night] #ev-soft-tip {flex:1;min-width:0}
 }
 
 /* Hand-painted enamel pins. Atlas cells are optically centred to keep every rim intact. */
@@ -11915,12 +12226,8 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
   width:2.6em;height:2.6em;object-fit:cover;object-position:50% 7%;flex-shrink:0;
   border-radius:50%;background:#0c3443;border:1px solid #89bbca55
 }
-#tour-calendar[data-scene=world] .td-route .td-open{
-  justify-content:space-between;color:#161a18;background:var(--club-metal);border-color:#ffe7aa
-}
-#tour-calendar[data-scene=world] .td-route .td-open:hover{filter:brightness(1.08)}
-#tour-calendar[data-scene=world] .td-route .td-open:focus-visible{outline-color:#16221e}
-#tour-calendar[data-scene=world] .td-route .td-open small{color:#3c2911}
+#tour-calendar[data-scene=world] .td-route .td-open{justify-content:space-between}
+#tour-calendar[data-scene=world] .td-route .td-open small{color:#ffdf93}
 .td-form{display:flex;gap:3px;justify-content:start}
 .td-form i{
   display:inline-grid;place-content:center;flex:0 0 auto;width:1.62em;height:1.85em;
@@ -12338,12 +12645,14 @@ body[data-cast=match] .hud-top #tv-quip:not(:empty):has(>span.tv-next){
 }
 #tour-calendar .md-level #wt-adjust{grid-column:1/-1;font-size:14px;line-height:1.25}
 #tour-calendar .md-level .md-rank-note{font-size:inherit}
+#tour-calendar .md-level .md-kit{display:block;font-size:inherit;color:#ffdf93;margin-top:.15em}
 @media(max-width:960px),(max-height:540px){
  #tour-calendar .md-level[data-pad-sequence]{gap:2px 6px}
  #tour-calendar .md-level[data-pad-sequence] label{font-size:13px}
  #tour-calendar .md-level :is(#wt-difficulty,#wt-live-pace,#wt-live-lift){font-size:14px;min-height:36px;height:clamp(36px,10vh,44px)}
  #tour-calendar .md-level #wt-adjust{font-size:12px}
  #tour-calendar .md-level .md-rank-note{display:none}
+ #tour-calendar .md-level .md-kit{display:inline;margin-left:.45em}
 }
 
 /* A pace trial is optional. Keep the two secondary actions together. */
@@ -14132,6 +14441,20 @@ body[data-venue-mood=ally_pally] #stage-cam .player-camera{background:linear-gra
   #club-screen .walk-ready .cl-go b{display:none}
   #club-screen[data-page=walk] .walk-back{padding-inline:9px;font-size:14px}
 }
+@media (orientation:portrait) and (max-width:350px){
+ #club-screen .walk-poster:has(.walk-ready)>p:first-of-type{margin-block:4px}
+}
+/* On short phones keep the four Match Night actions together.
+   Leave room for the entrance caption and wrap again at larger type. */
+@media (orientation:landscape) and (min-width:560px) and (max-width:799px) and (max-height:370px){
+ #club-screen .walk-poster .cl-act.walk-ready:has([data-club=fitPace]){
+   display:flex;width:min(64vw,450px);gap:5px
+ }
+ #club-screen .walk-poster .cl-act.walk-ready:has([data-club=fitPace])>button{
+   flex:1 0 auto;padding-inline:3px;letter-spacing:0
+ }
+}
+
 body.in-lab :is(.hud-layer,#trev-dock,#aim-beat-btn,#aim-tac-row,#aim-cancel-btn,#lesson-help,#pub-call,#tv-score,#relock-pill,#stage-cam){display:none!important}
 body.in-lab :is(#trev-theater,div.real-oche-backdrop):not(.open){display:none}
 body.in-lab .aim-gauge-panel .aim-actions{justify-content:center}
@@ -14834,7 +15157,7 @@ body:is(.in-lobby,.in-lab)>dialog#fit-aim[open],dialog#fit-aim[open]{
  #real-oche-backdrop .roc-live .roc-slate-stats{gap:9px}
  #real-oche-backdrop .roc-live :is(.seg-btn,.dqa-btn){font-size:13px;padding:4px 8px}
  #real-oche-backdrop .roc-live .roc-mode-row{gap:4px;flex-wrap:nowrap}
- #real-oche-backdrop .roc-live .roc-mode-row .dqa-btn{flex:auto}
+ #real-oche-backdrop .roc-live .roc-mode-row .dqa-btn{flex:auto;white-space:normal}
  #real-oche-backdrop .roc-dart-grid{gap:4px}
  #real-oche-backdrop .roc-live :is(.roc-dart-btn,.roc-np-key){padding:7px 3px;min-height:39px}
  #real-oche-backdrop .roc-live .roc-dart-btn{font-size:15px}
@@ -14859,15 +15182,21 @@ body:is(.in-lobby,.in-lab)>dialog#fit-aim[open],dialog#fit-aim[open]{
 #real-oche-backdrop .roc-slate-left{flex-shrink:0}
 @media(max-width:780px) and (orientation:portrait){
  #real-oche-backdrop #real-oche-body.roc-live{padding:8px;gap:6px}
- #real-oche-backdrop .roc-live .roc-controls-bar{display:grid;grid-template-columns:1.36fr 1fr;gap:8px}
  #real-oche-backdrop .roc-live .roc-controls-bar button{flex:1;padding-inline:2px;min-width:0}
- #real-oche-backdrop .roc-live .roc-controls-bar [data-roccustom]{flex:1.38}
+ /* Keep each live group together and wrap the doubles before a key is clipped. */
+ #real-oche-backdrop .roc-live .roc-controls-bar:has([data-rocstart]){row-gap:4px}
+ #real-oche-backdrop .roc-live .roc-controls-bar:has([data-rocstart]) .seg-group{flex:auto}
+ #real-oche-backdrop .roc-live .roc-controls-bar:has([data-rocstart]) button{flex:auto;min-width:44px;min-height:44px}
  #real-oche-backdrop .roc-slate-btns button.dqa-btn{min-width:44px;padding-inline:6px}
  #real-oche-backdrop .roc-live .roc-input{gap:5px}
  #real-oche-backdrop .roc-live .roc-dart-visit-bar{gap:4px}
  #real-oche-backdrop .roc-live .roc-status{font-size:13px}
 }
 
+
+@media(max-width:380px),(max-width:760px) and (orientation:landscape){
+ #real-oche-backdrop .roc-presets{grid-template-columns:repeat(4,1fr)}
+}
 
 /* A demonstration has two distinct wings in landscape. Keep both the
    live transcript and every lesson choice outside the board. */
@@ -14996,6 +15325,7 @@ body:has(.aim-gauge-panel.visible) .hover-bed{visibility:hidden}
   #academy .ac-tally{margin-block:5px}
   #academy .ac-question,#academy.ac-leg .ac-question{display:flex;gap:9px;padding:2px 0}
   #academy .ac-question h3{flex-shrink:0;font-size:clamp(18px,2.9vw,24px);margin:0}
+  #academy.ac-leg .ac-question h3{flex-shrink:1}
   #academy .ac-question p{font-size:14px;line-height:1.18}
   #academy .ac-entry,#academy.ac-leg .ac-entry{padding:0;margin:3px 0}
   #academy .ac-rings button{font-size:14px;padding:1px}
@@ -15653,6 +15983,28 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
  #cricket-school p{margin:8px 0}
 }
 
+/* The two landed visits stay in order. Move the pad to the throwing hand. */
+#academy[open]:has(.ac-counts){display:block}
+#academy [data-ac=counts]{width:100%;margin-bottom:7px;min-height:44px}
+#academy .ac-counts{display:grid;align-items:center;line-height:1.15;grid-template-columns:1fr 1fr;gap:10px}
+#academy .ac-counts>div{display:grid;gap:5px;min-width:0}
+#academy .ac-counts>div:only-child{grid-column:1/-1}
+#academy .ac-counts button{min-height:44px;padding:4px 6px}
+#academy .ac-counts [data-ac^=call][aria-pressed]{display:flex;align-items:center;gap:8px;text-align:left}
+#academy .ac-counts b{margin-left:auto;color:#aaf7cd;font-variant-numeric:tabular-nums}
+#academy .ac-counts [role=status]{color:#ffdda0;line-height:1.2}
+/* Keep the keypad still as a method or retry takes up to two lines. */
+#academy .ac-counts [role=status]:has(+.ac-keys){min-height:max(44px,2.4em)}
+@media(orientation:landscape){
+ .left-handed #academy .ac-counts>div+div{order:-1}
+}
+@media(orientation:portrait){
+ #academy .ac-counts{grid-template-columns:1fr;gap:6px}
+ #academy .ac-counts>div{gap:4px}
+ .left-handed #academy .ac-counts [data-ac=Enter]{grid-area:4/1}
+ .left-handed #academy .ac-counts [data-ac="⌫"]{grid-area:4/3}
+}
+
 #foyer .mr-locker{position:relative;display:grid;place-items:center;height:46px;width:46px;flex:none;border-radius:50%;margin-right:10px;color:#f6d18e;border:1px solid #eeca8459;background:#040f0ea8}
 #foyer .mr-locker.warning:after{content:"";background:#ff935b;border-radius:50%;width:10px;height:10px;position:absolute;top:3px;right:0}
 #foyer #storage-state:not([hidden]){position:absolute;right:0;top:calc(100% + 6px);background:#351c10f5;color:#ffdc99;font-size:15px;min-height:38px;padding:6px 14px;border:1px solid #fa6;border-radius:5px}
@@ -15847,6 +16199,7 @@ body.phone-landscape.kev-demo-active #kev-demo-banner{max-height:calc(100dvh - 6
 #recovery-dialog .slot-title button{width:auto;flex-shrink:0}
 #recovery-dialog .slot-choices{display:grid;gap:6px;margin-top:12px}
 #recovery-dialog .local-players button{margin:0;padding:7px 12px;font-size:17px}
+#recovery-dialog .local-players [data-slot-retry]{margin-top:12px}
 #recovery-dialog [data-switch-slot]{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
 #recovery-dialog [data-switch-slot] span{flex-shrink:0;font-size:15px;color:#9af2c0}
 #recovery-dialog [data-slot-new]{color:var(--club-gold);border-color:#dfbc7985}
@@ -17385,6 +17738,162 @@ body #trev-theater.ae-active .theater-main{
   #dart-case .case-detail h3{font-size:21px}
 }
 
+/* Fitting stays in the same case. One set, three parts, one price. */
+#dart-case [hidden]{display:none!important}
+#dart-case{background:#0a201a;border-color:#577368}
+#dart-case figure:before{box-shadow:none;border-radius:5px}
+#dart-case .case-photo{min-width:0;align-self:center}
+#dart-case .case-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#dart-case .case-actions button{flex:1 1 auto;min-width:0;margin:0;padding-inline:10px;width:auto;font-size:18px}
+#dart-case :is(.case-actions button:not(:disabled,[data-quiet]),.kit-go){background:var(--club-gold);color:#10231b;min-height:46px;border:none}
+#dart-case [data-case=equip][data-quiet]{color:#d1e7dd;background:none}
+#dart-case :is(.case-actions button:not(:disabled,[data-quiet]),.kit-go:enabled):hover{background:#ffe2a4}
+#dart-case[data-workshop]{--pad:clamp(16px,2.25vw,36px)}
+#dart-case[data-workshop] article{grid-template-columns:minmax(0,1.35fr) minmax(365px,1fr);gap:var(--pad)}
+#dart-case .case-workshop{display:grid;align-content:start;gap:14px;min-width:0;font-size:16px;line-height:1.32}
+#dart-case .case-workshop p{margin:0}
+#dart-case .kit-tabs{display:flex;gap:15px;border-bottom:1px solid #d9fff336}
+#dart-case .kit-tabs button{flex:1;padding:4px 0;background:none;border:none;border-bottom:3px solid transparent;font-size:18px;border-radius:0}
+#dart-case .kit-tabs [aria-pressed=true]{border-color:var(--club-gold);color:var(--club-gold)}
+#dart-case .kit-selects,#dart-case .kit-test{display:grid;grid-template-columns:2fr 3fr;gap:8px}
+#dart-case .kit-test{grid-template-columns:1.9fr 1fr}
+#dart-case .kit-test label:only-child{grid-column:1/-1}
+#dart-case .kit-parts{display:grid;gap:8px}
+#dart-case .kit-parts label{display:grid;grid-template-columns:25% 1fr;align-items:center;gap:8px}
+#dart-case .case-workshop label{display:grid;gap:4px;min-width:0;font-weight:700}
+#dart-case select{color-scheme:dark;background:#122f28;color:var(--club-ivory);border-radius:3px;border:1px solid #91ad9d9e;
+  font:600 16px var(--club-text);width:100%;min-width:0;padding:4px 9px;min-height:44px;cursor:pointer}
+#dart-case select:focus-visible{outline:2px solid #a2ffe6;outline-offset:1px}
+#dart-case .kit-cost{display:flex;justify-content:space-between;align-items:center;gap:7px;min-height:42px}
+#dart-case .kit-cost button{min-height:42px;font:700 14px var(--club-text);padding-inline:3px;letter-spacing:0;
+  border:none;background:none;color:#a3e3ce;text-decoration:underline;text-transform:none}
+#dart-case .kit-cost strong,#dart-case .kit-issue{color:var(--club-gold)}
+#dart-case .kit-condition{line-height:1.65}
+#dart-case .kit-scope{margin:12px 0 0;font-size:15px;line-height:1.35;color:#c6dacf}
+#dart-case .kit-hint{min-height:2.7em;color:#c6dacf}
+#dart-case .kit-go{font-size:20px}
+#dart-case .kit-go:disabled{background:#2b473d;color:#e1e8e4;cursor:default}
+#dart-case .kit-result{min-height:7.2em;font-size:17px;font-weight:530}
+#dart-case .kit-result b{display:block;font:700 28px/1.15 var(--club-face);color:var(--club-gold);margin-bottom:5px}
+#dart-case .kit-message{min-height:1.35em;color:#b2f3dc}
+#dart-case .case-workshop[inert]{opacity:.78}
+#dart-case .kit-message:empty{visibility:hidden}
+
+@media(min-width:821px) and (min-height:640px){
+  #dart-case[data-workshop] article{min-height:min(74dvh,606px);align-items:start}
+  #dart-case .case-workshop{min-height:min(66dvh,520px)}
+}
+@media(max-width:820px) and (orientation:portrait){
+  #dart-case[data-workshop]{--pad:14px;width:min(96vw,650px);max-height:98dvh}
+  #dart-case[data-workshop] article{grid-template-columns:1fr;gap:6px;padding-block:8px}
+  #dart-case[data-workshop] figure{width:min(100%,49dvh);margin:auto}
+  #dart-case .kit-scope{margin-top:5px;font-size:14px}
+  #dart-case .case-workshop{font-size:15px;gap:6px}
+  #dart-case .kit-tabs{gap:6px}
+  #dart-case .kit-tabs button{font-size:16px}
+  #dart-case .kit-parts{gap:5px}
+  #dart-case .kit-result{min-height:6.2em;font-size:16px}
+  #dart-case .kit-cost button{font-size:14px}
+  #dart-case .kit-test{grid-template-columns:minmax(0,1fr) 96px}
+  #dart-case[data-workshop] header{padding-block:5px}
+  #dart-case[data-workshop] header b{font-size:18px;letter-spacing:0}
+  #dart-case[data-workshop] h2{font-size:21px;letter-spacing:.03em}
+  #dart-case[data-workshop] header button{padding-inline:7px}
+}
+@media(max-height:740px) and (orientation:portrait){
+  #dart-case[data-workshop] figure{width:min(100%,47dvh);padding-bottom:0}
+  #dart-case[data-workshop] figure:before{bottom:0}
+  #dart-case[data-workshop] figcaption{inset:auto 3px 2px}
+  #dart-case[data-workshop] figcaption span{display:none}
+  #dart-case[data-workshop] figcaption button{min-width:0;background:#061813d9}
+  #dart-case[data-workshop] .kit-message:empty{display:none}
+  #dart-case .case-workshop{gap:4px;font-size:14px}
+  #dart-case .kit-cost{min-height:22px}
+  #dart-case select{padding-inline:4px;min-height:40px}
+  #dart-case .kit-condition{line-height:1.4}
+}
+@media(max-height:630px) and (orientation:landscape){
+  #dart-case[data-workshop]{--pad:12px;width:97vw;max-height:98dvh}
+  #dart-case[data-workshop] article{grid-template-columns:minmax(0,1fr) minmax(309px,1.18fr);padding-block:6px}
+  #dart-case[data-workshop] .case-photo{align-self:start;position:sticky;top:6px}
+  #dart-case[data-workshop] .case-workshop{gap:5px;font-size:14px}
+  #dart-case .kit-cost{min-height:29px}
+  #dart-case .kit-hint{min-height:0}
+  #dart-case .kit-condition{line-height:1.32}
+  #dart-case .kit-result{min-height:5em;font-size:15px}
+  #dart-case .kit-result b{font-size:22px}
+  #dart-case .kit-message:empty{display:none}
+  #dart-case select{min-height:38px;font-size:15px;padding-inline:5px}
+  #dart-case .kit-parts{gap:4px}
+  #dart-case .kit-tabs{gap:5px}
+  #dart-case .kit-tabs button{font-size:16px}
+  #dart-case .kit-scope{font-size:14px}
+  #dart-case figure{margin:auto}
+  #dart-case figcaption span{display:none}
+}
+@media(max-height:360px) and (orientation:landscape){
+  #dart-case[data-workshop]{--pad:8px}
+  #dart-case[data-workshop] .kit-test{grid-template-columns:minmax(0,1fr) 86px}
+  #dart-case .case-actions{margin-top:5px;gap:4px}
+  #dart-case .case-actions button{font-size:16px;padding-inline:5px}
+  #dart-case .case-actions [data-quiet]{display:none}
+  #dart-case figcaption{inset:auto 3px 3px;gap:4px}
+  #dart-case figcaption button{background:#061813d9}
+  #dart-case figcaption span{display:none}
+}
+
+#dart-case :is(.kit-form,.kit-pay){display:contents}
+@media(max-height:465px) and (orientation:landscape){
+  #dart-case[data-workshop] article{
+    grid-template-columns:minmax(0,1fr) minmax(290px,1.3fr);
+    grid-template-rows:auto auto 1fr;gap:4px 12px;align-items:start
+  }
+  #dart-case[data-workshop] :is(.case-workshop,.case-photo){display:contents}
+  #dart-case[data-workshop] .kit-form{grid-area:1/2/4/3;display:grid;gap:5px}
+  #dart-case[data-workshop] figure{grid-area:1/1;max-width:min(100%,70dvh);padding-bottom:38px;aspect-ratio:auto}
+  #dart-case[data-workshop] figure:before{bottom:38px}
+  #dart-case[data-workshop] figcaption{inset:auto 0 0;justify-content:center}
+  #dart-case[data-workshop] .kit-pay{grid-area:2/1;display:grid;gap:3px;min-width:0}
+  #dart-case[data-workshop] .kit-go{min-height:42px;font-size:17px;padding:4px}
+  #dart-case .kit-scope{grid-area:3/1;margin:0}
+  #dart-case .kit-condition{line-height:1.26}
+  #dart-case .kit-cost button{min-height:36px}
+  #dart-case .kit-pay :is(.kit-cost,.kit-issue,.kit-message){font-size:14px;line-height:1.24}
+}
+@media(max-height:360px) and (orientation:landscape){
+  #dart-case[data-workshop] figure{max-width:min(100%,63dvh)}
+  #dart-case[data-workshop] .kit-form{gap:4px}
+  #dart-case[data-workshop] .kit-cost{gap:2px}
+  #dart-case[data-workshop] .kit-cost button{max-width:96px;padding-block:0;line-height:1.2}
+}
+@media(max-height:670px) and (orientation:portrait){
+  #dart-case[data-workshop] article{gap:5px}
+  #dart-case[data-workshop] :is(.case-workshop,.case-photo){display:contents}
+  #dart-case[data-workshop] figure{width:100%;aspect-ratio:auto;text-align:center;padding:0}
+  #dart-case[data-workshop] figure:before{right:67px;bottom:0}
+  #dart-case[data-workshop] canvas{width:calc(100% - 67px);display:block}
+  #dart-case[data-workshop] figcaption{inset:0 0 0 auto;display:grid;align-content:center;gap:2px;width:63px}
+  #dart-case[data-workshop] .kit-go{min-height:43px}
+  #dart-case[data-workshop] .kit-cost{min-height:1.5em}
+  #dart-case .kit-scope{order:3}
+  #dart-case .kit-hint{order:2;min-height:0}
+  #dart-case .kit-form>p,#dart-case .kit-pay{font-size:14px}
+  #dart-case .kit-form .kit-result{min-height:0;font-size:15px}
+}
+
+@media(max-width:880px),(max-height:600px){
+  #dart-case figcaption:has([data-case=repeat]:not([hidden])) span{display:none}
+  #dart-case figcaption:has([data-case=repeat]:not([hidden])) button{min-width:0;padding-inline:6px}
+}
+@media(max-height:465px) and (orientation:landscape){
+  #dart-case[data-workshop] figcaption:has([data-case=repeat]:not([hidden])){gap:3px}
+  #dart-case[data-workshop] figcaption:has([data-case=repeat]:not([hidden])) button{font-size:14px;letter-spacing:0;padding-inline:3px;flex:1}
+}
+@media(max-height:670px) and (orientation:portrait){
+  #dart-case[data-workshop] figure:has([data-case=repeat]:not([hidden])){min-height:152px;align-content:center}
+  #dart-case[data-workshop] figure:has([data-case=repeat]:not([hidden])) figcaption button{min-height:36px}
+}
+
 /* The board is a play surface. Keep the throw, camera and scoring controls
    on the cabinet doors, clear of every double and number. */
 body.cabinet-view{
@@ -17557,9 +18066,19 @@ body.tut-active #tut-banner .tut-top{flex-wrap:nowrap}
 body.tut-active #tut-banner .kev-demo-acts{flex:none}
 @media(max-height:495px) and (orientation:landscape){
   /* Follow the level plate's actual height, including wrapped labels. */
+  body.phone-landscape.tut-active.tut-step-controls:not([data-split]) .hud-top{
+    max-height:100%;grid-template-rows:auto minmax(0,1fr)
+  }
   body.phone-landscape.tut-active.tut-step-controls #tut-banner{
     position:relative;inset:auto;grid-row:2;width:100%;max-width:none;margin-top:4px
   }
+  /* Leave the controls in view when the explanation needs more lines. */
+  body.phone-landscape.tut-active.tut-step-controls:not([data-split]) #tut-banner{
+    max-height:calc(100% - 4px);min-height:0;padding:3px 4px;gap:2px
+  }
+  body.phone-landscape.tut-active.tut-step-controls:not([data-split]) #tut-foot{flex-wrap:nowrap;margin-top:0;align-items:stretch}
+  body.phone-landscape.tut-active.tut-step-controls:not([data-split]) #tut-foot button{padding:2px 3px;text-wrap:balance}
+  body.phone-landscape.tut-active.tut-step-controls:not([data-split]) #tut-headline{line-height:1.1;overflow:auto;touch-action:pan-y}
   body.phone-landscape.left-handed.tut-active:is(.tut-step-board,.tut-step-controls) #tut-banner{
     grid-column:3;left:auto;right:var(--lane-x)
   }
@@ -18219,11 +18738,13 @@ body[data-booth] #stage-cam:has(.pub-card){
   #stage-cam .pub-card svg,.pub-card em{display:none}
 }
 
-/* The current fixture sits above the six rooms in the same slot as the
+/* The current fixture sits above the eight rooms in the same slot as the
    cover dart. Never let previewing a room move a button under the pointer. */
 #foyer{height:100dvh;--head:max(3.4dvh,env(safe-area-inset-top));--pick:#ffda90;--break:clamp(10px,2.6dvh,44px)}
 #foyer :is(#home-start,#last-leg,#club-next,.glory-wordmark,.club-bill)[hidden]{display:none}
 #foyer .club-head{top:var(--head);z-index:4}
+/* Let the art move without shifting the buttons under a pointer. */
+#foyer :is(.club-head,.club-tools,#foyer-call,.game-pair,.cl-help)>button:not(:disabled):hover{transform:none}
 #foyer .club-head .club-tools{min-width:0}
 #foyer .club-head .save-link{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
@@ -18264,24 +18785,31 @@ body[data-booth] #stage-cam:has(.pub-card){
 #club-next h2[data-long]{font-size:min(5vw,9dvh)}
 #club-next h2[data-wide]{font-size:min(4.24vw,7.8dvh)}
 #club-next strong{font:700 min(2.42vw,4.5dvh)/1.05 var(--club-face);text-transform:uppercase;letter-spacing:.04em;color:var(--pick);white-space:pre-wrap}
+#club-next strong:empty{display:none}
 #club-next p{font:600 clamp(14px,min(1.33vw,2.4dvh),28px)/1.53 var(--club-text);max-width:41ch;margin:0;white-space:pre-wrap}
 #foyer-call{display:flex;align-items:center;gap:1.38vw;z-index:1}
 #foyer-call>span{font:700 clamp(14px,1.13vw,24px)/1.3 var(--club-text);color:#f8f6e3;text-shadow:0 1px 6px #020901;white-space:pre-wrap}
 #foyer #home-start,#foyer #last-leg:not([hidden]){
   margin:0;display:flex;justify-content:space-between;align-items:center;gap:2em;
-  min-height:clamp(43px,7.2dvh,105px);padding:0 1.32em;background:var(--club-metal);
-  border-radius:2px;border:0;color:#191308;box-shadow:0 3px 20px #120a0866;
+  min-height:clamp(43px,7.2dvh,105px);padding:0 1.32em;background:var(--club-gold);
+  border-radius:2px;border:0;color:#191308;
   font:700 clamp(18px,min(1.69vw,3.02dvh),36px)/1.1 var(--club-face);letter-spacing:.035em;
 }
 #foyer #home-start:after,#foyer #last-leg:after{content:'';width:.32em;height:.32em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
 #foyer #trophy-watch{position:relative;top:auto;left:auto;margin-left:auto;min-height:40px}
 #foyer[data-browse] :is(#foyer-call,#trophy-watch){display:none}
-#foyer .tour-tiles button{min-height:clamp(114px,21dvh,400px);border-color:#d7f6fc3b}
-#foyer .tour-tiles:not(:hover,:focus-within) button:not([data-current]){box-shadow:0 6px 18px #0007;border-color:#d7f6fc3b}
+#foyer .tour-tiles button{min-height:clamp(114px,21dvh,400px);border-color:#d7f6fc3b;box-shadow:none}
+#foyer .tour-tiles button:after{border-bottom:0}
+/* The group and subtitle already explain the room. Keep progress and
+   the saved opponent, including when a new scorecard replaces a label. */
+#foyer .tour-tiles button:not([data-in-play]){justify-content:flex-end}
+#foyer .tour-tiles button:not([data-in-play])>.tile-tag:not(#home-progress){display:none}
+#foyer .tour-tiles:not(:hover,:focus-within) button:not([data-current]){box-shadow:none;border-color:#d7f6fc3b}
 #foyer .tour-tiles:not(:hover,:focus-within) button:not([data-current]) strong{color:var(--club-ivory)}
 #foyer .tour-tiles button[data-current]{box-shadow:0 0 0 1px var(--tile),0 5px 28px #0009;border-color:var(--tile)}
 #foyer .tour-tiles button[data-current] strong{color:var(--tile)}
 #foyer .cl-help{margin-top:.9dvh}
+#foyer .cl-help>[data-room=test] b{background:none}
 @media(max-width:1110px){
   #foyer .tour-tiles button{min-height:min(14.9dvh,18vw)}
   #foyer .glory-wordmark h1{font-size:min(12dvh,10.1vw)}
@@ -18370,7 +18898,7 @@ body[data-booth] #stage-cam:has(.pub-card){
 }
 @media(prefers-reduced-motion:no-preference){
   #club-venue,.foyer-scene{transition:opacity .25s ease-out}
-  #club-next,#club-lens{animation:walkIn .3s ease-out both}
+  #club-lens{animation:walkIn .3s ease-out both}
 }
 
 /* The Last Orders scorer reuses Dave's portrait on its physical slate.
@@ -18575,7 +19103,6 @@ body.left-handed .view-side{transform-box:fill-box;transform-origin:center;trans
     --edge:max(3.3vw,env(safe-area-inset-left),env(safe-area-inset-right));
     overflow-y:auto;--head:max(5px,env(safe-area-inset-top));--key:clamp(36px,9dvh,43px);
   }
-  #foyer .foyer-sparks{bottom:0}
   #foyer:not([data-feature]):before{background:linear-gradient(100deg,#020c0ac4 10%,transparent 85%),linear-gradient(transparent 29%,#05120df5 53%)}
   #foyer .club-head{top:var(--head);height:var(--key)}
   #foyer .club-head .club-name{gap:5px}
@@ -18819,6 +19346,20 @@ body.tut-active:has(.tp-score) #tut-foot button{flex:1 0 auto;padding-inline:5px
   body.tut-active:has(.tp-score) #tut-foot button{font-size:12px;min-height:36px}
   body.tut-active[data-trev-step=cabinet] #tut-banner:has(.tp-score){padding:5px 7px;gap:4px}
 }
+@media(max-height:495px) and (orientation:landscape){
+  /* Keep From and both totals intact above the example on a short phone. */
+  body.phone-landscape.tut-active[data-trev-step=cabinet]:not([data-split]) #tut-banner:has(.tp-score){
+    max-height:calc(100dvh - 14px);padding:3px 4px;gap:2px
+  }
+  body.phone-landscape:not([data-split]) #tut-banner .tp-score{flex:none;grid-template-columns:minmax(0,1fr)}
+  body.phone-landscape:not([data-split]) #tut-banner:has(.tp-score) #tut-tag{line-height:1.1}
+  body.phone-landscape:not([data-split]) #tut-banner .tp-cap{font-family:var(--club-face);padding-block:0}
+  body.phone-landscape:not([data-split]) #tut-banner .tp-darts{padding:1px}
+  body.phone-landscape:not([data-split]) #tut-banner .tp-cap :is(span,strong){padding-inline:3px}
+  body.phone-landscape.tut-active:not([data-split]) #tut-banner:has(.tp-score) #tut-headline{overflow:auto;touch-action:pan-y;line-height:1.1}
+  body.phone-landscape.tut-active:not([data-split]) #tut-banner:has(.tp-score) #tut-foot{margin-top:0;align-items:stretch;flex-wrap:nowrap}
+  body.phone-landscape.tut-active:not([data-split]) #tut-banner:has(.tp-score) #tut-foot button{flex:1 1 auto;padding:1px 2px;text-wrap:balance}
+}
 /* A fresh Career keeps its league diary separate from the player's other modes. */
 #foyer[data-journey] :is(.tour-tiles,#trophy-watch,[data-room=test]){display:none!important}
 #foyer[data-journey] .save-link>span{color:var(--club-gold)}
@@ -18874,7 +19415,7 @@ body.tut-active:has(.tp-score) #tut-foot button{flex:1 0 auto;padding-inline:5px
 @media(max-width:700px) and (orientation:portrait){
   #foyer[data-journey] #club-venue[data-place=home]{bottom:62%;background-position:62% 35%}
   #foyer[data-journey]:has(#club-venue[data-place=home]) #club-lens{
-    bottom:calc(46px + 3dvh);right:-6vw;
+    bottom:calc(46px + 3dvh);right:-4.62vw;
     mask-image:linear-gradient(90deg,transparent 5%,#000 34%),linear-gradient(#000 79%,transparent);
   }
   #foyer[data-journey]:has(#club-venue[data-place=home]) #club-lens>div canvas{
@@ -18897,7 +19438,10 @@ body.tut-active:has(.tp-score) #tut-foot button{flex:1 0 auto;padding-inline:5px
   text-transform:none;font-variant-numeric:tabular-nums
 }
 .game-edition b{color:#fff7e0;font-weight:850}
-#foyer .club-head>.game-edition{margin-left:clamp(8px,1.4vw,24px)}
+#foyer .club-head>.game-edition{
+  margin-left:clamp(8px,1.4vw,24px);border-color:transparent;
+  background:none;text-shadow:0 1px 3px #031412
+}
 #drawer-backdrop .pause-heading:has(.game-edition){
   display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center
 }
@@ -20257,10 +20801,10 @@ body.phone-landscape:not([data-booth]) #tv-score[data-side=away] .tv-away{backgr
 body.phone-landscape:not([data-booth]) #tv-score[data-side=home] .tv-home b,
 body.phone-landscape:not([data-booth]) #tv-score[data-side=away] .tv-away b{background:var(--side);color:#091d20}
 body.phone-landscape:not([data-booth]) #tv-score .tv-centre{
-  grid-area:auto;order:4;align-items:center;gap:4px;background:#07161a;
+  grid-area:auto;order:4;align-items:center;gap:2px;padding-inline:1px;background:#07161a;
 }
 body.phone-landscape:not([data-booth]) #tv-score .tv-centre small{
-  flex:1;line-height:1.16;letter-spacing:.032em;font-size:clamp(9px,1.25vw,12px);
+  flex:1;line-height:1.16;letter-spacing:.032em;font-size:clamp(9px,1.25vw,12px);overflow-wrap:anywhere;
 }
 body.phone-landscape:not([data-booth]) #tv-score .tv-centre div{gap:2px}
 body.phone-landscape:not([data-booth]) #tv-score .tv-centre i{font-size:clamp(12px,1.7vw,16px)}
@@ -20347,10 +20891,113 @@ body.phone-landscape .hud-top:has(#lesson-help:not([hidden])) .prompt-meta:has(#
 body.phone-landscape .hud-top:has(#intro-skip-btn.visible) :is(#pip-row,.timer-row){display:none!important}
 @media(max-height:360px){
   body.phone-landscape .hud-top:has(#g44-chart-pill.visible) #pip-dots{display:none}
+  /* The stage button already names the review and card number.
+     Keep the second heading for readers and the full clock above the coach. */
+  body.phone-landscape[data-double-review][data-drill^=double_] #prompt-sub{
+    position:absolute;clip-path:inset(50%)
+  }
+  /* Keep the task, help offer and full clock above the coach.
+     These doubles lessons can move straight into a different drill. */
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) #open-stages-btn{
+    gap:2px;padding-inline:3px;letter-spacing:0;text-transform:none
+  }
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) #pip-dots{gap:2px}
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) .hud-top .prompt-plate{gap:1px}
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) .hud-top .prompt-main{gap:1px;padding-inline:3px}
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) .hud-top .prompt-meta{padding:1px}
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) .hud-top .timer-row{margin-top:3px}
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) #prompt-sub{overflow:visible}
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) #pip-row.trial-ready{gap:1px;padding-top:0}
+  body.phone-landscape[data-doubles-lesson]:is([data-drill^=double_],[data-drill=halving]) .hud-top :is(#pip-row,#prompt-sub,#prompt-task,#timer-sec.practice-cue){
+    font:700 14px/1.07 var(--club-face);
+    letter-spacing:0;text-transform:none
+  }
+}
+/* Keep the switch instruction on two lines above the clock. */
+@media(max-width:360px) and (max-height:690px){
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .hud-top .prompt-main{padding-inline:4px;gap:5px}
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .hud-top #score-big:not(:empty){padding-right:3px}
+}
+@media(max-width:360px) and (max-height:690px),(max-height:360px){
+  /* Keep a complete visit above the coach when there are no board pins.
+     Preserve the order, heading and duplicate note for spoken readout. */
+  body.numpad-open[data-drill=sector_combo] #visit-dart-pills{order:-1;gap:2px;margin-top:0}
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .prompt-plate .prompt-main{order:-2}
+  body.numpad-open.left-handed[data-drill=sector_combo] #timer-sec{order:-1}
+  body.numpad-open[data-drill=sector_combo] .prompt-meta:has(#combo-exit-btn.visible) :is(#prompt-sub,#dart-icons,#bridge-tag),
+  body.numpad-open[data-drill=sector_combo] #visit-dart-pills :is(.vdp-lbl,.vdp-num,.vdp-mult){
+    position:absolute;clip-path:inset(50%)
+  }
+  body.numpad-open[data-drill=sector_combo] #visit-dart-pills .vdp-chip{
+    padding:2px;font-size:14px;line-height:1.1
+  }
+  body.numpad-open[data-drill=sector_combo] .hud-top .prompt-plate{gap:2px}
+  body.numpad-open[data-drill=sector_combo] .hud-top #open-stages-btn{
+    gap:2px;padding-inline:3px;text-transform:none;letter-spacing:0
+  }
+  body.numpad-open[data-drill=sector_combo] .hud-top #pip-row,
+  body.numpad-open[data-drill=sector_combo] .hud-top #prompt-task{
+    font:700 14px/1 var(--club-face);letter-spacing:0
+  }
+}
+@media(max-height:360px){
+  /* Leave the timer and coach clear. Reserve two lines for the keypad
+     note so editing the call does not move the keys. */
+  body.phone-landscape.numpad-open[data-drill=sector_combo] #flow-plate.mode-streak{padding:0}
+  body.phone-landscape.numpad-open[data-drill=sector_combo] #streak-mode-wrap{gap:2px}
+  body.phone-landscape.numpad-open[data-drill=sector_combo] #streak-mode-wrap .streak-lbl{color:#ead095}
+  body.phone-landscape.numpad-open[data-drill=sector_combo] #streak-mode-wrap :is(.streak-lbl,#streak-num){
+    font:700 14px/1 var(--club-face);letter-spacing:0;text-transform:lowercase
+  }
+  body.phone-landscape.numpad-open[data-drill=sector_combo] #numpad-panel:not(.chalkpad-active) #numpad-display{
+    gap:3px;min-height:46px
+  }
+  body.phone-landscape.numpad-open[data-drill=sector_combo] #np-guide{
+    font:700 14px/1.1 var(--club-face);white-space:normal;text-wrap:balance
+  }
+  body.phone-landscape.numpad-open[data-drill=sector_combo] #numpad-panel .numpad-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,var(--button)) max(44px,var(--button))
+  }
+  body.phone-landscape.numpad-open[data-drill=sector_combo] #numpad-panel[data-entry]:not(.chalkpad-active) :is([data-k="BACK"],[data-k="ENTER"],#cp-call-btn){
+    white-space:normal;padding:0 1px;line-height:1
+  }
 }
 body.phone-landscape[data-drill=marking] #visit-dart-pills .vdp-lbl,
 body.phone-landscape[data-drill=marking] #visit-dart-pills:not(:has(.vdp-chip + .vdp-chip + .vdp-chip)){display:none}
 body.phone-landscape[data-drill=marking] #visit-dart-pills .vdp-chip{padding-inline:4px}
+/* On a tablet keep the method above the visit and the coach below it.
+   The score wing already mirrors the keypad for a left-handed player. */
+@media(min-width:781px) and (min-height:580px) and (max-aspect-ratio:37/25){
+  body.phone-landscape[data-level=LEVEL_3][data-drill=sector_combo]:not(.in-lab,.in-clinic,.tut-active,.kev-demo-active,.aim-open):is(.numpad-open,:has(#ghost-pill.visible:enabled)) .hud-top{
+    & .prompt-plate{
+      position:fixed;inset:auto auto calc(var(--trim) + 52px) var(--score-x);
+      width:var(--lane-side);max-height:calc(50dvh - var(--trim) - 54px);
+      overflow:auto;overscroll-behavior:contain;box-shadow:none
+    }
+    /* Keep each numbered contact. The board already groups repeat hits. */
+    & #visit-dart-pills :is(.vdp-lbl,.vdp-mult){position:absolute;clip-path:inset(50%)}
+    & #visit-dart-pills .vdp-chip{padding-inline:4px;font-size:14px}
+    & .brand-row:has(#ghost-pill.visible:enabled) .brand-title{display:none}
+    & #ghost-pill.visible:enabled{
+      flex:1;justify-content:center;min-height:36px;border-radius:3px;
+      background:#ffdc95;color:#102b2f;font:700 15px/1 var(--club-face)
+    }
+  }
+}
+
+/* Keep the combo clock above the Pub Till. Wrap a long switch title
+   within its column so the exit button cannot force another row. */
+@media(min-width:1080px){
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .hud-top .prompt-plate:has(#combo-exit-btn.visible){gap:2px;padding-bottom:3px}
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .prompt-meta:has(#combo-exit-btn.visible){padding-block:2px}
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .prompt-meta:has(#combo-exit-btn.visible) :is(#prompt-sub,#combo-exit-btn,#bridge-tag){
+    font:700 14px/1.1 var(--club-face);letter-spacing:0
+  }
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) #combo-exit-btn.visible{min-width:118px;min-height:28px}
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .prompt-meta:has(#combo-exit-btn.visible) #prompt-sub{flex:1 1 0;min-width:0;text-wrap:balance}
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .prompt-plate:has(#combo-exit-btn.visible) :is(.timer-row,#visit-dart-pills){margin-top:0}
+  body.numpad-open[data-drill=sector_combo]:not(.phone-landscape) .prompt-plate:has(#combo-exit-btn.visible) #prompt-task{line-height:1.15}
+}
 /* Untimed practice uses the clock row for the pip rule and optional help. */
 .timer-row:has(.practice-cue) .timer-track{display:none}
 #timer-sec.practice-cue{width:100%;font:650 13.5px/1.15 var(--club-text);text-align:center;text-wrap:balance}
@@ -20524,6 +21171,11 @@ body.phone-landscape:not(.in-lab) #aim-gauge-panel #aim-oche-rhythm-pill{
   body:not(.phone-landscape) #numpad-panel :is(.numpad-grid,.numpad-display,.chalkpad-wrap){grid-column:1/-1}
   body:not(.phone-landscape) #numpad-panel .numpad-display{min-width:0}
   body:not(.phone-landscape) #numpad-panel .np-val{white-space:normal}
+  /* Keep the whole requested method beside the entry. Two outer bulls
+     and a rounded third dart can exceed a single line on a small phone. */
+  body:not(.phone-landscape) #numpad-panel.friendly-call:has(#chalk-assist.visible .used) #np-eq{
+    font-family:var(--club-text);letter-spacing:0;line-height:1.35;white-space:normal;text-wrap:balance
+  }
   body:not(.phone-landscape) #numpad-panel .np-key:not(.cp-act-btn){min-height:clamp(38px,5.36dvh,56px)}
   body:not(.phone-landscape) #open-stages-btn{
     padding:2px 5px;letter-spacing:.015em;background:#0b2325;
@@ -20544,6 +21196,7 @@ body.phone-landscape:not(.in-lab) #aim-gauge-panel #aim-oche-rhythm-pill{
     gap:4px;padding-inline:3px
   }
   body:not(.phone-landscape) #tv-score .tv-centre{gap:3px}
+  body:not(.phone-landscape,[data-booth]) #tv-score .tv-centre div{gap:2px}
   body:not(.phone-landscape) #tv-score .tv-centre i{min-height:15px}
   body:not(.phone-landscape) #tv-score .tv-home{background:#0b644d}
   body:not(.phone-landscape)[data-cast=match] #tv-score .tv-away{background:#63243e}
@@ -20554,6 +21207,42 @@ body.phone-landscape:not(.in-lab) #aim-gauge-panel #aim-oche-rhythm-pill{
   body:not(.phone-landscape) #numpad-panel .np-meta-btns button{font-size:13px;padding:3px 5px}
   body:not(.phone-landscape) #numpad-panel .numpad-display{min-height:30px}
   body:not(.phone-landscape) #stage-label{font-size:12.5px}
+}
+/* Leave room for a two-line Friendly cue above the pad. Use this spacing
+   for the entire call so the keys stay put when the method fades. */
+@media(max-height:640px) and (orientation:portrait){
+  body:not(.phone-landscape) #numpad-panel.friendly-call.visible{padding-block:2px;row-gap:1px;bottom:max(4px,env(safe-area-inset-bottom))}
+  body:not(.phone-landscape) #numpad-panel.friendly-call .numpad-grid{row-gap:2px}
+  body:not(.phone-landscape) #numpad-panel.friendly-call .np-key:not(.cp-act-btn){min-height:36px}
+  body.numpad-open:not(.phone-landscape):has(#feedback-strip.show) #numpad-panel.friendly-call #scorer-note[data-lesson]{padding-block:0;font:400 15px/1.12 var(--club-face)}
+  body:has(#numpad-panel.friendly-call.visible) #bridge-tag{padding-block:0;font:400 14px/1.08 var(--club-face);white-space:normal;max-width:100%;text-wrap:balance;letter-spacing:.02em}
+  body:has(#numpad-panel.friendly-call.visible) .hud-top .prompt-plate{row-gap:0;padding-bottom:0}
+  body:has(#numpad-panel.friendly-call.visible) .hud-top .timer-row{margin-top:0;line-height:1.04}
+  body:has(#numpad-panel.friendly-call.visible) #tv-score small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+/* The landscape strip may need three lines when the phone enlarges text. */
+body.phone-landscape:has(#numpad-panel.friendly-call.visible) .hud-bottom #feedback-strip.show{
+  max-height:none;min-height:0;line-height:1.04;padding:1px 2px;margin-bottom:2px;align-self:end
+}
+@media(min-height:318px) and (max-height:350px){
+  body.phone-landscape #numpad-panel.friendly-call.visible{padding:2px;gap:2px}
+  body.phone-landscape #numpad-panel.friendly-call .numpad-grid{row-gap:2px}
+  body.phone-landscape #numpad-panel.friendly-call :is(.np-meta-btns,#chalk-assist) button{padding-block:0;line-height:1}
+  body.phone-landscape #numpad-panel.friendly-call #chalk-assist-btn{min-height:38px}
+  body.phone-landscape #numpad-panel.friendly-call .numpad-display{flex:none;padding:1px 2px;line-height:1.05}
+  body.phone-landscape #numpad-panel.friendly-call #np-eq{font-family:var(--club-text);line-height:1.35;letter-spacing:0}
+  /* Reserve two lines for a worked visit even when the phone enlarges
+     type. Let the entry follow the equals sign and keep the full keys. */
+  body.phone-landscape #numpad-panel.friendly-call:has(#chalk-assist.visible .used){padding:0;gap:1px}
+  body.phone-landscape #numpad-panel.friendly-call:has(#chalk-assist.visible .used) .numpad-grid{gap:1px}
+  body.phone-landscape #numpad-panel.friendly-call:has(#chalk-assist.visible .used)[data-entry] :is([data-k="BACK"],[data-k="ENTER"]){padding-inline:0;letter-spacing:0}
+  body.phone-landscape #numpad-panel.friendly-call:has(#chalk-assist.visible .used) #np-chalkpad-btn{flex:.54}
+  body.phone-landscape #numpad-panel.friendly-call:has(#chalk-assist.visible .used) .np-meta-btns button{padding-inline:0;letter-spacing:0}
+  body.phone-landscape #numpad-panel.friendly-call:not(.chalkpad-active):has(#chalk-assist.visible .used) #numpad-display:not(.delta){
+    display:block;padding:0;text-align:center;font:700 14px/1.1 var(--club-face);letter-spacing:0
+  }
+  body.phone-landscape #numpad-panel.friendly-call:not(.chalkpad-active):has(#chalk-assist.visible .used) #numpad-display:not(.delta) #np-eq{font:inherit}
+  body.phone-landscape #numpad-panel.friendly-call:not(.chalkpad-active):has(#chalk-assist.visible .used) #numpad-display:not(.delta) #np-val{margin-left:.2em;white-space:nowrap;letter-spacing:0}
 }
 
 /* Two score rows and an aligned visit tray. Maintain sets, legs and
@@ -20626,7 +21315,8 @@ body[data-booth] #tv-quip .marks-table{font-size:clamp(11px,3.5cqi,19px);width:1
   body[data-booth] #tv-score .tv-target u:after{content:'Score';font-size:9px}
   body[data-booth] #tv-score .tv-target em{letter-spacing:-.05em}
   body[data-booth] #tv-score{--points:28%;--games:17.4%;font-size:clamp(12px,4.56cqi,16px)}
-  body[data-booth] #tv-score .tv-centre{gap:3px}
+  body[data-booth] #tv-score .tv-centre{gap:3px;padding-inline:1px}
+  body[data-booth] #tv-score .tv-centre div{gap:2px}
   body[data-booth] #tv-score .tv-centre small{letter-spacing:.01em}
   body[data-booth] #tv-score b{font-size:clamp(14px,5.9cqi,21px);line-height:1.24}
 }
@@ -20681,6 +21371,10 @@ body.phone-landscape[data-tv-throw=player] #tv-score[data-pending][data-columns=
   display:flex;align-items:center;gap:2px
 }
 body[data-cast=match] .prompt-plate:has(#tv-score:is([data-marked],[data-handover])) .timer-row{visibility:hidden}
+/* A visit can contain three Outer calls, including struck-through darts
+   before double in. Keep each badge at least as wide as its own label. */
+body[data-cast] #tv-score .tv-centre i.hit{min-width:max-content}
+body[data-cast]:not([data-booth],[data-split=cover]) #tv-score .tv-centre i.hit{padding-inline:1px}
 /* Only light the new chip. Earlier darts must not slide in again. */
 @media(prefers-reduced-motion:no-preference){
   body[data-cast] #tv-score .tv-centre i.hit{animation:none}
@@ -20795,6 +21489,12 @@ body.throw-lane #aim-gauge-panel.visible #aim-tac-row :is(span,button).visible{
   min-width:0;white-space:normal;padding:1px 2px;line-height:1.06;text-align:center;
 }
 body.throw-lane #aim-gauge-panel #aim-tac-row span.visible{font-size:11px}
+body.throw-lane #aim-gauge-panel #aim-tac-row #aim-lie-pill.line-restart{
+  font:700 14px/1 var(--club-face);padding-inline:0;letter-spacing:-.02em
+}
+#aim-lie-pill.line-restart>span{
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+}
 body.throw-lane #aim-gauge-panel #aim-tac-row :is(button,span).visible[data-short]:before{font-size:13px}
 /* On match darts the caller strip reports heart rate and the lie. Keep
    the pad and every button in place as the player steadies their hand. */
@@ -20952,6 +21652,8 @@ body.phone-landscape.in-clinic .hud-bottom #feedback-strip .fb-inline-cta{
 /* Let the stage and the three controls share one line. The practice pips,
    multiplier and Trial action then fit on the line below, even at 100% Flow. */
 @media (orientation:portrait) and (max-width:560px){
+  /* The mirrored speech tail projects into the gap beside Trev. */
+  body.left-handed.numpad-open[data-level=LEVEL_1]:has(#pip-row.practice) #trev-bubble::after{display:none}
   .hud-top:has(#pip-row.practice) .right-stack{flex-direction:column;gap:3px;align-items:stretch}
   .hud-top:has(#pip-row.practice) #controls-row{order:0;justify-content:end}
   .hud-top:has(#pip-row.practice) #flow-plate{gap:3px;min-height:24px;padding:1px 3px;white-space:nowrap}
@@ -20962,6 +21664,10 @@ body.phone-landscape.in-clinic .hud-bottom #feedback-strip .fb-inline-cta{
   #brand-plate:has(#pip-row.practice) #stage-label{white-space:nowrap}
   #pip-row.practice{gap:4px;padding:0 5px;min-height:24px;white-space:nowrap}
   #pip-row.practice .pip-dots{gap:3px}
+  /* Keep the count beside a banked Bev. Wrap before larger type pushes it under Flow. */
+  body[data-level=LEVEL_1] .hud-top:has(#bev-bank-pill.ready) #pip-row.practice:not(.trial-ready,.force-show){
+    flex-wrap:wrap;justify-content:space-around;row-gap:1px
+  }
   #pip-row.practice.trial-ready{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;gap:2px 4px}
   #pip-row.practice.trial-ready #pip-dots{justify-self:center;align-self:end;gap:2px}
   #pip-row.practice.trial-ready .pip-dot{width:7px;height:7px}
@@ -21194,6 +21900,40 @@ body.oche-pulling #aim-gauge-panel .aim-actions::after{font:700 clamp(12px,1.8vh
 }
 body.phone-landscape #aim-gauge-panel #aim-oche-pad #aim-oche-hint{
   font:700 clamp(13px,1.8vw,16px)/1.14 var(--club-face);padding:0;bottom:4%;
+}
+/* Give enlarged flight names enough space to stay inside their own taps. */
+body.phone-landscape #aim-gauge-panel.oche-mode #delivery{flex-wrap:wrap}
+body.phone-landscape #aim-gauge-panel.oche-mode #delivery button{
+  min-width:max-content;flex-basis:0;
+}
+body.throw-lane #aim-gauge-panel #aim-oche-pad #aim-oche-hint,
+body.phone-landscape #aim-gauge-panel #aim-oche-pad #aim-oche-hint{
+  line-height:1;bottom:0;left:0;right:0;letter-spacing:-.015em
+}
+/* Reserve the wider of Timed and Flick, even when one is hidden. */
+body.phone-landscape #aim-gauge-panel #delivery #flick-mode:not([hidden]){
+  display:grid;place-content:center;justify-items:center
+}
+body.phone-landscape #aim-gauge-panel #delivery #flick-mode span{display:block;grid-area:2 / 1}
+body.phone-landscape #flick-mode[aria-pressed=false] span:last-child,
+body.phone-landscape #flick-mode[aria-pressed=true] span:first-of-type{visibility:hidden}
+body.phone-landscape #aim-gauge-panel #aim-tac-row #aim-lie-pill.visible{
+  font-family:var(--club-face);letter-spacing:-.015em
+}
+/* Let the status yield space before shrinking the draw area. */
+@media (orientation:landscape) and (max-height:319px){
+  body.phone-landscape #aim-gauge-panel.visible:has(#aim-tac-row.visible){
+    padding-block:1px;gap:1px
+  }
+  body.aim-open.phone-landscape #aim-gauge-panel.oche-mode #aim-live-bed{padding-block:0;line-height:1}
+  body.phone-landscape #aim-gauge-panel.oche-mode #aim-oche-pad .aim-oche-side{
+    top:0;padding-block:0
+  }
+  body.phone-landscape #aim-gauge-panel #aim-tac-row:not(:has(button.visible)) span.visible{
+    min-height:1em;line-height:1
+  }
+  body.phone-landscape.aim-open #aim-gauge-panel.oche-mode #aim-oche-pad #aim-oche-hint{bottom:2px}
+  body.phone-landscape #aim-gauge-panel #aim-oche-pad #aim-oche-pause-line span{transform:translateY(-16px)}
 }
 body.aim-open.phone-landscape #aim-gauge-panel #aim-target-lbl[data-short]{
   flex:1 0 auto;white-space:nowrap
@@ -21723,6 +22463,14 @@ body.phone-landscape:not([data-cast=match]) #controls-row:has(#move-line:not([hi
   body.phone-landscape #flow-plate:not(.with-focus) #bev-bank-pill.ready{grid-column:1/-1}
 }
 @media(max-width:679px){
+  /* Leave the badge clear. Let the value drop below the label at larger text sizes. */
+  body.phone-landscape.numpad-open[data-level=LEVEL_1] #flow-plate.mode-streak:not(.hot,:has(#bev-bank-pill.ready)){padding:1px}
+  body.phone-landscape.numpad-open[data-level=LEVEL_1] #flow-plate.mode-streak:not(.hot,:has(#bev-bank-pill.ready)) #streak-mode-wrap{
+    max-width:100%;flex-wrap:wrap;justify-content:center;gap:0 2px
+  }
+  body.phone-landscape.numpad-open[data-level=LEVEL_1] #flow-plate.mode-streak:not(.hot,:has(#bev-bank-pill.ready)) #streak-mode-wrap :is(.streak-lbl,#streak-num){
+    font:700 14px/1.23 var(--club-face);letter-spacing:0
+  }
   body.phone-landscape #flow-plate:not(.with-focus):has(#bev-bank-pill.ready:not([hidden])) :is(.flow-bar-track,.streak-lbl){display:none}
   body.phone-landscape #flow-plate:not(.with-focus):has(#bev-bank-pill.ready:not([hidden])){padding:1px 2px;gap:1px;white-space:nowrap}
   body.phone-landscape:is(.aim-open,.numpad-open) #flow-plate:not(.with-focus):has(#bev-bank-pill.ready:not([hidden])) #mult-pill{display:none}
@@ -21809,6 +22557,54 @@ body.oche-pulling #aim-gauge-panel #draw-card[data-depth] {
 #throw-lab #draw-test-receipt{white-space:normal;overflow-wrap:anywhere}
 body.oche-pulling #throw-lab #draw-test-receipt{visibility:hidden}
 
+/* Two words still fit the existing Cue / sound / Menu row on a 320px
+   phone. Keep the pad clear of the board in the opposite orientation. */
+@media (max-width:740px){
+  body:not(.phone-landscape) #controls-row #audit-no-out{
+    white-space:normal;line-height:1.02;letter-spacing:.015em;
+    font-size:13px;text-align:center;padding:0 3px;
+  }
+}
+body.phone-landscape #controls-row:has(#audit-no-out:not([hidden])) #hint-btn .m-hide-lbl{display:none}
+body.phone-landscape #controls-row #audit-no-out{letter-spacing:0;padding-inline:2px}
+
+/* Only while reviewing the two declarations. Keep the disabled Cue
+   padlock out of the way of the live Lock action. */
+body[data-drill=board_audit] #controls-row:has(#audit-no-out[data-lock]:not([hidden])) #hint-btn:disabled{
+  display:none;
+}
+body[data-drill=board_audit] #controls-row #audit-no-out[data-lock]:not([hidden]){
+  min-width:60px;min-height:44px;padding-inline:4px;
+  color:#102b2f;background:#ffdf94;border-color:#fff0c6;
+}
+/* The inset can arrive before the next cabinet resize. */
+body.phone-landscape[data-drill=board_audit] #controls-row:has(#audit-no-out[data-lock]:not([hidden])){
+  box-sizing:border-box;
+  padding-inline:max(0px,calc(var(--cut-left) - var(--lane-x)))
+                 max(0px,calc(var(--cut-right) - var(--lane-x)));
+}
+
+#audit-no-out .audit-pad{display:none}
+body.using-pad #audit-no-out .audit-pad{display:inline}
+@media(max-width:740px){
+  body.using-pad #controls-row #audit-no-out{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    white-space:nowrap;font-size:12px;line-height:1.1;letter-spacing:0;
+  }
+  body.using-pad:not(.phone-landscape) #controls-row #audit-no-out{width:54px;padding:0}
+  body.using-pad.phone-landscape #controls-row #audit-no-out{min-width:50px}
+}
+@media(max-width:780px) and (orientation:portrait){
+  body[data-drill=board_audit]:not(.phone-landscape,.numpad-open) #controls-row{
+    min-width:156px;justify-content:flex-end;
+  }
+  body.using-pad[data-drill=board_audit]:not(.phone-landscape,.numpad-open) #controls-row{min-width:174px}
+  body[data-drill=board_audit]:not(.phone-landscape) #prompt-task{text-wrap:balance}
+  body[data-drill=board_audit]:not(.phone-landscape) .hud-top .prompt-main{min-height:36px}
+  body[data-drill=board_audit]:not(.phone-landscape) #pip-row:not(.practice) #pip-dots{display:none}
+  body[data-drill=board_audit]:not(.phone-landscape) #pip-label{line-height:1.12;letter-spacing:0}
+}
+
 /* The same live feed appears in the analyst’s desk and the match.
    The match feed is passive. No pointer event ever reaches this layer. */
 #air-desk,#air-live{
@@ -21842,6 +22638,31 @@ body.oche-pulling #throw-lab #draw-test-receipt{visibility:hidden}
 #air-live[data-tight=yes]{font-size:13px;line-height:1.23}
 #air-live[data-tight=yes] .air-report{padding:6px 8px}
 #air-live[data-tight=yes] b{display:inline;margin-right:.5em}
+/* The short signed observation shares the picture with the opponent. */
+#air-live[data-signed][data-tight=yes] .air-report{padding:3px 6px;line-height:1.06}
+#air-live[data-signed][data-tight=yes] .air-strip{text-wrap:balance}
+#air-live[data-signed][data-tight=yes] b{letter-spacing:.025em;margin-right:.25em}
+#air-live[data-signed][data-tight=yes] q{line-height:1.06}
+@media(min-aspect-ratio:118/100) and (max-height:540px){
+  /* The menu and the outside score edge share the same safe inset. */
+  body[data-booth] #air-live[data-signed]{
+    top:env(safe-area-inset-top,0px)!important;
+    width:calc(100vw - var(--field) - 4px)!important;
+    left:auto!important;right:var(--cut)
+  }
+  body[data-booth=left] #air-live[data-signed]{left:var(--cut)!important;right:auto}
+  body[data-booth] #air-live[data-signed][data-tight=yes] .air-report{padding-bottom:2px}
+}
+@media(max-width:315px) and (orientation:portrait){
+  /* Keep touch prompts on two lines throughout the rival visit. */
+  body[data-booth] .hud-layer .hud-bottom #feedback-strip:has(.skip-break){min-width:131px}
+}
+@media(max-width:560px) and (orientation:portrait),(min-aspect-ratio:118/100) and (max-height:540px){
+  #air-live[data-signed][data-tight=yes] .air-report{padding:3px 2px 4px}
+  #air-live[data-signed][data-tight=yes] b{text-transform:none;margin-right:0}
+  #air-live[data-signed][data-tight=yes] q{font-family:var(--club-face);font-weight:700}
+  #air-live[data-signed][data-tight=yes] :is(b,q){line-height:1;letter-spacing:0}
+}
 /* The scorer signs the same rail as the booth. One still line, no camera. */
 #air-live[data-call]{
   max-width:fit-content;border-color:#84dfed;
@@ -21861,6 +22682,11 @@ body.oche-pulling #throw-lab #draw-test-receipt{visibility:hidden}
 #air-live[data-call=max]{background:linear-gradient(98deg,#ffe6a4,#e7ad50);border-color:#fff4c9}
 #air-live[data-call=max] :is(b.air-name,q){color:#12283b;border-color:#18334654}
 #air-live[data-call=max] q{font-size:30px;letter-spacing:.02em}
+#air-live[data-call][data-tight=yes]:not([data-call=require]) .air-strip{flex-wrap:wrap;gap:3px 7px}
+#air-live[data-call][data-tight=yes]:not([data-call=require]) q{border:0;padding:0}
+@media(forced-colors:active){
+  #air-live{background:Canvas;color:CanvasText;border-color:CanvasText}
+}
 body.hold-finish #air-live,body[data-on-air=turn] :is(#trev-dock,#hand-darts){visibility:hidden}
 body[data-on-air=reply] #stage-cam footer{visibility:hidden}
 body:has(#pub-call:not([hidden]),dialog[open],#drawer-backdrop.open) #air-live{display:none!important}
@@ -22615,6 +23441,28 @@ body.phone-landscape #numpad-panel[data-entry] :is([data-k="BACK"],[data-k="ENTE
   #chalker-modal-body .dsc-shot-tag{width:auto}
   #chalker-modal-body .dsc-shot-lbl{grid-column:2}
 }
+@media(max-height:360px){
+  /* Fit the marker's working above the voice and coach controls. */
+  body.phone-landscape #chalker-hud-strip.visible{gap:2px}
+  body.phone-landscape #chalker-hud-strip.visible .chk-side{gap:0;padding:2px 0}
+  body.phone-landscape #chalker-hud-strip.visible .chk-legs{font-size:28px;padding:1px 0}
+  body.phone-landscape #chalker-hud-strip.visible .chk-center{padding:0}
+  body.phone-landscape #chalker-hud-strip.visible:not([data-legs=""]):after{
+    font:700 14px/1.05 var(--club-face);letter-spacing:0;text-transform:none
+  }
+  body.phone-landscape:has(#chalker-hud-strip.visible) .hud-top .prompt-plate{gap:2px}
+  body.phone-landscape:has(#chalker-hud-strip.visible) .hud-top #visit-dart-pills.visible{min-height:26px}
+  body.phone-landscape:has(#chalker-hud-strip.visible) #visit-dart-pills .vdp-chip{padding:2px}
+  body.phone-landscape:has(#chalker-hud-strip.visible) #numpad-panel .np-chalk-act{
+    font-family:var(--club-face);font-weight:700;letter-spacing:0
+  }
+  body.phone-landscape:has(#chalker-hud-strip.visible) #numpad-panel:has(#np-chalker-row.visible) .numpad-grid{row-gap:2px}
+  body.phone-landscape:has(#chalker-hud-strip.visible) #flow-plate.mode-streak{padding:0}
+  body.phone-landscape:has(#chalker-hud-strip.visible) #streak-mode-wrap{gap:2px}
+  body.phone-landscape:has(#chalker-hud-strip.visible) #streak-mode-wrap :is(.streak-lbl,#streak-num){
+    font:700 14px/1 var(--club-face);color:#ead095;letter-spacing:0;text-transform:lowercase
+  }
+}
 
 /* The short brass ticks sit just inside the old edges. The existing green
    border is the only live threshold. Include its two 1px sides in the scale. */
@@ -22718,7 +23566,7 @@ body:not(.match-desk) .flow-control[data-state=building]:has(.flow-recent:empty)
  body[data-cast=match]:not([data-booth]):has(.with-focus) #open-stages-btn .caret{display:none}
 }
 /* On short landscape windows keep the darts-left strip above the bank. */
-@media(orientation:landscape) and (max-height:299px) and (max-width:714px){
+@media(orientation:landscape) and (max-height:319px) and (max-width:714px){
  body.phone-landscape:not([data-booth]):has(#flow-plate.with-focus) .hud-top .prompt-plate{gap:0;padding-bottom:1px}
  body.phone-landscape:not([data-booth]):has(#flow-plate.with-focus) #tv-score :is(.tv-home,.tv-away){min-height:24px}
  body.phone-landscape:not([data-booth]):has(#flow-plate.with-focus) #tv-score .tv-centre{padding-block:1px}
@@ -22747,20 +23595,25 @@ body.match-desk .flow-control[data-state=spend] strong:after{
  body.throw-lane[data-tv-throw=player]:has(#flow-plate.with-focus) .hud-top .prompt-main{padding-right:64px}
  body.throw-lane:has(#flow-plate.with-focus) .hud-layer .hud-bottom #feedback-strip{padding-block:1px;line-height:1.1}
 }
-/* Wrap enlarged trajectory labels while preserving the height of the draw pad. */
-@media(orientation:landscape) and (min-width:568px) and (max-width:605px) and (min-height:280px) and (max-height:299px){
+/* Allow both lines of the instruction to fit between the board and the thumb. */
+@media(orientation:landscape) and (min-width:568px) and (min-height:280px) and (max-height:400px){
  body.phone-landscape[data-tv-throw=player]:has(#flow-plate.with-focus) .hud-top :is(#tv-score .tv-centre small,#prompt-task,#timer-sec){
-   font-family:var(--club-face);font-size:13px;letter-spacing:0;line-height:.95
+   font-family:var(--club-face);font-size:clamp(13px,1.9vw,16px);letter-spacing:0;line-height:.95
  }
  body.phone-landscape[data-tv-throw=player]:has(#flow-plate.with-focus) .hud-top #tv-score .tv-centre i{width:max(21px,1.22em)}
  body.phone-landscape[data-tv-throw=player]:has(#flow-plate.with-focus) .hud-top .prompt-main{padding-inline:1px;gap:1px}
  body.phone-landscape[data-tv-throw=player]:has(#flow-plate.with-focus) .hud-top #lesson-help[hidden]{display:none}
  body.phone-landscape[data-tv-throw=player]:has(#flow-plate.with-focus) .hud-top .timer-row{margin-top:1px}
- body.phone-landscape[data-tv-throw=player]:has(#flow-plate.with-focus) .hud-layer .hud-bottom #feedback-strip{font:700 13px/.94 var(--club-face);padding-block:0}
- body.phone-landscape:has(#flow-plate.with-focus) #aim-gauge-panel.oche-mode:not(:has(#aim-tac-row.visible)) #delivery{flex-wrap:wrap}
- body.phone-landscape:has(#flow-plate.with-focus) #aim-gauge-panel.oche-mode:not(:has(#aim-tac-row.visible)) #delivery button{min-width:max-content}
- body.phone-landscape:has(#flow-plate.with-focus) #aim-gauge-panel.oche-mode:not(:has(#aim-tac-row.visible)) #aim-live-bed{padding-block:0}
- body.phone-landscape:has(#flow-plate.with-focus) #aim-gauge-panel #aim-oche-pad #aim-oche-hint{line-height:1;bottom:0;left:0;right:0;letter-spacing:-.015em}
+}
+@media(orientation:landscape) and (min-width:568px) and (max-height:435px){
+ body.phone-landscape[data-tv-throw=player]:has(#flow-plate.with-focus) .hud-layer .hud-bottom #feedback-strip{
+   font:700 clamp(13px,1.9vw,16px)/1 var(--club-face);padding-block:0 2px;align-self:end;max-height:calc(100% + 4px);border-block:0
+ }
+}
+@media (orientation:landscape) and (max-height:319px) and (max-width:714px){
+ body.phone-landscape[data-tv-throw=player]:not([data-booth]) #flow-plate.with-focus .flow-control[data-state=building]{
+   grid-template:1fr / auto minmax(0,auto);justify-content:center;gap:6px;min-height:36px
+ }
 }
 /* The halves fill independently. Only filled halves count as darts. */
 body:not(.match-desk) .flow-control[data-state=spend]{container:focus-offer / inline-size}
@@ -23266,6 +24119,29 @@ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=ready]{
  }
 }
 
+/* On short match screens keep the darts left beside the coach so
+   reserving, undoing or spending Focus cannot cover them. */
+@media(orientation:landscape) and (min-width:568px) and (max-width:714px) and (min-height:280px) and (max-height:339px){
+ body.phone-landscape[data-tv-throw=player]:not([data-booth],.numpad-open):has(#flow-plate.with-focus) #open-stages-btn{padding-block:0;line-height:1}
+ body.phone-landscape[data-tv-throw=player]:not([data-booth],.numpad-open):has(#flow-plate.with-focus) #tv-score :is(.tv-home,.tv-away) b{font-size:19px}
+ body.phone-landscape[data-tv-throw=player]:not([data-booth],.numpad-open):has(#flow-plate.with-focus) .hud-top .prompt-plate{backdrop-filter:none;overflow:visible}
+ body.phone-landscape[data-tv-throw=player]:not([data-booth],.numpad-open):has(#flow-plate.with-focus) .hud-top .timer-row{
+   position:fixed;left:calc(var(--score-x) + 95px);bottom:var(--trim);
+   width:calc(var(--lane-side) - 95px);height:42px;padding:0;gap:4px;
+   flex-direction:column;justify-content:center;background:#061a1df7;border-radius:3px
+ }
+ body.phone-landscape.left-handed[data-tv-throw=player]:not([data-booth],.numpad-open):has(#flow-plate.with-focus) .hud-top .timer-row{left:var(--score-x)}
+ body.phone-landscape[data-tv-throw=player]:not([data-booth],.numpad-open):has(#flow-plate.with-focus) .timer-row .timer-track{flex:none;width:92%}
+}
+/* Preserve the wrist clearance while fitting the whole release line. */
+@media(orientation:landscape) and (min-width:568px) and (max-height:435px){
+ body.phone-landscape.grip-camera.pocket-match[data-tv-throw=player]:not([data-booth]):has(#flow-plate .flow-control[data-state=active]) .hud-layer .hud-bottom #feedback-strip{
+   --room:calc(.59*var(--lane-diameter));width:max(var(--room),10.4lh);
+   scale:min(1,tan(atan2(var(--room),10.4lh))) 1
+ }
+ body.phone-landscape:not(.input-touch,.using-pad) #flow-plate.with-focus .flow-control[data-state=spend]{padding-top:3px}
+}
+
 #drawer-backdrop #drawer-flow-guide{
   background:#123d34;border-color:#5dab94;color:#a7f4d7;text-wrap:balance
 }
@@ -23432,6 +24308,18 @@ body:not(.match-desk) #flow-plate.with-focus .flow-control[data-state=ready]{
 @media(max-width:470px){
   #flow-guide .fg-recap li{grid-template-columns:3.2em 1fr 2.2em 3em;gap:5px;line-height:1.2}
   #flow-guide .fg-balance::before{display:none}
+}
+/* Give the labels the same width even when the browser enlarges text. */
+#flow-guide .fg-windows span{width:64px;min-width:max-content}
+@media(max-width:539px) and (max-height:720px){
+  #flow-guide .fg-page>.fg-try:has(.fg-choices){grid-row:1}
+}
+@media(min-width:540px) and (max-height:430px){
+  #flow-guide .fg-page>.fg-try:has(.fg-choices){align-self:start}
+  #flow-guide .fg-shot canvas{max-width:40%}
+  #flow-guide .fg-shot .fg-try{padding-block:4px;line-height:1.2}
+  #flow-guide .fg-shot .fg-bank{margin:3px 0 4px}
+  #flow-guide .fg-shot .fg-answer{margin-top:4px;min-height:2.4em}
 }
 
 
@@ -23938,4 +24826,4 @@ dialog#tour-result.tr-showing{width:100vw;height:100dvh;max-width:none;max-heigh
   #treble-recall .of-rings button{padding-inline:2px}
 }
 
-:root{--game-layout:?v=278}
+:root{--game-layout:?v=305}

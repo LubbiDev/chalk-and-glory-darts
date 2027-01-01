@@ -1,8 +1,8 @@
 # Chalk & Glory Darts
 
-[**Play Beta 312 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
+[**Play Beta 313 in your browser**](https://lubbidev.github.io/chalk-and-glory-darts/)
 
-[**Beta 312 · Try two grips**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=barrels)
+[**Beta 313 · Try two grips**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=barrels)
 
 Could you find the same spot on the barrel twice? This optional preview uses your current dart and a different shape. You won’t throw a dart, unlock a set or change your save.
 
@@ -13,7 +13,7 @@ Could you find the same spot on the barrel twice? This optional preview uses you
 
 For another pair, open [My grip](https://lubbidev.github.io/chalk-and-glory-darts/?practice=grip) and choose **Barrels** or **Compare barrels**. Use the arrows to browse. Small blocks show where the model thumb meets the metal. When the edges are too close to call, the blocks stay hidden. This view can’t measure grip pressure. Previewing a set leaves your kit equipped.
 
-[**Beta 312 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
+[**Beta 313 · Can you see the third dart?**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=free)
 
 Try six darts on a phone. Watch the gold dot as the first two darts land. Either hand works.
 
@@ -26,6 +26,16 @@ Try six darts on a phone. Watch the gold dot as the first two darts land. Either
 In a match, switching from a held controller draw to touch or Space lowers the dart. Press again to throw. When marking, Tab and Shift+Tab move between controls. Use **J** or select the helper to see working when it’s offered.
 
 ## Your next Academy visit
+
+In **Level 8 → Last dart**, set up a double from four different scores. At least once, recover from a single. Call what’s left, then pick the single or treble that sets up a double. Answer first time without help for a stamp. Earlier marks stay yours.
+
+In **Safe neighbours**, compare the trebles from 16 to 20. Call what a hit leaves. Try each single next door from the same starting score. Show a finish in two darts or fewer, or choose **No out**.
+
+When a check asks for **Two aims**, choose one treble for each score. Tap a treble again to change your choices, or select **Lock**. Now count the hit and both slips for each score. Each dart starts from the score shown.
+
+In a **Pub Trial**, you get another go after one slip. A banked Bev can cover a second slip once per trial. A correction helps you finish the trial. Your first attempt stays on the record. In Safe neighbours, the retry needs two fresh scores. If there aren’t enough, you can return to the Academy without losing your marks.
+
+If a lesson lights up a bed, finding that same spot counts as practice for a day. You can still earn a mark for working out its value yourself. Choose **Auto-Fade** for a go from memory. **Cue** is there if you get stuck.
 
 In **Double In**, check whether you were already in at the start of the visit. If you were, count every hit. Otherwise count from the first double or centre bull, including that dart. If you never open, call zero.
 
@@ -45,7 +55,7 @@ In [Blocked!](https://lubbidev.github.io/chalk-and-glory-darts/?practice=cover),
 
 In **Pro EV Masterclass**, choose your opening dart before comparing the two routes. Help makes that card practice. The next one is worth points again.
 
-Your earlier marks stay with you. When you return with an older save, some doubles and trebles may count as practice for a day. Use the latest beta when restoring a backup.
+Your earlier marks stay with you. On your first day back with an older save, you may get different board questions. For **opposite**, follow a straight line through the bull. To move **two wedges**, pass one and pick the next. Some doubles and trebles count as practice for that day. Restore a backup in the version that made it or a newer one.
 
 A match can show you an answer too. If you see a rival finish on double nine, for example, the Academy can offer you a different double. The one you just saw counts as practice for a day. When you mark a rival’s visit yourself, you can still earn credit for adding the darts. The scoreboard does the subtraction.
 
@@ -53,9 +63,9 @@ In the ledger, **On pace** means at least two correct calls in a row and a best 
 
 ## Practise the count
 
-[**Beta 312 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
+[**Beta 313 · Try one count**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=chalk)
 
-No darts needed. This optional practice gives no marks and leaves your match and save alone.
+No darts needed. This optional practice gives no marks and leaves your match alone. If you choose **Show working** or correct a wrong answer, the game saves that example as practice. Use the updated game for this save afterwards.
 
 Take 140 off 301 in your head. Choose **Start the count**. Try a wrong answer first and press **Check**. Try again on your own or choose **Show working**. Enter your answer and press **Check**. Stop at **Visit chalked**.
 
@@ -126,7 +136,7 @@ In **Darts Academy**, try **Learn to throw** in the opening lessons. Already kno
 
 [**Three visits**](https://lubbidev.github.io/chalk-and-glory-darts/?practice=visits) lets you practise turning a treble into a finish. Fill each box and lock each visit. Finish on a double or bull. After visit three, try again or choose **Show worked visits**. The exercise gives no marks and leaves matches alone. Your player remembers worked answers for a day.
 
-In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. In a new round of 43 you call the points to leave the double, then name the treble. You can change the points before sending both answers. Rounds started on earlier betas keep their original questions. The Quick test still checks these before the later lessons. Early rounds mix 39, 48 and 57 with other calls. If you’ve just seen the answer, Trev tries other numbers first. See if you can recognise those same values in a checkout later. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A slow correct answer earns full credit. For an extra challenge, try **Leave a double**. On 77 you need 39 to leave double 19. Can you name that treble, then find a different one to leave double 10?
+In **Board basics → Trebles**, learn all 20 both ways. Call the score for a treble and name the treble from its score. Then solve three finishes. In a new round of 43 you call the points to leave the double, then name the treble. You can change the points before sending both answers. Rounds started on earlier betas keep their original questions. The Quick test still checks these before the later lessons. Early rounds mix 39, 48 and 57 with other calls. If you’ve just seen the answer, Trev tries other numbers first. See if you can recognise those same values in a checkout later. **My calls** shows which direction needs practice. It compares repeated clean answers on the same controls with your usual pace. Take your time. A clean first call counts in full at any pace. For an extra challenge, try **Leave a double**. On 77, how many points do you need to leave double 19? Name the treble. Now start again on 77 and leave double 10.
 
 When **Treble recall due** appears above a lesson, try it before looking at worked examples. You’ll return to the same lesson. Use **My calls → See examples** and choose a slower call to practise without changing your marks. Shown calls wait a day before the next memory check.
 
@@ -184,11 +194,11 @@ These lifts apply to timed, straight-in 301 and 501 singles and ordinary Free Th
 
 ## Hold your nerve
 
-[Try a pressure dart](https://lubbidev.github.io/chalk-and-glory-darts/?practice=flow) from 60 with two darts in hand. In **Player locker** or **Free Throw settings**, open **Touch, keys & controller → Try Flow**. This practice is free and keeps no score.
+[Try a pressure dart](https://lubbidev.github.io/chalk-and-glory-darts/?practice=flow) with one practice section. In **Player locker** or **Free Throw settings**, open **Touch, keys & controller → Try Flow**. This practice is free and keeps no score.
 
 Try **Match Night → 301** with a timed throw. Hit the beds you pick and count the visit yourself. Misses, wasted finishes and a wrong first answer can take Flow away.
 
-**One full section gives you one Focus dart.** If a section fills during a visit, you can use it on the next dart. You also see what you spend. Smaller changes wait until you finish counting so the bar cannot tell you which route to take.
+**One full section gives you one Focus dart.** You can use a section you already have and see what you spend. On a finish, route points wait for your count so the bar cannot tell you which route to take.
 
 Tap **Focus this dart**, press **F** or click the left stick before you draw or start beat one. Repeat to undo. Release to spend the striped section. Focus widens the Line and Height windows for one dart. You still need to time it. A focused dart earns no Flow.
 
@@ -202,7 +212,7 @@ Pick a fresh target for every dart. If you call a visit of 26 or more correctly 
 
 One strong reply can restore a missed first Focus dart. It never pays more than a clean count. There’s no extra penalty for falling short. Play straight through without Repeat, relocking, hints, Breath or Focus. A bust or reload ends the chance. This friendly leaves your ranking alone.
 
-In a timed singles leg, open **Menu → How Flow works**. With 60 left and two darts, try single 19, then single 20. Try the last dart three ways. Release unaided, take a **Free breath** or spend one section on **Focus**. Watch how the green timing band changes. Press **S** for a breath, or use **X** (□) on a controller. Click the left stick for Focus. The rehearsal leaves your match untouched.
+In a timed singles leg, open **Menu → How Flow works** for the rules. In **Try Flow**, compare three ways a visit could end. **None** means no finish. **Rim** and **Bull** leave a shot to win. Pick Rim or Bull and tap **Try a pressure dart**. Try the same shot three ways. Release unaided, take a **Free breath** or spend one section on **Focus**. Watch how the green timing band changes. Press **S** for a breath, or use **X** (□) on a controller. Click the left stick for Focus. The rehearsal leaves your match untouched.
 
 ## Check your average
 
@@ -261,6 +271,10 @@ To put the game on your home screen, open the site in your browser. On an iPhone
 
 If you still see an older build, open **Menu → Options → App → Play offline** at the board between games. Choose **Check for updates** if it appears. Return to the club and reload when the new game is ready. Keep the same browser and its data to preserve your progress.
 
+Once the game shows you an answer, including an automatic total or a worked route, your save needs an updated game from then on. Your progress stays with you. Update older offline copies before reopening that player.
+
+If you see **Newer game needed**, your saved player is safe. If you play from a downloaded game file, open the newer file. Otherwise close older tabs, go online and reopen the game in the same browser or app. An export from the old screen keeps only your temporary session, even if it says **Export save**. Don’t restore it over your player.
+
 ## Have five minutes?
 
 1. [Warm up with three darts](https://lubbidev.github.io/chalk-and-glory-darts/?practice=throw). Aim at single 20, treble 20 and double 16. Press on green, pull past PAUSE and lift on either green pass. Try Flick if you prefer to draw down and return to where you started.
@@ -288,17 +302,25 @@ After one visit, what would you change on your next throw, if anything? Tell the
 
 In **Player locker → Saves** or a match’s **Menu → Options → App**, choose **Copy test details**. Paste the line alongside your report so we know which build, screen size and throw setting you used. Include your browser and a screenshot of the board or score if useful. Leave out private details and save files.
 
-Progress lives in this browser on this device. In **Player locker → Saves**, export a copy before switching browsers or clearing data. The file includes your Tours and completed legs. Finish a leg before moving, as a file transfer clears unfinished legs. Use this version or a newer one to open it. The game has no sign-in or automatic feedback collection.
+Progress lives in this browser on this device. The game has no sign-in or automatic feedback collection.
+
+## Move your player
+
+Finish your leg, then choose **Player locker → Saves → Export save** before switching browsers or clearing data. Keep the file safe. It includes your Tours and completed legs.
+
+In the new browser or app, update the game first. Choose **Player locker → Saves → Import save** and select the file. Check which player you’re replacing before choosing **Restore & reload**. Restoring permanently clears unfinished legs. Keep the original until you’ve checked your progress.
 
 If the game recovers an earlier copy of a damaged save, export it. If autosave pauses, check **Previous restore point** when available. Otherwise import a known good copy before playing on.
 
 If **Replace saved leg?** appears, choose **Back** to keep the old leg. Choose **Replace leg** only if you’re happy to start over.
 
+If an Academy trial or marking shift offers **Retry save**, check your browser’s storage and retry on that screen. You don’t need to repeat the final call. Going Home can lose the result. If you see **Save unconfirmed**, reload the saved game to check whether the last answer counted.
+
 If the game can’t check your save, a match may pause. **Export this tab** keeps a copy of your training. It leaves the unfinished leg out of the file. If you see **Visit not saved**, check your browser’s storage, then choose **Retry save** to continue the same turn.
 
 ## Credits
 
-These are the files served to players for beta 312. The players and events are fictional.
+These are the files served to players for beta 313. The players and events are fictional.
 
 - [Three.js](vendor/three/LICENSE) and [font licences](assets/matchroom/)
 - The model thumb comparison adapts a distance weighting from Astra Hand (`petergpt/astra-hand` 7be9beca, `versions/06/pressure.h`), MIT. See `assets/matchroom/Astra-Hand-LICENSE.txt`.
